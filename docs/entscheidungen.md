@@ -66,7 +66,9 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   keine Klartext-Passwörter in der DB).
 - **Entscheidung:** Anbindung über die PVE-REST-API (`https://host:8006/api2/json`), ausschließlich read-only GETs
   (`nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`, `nodes/{n}/{qemu|lxc}/{vmid}/config` fuer MAC/IP aus `net0`,
-  `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` fuer die IP via QEMU-Guest-Agent, Fallback ARP-Tabelle),
+  `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` fuer die IP via QEMU-Guest-Agent, Fallback ARP-Tabelle;
+  SDN: `cluster/sdn/vnets` + `cluster/sdn/vnets/{vnet}/subnets` (Subnetz-CIDRs inkl. Gateway/SNAT - Rolle braucht
+  ggf. zusaetzlich `SDN.Audit`; ohne SDN-Rechte fail-safe mit warn_once),
   Authentifizierung per API-Token im `PVEAPIToken`-Header.
   Neue Einstellungen in einem eigenen Abschnitt "Proxmox VE": `NETZ_PVE_ENABLED` (default **aus**), `NETZ_PVE_URLS`
   (kommagetrennt, Default-Port 8006), `NETZ_PVE_USER` (`user@realm`), `NETZ_PVE_TOKEN_ID` (`user@realm!name`),
@@ -75,5 +77,7 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   (aktiv nur mit kompletter Konfiguration); URLs mit `user:pass@` werden abgelehnt (S-8). Doku:
   `docs/03-sicherheit.md` §2.19. Scanner-Stage umgesetzt: `app/scanner/pve.py` (Stage 5c nach Docker), VMs/CTs als Geräte mit MAC aus der
   Config (sonst synthetischer Schlüssel `pve:<node>:<vmid>`), CT = Kategorie `Container`, VM = `Server/NAS`, Status
-  aus der PVE-API (running/stopped), Anbindung an den PVE-Host; 12 Tests in `tests/test_pve.py`.
+  aus der PVE-API (running/stopped), Anbindung an den PVE-Host; alle NICs (`net0..net31`) plus cores/memory/ostype
+  pro Gast im Detail; SDN-Subnetze landen zusaetzlich als Scan-Subnetze (wie Docker-Bridge-Subnetze); 17 Tests in
+  `tests/test_pve.py`.
 - **Später:** Kubernetes (Backlog #15), verschachtelte Container-Ansicht (#16), Docker-Bridge-Fallback (#17).

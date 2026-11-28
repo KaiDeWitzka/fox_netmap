@@ -1,8 +1,9 @@
 """Tests fuer den Proxmox-VE-Scan ueber die PVE-API (read-only, E-9, Backlog #112 #13).
 
 Fixture: lokaler HTTP-Server (127.0.0.1, ephemerer Port), der die read-only Endpunkte
-/api2/json/nodes, .../qemu, .../lxc, .../config und .../agent/... answered. Kein PVE noetig.
-Alle IPs sind TEST-NET-Adressen (192.0.2.0/24) - keine echten Netzwerkdaten.
+/api2/json/nodes, .../qemu, .../lxc, .../config, .../agent/... und .../cluster/sdn/...
+answered. Kein PVE noetig. Alle IPs sind TEST-NET-Adressen (192.0.2.0/24) - keine echten
+Netzwerkdaten.
 """
 
 import json
@@ -13,6 +14,7 @@ from typing import Any, ClassVar
 
 import pytest
 
+from app import logsetup
 from app.config import Settings
 from app.scanner import categorize, pve
 from app.settings_schema import FIELDS
@@ -29,7 +31,15 @@ QEMU = {
     ]
 }
 LXC = {"data": [{"vmid": 200, "name": "ct-db", "status": "running"}]}
-CFG_VM100 = {"data": {"net0": "virtio=52:54:00:12:34:56,bridge=vmbr0", "cores": 2}}
+CFG_VM100 = {
+    "data": {
+        "net0": "virtio=52:54:00:12:34:56,bridge=vmbr0",
+        "net1": "virtio=52:54:00:12:34:57,bridge=vmbr1",
+        "cores": 2,
+        "memory": 4096,
+        "ostype": "l26",
+    }
+}
 CFG_VM102 = {"data": {"net0": "virtio=52:54:00:00:00:66,bridge=vmbr0"}}  # kein Agent, keine IP
 CFG_CT200 = {"data": {"net0": "name=eth0,bridge=vmbr0,hwaddr=52:54:00:AA:BB:CC,ip=192.0.2.20/24"}}
 AGENT_100 = {
@@ -38,11 +48,14 @@ AGENT_100 = {
         {"name": "eth0", "ip-addresses": [{"ip-address": "192.0.2.10"}, {"ip-address": "fe80::1"}]},
     ]
 }
+SDN_VNETS = {"data": [{"vnet": "vlan10", "zone": "simple"}]}
+SDN_SUBNETS = {"data": [{"subnet": "192.0.2.0/26", "gateway": "192.0.2.1", "snat": 0}, {"subnet": "kaputt"}]}
 
 
 class PveHandler(BaseHTTPRequestHandler):
     seen_headers: ClassVar[list[dict[str, str]]] = []
     agent_http: ClassVar[int] = 200
+    sdn_http: ClassVar[int] = 200
 
     def _json(self, payload: Any, status: int = 200) -> None:
         body = json.dumps(payload).encode()
@@ -55,7 +68,15 @@ class PveHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         type(self).seen_headers.append(dict(self.headers))
         p = self.path
-        if p == "/api2/json/nodes":
+        if p == "/api2/json/cluster/sdn/vnets":
+            self._json(SDN_VNETS) if type(self).sdn_http == 200 else self._json(
+                {"data": None}, status=type(self).sdn_http
+            )
+        elif p == "/api2/json/cluster/sdn/vnets/vlan10/subnets":
+            self._json(SDN_SUBNETS) if type(self).sdn_http == 200 else self._json(
+                {"data": None}, status=type(self).sdn_http
+            )
+        elif p == "/api2/json/nodes":
             self._json(NODES)
         elif p == "/api2/json/nodes/pve1/qemu":
             self._json(QEMU)
@@ -83,8 +104,10 @@ class PveHandler(BaseHTTPRequestHandler):
 
 @pytest.fixture()
 def pve_server():
+    logsetup.reset_run_warnings()  # warn_once-Zustand pro Test zuruecksetzen
     PveHandler.seen_headers = []
     PveHandler.agent_http = 200
+    PveHandler.sdn_http = 200
     srv = ThreadingHTTPServer(("127.0.0.1", 0), PveHandler)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
@@ -132,6 +155,18 @@ def test_parse_net_mac_and_ip() -> None:
     assert pve.parse_net_ip("virtio=52:54:00:12:34:56,bridge=vmbr0") == ""
 
 
+def test_parse_nics_multiple() -> None:
+    cfg = {
+        "net0": "virtio=52:54:00:12:34:56,bridge=vmbr0",
+        "net1": "hwaddr=52:54:00:AA:BB:CC,ip=192.0.2.20/24",
+        "scsi0": "local:32",
+    }
+    assert pve.parse_nics(cfg) == [
+        {"net": "net0", "mac": "52:54:00:12:34:56", "ip": ""},
+        {"net": "net1", "mac": "52:54:00:aa:bb:cc", "ip": "192.0.2.20"},
+    ]
+
+
 def test_api_get_sends_pveapitoken_header(pve_server: int) -> None:
     base = f"http://127.0.0.1:{pve_server}/api2/json"
     data = pve.api_get(base, "/nodes", auth=f"{TOKEN_ID}={SECRET}")
@@ -148,32 +183,39 @@ def test_api_get_error_contains_no_secret(pve_server: int, caplog: pytest.LogCap
 
 
 def test_stage_disabled_by_default() -> None:
-    devs, parent = pve.pve_stage(make_settings(), [])
-    assert devs == [] and parent == {}
+    devs, parent, sdn = pve.pve_stage(make_settings(), [])
+    assert devs == [] and parent == {} and sdn == []
 
 
 def test_stage_incomplete_config_warns_once(caplog: pytest.LogCaptureFixture) -> None:
     s = make_settings(pve_enabled=True, pve_urls="https://pve.local")  # User/Token fehlen
     with caplog.at_level(logging.WARNING):
-        devs, parent = pve.pve_stage(s, [])
-    assert devs == [] and parent == {}
+        devs, parent, sdn = pve.pve_stage(s, [])
+    assert devs == [] and parent == {} and sdn == []
     assert "NETZ_PVE" in caplog.text
 
 
 def test_stage_full_flow(pve_server: int) -> None:
     live = [{"ip": "192.0.2.1", "mac": "aa:bb:cc:dd:ee:ff", "hostname": "pve1"}]
-    devs, parent = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), live)
+    devs, parent, sdn = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), live)
     by_mac = {d["mac"]: d for d in devs}
     assert set(by_mac) == {"52:54:00:12:34:56", "52:54:00:aa:bb:cc", "52:54:00:00:00:66"}  # Template 101 fehlt
     vm = by_mac["52:54:00:12:34:56"]
     assert vm["ip"] == "192.0.2.10"  # aus dem Guest-Agent
     assert vm["hostname"] == "vm-web"
     assert vm["source"] == "pve"
-    assert vm["pve"] == {"type": "qemu", "vmid": "100", "node": "pve1", "status": "running"}
+    assert vm["pve"]["type"] == "qemu" and vm["pve"]["vmid"] == "100" and vm["pve"]["status"] == "running"
+    assert vm["pve"]["cores"] == "2" and vm["pve"]["memory"] == "4096" and vm["pve"]["ostype"] == "l26"
+    assert vm["pve"]["nics"] == [
+        {"net": "net0", "mac": "52:54:00:12:34:56", "ip": ""},
+        {"net": "net1", "mac": "52:54:00:12:34:57", "ip": ""},
+    ]
     ct = by_mac["52:54:00:aa:bb:cc"]
     assert ct["ip"] == "192.0.2.20"  # statische IP aus net0
     assert ct["pve"]["type"] == "lxc"
     assert by_mac["52:54:00:00:00:66"]["ip"] == ""  # Agent 500, kein ARP-Eintrag
+    # SDN-Subnetze (gueltige CIDR; "kaputt" wird verworfen)
+    assert sdn == ["192.0.2.0/26"]
     # Anbindung an den PVE-Host (per Hostname 'pve1' im Live-Scan gefunden)
     assert parent == {
         "52:54:00:12:34:56": "aa:bb:cc:dd:ee:ff",
@@ -187,7 +229,7 @@ def test_stage_agent_down_falls_back_to_arp(pve_server: int, monkeypatch: pytest
 
     PveHandler.agent_http = 500  # vm-web-Agent antwortet 500 -> ARP-Fallback
     monkeypatch.setattr(discover, "arp_table", lambda: {"52:54:00:12:34:56": "192.0.2.99"})
-    devs, _ = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), [])
+    devs, _parent, _sdn = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), [])
     by_mac = {d["mac"]: d for d in devs}
     assert by_mac["52:54:00:12:34:56"]["ip"] == "192.0.2.99"
 
@@ -195,9 +237,37 @@ def test_stage_agent_down_falls_back_to_arp(pve_server: int, monkeypatch: pytest
 def test_stage_unreachable_warns_once(caplog: pytest.LogCaptureFixture) -> None:
     s = full_settings("http://127.0.0.1:1")  # Port 1: Verbindung abgelehnt
     with caplog.at_level(logging.WARNING):
-        devs, parent = pve.pve_stage(s, [])
-    assert devs == [] and parent == {}
+        devs, parent, sdn = pve.pve_stage(s, [])
+    assert devs == [] and parent == {} and sdn == []
     assert "PVE-API nicht erreichbar" in caplog.text
+    assert SECRET not in caplog.text
+
+
+def test_sdn_subnet_cidrs_filters_invalid(caplog: pytest.LogCaptureFixture) -> None:
+    logsetup.reset_run_warnings()
+    with caplog.at_level(logging.WARNING):
+        out = pve.sdn_subnet_cidrs([{"subnet": "192.0.2.0/26"}, {"subnet": "kaputt"}, {"subnet": "2001:db8::/64"}])
+    assert out == ["192.0.2.0/26", "2001:db8::/64"]
+    assert "kaputt" in caplog.text
+
+
+def test_fetch_sdn_subnets_ok(pve_server: int) -> None:
+    base = f"http://127.0.0.1:{pve_server}/api2/json"
+    subs = pve.fetch_sdn_subnets(base, auth=f"{TOKEN_ID}={SECRET}", verify=True, timeout=5)
+    # Rohliste enthaelt auch den ungueltigen Eintrag - Filtern macht sdn_subnet_cidrs
+    assert subs == [
+        {"subnet": "192.0.2.0/26", "gateway": "192.0.2.1", "vnet": "vlan10", "snat": False},
+        {"subnet": "kaputt", "gateway": "", "vnet": "vlan10", "snat": False},
+    ]
+
+
+def test_stage_sdn_forbidden_warns_once(pve_server: int, caplog: pytest.LogCaptureFixture) -> None:
+    PveHandler.sdn_http = 403  # Rolle ohne SDN.Audit
+    logsetup.reset_run_warnings()
+    with caplog.at_level(logging.WARNING):
+        devs, _parent, sdn = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), [])
+    assert sdn == [] and len(devs) == 3
+    assert "SDN.Audit" in caplog.text
     assert SECRET not in caplog.text
 
 

@@ -380,10 +380,10 @@ def docker_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[D
     return docker.docker_stage(settings, live)
 
 
-def pve_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str]]:
+def pve_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str], list[str]]:
     """Stufe 5c: Proxmox-VE-Hosts (NETZ_PVE_URLS) read-only abfragen, VMs/CTs als Geraete liefern.
 
-    Liefert (Gast-Devices, {Gast-MAC: PVE-Host-MAC}).
+    Liefert (Gast-Devices, {Gast-MAC: PVE-Host-MAC}, SDN-Subnetze als CIDRs).
     """
     return pve.pve_stage(settings, live)
 
@@ -526,7 +526,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         if added:
             log.info("Docker: %s Container als Geraete uebernommen", len(added))
         devices.extend(added)
-    pve_devs, pve_parent = pve_stage(settings, live)
+    pve_devs, pve_parent, pve_subnets = pve_stage(settings, live)
     if pve_devs:
         by_mac = {d.get("mac"): d for d in devices if d.get("mac")}
         existing_ips = {d.get("ip") for d in devices if d.get("ip")}
@@ -548,7 +548,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
             added_pve += 1
         if added_pve:
             log.info("Proxmox VE: %s VMs/CTs als Geraete uebernommen", added_pve)
-    extra_subnets = [s for s in docker_subnets if s and s not in subnets]
+    extra_subnets = [s for s in docker_subnets + pve_subnets if s and s not in subnets]
     ctx: Ctx = {
         "settings": settings,
         "conn": conn,

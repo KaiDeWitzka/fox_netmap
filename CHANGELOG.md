@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Proxmox VE: SDN-Subnetze auslesen (`cluster/sdn/vnets/{vnet}/subnets`, read-only) und als Scan-Subnetze verwenden;
+  pro VM/CT alle NICs (`net0..net31`) sowie cores/memory/ostype aus der Config im Geraetedetail. Ohne SDN-Rechte
+  (403, Rolle ohne `SDN.Audit`) fail-safe mit einmaligem WARN. 5 weitere Tests in `tests/test_pve.py`
+
 ## [1.9.0] – 2026-11-28
 
 ### Fixed
