@@ -1,8 +1,31 @@
 """Gemeinsame Netz-/MAC-Hilfen (Q-9): eine Normalisierung statt vieler Kopien."""
 
+import os
 import re
+import shutil
 
 _HEX = set("0123456789abcdef")
+
+# Standard-Verzeichnisse, in denen Systemprogramme liegen - auch wenn das PATH des
+# App-Benutzers (z. B. unter Runtipi/Compose) nur /usr/bin:/bin enthaelt (sbin fehlt dann).
+_BIN_DIRS = ("/usr/local/sbin", "/usr/sbin", "/sbin", "/usr/local/bin", "/usr/bin", "/bin")
+
+
+def find_bin(name: str) -> str | None:
+    """Binary per PATH finden, sonst in den ueblichen sbin-Verzeichnissen (ip -> /usr/sbin/ip)."""
+    found = shutil.which(name)
+    if found:
+        return found
+    for d in _BIN_DIRS:
+        p = os.path.join(d, name)
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return None
+
+
+def resolve_bin(name: str) -> str:
+    """Wie find_bin, aber Fallback auf den reinen Namen (subprocess wirft dann FileNotFoundError)."""
+    return find_bin(name) or name
 
 
 def normalize_mac(value: str) -> str | None:

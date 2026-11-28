@@ -32,6 +32,10 @@ if [ -n "$probe_out" ]; then
 fi
 
 export HOME=/tmp
+# Volles PATH auch fuer den App-Benutzer: Systemprogramme wie ip liegen in /usr/sbin
+# (iproute2) - ein minimales PATH (z. B. von Compose/Runtipi uebernommen) wuerde sie sonst
+# nicht finden ("ip route nicht ausfuehrbar").
+export PATH="$PATH:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 case "$ROLE" in
     scanner)
         # ping braucht NET_RAW (Datei-Capability auf /bin/ping). no-new-privs würde das verhindern.

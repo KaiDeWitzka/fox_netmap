@@ -2,6 +2,7 @@ import logging
 import re
 import subprocess
 
+from .. import netutil
 from ..logsetup import warn_once
 
 log = logging.getLogger("fox_netmap")
@@ -17,7 +18,7 @@ LLDP_LINE_RE = re.compile(r"1\.1\.2\.1\.4\.1\.1\.6\.\d+\.\d+\.\d+\s*=\s*Hex-STRI
 def snmp_walk(ip: str, community: str, oid: str, timeout: int = 5) -> str:
     try:
         result = subprocess.run(  # noqa: S603 - festes Systemprogramm, Argumente sind IP/Community/OID aus Settings
-            ["snmpwalk", "-v2c", "-c", community, "-t", str(timeout), "-On", ip, oid],  # noqa: S607 - PATH des Basis-Images, kontrolliert
+            [netutil.resolve_bin("snmpwalk"), "-v2c", "-c", community, "-t", str(timeout), "-On", ip, oid],
             capture_output=True,
             text=True,
             timeout=timeout + 5,

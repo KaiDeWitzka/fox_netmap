@@ -2,7 +2,7 @@ import logging
 
 import pytest
 
-from app import logsetup
+from app import logsetup, netutil
 from app.scanner import discover, ports, snmp
 
 
@@ -49,7 +49,8 @@ def test_port_list_validates_range():
 
 def test_missing_binaries_log_warning_once(monkeypatch, caplog):
     logsetup.reset_run_warnings()
-    monkeypatch.setattr(discover.shutil, "which", lambda name: None)
+    monkeypatch.setattr(netutil.shutil, "which", lambda name: None)  # PATH ohne jedes Binary
+    monkeypatch.setattr(netutil, "_BIN_DIRS", ())  # auch die sbin-Fallbacks leer
 
     def boom(*a, **kw):
         raise OSError("kein Binary")
