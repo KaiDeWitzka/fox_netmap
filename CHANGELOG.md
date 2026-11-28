@@ -10,7 +10,9 @@
   (`app/validation.py`: PVE-URLs ohne Zugangsdaten, `user@realm`, Token-ID `user@realm!name`, aktiv nur mit
   kompletter Konfiguration); i18n in 6 Sprachen, docker-compose/.env, generierte Env-Referenz, Handbücher,
   `docs/03-sicherheit.md` §2.19; Schritt-für-Schritt-Anleitung zum read-only-API-Token in allen 6 Handbüchern (Abschnitt 8).
-  Scanner-Stage (`app/scanner/pve.py`) folgt separat.
+  Scanner-Stage (`app/scanner/pve.py`, read-only GETs auf Port 8006, Token-Auth): VMs/CTs als Geräte - MAC aus der
+  VM/CT-Config, IP via QEMU-Guest-Agent/statische Config/ARP-Fallback, CT = Kategorie `Container`, VM =
+  `Server/NAS`, Status aus der PVE-API, „verbunden mit" = PVE-Host; 12 Tests in `tests/test_pve.py`.
 
 ## [1.8.2] – 2026-11-28
 

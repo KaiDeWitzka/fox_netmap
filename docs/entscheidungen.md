@@ -65,12 +65,15 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   kann admin-äquivalent sein; Passwörter sollen nicht gespeichert werden (Grundschutz/DSGVO: minimale Credentials,
   keine Klartext-Passwörter in der DB).
 - **Entscheidung:** Anbindung über die PVE-REST-API (`https://host:8006/api2/json`), ausschließlich read-only GETs
-  (`/nodes`, `/nodes/{node}/qemu`, `/nodes/{node}/lxc`), Authentifizierung per API-Token im `PVEAPIToken`-Header.
+  (`nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`, `nodes/{n}/{qemu|lxc}/{vmid}/config` fuer MAC/IP aus `net0`,
+  `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` fuer die IP via QEMU-Guest-Agent, Fallback ARP-Tabelle),
+  Authentifizierung per API-Token im `PVEAPIToken`-Header.
   Neue Einstellungen in einem eigenen Abschnitt "Proxmox VE": `NETZ_PVE_ENABLED` (default **aus**), `NETZ_PVE_URLS`
   (kommagetrennt, Default-Port 8006), `NETZ_PVE_USER` (`user@realm`), `NETZ_PVE_TOKEN_ID` (`user@realm!name`),
   `NETZ_PVE_TOKEN_SECRET` (Secret, nie geloggt, in der UI write-only), `NETZ_PVE_INSECURE_TLS` (WARN beim Scan,
   MITM-Risiko). Validierung in `app/validation.py::validate_patch` inkl. Querfeldprüfung gegen den Ist-Zustand
   (aktiv nur mit kompletter Konfiguration); URLs mit `user:pass@` werden abgelehnt (S-8). Doku:
-  `docs/03-sicherheit.md` §2.19. Scanner-Stage (`app/scanner/pve.py`, Anreicherung der Geräte per MAC) folgt als
-  eigener Schritt.
+  `docs/03-sicherheit.md` §2.19. Scanner-Stage umgesetzt: `app/scanner/pve.py` (Stage 5c nach Docker), VMs/CTs als Geräte mit MAC aus der
+  Config (sonst synthetischer Schlüssel `pve:<node>:<vmid>`), CT = Kategorie `Container`, VM = `Server/NAS`, Status
+  aus der PVE-API (running/stopped), Anbindung an den PVE-Host; 12 Tests in `tests/test_pve.py`.
 - **Später:** Kubernetes (Backlog #15), verschachtelte Container-Ansicht (#16), Docker-Bridge-Fallback (#17).

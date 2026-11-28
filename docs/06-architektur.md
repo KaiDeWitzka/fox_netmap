@@ -16,7 +16,7 @@ Ein Image, zwei Prozesse (plus Healthcheck):
 
 ```text
 Scanner (zyklisch/manuell)
-  → Erkennung: ARP/NDP, ping, TCP-Probe, TR-064, SNMP, mDNS (app/scanner/discover.py, pipeline.py)
+  → Erkennung: ARP/NDP, ping, TCP-Probe, TR-064, SNMP, mDNS, Docker Engine API, Proxmox VE API (app/scanner/discover.py, docker.py, pve.py, pipeline.py)
   → Aufbereitung: Merge, Dedupe (nicht-destruktiv), Kategorie, Topologie
   → SQLite (WAL, Transaktionen)  ←  manuelle Edits (Web/API)
   → Web/API (FastAPI)  →  REST + statische UI (Vanilla JS + Cytoscape.js)  →  Browser
@@ -25,7 +25,7 @@ Scanner (zyklisch/manuell)
 ## 2. Datenfluss pro Scan
 
 `collect_devices` (`app/scanner/pipeline.py`) arbeitet stufenweise: Rohdaten sammeln → TR-064
-(Hosts/WAN/Mesh) → Ports scannen → mDNS/DNS-Namen → SNMP → Merge/Dedupe → Kategorisierung →
+(Hosts/WAN/Mesh) → Ports scannen → mDNS/DNS-Namen → SNMP → Docker/PVE (read-only) → Merge/Dedupe → Kategorisierung →
 Finalisieren → transaktional in die DB (`apply_scan`) → Verlauf/Ereignisse/Alarme
 (Webhook/Gotify/Ntfy) → Auto-Export. Scanfehler landen in `scan_state` und im Healthcheck (SF-2).
 
