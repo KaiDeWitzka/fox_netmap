@@ -31,15 +31,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # libcap2-bin nur fuer setcap waehrend des Builds; danach wieder entfernt.
 # ACHTUNG: iproute2 haengt von libcap2-bin ab - `apt-get purge libcap2-bin` wuerde iproute2
 # als Reverse-Dependency MIT entfernen (im Image v1.5.0-v1.9.1 fehlte deshalb /usr/sbin/ip,
-# WARN "ip route nicht ausfuehrbar"). Daher dpkg --purge (kein Cascade) + apt-mark manual +
-# autoremove (entfernt nur noch libcap2 als auto-Leftover).
+# WARN "ip route nicht ausfuehrbar"; dpkg verweigert das Purge sonst mit 'dependency problems').
+# Daher: dpkg --purge --force-depends (entfernt NUR setcap/getcap; libcap2 bleibt als .so fuer ip
+# erhalten) und KEIN apt-get autoremove mehr (der wuerde libcap2 als auto-Leftover entfernen und
+# ip damit zur Laufzeit killen).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
        iputils-ping iproute2 snmp libcap2-bin \
        libzstd1 \
-    && apt-mark manual iputils-ping iproute2 snmp libzstd1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
-    && dpkg --purge libcap2-bin && apt-get autoremove -y \
+    && dpkg --purge --force-depends libcap2-bin \
     && rm -rf /var/lib/apt/lists/*
 
 # Build bricht ab, wenn ein Scanner-Binary fehlt - so kann das nie wieder unbemerkt passieren

@@ -7,7 +7,8 @@
 - Docker-Image: `ip` (iproute2, `/usr/sbin/ip`) war seit v1.5.0 nicht mehr im Image: iproute2 haengt von
   libcap2-bin ab, und `apt-get purge libcap2-bin` entfernte iproute2 als Reverse-Dependency gleich mit -
   daher WARN `ip route nicht ausfuehrbar (FileNotFoundError)` und keine Gateway-/NDP-Erkennung. Jetzt per
-  `dpkg --purge libcap2-bin` (kein Cascade) + `apt-mark manual` + autoremove, plus Build-Check im Dockerfile
+  `dpkg --purge --force-depends libcap2-bin` (kein Cascade; libcap2 bleibt als .so fuer ip erhalten, kein
+  autoremove mehr) plus Build-Check im Dockerfile
   (Build bricht ab, wenn ip/ping/snmpwalk fehlen) und Runtime-Check des gebauten Images im CI-docker-Job.
   Verifiziert am Image-Layer: v1.9.1 ohne `usr/sbin/ip`. 2 Regressionstests in `tests/test_compose.py`
 
