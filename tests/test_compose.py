@@ -65,7 +65,9 @@ def test_dockerfile_scanner_binaries_survive_autoremove():
     # 2) libcap2-bin wird per dpkg --force-depends gepurged (apt purge wuerde iproute2 als
     #    Reverse-Dependency mit entfernen; KEIN autoremove danach - der wuerde libcap2 entfernen)
     assert "dpkg --purge --force-depends libcap2-bin" in text
-    assert "apt-get autoremove" not in text and "apt autoremove" not in text, "autoremove-Befehl fehlt nicht (entfernt libcap2 -> ip kaputt)"
+    assert "apt-get autoremove" not in text and "apt autoremove" not in text, (
+        "autoremove-Befehl fehlt nicht (entfernt libcap2 -> ip kaputt)"
+    )
     # 3) Build-Zeit-Verifikation: RUN bricht ab, wenn ein Binary fehlt
     assert re.search(r"for b in ip ping snmpwalk; do", text), "Binary-Check-RUN fehlt"
     assert "exit 1" in text, "Binary-Check-RUN bricht nicht ab"
