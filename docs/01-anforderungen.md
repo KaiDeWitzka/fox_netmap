@@ -113,14 +113,14 @@ Scanner (zyklisch/manuell)
 - Gruppieren der Geräte nach Räumen/Etagen in der Karte: **erledigt / bewusst nein** – nur Tabelle + Edit-Modus, Issue #112 Punkt 5
 - Weitere Sprachen: umgesetzt — de/en/fr/es/it/pt (`NETZ_LANG`, Sprachwahl im Header + Settings, `?lang=` für Embed, Login-Seite mehrsprachig; Kategorie-Schlüssel bleiben kanonisch englisch, Anzeige lokalisiert)
 - Scan der Containerlandschaft: umgesetzt — Docker Engine API read-only (E-8), `NETZ_DOCKER_*`, Kategorie `Container`, Host-Erkennung über Ports 2375/2376; Issue #112 #12
-- Verbindung Proxmox VE (VMs/CTs über die Proxmox-API auslesen, als Geräte abbilden) - **in Arbeit**:
-  Einstellungen umgesetzt (eigener Abschnitt "Proxmox VE", E-9, `NETZ_PVE_*`), Scanner-Stage folgt - Issue #112 #13
-- Verbesserung IPv6 (aktuell TR-064/SNMP nur IPv4-seitig; v6-Nutzung verbessern) — Backlog, Issue #112 #14
+- Verbindung Proxmox VE (VMs/CTs über die Proxmox-API auslesen, als Geräte abbilden) - **umgesetzt**:
+  Einstellungen (E-9, eigener Abschnitt "Proxmox VE") + Scanner-Stage `app/scanner/pve.py` (read-only GETs,
+  MAC aus Config, IP via Guest-Agent/ARP, CT→Container, VM→Server/NAS, Anbindung an PVE-Host) - Issue #112 #13
 - Kubernetes-Cluster erkennen (kubelet/API read-only) — Backlog, Issue #112 #15 (kommt nach Proxmox)
 - Scan der Containerlandschaft (Container/Container-Hosts erkennen und in der Karte abbilden) — Backlog, Issue #112 #12
-- Verbindung Proxmox VE (VMs/CTs über die Proxmox-API auslesen, als Geräte abbilden) - **in Arbeit**:
-  Einstellungen umgesetzt (eigener Abschnitt "Proxmox VE", E-9, `NETZ_PVE_*`), Scanner-Stage folgt - Issue #112 #13
-- Verbesserung IPv6 (aktuell TR-064/SNMP nur IPv4-seitig; v6-Nutzung verbessern) — Backlog, Issue #112 #14
+- Verbindung Proxmox VE (VMs/CTs über die Proxmox-API auslesen, als Geräte abbilden) - **umgesetzt**:
+  Einstellungen (E-9, eigener Abschnitt "Proxmox VE") + Scanner-Stage `app/scanner/pve.py` (read-only GETs,
+  MAC aus Config, IP via Guest-Agent/ARP, CT→Container, VM→Server/NAS, Anbindung an PVE-Host) - Issue #112 #13
 - Container als Unterzeilen des Docker-Hosts in der Tabelle (verschachtelte Ansicht) — Backlog, Issue #112 #16
 - Docker-Bridge-Fallback (ARP-Scan der Bridge-Netze bei geschlossener Engine-API, NETZ_DOCKER_BRIDGE_SCAN) — Backlog, Issue #112 #17
 - Online-OUI-Fallback: umgesetzt — `NETZ_OUI_ONLINE_ENABLED` (Default an), `NETZ_OUI_ONLINE_MAX` (max. Lookups pro Scan, Default 10), `NETZ_OUI_ONLINE_URL` (Default `https://api.macvendors.com`); nur bei lokalem Fehltreffer, Ergebnis gecacht in DB-Tabelle `oui_cache`; in den Einstellungen änderbar

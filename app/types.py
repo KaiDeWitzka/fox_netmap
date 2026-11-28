@@ -32,6 +32,10 @@ class Device(TypedDict, total=False):
     docker_host: str
     docker_host_mac: str
     docker: dict[str, Any]
+    # Proxmox VE (E-9): VM/CT als Geraet; pve_host(_mac) ist die Anbindung an den PVE-Host
+    pve_host: str
+    pve_host_mac: str
+    pve: dict[str, Any]
 
 
 class PortRow(TypedDict, total=False):

@@ -1856,3 +1856,31 @@ const I18N_EXTRA16 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA16[lang] || {});
+
+const I18N_EXTRA17 = {
+  "de": {
+    "why.pveVm": "Proxmox VE: VM",
+    "why.pveCt": "Proxmox VE: Container (CT)"
+  },
+  "en": {
+    "why.pveVm": "Proxmox VE: VM",
+    "why.pveCt": "Proxmox VE: container (CT)"
+  },
+  "fr": {
+    "why.pveVm": "Proxmox VE : VM",
+    "why.pveCt": "Proxmox VE : conteneur (CT)"
+  },
+  "es": {
+    "why.pveVm": "Proxmox VE: VM",
+    "why.pveCt": "Proxmox VE: contenedor (CT)"
+  },
+  "it": {
+    "why.pveVm": "Proxmox VE: VM",
+    "why.pveCt": "Proxmox VE: container (CT)"
+  },
+  "pt": {
+    "why.pveVm": "Proxmox VE: VM",
+    "why.pveCt": "Proxmox VE: contentor (CT)"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA17[lang] || {});

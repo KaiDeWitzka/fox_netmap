@@ -224,8 +224,12 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 
 ### 2.19 Proxmox VE API: read-only, API-Token statt Passwort, default aus (Backlog #112 #13, E-9)
 
-- Die Proxmox-VE-Anbindung nutzt **nur lesende** API-Endpunkte (GET, z. B. `/nodes`, `/nodes/{node}/qemu`,
-  `/nodes/{node}/lxc`) auf Port 8006/HTTPS (`https://host:8006/api2/json`).
+- Die Proxmox-VE-Anbindung nutzt **nur lesende** API-Endpunkte (GET) auf Port 8006/HTTPS
+  (`https://host:8006/api2/json`): `nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`,
+  `nodes/{n}/{qemu|lxc}/{vmid}/config` (MAC/statische IP aus `net0`),
+  `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` (IP via QEMU-Guest-Agent, optional).
+- MACs und IPs der Gäste kommen aus der VM/CT-Config bzw. dem Guest-Agent; ohne Agent/Config-IP als Fallback
+  die ARP-Tabelle des Scanner-Hosts (MAC -> IP).
 - Authentifizierung ausschließlich per **API-Token** (`Authorization: PVEAPIToken=<user>@<realm>!<token-id>=<secret>`)
   - es wird **kein Passwort** gespeichert oder übertragen. URLs mit Zugangsdaten (`user:pass@host`) werden in der
     Validierung abgelehnt (S-8).
