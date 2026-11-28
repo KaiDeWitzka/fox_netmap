@@ -9,6 +9,12 @@ Scan and visualize a network as a map
 - [Requirements & target architecture](docs/01-anforderungen.md) (German)
 - **Rooms/floors per device** as table-only extra info ("Room" column, JSON/CSV export, `GET /api/rooms`, `room` in `PATCH /api/device/{mac}`; map unaffected) plus a **table edit mode** (edit category/note/room inline); map scales to 200+ devices (label threshold, node size, spacing) — see [user manual](docs/02-benutzerhandbuch.en.md)§6
 
+## Thanks
+
+Thanks to everyone supporting fox_netmap:
+
+- **MSW**
+
 ## License
 
 [MIT License](LICENSE) — Copyright (c) 2026 KaiDeWitzka.

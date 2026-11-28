@@ -9,6 +9,12 @@ Scan and visualize a network as a map
 - [Anforderungen & Zielarchitektur](docs/01-anforderungen.md)
 - **Räume/Ebenen pro Gerät** als reine Tabellen-Information (Spalte „Raum“, JSON/CSV-Export, `GET /api/rooms`, `room` in `PATCH /api/device/{mac}`; Karte unberührt) plus **Bearbeiten-Modus der Tabelle** (Kategorie/Notiz/Raum direkt editieren); Karte skaliert bis 200+ Geräte (Label-Schwelle, Knotengröße, Abstände) — Details im [Benutzerhandbuch](docs/02-benutzerhandbuch.md)§6
 
+## Danke
+
+Danke an alle, die fox_netmap unterstützen:
+
+- **MSW**
+
 ## Lizenz
 
 [MIT License](LICENSE) — Copyright (c) 2026 KaiDeWitzka.
