@@ -33,7 +33,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # als Reverse-Dependency MIT entfernen (im Image v1.5.0-v1.9.1 fehlte deshalb /usr/sbin/ip,
 # WARN "ip route nicht ausfuehrbar"; dpkg verweigert das Purge sonst mit 'dependency problems').
 # Daher: dpkg --purge --force-depends (entfernt NUR setcap/getcap; libcap2 bleibt als .so fuer ip
-# erhalten) und KEIN apt-get autoremove mehr (der wuerde libcap2 als auto-Leftover entfernen und
+# erhalten) und danach kein autoremove mehr (der wuerde libcap2 als auto-Leftover entfernen und
 # ip damit zur Laufzeit killen).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
