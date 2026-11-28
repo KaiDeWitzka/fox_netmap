@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.0] – 2026-11-28
+
 ### Fixed
 
 - Systemprogramme (`ip`, `ping`, `snmpwalk`) werden jetzt auch gefunden, wenn das PATH des App-Benutzers kein `sbin` enthält (z. B. unter Runtipi/Compose): Auflösung über `app/netutil.py::find_bin` (PATH + Standard-verzeichnisse wie `/usr/sbin`) statt nur `shutil.which`; Entrypoint hängigt `sbin`-Verzeichnisse an den PATH an. Behebt WARN `ip route nicht ausführbar (FileNotFoundError) - Gateway unbekannt` und `ip -6 neigh nicht ausführbar` im Container (Gateway-Erkennung, NDP, lokale Subnetze). 6 Tests in `tests/test_binpath.py`
