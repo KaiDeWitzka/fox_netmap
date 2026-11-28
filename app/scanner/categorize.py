@@ -473,12 +473,17 @@ def classify(
     mdns: dict[str, Any] | None = None,
     connection: str = "",
     is_container: bool = False,
+    guest: str = "",
 ) -> tuple[str, str]:
     """Liefert (Kategorie, Begruendung). Begruendung: "<signal>:<wert>", "" bei Unbekannt.
     Signale als Regeltabelle (HOSTNAME_RULES, VENDOR_RULES, ...): hoechste Punktsumme gewinnt,
-    bei Gleichstand die CATEGORIES-Reihenfolge (Q-14)."""
+    bei Gleichstand die CATEGORIES-Reihenfolge (Q-14). guest: "vm"/"ct" = PVE-Gast (E-9)."""
     if is_container:
         return CONTAINER, "docker:container"
+    if guest == "ct":
+        return CONTAINER, "pve:ct"
+    if guest == "vm":
+        return SERVER, "pve:vm"
     scores: dict[str, int] = {}
     reasons: dict[str, tuple[int, str]] = {}
     _score_gateway_mesh(scores, reasons, is_gateway, mesh_role)

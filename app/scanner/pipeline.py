@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 from .. import db, netutil
 from ..config import Settings
 from ..types import Device
-from . import categorize, discover, docker, mdns, names, oui, ports, snmp, topology, tr064
+from . import categorize, discover, docker, mdns, names, oui, ports, pve, snmp, topology, tr064
 
 SEED_OUI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "oui_seed.txt")
 
@@ -232,6 +232,7 @@ class Ctx(TypedDict):
     mdns_map: dict[str, Any]
     snmp_map: dict[str, str]
     docker_parent: NotRequired[dict[str, str]]
+    pve_parent: NotRequired[dict[str, str]]
 
 
 def _persist_gateways(conn: sqlite3.Connection, gateway: str, gateway6: str) -> None:
@@ -379,6 +380,14 @@ def docker_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[D
     return docker.docker_stage(settings, live)
 
 
+def pve_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str]]:
+    """Stufe 5c: Proxmox-VE-Hosts (NETZ_PVE_URLS) read-only abfragen, VMs/CTs als Geraete liefern.
+
+    Liefert (Gast-Devices, {Gast-MAC: PVE-Host-MAC}).
+    """
+    return pve.pve_stage(settings, live)
+
+
 def _finalize_device(
     d: dict[str, Any],
     ctx: Ctx,
@@ -411,6 +420,9 @@ def _finalize_device(
         d["status"] = "online" if d["tr064_active"] else "offline"
     else:
         d["status"] = "online"
+    if d.get("pve"):
+        # E-9: Status kommt aus der PVE-API (running/stopped), nicht aus dem lokalen Scan
+        d["status"] = "online" if d["pve"].get("status") == "running" else "offline"
     d["subnet"] = ""
     if d.get("ip"):
         try:
@@ -428,6 +440,7 @@ def _finalize_device(
     link = ctx["mesh_info"]["parents"].get(d["mac"]) if ctx["mesh_info"] else None
     d["category"], d["category_reason"] = categorize.classify(
         is_container=bool(d.get("is_container")),
+        guest=str((d.get("pve") or {}).get("type", "")),
         hostname=d.get("hostname", ""),
         vendor=d.get("vendor", ""),
         ports=d.get("ports", []),
@@ -440,7 +453,7 @@ def _finalize_device(
     layout = db.get_layout(ctx["conn"], d["mac"]) or {}
     manual = (
         layout.get("connected_to") if layout.get("connected_manual") else ctx.get("docker_parent", {}).get(d["mac"])
-    )
+    ) or ctx.get("pve_parent", {}).get(d["mac"])
     d["layout"] = {
         "connected_to": topology.resolve_connected_to(
             d["mac"],
@@ -513,6 +526,28 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         if added:
             log.info("Docker: %s Container als Geraete uebernommen", len(added))
         devices.extend(added)
+    pve_devs, pve_parent = pve_stage(settings, live)
+    if pve_devs:
+        by_mac = {d.get("mac"): d for d in devices if d.get("mac")}
+        existing_ips = {d.get("ip") for d in devices if d.get("ip")}
+        added_pve = 0
+        for pd in pve_devs:
+            mac = pd.get("mac", "")
+            if mac in by_mac:
+                # MAC schon per ARP/Scan bekannt: vorhandenes Geraet anreichern statt Duplikat
+                by_mac[mac].setdefault("hostname", pd.get("hostname", ""))
+                by_mac[mac]["pve"] = pd["pve"]
+                by_mac[mac]["pve_host"] = pd.get("pve_host", "")
+                by_mac[mac]["pve_host_mac"] = pd.get("pve_host_mac", "")
+                if not by_mac[mac].get("ip") and pd.get("ip"):
+                    by_mac[mac]["ip"] = pd["ip"]
+                continue
+            if pd.get("ip") and pd["ip"] in existing_ips:
+                continue
+            devices.append(dict(pd))
+            added_pve += 1
+        if added_pve:
+            log.info("Proxmox VE: %s VMs/CTs als Geraete uebernommen", added_pve)
     extra_subnets = [s for s in docker_subnets if s and s not in subnets]
     ctx: Ctx = {
         "settings": settings,
@@ -530,5 +565,6 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         "mdns_map": mdns_map,
         "snmp_map": snmp_map,
         "docker_parent": docker_parent,
+        "pve_parent": pve_parent,
     }
     return finalize(devices, ctx)

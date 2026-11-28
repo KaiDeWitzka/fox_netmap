@@ -490,6 +490,7 @@ function reasonText(d) {
   const kind = i < 0 ? r : r.slice(0, i);
   const val = i < 0 ? "" : r.slice(i + 1);
   if (kind === "mesh") return t(val === "master" ? "why.meshMaster" : "why.meshSlave");
+  if (kind === "pve") return val === "vm" ? t("why.pveVm") : t("why.pveCt");
   const key = { gateway: "why.gateway", host: "why.host", vendor: "why.vendor", port: "why.port", svc: "why.svc", mdns: "why.model", mac: "why.randomMac" }[kind];
   return key ? t(key, { v: val }) : r;
 }
