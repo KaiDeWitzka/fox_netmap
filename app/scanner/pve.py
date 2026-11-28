@@ -112,6 +112,20 @@ def parse_net_ip(net: str) -> str:
     return m.group(1) if m else ""
 
 
+def parse_nics(config: dict[str, Any]) -> list[dict[str, str]]:
+    """Alle NICs (net0..net31) aus der VM/CT-Config: [{net, mac, ip}, ...] - MAC/IP aus der Zeile."""
+    nics: list[dict[str, str]] = []
+    for key in sorted(config):
+        if not re.fullmatch(r"net\d+", key):
+            continue
+        net = str(config.get(key) or "")
+        mac = parse_net_mac(net)
+        ip = parse_net_ip(net)
+        if mac or ip:
+            nics.append({"net": key, "mac": mac, "ip": ip})
+    return nics
+
+
 def fetch_nodes(base: str, auth: str, verify: bool, timeout: float) -> list[dict[str, Any]]:
     data = api_get(base, "/nodes", auth, verify, timeout)
     if not isinstance(data, dict) or not isinstance(data.get("data"), list):
@@ -175,8 +189,18 @@ def fetch_agent_ips(base: str, node: str, vmid: str, auth: str, verify: bool, ti
     return ips
 
 
-def to_device(guest: dict[str, Any], mac: str, ip: str, host_ip: str, host_mac: str) -> Device:
+def to_device(
+    guest: dict[str, Any], mac: str, ip: str, host_ip: str, host_mac: str, extra: dict[str, Any] | None = None
+) -> Device:
     """PVE-Gast -> Geraete-Dict. Ohne MAC aus der Config synthetischer Schluessel `pve:<node>:<vmid>`."""
+    pve_info: dict[str, Any] = {
+        "type": guest["type"],
+        "vmid": guest["vmid"],
+        "node": guest["node"],
+        "status": guest["status"],
+    }
+    if extra:
+        pve_info.update(extra)
     return {
         "mac": mac or f"pve:{guest['node']}:{guest['vmid']}",
         "ip": ip,
@@ -184,8 +208,68 @@ def to_device(guest: dict[str, Any], mac: str, ip: str, host_ip: str, host_mac: 
         "source": "pve",
         "pve_host": host_ip,
         "pve_host_mac": host_mac,
-        "pve": {"type": guest["type"], "vmid": guest["vmid"], "node": guest["node"], "status": guest["status"]},
+        "pve": pve_info,
     }
+
+
+def fetch_sdn_subnets(base: str, auth: str, verify: bool, timeout: float = DEFAULT_TIMEOUT) -> list[dict[str, Any]]:
+    """SDN-VNets + Subnetze (read-only): /cluster/sdn/vnets + /cluster/sdn/vnets/{vnet}/subnets.
+
+    Ohne SDN-Rechte (403) oder deaktiviertem SDN (404/501) -> [] mit einmaligem WARN
+    (Rolle braucht ggf. zusaetzlich das Privileg SDN.Audit).
+    """
+    try:
+        vnets = api_get(base, "/cluster/sdn/vnets", auth, verify, timeout)
+    except PveError as exc:
+        if "HTTP 4" in str(exc) or "HTTP 5" in str(exc):
+            warn_once(
+                f"pve:{base}:sdn",
+                "SDN-API nicht verfuegbar (%s) - keine SDN-Subnetze gelesen (Rolle braucht ggf. SDN.Audit)",
+                exc,
+            )
+            return []
+        raise
+    items = vnets.get("data") if isinstance(vnets, dict) else None
+    if not isinstance(items, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for v in items:
+        if not isinstance(v, dict) or not v.get("vnet"):
+            continue
+        vnet = str(v["vnet"])
+        try:
+            subs = api_get(base, f"/cluster/sdn/vnets/{vnet}/subnets", auth, verify, timeout)
+        except PveError as exc:
+            warn_once(f"pve:{base}:sdn:{vnet}", "SDN-Subnetze von VNet %s nicht lesbar: %s", vnet, exc)
+            continue
+        sub_items = subs.get("data") if isinstance(subs, dict) else None
+        if not isinstance(sub_items, list):
+            continue
+        for s in sub_items:
+            if isinstance(s, dict) and s.get("subnet"):
+                out.append(
+                    {
+                        "subnet": str(s["subnet"]),
+                        "gateway": str(s.get("gateway") or ""),
+                        "vnet": vnet,
+                        "snat": bool(s.get("snat")),
+                    }
+                )
+    return out
+
+
+def sdn_subnet_cidrs(subnets: list[dict[str, Any]]) -> list[str]:
+    """Nur gueltige CIDRs uebernehmen (ipaddress), Rest mit warn_once melden."""
+    import ipaddress
+
+    out: list[str] = []
+    for s in subnets:
+        cidr = s.get("subnet", "")
+        try:
+            out.append(str(ipaddress.ip_network(cidr, strict=False)))
+        except ValueError:
+            warn_once(f"pve:sdn:cidr:{cidr}", "ungueltiges SDN-Subnetz wird uebersprungen: %s", cidr)
+    return sorted(set(out))
 
 
 def _host_mac_for(host: str, node_name: str, live: list[dict[str, Any]]) -> str:
@@ -214,9 +298,14 @@ def _guests_for_node(
     out: list[Device] = []
     for guest in fetch_guests(base, node_name, auth, verify, DEFAULT_TIMEOUT):
         config = fetch_guest_config(base, node_name, guest, auth, verify, DEFAULT_TIMEOUT)
-        net0 = str(config.get("net0") or "")
-        mac = parse_net_mac(net0)
-        ip = parse_net_ip(net0)
+        nics = parse_nics(config)
+        primary = (
+            next((n for n in nics if n["net"] == "net0" and n["mac"]), None)
+            or next((n for n in nics if n["mac"]), None)
+            or (nics[0] if nics else {"net": "net0", "mac": "", "ip": ""})
+        )
+        mac = primary["mac"]
+        ip = primary["ip"]
         if not ip and guest["type"] == "qemu":
             try:
                 agent_ips = fetch_agent_ips(base, node_name, guest["vmid"], auth, verify, DEFAULT_TIMEOUT)
@@ -226,23 +315,29 @@ def _guests_for_node(
             ip = agent_ips[0] if agent_ips else ""
         if not ip and mac:
             ip = arp.get(mac, "")  # ARP-Tabelle des Hosts als Fallback
-        out.append(to_device(guest, mac, ip, url_host, host_mac))
+        extra: dict[str, Any] = {
+            "nics": nics,
+            "cores": str(config.get("cores") or ""),
+            "memory": str(config.get("memory") or ""),
+            "ostype": str(config.get("ostype") or ""),
+        }
+        out.append(to_device(guest, mac, ip, url_host, host_mac, extra))
     return out
 
 
-def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str]]:
+def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str], list[str]]:
     """Stufe nach Docker: PVE-Hosts (NETZ_PVE_URLS) read-only abfragen, VMs/CTs als Geraete liefern.
 
-    Rueckgabe: (Gast-Devices, {Gast-MAC: Host-MAC}).
+    Rueckgabe: (Gast-Devices, {Gast-MAC: Host-MAC}, SDN-Subnetze als CIDRs).
     """
     if not getattr(settings, "pve_enabled", False):
-        return [], {}
+        return [], {}, []
     if not config_complete(settings):
         warn_once(
             "pve:incomplete",
             "Proxmox VE aktiv, aber NETZ_PVE_URLS/_USER/_TOKEN_ID/_TOKEN_SECRET fehlt - Stage uebersprungen",
         )
-        return [], {}
+        return [], {}, []
     verify = not getattr(settings, "pve_insecure_tls", False)
     if not verify:
         log.warning(
@@ -251,14 +346,19 @@ def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], 
     auth = auth_header_value(settings)
     bases = parse_pve_urls(getattr(settings, "pve_urls", "") or "")
     if not bases:
-        return [], {}
+        return [], {}, []
 
     from . import discover
 
     arp = discover.arp_table()
     devices: list[Device] = []
     parent: dict[str, str] = {}
+    sdn_subnets: list[str] = []
     for base in bases:
+        try:
+            sdn_subnets += sdn_subnet_cidrs(fetch_sdn_subnets(base, auth, verify, DEFAULT_TIMEOUT))
+        except PveError as exc:
+            warn_once(f"pve:{base}:sdn", "SDN-Subnetze nicht lesbar (%s): %s", base, exc)
         url_host = base.partition("://")[2].split(":")[0].strip("[]")
         try:
             nodes = fetch_nodes(base, auth, verify, DEFAULT_TIMEOUT)
@@ -282,4 +382,6 @@ def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], 
                     parent[dev["mac"]] = host_mac
     if devices:
         log.info("Proxmox VE: %s VMs/CTs erkannt", len(devices))
-    return devices, parent
+    if sdn_subnets:
+        log.info("Proxmox VE: %s SDN-Subnetze erkannt: %s", len(sdn_subnets), ", ".join(sorted(set(sdn_subnets))))
+    return devices, parent, sorted(set(sdn_subnets))
