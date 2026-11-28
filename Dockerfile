@@ -29,13 +29,25 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert
 # (z. B. libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1, Basis-Image traegt noch -1).
 # libcap2-bin nur fuer setcap waehrend des Builds; danach wieder entfernt.
+# ACHTUNG: iproute2 haengt von libcap2-bin ab - `apt-get purge libcap2-bin` wuerde iproute2
+# als Reverse-Dependency MIT entfernen (im Image v1.5.0-v1.9.1 fehlte deshalb /usr/sbin/ip,
+# WARN "ip route nicht ausfuehrbar"; dpkg verweigert das Purge sonst mit 'dependency problems').
+# Daher: dpkg --purge --force-depends (entfernt NUR setcap/getcap; libcap2 bleibt als .so fuer ip
+# erhalten) und danach kein autoremove mehr (der wuerde libcap2 als auto-Leftover entfernen und
+# ip damit zur Laufzeit killen).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
        iputils-ping iproute2 snmp libcap2-bin \
        libzstd1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
-    && apt-get purge -y libcap2-bin && apt-get autoremove -y \
+    && dpkg --purge --force-depends libcap2-bin \
     && rm -rf /var/lib/apt/lists/*
+
+# Build bricht ab, wenn ein Scanner-Binary fehlt - so kann das nie wieder unbemerkt passieren
+# (CI prueft zusaetzlich das gebaute Image, siehe .github/workflows/ci.yml).
+RUN for b in ip ping snmpwalk; do \
+      command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: Binary '$b' fehlt im Runtime-Image" >&2; ls -la /usr/sbin /sbin 2>/dev/null >&2; exit 1; }; \
+    done && echo "Scanner-Binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk)"
 
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10001 netmap \

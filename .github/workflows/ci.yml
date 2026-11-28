@@ -46,6 +46,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Image bauen
         run: docker compose build
+      - name: Runtime-Binaries pruefen (ip/ping/snmpwalk duerfen nie fehlen - sonst WARN "ip route nicht ausfuehrbar")
+        run: |
+          docker run --rm --entrypoint /bin/sh "$IMAGE" -c \
+            'for b in ip ping snmpwalk; do command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: $b fehlt im Image"; exit 1; }; done; echo "binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk)"'
       - name: Trivy-Cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
