@@ -71,7 +71,7 @@ def test_dockerfile_scanner_binaries_survive_autoremove():
     assert "exit 1" in text, "Binary-Check-RUN bricht nicht ab"
     # 4) setcap-/purge-Flow: dpkg --purge --force-depends (kein Cascade auf iproute2)
     assert "setcap cap_net_raw+ep" in text
-    assert "apt-get purge" not in text, "apt purge entfernt iproute2 als Reverse-Dependency"
+    assert "purge -y" not in text, "apt purge -y entfernt iproute2 als Reverse-Dependency"
 
 
 def test_ci_docker_job_checks_runtime_binaries():
