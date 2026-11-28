@@ -29,13 +29,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert
 # (z. B. libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1, Basis-Image traegt noch -1).
 # libcap2-bin nur fuer setcap waehrend des Builds; danach wieder entfernt.
+# WICHTIG: apt-mark manual *vor* dem autoremove - sonst kann apt iproute2 (ip liegt in
+# /usr/sbin) als "auto" entfernen, wenn es schon im Basis-Image als Abhaengigkeit stand.
+# Genau das ist passiert: im Image v1.5.0-v1.9.1 fehlte /usr/sbin/ip -> WARN
+# "ip route nicht ausfuehrbar (FileNotFoundError)" im Scanner (Gateway/NDP funktionierten nicht).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
        iputils-ping iproute2 snmp libcap2-bin \
        libzstd1 \
+    && apt-mark manual iputils-ping iproute2 snmp libzstd1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
     && apt-get purge -y libcap2-bin && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
+
+# Build bricht ab, wenn ein Scanner-Binary fehlt - so kann das nie wieder unbemerkt passieren
+# (CI prueft zusaetzlich das gebaute Image, siehe .github/workflows/ci.yml).
+RUN for b in ip ping snmpwalk; do \
+      command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: Binary '$b' fehlt im Runtime-Image" >&2; ls -la /usr/sbin /sbin 2>/dev/null >&2; exit 1; }; \
+    done && echo "Scanner-Binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk)"
 
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10001 netmap \

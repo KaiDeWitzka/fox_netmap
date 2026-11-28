@@ -53,3 +53,31 @@ def test_dockerfile_base_images_pinned_by_digest():
     assert froms, "keine FROM-Zeilen gefunden"
     for image in froms:
         assert "@sha256:" in image, f"Basis-Image nicht per Digest gepinnt: {image}"
+
+
+def test_dockerfile_scanner_binaries_survive_autoremove():
+    """Regression v1.9.2: apt autoremove hatte iproute2 (ip -> /usr/sbin/ip) aus dem Image entfernt,
+    weil es im Basis-Image evtl. als Abhaengigkeit 'auto' markiert war -> WARN 'ip route nicht ausfuehrbar'."""
+    text = DOCKERFILE.read_text(encoding="utf-8")
+    # 1) Pakete explizit installieren
+    for pkg in ("iputils-ping", "iproute2", "snmp"):
+        assert re.search(rf"\b{pkg}\b", text), f"{pkg} fehlt im Dockerfile"
+    # 2) vor purge/autoremove als manual markieren, damit autoremove sie nicht entfernt
+    m = re.search(r"^\s*&& apt-mark manual ([^\n\\]+)", text, re.M)
+    assert m, "apt-mark manual fehlt"
+    for pkg in ("iputils-ping", "iproute2", "snmp"):
+        assert pkg in m.group(1), f"{pkg} fehlt in apt-mark manual"
+    # 3) Build-Zeit-Verifikation: RUN bricht ab, wenn ein Binary fehlt
+    assert re.search(r"for b in ip ping snmpwalk; do", text), "Binary-Check-RUN fehlt"
+    assert "exit 1" in text, "Binary-Check-RUN bricht nicht ab"
+    # 4) setcap-/purge-Flow bleibt erhalten
+    assert "setcap cap_net_raw+ep" in text
+    assert "apt-get purge -y libcap2-bin" in text
+
+
+def test_ci_docker_job_checks_runtime_binaries():
+    """CI-Runtime-Pruefung: der docker-Job muss das gebaute Image auf ip/ping/snmpwalk pruefen."""
+    ci = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "Runtime-Binaries pruefen" in ci
+    assert "for b in ip ping snmpwalk" in ci
+    assert "docker run --rm --entrypoint /bin/sh" in ci

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Docker-Image: `ip` (iproute2, `/usr/sbin/ip`) war seit v1.5.0 nicht mehr im Image, weil `apt-get autoremove`
+  nach dem `purge libcap2-bin` das Paket entfernt hat (im Basis-Image als Abhaengigkeit 'auto' markiert) -
+  daher WARN `ip route nicht ausfuehrbar (FileNotFoundError)` und keine Gateway-/NDP-Erkennung. Jetzt per
+  `apt-mark manual` vor dem autoremove geschuetzt plus Build-Check im Dockerfile (Build bricht ab, wenn
+  ip/ping/snmpwalk fehlen) und Runtime-Check des gebauten Images im CI-docker-Job. Verifiziert am Image-Layer:
+  v1.9.1 ohne `usr/sbin/ip`, ab v1.9.2 wieder vorhanden. 2 Regressionstests in `tests/test_compose.py`
+
 ## [1.9.1] – 2026-11-28
 
 ### Added
