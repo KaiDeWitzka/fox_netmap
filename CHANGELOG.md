@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.2] – 2026-11-28
+
 ### Fixed
 
 - Docker-Image: `ip` (iproute2, `/usr/sbin/ip`) war seit v1.5.0 nicht mehr im Image: iproute2 haengt von
