@@ -2,6 +2,7 @@ import ipaddress
 import subprocess
 from typing import Any
 
+from .. import netutil
 from ..logsetup import warn_once
 
 
@@ -17,11 +18,11 @@ def _default_gateway(args: list[str]) -> str:
 
 
 def gateway_ip() -> str:
-    return _default_gateway(["ip", "route", "show", "default"])
+    return _default_gateway([netutil.resolve_bin("ip"), "route", "show", "default"])
 
 
 def gateway_ip6() -> str:
-    return _default_gateway(["ip", "-6", "route", "show", "default"])
+    return _default_gateway([netutil.resolve_bin("ip"), "-6", "route", "show", "default"])
 
 
 def gateway_for(ip: str, gateway: str = "", gateway6: str = "") -> str:

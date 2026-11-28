@@ -1,13 +1,13 @@
 import ipaddress
 import logging
 import re
-import shutil
 import socket
 import subprocess
 from concurrent import futures
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
+from .. import netutil
 from ..logsetup import reset_run_warnings, warn_once
 from . import topology
 
@@ -33,14 +33,14 @@ def parse_ip_addr(text: str, version: int = 4) -> list[str]:
 def binaries_available() -> bool:
     """SF-1: Sind die noetigen Systemprogramme vorhanden? Fehlt z. B. ping, ist eine leere
     Erkennung ein Werkzeugfehler und kein leeres Netz."""
-    return bool(shutil.which("ping")) and bool(shutil.which("ip"))
+    return bool(netutil.find_bin("ping")) and bool(netutil.find_bin("ip"))
 
 
 def local_subnets() -> list[str]:
     out: list[str] = []
     for args, ver in (
-        (["ip", "-o", "-4", "addr", "show", "scope", "global"], 4),
-        (["ip", "-o", "-6", "addr", "show", "scope", "global"], 6),
+        ([netutil.resolve_bin("ip"), "-o", "-4", "addr", "show", "scope", "global"], 4),
+        ([netutil.resolve_bin("ip"), "-o", "-6", "addr", "show", "scope", "global"], 6),
     ):
         try:
             text = subprocess.run(args, capture_output=True, text=True, timeout=10).stdout  # noqa: S603 - feste Systemprogramme (ip/ping), keine Nutzereingabe
@@ -84,7 +84,9 @@ def parse_neigh6(text: str) -> dict[str, str]:
 
 def neigh6_table() -> dict[str, str]:
     try:
-        out = subprocess.run(["ip", "-6", "neigh", "show"], capture_output=True, text=True, timeout=10).stdout  # noqa: S607 - PATH des Basis-Images, kontrolliert
+        out = subprocess.run(  # noqa: S603 - resolved via netutil (PATH + sbin), kontrolliert
+            [netutil.resolve_bin("ip"), "-6", "neigh", "show"], capture_output=True, text=True, timeout=10
+        ).stdout
         return parse_neigh6(out)
     except (OSError, subprocess.SubprocessError) as exc:
         warn_once("bin:ip-neigh", "ip -6 neigh nicht ausfuehrbar (%s) - NDP-Tabelle leer", type(exc).__name__)
@@ -123,7 +125,7 @@ def ping6_all_nodes(timeout: float = 2.0) -> list[str]:
     """ping6 ff02::1 (all nodes am Link): antwortende v6-Hosts, fuellt anschliessend die NDP-Tabelle."""
     try:
         result = subprocess.run(  # noqa: S603 - festes Systemprogramm, keine Nutzereingabe
-            ["ping", "-6", "-c", "2", "-W", str(max(1, round(timeout))), "ff02::1"],  # noqa: S607 - PATH des Basis-Images, kontrolliert
+            [netutil.resolve_bin("ping"), "-6", "-c", "2", "-W", str(max(1, round(timeout))), "ff02::1"],
             capture_output=True,
             text=True,
             timeout=timeout + 8,
@@ -192,7 +194,7 @@ def ping_host(ip: str, timeout: float) -> bool:
     flag = "-6" if ver == 6 else "-4"
     try:
         result = subprocess.run(  # noqa: S603 - festes Systemprogramm, keine Nutzereingabe
-            ["ping", flag, "-c", "1", "-W", str(max(1, int(timeout))), ip],  # noqa: S607 - PATH des Basis-Images, kontrolliert
+            [netutil.resolve_bin("ping"), flag, "-c", "1", "-W", str(max(1, int(timeout))), ip],
             capture_output=True,
             timeout=timeout + 2,
         )
