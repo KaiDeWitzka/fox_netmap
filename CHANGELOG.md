@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.1] – 2026-11-28
+
 ### Added
 
 - Proxmox VE: SDN-Subnetze auslesen (`cluster/sdn/vnets/{vnet}/subnets`, read-only) und als Scan-Subnetze verwenden;
