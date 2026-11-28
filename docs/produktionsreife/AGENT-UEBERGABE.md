@@ -1,0 +1,64 @@
+<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-11-28, fox_netmap v1.9.2. -->
+
+# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-11-28)
+
+**Neuer Chat, erste Nachricht an den Agenten:** `Lies docs/produktionsreife/AGENT-UEBERGABE.md und docs/produktionsreife/UEBERGABE.md (§9 Arbeitsprotokoll). Arbeite danach.`
+
+## 1. Repos und Pfade
+
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `3e99bd1` (v1.9.2). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html 114/114, STAND.md, ARCHIV.md).
+- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `7d2ffb4` (fox_netmap gepinnt auf `1.9.2@sha256:2cdd38eb…`, 45 Formularfelder inkl. 6 `NETZ_PVE_*`).
+- `fox_tmp` und `fox_datalyze` sind **gelöscht** (404) — Release-Flow ist repo → foxhole direkt. `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
+- Tags: `v1.9.0`, `v1.9.1`, `v1.9.2` (annotiert, deref = jeweiliger Merge-Commit auf main).
+
+## 2. Grundregeln (stehend, von Kai)
+
+- **ÜBERGABE §9.1:** Agent pusht/mergt/taggt **nie** auf main — außer Kai weist es explizit an („merge ist durch", „bitte auf X.Y.Z taggen", „Kannst du den Release durchziehen?"). Normale Arbeit: Branch + Draft-PR; Kai approved und merged im UI (App-Token kann nicht mergen; Ruleset verlangt 1 Human-Approval bei App-PRs).
+- Sprache **Deutsch**, Commit-Messages Conventional Commits; in Code-Identifikatoren ae/oe/ue, in Strings echte Umlaute; Trailer `Co-authored-by: KaiDeWitzka <KaiDeWitzka@users.noreply.github.com>`.
+- **Keine echten Netzwerkdaten** committen — nur Platzhalter (`<pve-ip>`) und TEST-NET (192.0.2.0/24, 2001:db8::/64, 10.0.0.0/24 in Fixtures).
+- Design-Guides (emilkowalski/skills) nur für UI/Animation; BSI Grundschutz + DSGVO + WCAG 2.1 AA bedenken; alles in GitHub dokumentieren; bei jedem Merge Doku + CHANGELOG aktualisieren; gehärtetes Image aktuell halten.
+- Repos bleiben privat, bis Kai freigibt (fox_netmap + foxhole sind public).
+
+## 3. Architektur-Kurzmap (wo eine Änderung hingehört)
+
+- **Version** nur in `app/__init__.py` (`__version__`); `release.yml` prüft `v<__version__> == Tag` → **Bump-PR muss vor dem Tag mergen**.
+- **Settings:** Single Source `FIELDS` in `app/settings_schema.py` → `app/config.py` (`Settings`, pydantic, env_prefix `NETZ_`, `env_ignore_empty=True`) → `SettingsPatch` in `app/routers/settings.py` (Test erzwingt Patch == patchable FIELDS) → `validation.validate_patch(data, current=...)` (deutsche Fehlermeldungen; Querfeldprüfungen mit Ist-Zustand). GET maskiert Secrets als `{"configured": bool}`. UI: `app/static/index.html` (Fieldsets `st-group`), `app.js` (load/save/Secret-Clear/validateSettings), `i18n.js` (6 Sprachen; neue Keys als `I18N_EXTRAxx`-Block am Ende + `Object.assign`-Loop; Paritätstest `tests/ui/i18n_parity.mjs`). Compose `docker-compose.yml` (`${VAR:-}`), `.env.example`, `scripts/gen_env_table.py` regeneriert die Env-Tabelle in `docs/05-betrieb.md` (`--check` im Gate).
+- **Scanner:** `app/scanner/pipeline.py` (`collect_devices`, Stadien: discover → TR-064 → merge → ports → mDNS/DNS → SNMP → docker → **pve** → finalize; `Ctx` als TypedDict, `docker_parent`/`pve_parent` für „verbunden mit“). Module: `docker.py` (Engine API read-only), `pve.py` (PVE API read-only: nodes, qemu/lxc, config net0..net31, agent IPs, SDN vnets/subnets; Token-Auth `PVEAPIToken`-Header, Secret nie geloggt). `categorize.py` (`CATEGORIES`, `classify(..., is_container=, guest=)` → CT = `Container`/`pve:ct`, VM = `Server/NAS`/`pve:vm`). `run.py` hält den Import-Anker für monkeypatch in Tests.
+- **Binaries:** `app/netutil.py::find_bin/resolve_bin` (PATH + `/usr/sbin` etc. — App-User-PATH hat oft kein sbin); `docker/entrypoint.sh` hängt sbin an PATH an (`export PATH="$PATH:…/sbin:/bin"`).
+- **Dockerfile-Falle (v1.9.2 gefixt):** `iproute2` hängt von `libcap2-bin` ab — `apt-get purge` entfernte iproute2 als Reverse-Dependency. Jetzt `dpkg --purge --force-depends libcap2-bin`, **kein autoremove**, plus Build-RUN-Check (bricht ab, wenn ip/ping/snmpwalk fehlen) und CI-Runtime-Check im `docker`-Job. Regressionstests in `tests/test_compose.py`.
+- **Gate:** `bash scripts/gate.sh` = ruff check/format, `mypy --strict app`, pytest+cov ≥ 84, UI-DOM (`node tests/ui_dom_check.mjs`), eslint, prettier (explicit MD-Liste), pip-audit. foxhole: `bun test` (30/30).
+- **Rulesets:** fox_netmap aktiv: 28260857 (main: test 3.12/3.13, docker, scan, CodeQL; squash/rebase only) + 28260895 (tags `refs/tags/*`, deletion/update verboten). foxhole hat noch die **alten** Rulesets — Rollout durch Kai mit JSONs auf Branch `vibe/rulesets-2b2bb8` ausstehend.
+
+## 4. Arbeitsablauf (Stand 2026-11-28)
+
+1. Branch `vibe/<kurz-slug>-2b2bb8` von `origin/main`.
+2. Änderungen + Tests; `bash scripts/gate.sh` grün (Exit-Code prüfen, nicht nur grep!); Doku (CHANGELOG `[Unreleased]`, betroffene docs, ggf. 6 Handbücher) aktualisieren.
+3. Commit (Deutsch, Conventional, Co-authored-by), push, **Draft-PR** mit ausgefülltem `.github/PULL_REQUEST_TEMPLATE.md` (Titel/Body via Datei + `--title "$(cat …)" --body-file …`).
+4. PR-URL an Kai melden, CI beobachten (`gh pr checks <nr>`); bei Fehlern Log lesen (`gh run view <id> --job <jobid> --log`), fixen, pushen.
+5. **Release** (nur auf explizite Anweisung): Bump-PR (`__version__`, CHANGELOG `[Unreleased]` → `[X.Y.Z] – <datum>`) → Kai merged → annotierten Tag `vX.Y.Z` auf dem Merge-Commit (`git tag -a … -F <msgfile>`, `git push origin vX.Y.Z`, `git ls-remote` deref prüfen) → Release-Workflow grün prüfen → GitHub-Release-Assets (sbom.cdx.json, sbom.spdx.json, trivy-report.txt) + GHCR-Digest (Registry-API, anonymous token) verifizieren; bei Image-Änderungen Layer-Check (tar-Liste auf `usr/sbin/ip` etc.).
+6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json `version`, ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“.
+
+## 5. Sandbox-Quirks (wichtig!)
+
+- Mutierende `gh api -X PUT/POST/DELETE` ist **blockiert**; `gh pr create/edit/comment`, `gh issue comment`, `gh pr checks/view`, `gh run …` gehen. `gh pr create` manchmal „Network requests via httpie are not allowed“ → retry.
+- **/tmp wird zwischen Commands geleert** — Body/Title-Dateien per heredoc schreiben und im SELBEN Befehl an `gh` übergeben.
+- Shell ist **sh (dash)**, kein bash; keine assoziativen Arrays.
+- **Backticks in Inline-Strings werden ausgeführt** — Nachrichten immer via heredoc-Datei.
+- Meine Ausgabe kodiert `· … → „ “` nicht zuverlässig — in Dateien per Python `\uXXXX` oder Regex-Wildcards; **Umlaute passen**.
+- App-Token: keine Merges, keine Ruleset-/Tag-Delete-APIs. Tag-Push geht (create erlaubt, delete/force-update durch Ruleset blockiert).
+
+## 6. Bekannte Fallen / Lessons
+
+- Dockerfile: siehe §3 (purge-Cascade, kein autoremove).
+- PATH ohne sbin → `find_bin` + Entrypoint-PATH (v1.9.0).
+- OUI-Online: HTTP 429/5xx leert das Budget (`budget["left"]=0`) + `warn_once` ohne Traceback (v1.8.1).
+- Ruleset „Protect tags“ mit `refs/tags/V*` matcht nie lowercase `v*` (fnmatch case-sensitive) — korrekt: `refs/tags/*`.
+- App-geöffnete PRs brauchen 1 Human-Approval (Ruleset `require_extra_approval_for_unattributed_changes`).
+- GHCR-Digest: anonymous token (`ghcr.io/token?scope=repository:…:pull`), dann HEAD/GET manifest mit Accept-Headern, `docker-content-digest` lesen.
+
+## 7. Offenes / Backlog
+
+- Issue **#112** (Backlog-Tracking, offen): #1–3 TR-064-Details offen, #12/#13 umgesetzt (Docker-Scan, Proxmox VE inkl. SDN), #14 IPv6, #15 Kubernetes, #16/#17 Container-Ansicht/Bridge-Fallback offen.
+- foxhole- und fox_orgtool-Rulesets-Rollout durch Kai ausstehend (JSONs auf foxhole-Branch `vibe/rulesets-2b2bb8`).
+- README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
+- Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`.
