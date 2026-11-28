@@ -29,17 +29,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert
 # (z. B. libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1, Basis-Image traegt noch -1).
 # libcap2-bin nur fuer setcap waehrend des Builds; danach wieder entfernt.
-# WICHTIG: apt-mark manual *vor* dem autoremove - sonst kann apt iproute2 (ip liegt in
-# /usr/sbin) als "auto" entfernen, wenn es schon im Basis-Image als Abhaengigkeit stand.
-# Genau das ist passiert: im Image v1.5.0-v1.9.1 fehlte /usr/sbin/ip -> WARN
-# "ip route nicht ausfuehrbar (FileNotFoundError)" im Scanner (Gateway/NDP funktionierten nicht).
+# ACHTUNG: iproute2 haengt von libcap2-bin ab - `apt-get purge libcap2-bin` wuerde iproute2
+# als Reverse-Dependency MIT entfernen (im Image v1.5.0-v1.9.1 fehlte deshalb /usr/sbin/ip,
+# WARN "ip route nicht ausfuehrbar"). Daher dpkg --purge (kein Cascade) + apt-mark manual +
+# autoremove (entfernt nur noch libcap2 als auto-Leftover).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
        iputils-ping iproute2 snmp libcap2-bin \
        libzstd1 \
     && apt-mark manual iputils-ping iproute2 snmp libzstd1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
-    && apt-get purge -y libcap2-bin && apt-get autoremove -y \
+    && dpkg --purge libcap2-bin && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Build bricht ab, wenn ein Scanner-Binary fehlt - so kann das nie wieder unbemerkt passieren

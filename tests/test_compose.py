@@ -70,9 +70,10 @@ def test_dockerfile_scanner_binaries_survive_autoremove():
     # 3) Build-Zeit-Verifikation: RUN bricht ab, wenn ein Binary fehlt
     assert re.search(r"for b in ip ping snmpwalk; do", text), "Binary-Check-RUN fehlt"
     assert "exit 1" in text, "Binary-Check-RUN bricht nicht ab"
-    # 4) setcap-/purge-Flow bleibt erhalten
+    # 4) setcap-/purge-Flow: dpkg --purge (kein Cascade auf iproute2, das von libcap2-bin abhaengt!)
     assert "setcap cap_net_raw+ep" in text
-    assert "apt-get purge -y libcap2-bin" in text
+    assert "dpkg --purge libcap2-bin" in text
+    assert "apt-get purge -y libcap2-bin" not in text, "apt purge entfernt iproute2 als Reverse-Dependency"
 
 
 def test_ci_docker_job_checks_runtime_binaries():
