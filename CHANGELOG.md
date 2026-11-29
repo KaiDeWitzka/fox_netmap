@@ -10,6 +10,9 @@
 
 ### Changed
 
+- `docs/produktionsreife/UEBERGABE.md` §9.1: Branch-Regel aus `coding_vorlage` übernommen und
+  präzisiert – der Agent löscht keine Branches und überschreibt keinen bestehenden Branch
+  (kein Force-Push); normale Pushes auf den eigenen Arbeits-Branch bleiben erlaubt
 - Doku: `docs/produktionsreife/AGENT-UEBERGABE.md` Schritt 6 (foxhole nachziehen) praezisiert - Bump via
   `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (tipi_version+1 + updated_at; Runtipi
   erkennt Updates ueber `tipi_version`, nicht ueber `version`/`updated_at`) - Befund foxhole PR #51
