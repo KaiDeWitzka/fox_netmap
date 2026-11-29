@@ -1,7 +1,7 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2026-11-29, `main` 1be36eb; **W9** auf `vibe/oui-lokal-2c98f8` (Commit `3f61590`, Draft-PR #145): OUI-Online-Treffer lokal in `data/oui.txt` uebernehmen. Release v1.7.0 durch (PR #115, Tag `v1.7.0`, GHCR-Image + SBOM/Trivy, foxhole #46)
-- **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 als Draft-PR #145 offen – Kai merged im UI**; danach keine Welle ohne explizites Go
+- **Stand:** 2026-11-29, `main` 8d9a105 (PR #145 = W9 gemerged durch Kai im UI); Tag `v1.9.3` auf 8d9a105 gesetzt, release.yml-Run 46273456799 **rot** (`Tag v1.9.3 != app.__version__ 1.9.2`) -> Versions-Bump auf `vibe/release-1.9.3-2c98f8` (Commit `338dff3`, Draft-PR #146). Nach Merge von #146: Tag `v1.9.3` auf den Merge-Commit verschieben (release.yml gruen: Image+Trivy+GHCR+Release mit SBOM), dann foxhole-Bump (config.json tipi_version/version + compose `1.9.3@sha256:<digest>`)
+- **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), Release v1.9.3 in Arbeit (PR #146 + Tag-Move + foxhole); danach keine Welle ohne explizites Go
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` (Befunde Stand a63750f, vor jedem Fix gegen aktuellen Stand prüfen)
 
 ## Getroffene Entscheidungen (UEBERGABE Abschnitt 5)
