@@ -2,11 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- `CLAUDE.md` im Repo-Root: wird von Claude Code automatisch geladen, bindet `KONTEXT.md` und
+  `AGENT-UEBERGABE.md` ein und fasst die stehenden Regeln aus `docs/produktionsreife/` zusammen
+  (Praezedenz, harte Grenzen, Gate, Doku-Pflicht); keine Aenderung an App, Tests oder Abhaengigkeiten
+
 ### Changed
 
 - `docs/produktionsreife/UEBERGABE.md` §9.1: Branch-Regel aus `coding_vorlage` übernommen und
   präzisiert – der Agent löscht keine Branches und überschreibt keinen bestehenden Branch
   (kein Force-Push); normale Pushes auf den eigenen Arbeits-Branch bleiben erlaubt
+- Doku: `docs/produktionsreife/AGENT-UEBERGABE.md` Schritt 6 (foxhole nachziehen) praezisiert - Bump via
+  `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (tipi_version+1 + updated_at; Runtipi
+  erkennt Updates ueber `tipi_version`, nicht ueber `version`/`updated_at`) - Befund foxhole PR #51
 - `docs/produktionsreife/`: Regel „Branch nach Merge löschen“ aus `coding_vorlage` (PR #2) übernommen — `UEBERGABE.md` §9.1/§9.7 und `AGENT-UEBERGABE.md` §2: Der Agent löscht nie Branches (auch nicht den eigenen Arbeits-Branch); nach dem Merge löscht Kai den Arbeits-Branch im UI (oder „Branch nach Merge löschen“ ist im Repo aktiviert)
 - `docs/produktionsreife/`: Vorlagen-Sync aus `coding_vorlage` (`9f2acec`) – neu `KONTEXT.md`
   (Standard-Kontextfenster fuer alle teilnehmenden KIs) und `review.md` (Review-Runde
