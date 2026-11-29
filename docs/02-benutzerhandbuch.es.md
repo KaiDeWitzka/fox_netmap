@@ -441,7 +441,7 @@ La pestaña **Registro** + `docker compose logs netmap-scanner` muestran cada pa
 
 ## 19. Glosario
 
-- **OUI** — identificación del fabricante mediante los 3 primeros bytes de la MAC (BDD local `app/data/oui_seed.txt`).
+- **OUI** — identificación del fabricante mediante los 3 primeros bytes de la MAC (BDD local `app/data/oui_seed.txt`; `data/oui.txt` tiene prioridad, los resultados en línea se guardan allí automáticamente).
 - **TR-064** — interfaz SOAP de AVM de la FRITZ!Box (lista de hosts, IP WAN, clientes WLAN).
 - **Tabla CAM** — tabla MAC-puerto del switch vía SNMP (Q-BRIDGE/BRIDGE-MIB).
 - **LLDP** — descubrimiento de vecinos vía SNMP (LLDP-MIB), p. ej. `lldpRemChassisId`.

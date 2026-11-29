@@ -433,7 +433,7 @@ The **Log** tab + `docker compose logs netmap-scanner` show every scan step.
 
 ## 19. Glossary
 
-- **OUI** — vendor identification via the first 3 MAC bytes (local DB `app/data/oui_seed.txt`).
+- **OUI** — vendor identification via the first 3 MAC bytes (local DB `app/data/oui_seed.txt`; `data/oui.txt` takes precedence, successful online lookups are stored there automatically).
 - **TR-064** — AVM SOAP interface of the FRITZ!Box (host list, WAN IP, WLAN clients).
 - **CAM table** — switch MAC-port table via SNMP (Q-BRIDGE/BRIDGE-MIB).
 - **LLDP** — neighbour discovery via SNMP (LLDP-MIB), e.g. `lldpRemChassisId`.

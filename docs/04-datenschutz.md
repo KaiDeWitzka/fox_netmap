@@ -106,7 +106,9 @@ einbinden (`NETZ_EMBED_ANCESTORS`).
 1. Nur die Subnetze scannen, die wirklich gebraucht werden (`NETZ_SUBNETS`); kein Gäste-WLAN.
 2. Verlauf kurz halten, z. B. `NETZ_HISTORY_HOURS=168` (7 Tage), wenn kein Langzeitverlauf nötig ist.
 3. Retention aktiv lassen (`NETZ_DEVICE_RETENTION_DAYS=30` oder kürzer).
-4. Online-Herstellerabfrage aus lassen; stattdessen die lokale OUI-Datenbank aktualisieren.
+4. Online-Herstellerabfrage aus lassen; stattdessen die lokale OUI-Datenbank aktualisieren. Wird sie
+   doch aktiviert: Erfolgreiche Treffer landen automatisch in der lokalen OUI-Datei `data/oui.txt` und im
+   Cache `oui_cache` und schonen so kuenftige Online-Abfragen.
 5. Persönliche Geräte, für die kein Alarm nötig ist, in `NETZ_ALARM_WHITELIST` eintragen.
 6. In Notizen keine Namen oder sonstigen personenbezogenen Angaben ablegen, wenn das nicht nötig ist.
 7. Exporte regelmäßig löschen und Backups von `./data` geschützt aufbewahren.
