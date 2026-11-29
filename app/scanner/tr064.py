@@ -21,6 +21,31 @@ IGD_PATH = "/upnp/control/igd"
 WAN_COMMON_SERVICE = "urn:dslforum-org:service:WANCommonInterfaceConfig:1"
 WAN_COMMON_PATH = "/upnp/control/wancommonifconfig1"
 PORT_FORWARD_CAP = 256
+WLAN_SERVICE = "urn:dslforum-org:service:WLANConfiguration:1"
+WLAN_PATH = "/upnp/control/wlanconfig1"
+WLAN_CAP = 256
+# Feldname (ohne New-) -> Schluessel im WLAN-Eintrag; numerische Felder werden int
+_WLAN_MAP = {
+    "HostName": ("hostname", str),
+    "IPAddress": ("ip", str),
+    "Standard": ("standard", str),
+    "SignalStrength": ("signal", int),
+    "MaxBitRate": ("max_bitrate", int),
+    "LastDataDownstreamRate": ("rate_down", int),
+    "LastDataUpstreamRate": ("rate_up", int),
+    "LastDataTransmitRate": ("rate_tx", int),
+    "X_AVM-DE_Band": ("band", str),
+    "X_AVM-DE_Channel": ("channel", str),
+}
+
+
+def _to_int(v: Any) -> int:
+    try:
+        return int(str(v).strip())
+    except (TypeError, ValueError):
+        return 0  # S-15: kaputte Zahl -> 0, Scan laeuft weiter
+
+
 _DEVICE_INFO_KEYS = (
     "NewModelName",
     "NewSerialNumber",
@@ -289,12 +314,6 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
     base_url = _normalize_base(base_url)
     detail: dict[str, Any] = {"device": {}, "link": {}, "wan": {}, "port_forwards": []}
 
-    def _int(v: Any) -> int:
-        try:
-            return int(v)
-        except (TypeError, ValueError):
-            return 0  # S-15: kaputte Zahl -> 0, Scan laeuft weiter
-
     with suppress(TR064Error):
         info = _soap_call(base_url, IGD_PATH, IGD_SERVICE, "GetInfo", {}, user, password, verify=verify)
         detail["device"] = {k[len("New") :]: str(v)[:128] for k, v in info.items() if k in _DEVICE_INFO_KEYS}
@@ -304,8 +323,8 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
         )
         detail["link"] = {
             "access_type": link.get("NewWANAccessType", ""),
-            "down_max": _int(link.get("NewLayer1DownstreamMaxBitRate")),
-            "up_max": _int(link.get("NewLayer1UpstreamMaxBitRate")),
+            "down_max": _to_int(link.get("NewLayer1DownstreamMaxBitRate")),
+            "up_max": _to_int(link.get("NewLayer1UpstreamMaxBitRate")),
         }
     with suppress(TR064Error):
         wan = fetch_wan(base_url, user, password, verify=verify)
@@ -316,7 +335,7 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
             raw = _soap_call(
                 base_url, path, service, "GetPortMappingNumberOfEntries", {}, user, password, verify=verify
             )
-            n = _int(raw.get("NewPortMappingNumberOfEntries"))
+            n = _to_int(raw.get("NewPortMappingNumberOfEntries"))
         except TR064Error:
             continue
         if n > PORT_FORWARD_CAP:
@@ -356,6 +375,87 @@ def fetch_router_detail_with_fallback(base_url: str, user: str, password: str, v
     if fb and not any(detail.values()):
         return fetch_router_detail(fb, user, password, verify=verify)
     return detail
+
+
+def _wlan_entry(fields: dict[str, str]) -> dict[str, Any]:
+    entry: dict[str, Any] = {}
+    for raw_key, (key, conv) in _WLAN_MAP.items():
+        if raw_key in fields:
+            val = fields[raw_key]
+            entry[key] = conv(val[:32]) if conv is str else conv(val)
+    return entry
+
+
+def _parse_wlan_list(xml_text: str) -> dict[str, dict[str, Any]]:
+    """NewWLANDeviceList (X_AVM-DE_GetWLANDeviceListPath / GetWLANDeviceList) als eingebettetes XML."""
+    out: dict[str, dict[str, Any]] = {}
+    root = ET.fromstring(xml_text)  # noqa: S314 - TR-064-Antwort aus dem LAN; Groessenlimit in _soap_call_root (S-15)
+    for el in root.iter():
+        if el.tag.split("}")[-1] != "WLANDevice":
+            continue
+        f = {c.tag.split("}")[-1]: (c.text or "").strip() for c in el}
+        mac = netutil.normalize_mac_key(f.get("MACAddress", ""))
+        if mac:
+            out[mac] = _wlan_entry(f)
+    return out
+
+
+def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, dict[str, Any]]:
+    """W13/Backlog #112 #2: WLAN-Geraete (Rate/Band/Signal) per Bulk-Call X_AVM-DE_GetWLANDeviceListPath,
+    keyed by MAC. Fallback: GetWLANDeviceNumberOfEntries + GetGenericWLANDeviceEntry je Index."""
+    base_url = _normalize_base(base_url)
+    try:
+        root = _soap_call_root(
+            base_url, WLAN_PATH, WLAN_SERVICE, "X_AVM-DE_GetWLANDeviceListPath", {}, user, password, verify=verify
+        )
+        el = next((e for e in root.iter() if e.tag.split("}")[-1] == "NewWLANDeviceList" and e.text), None)
+        if el is None:
+            raise TR064Error("X_AVM-DE_GetWLANDeviceListPath: NewWLANDeviceList fehlt")
+        devices = _parse_wlan_list((el.text or "").strip())
+        if len(devices) > WLAN_CAP:
+            log.warning("TR-064: %s WLAN-Geraete - auf %s begrenzt", len(devices), WLAN_CAP)
+            devices = dict(list(devices.items())[:WLAN_CAP])
+        return devices
+    except (TR064Error, ET.ParseError) as exc:
+        log.info("TR-064: WLAN-Bulk nicht verfuegbar (%s) - Fallback GetGenericWLANDeviceEntry", exc)
+    out: dict[str, dict[str, Any]] = {}
+    try:
+        raw = _soap_call(
+            base_url, WLAN_PATH, WLAN_SERVICE, "GetWLANDeviceNumberOfEntries", {}, user, password, verify=verify
+        )
+        n = _to_int(raw.get("NewWLANDeviceNumberOfEntries"))
+    except TR064Error:
+        return out
+    if n > WLAN_CAP:
+        log.warning("TR-064: %s WLAN-Geraete - auf %s begrenzt", n, WLAN_CAP)
+        n = WLAN_CAP
+    for i in range(n):
+        with suppress(TR064Error):
+            e = _soap_call(
+                base_url,
+                WLAN_PATH,
+                WLAN_SERVICE,
+                "GetGenericWLANDeviceEntry",
+                {"NewIndex": str(i)},
+                user,
+                password,
+                verify=verify,
+            )
+            mac = netutil.normalize_mac_key(e.get("NewMACAddress", ""))
+            if mac:
+                out[mac] = _wlan_entry({k[len("New") :]: v for k, v in e.items()})
+    return out
+
+
+def fetch_wlan_devices_with_fallback(
+    base_url: str, user: str, password: str, verify: bool = True
+) -> dict[str, dict[str, Any]]:
+    base_url = _normalize_base(base_url)
+    devices = fetch_wlan_devices(base_url, user, password, verify=verify)
+    fb = _http_fallback_url(base_url)
+    if fb and not devices:
+        return fetch_wlan_devices(fb, user, password, verify=verify)
+    return devices
 
 
 # --- Mesh-Topologie (X_AVM-DE_GetMeshListPath) ------------------------------------------------------------

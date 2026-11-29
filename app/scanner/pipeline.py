@@ -222,6 +222,7 @@ class Ctx(TypedDict):
     v6_by_mac: dict[str, str]
     oui_table: dict[str, str]
     oui_budget: dict[str, int]
+    wlan_by_mac: dict[str, dict[str, Any]]
     gateway: str
     gateway6: str
     vpn_pool_eff: str
@@ -275,10 +276,11 @@ def endpoints_for(settings: Settings, gateway: str) -> list[str]:
 
 def fetch_tr064_stage(
     settings: Settings, endpoints: list[str], conn: sqlite3.Connection
-) -> tuple[list[dict[str, Any]], set[str]]:
-    """Stufe 2: TR-064-Hosts + WAN je Endpunkt lesen; WAN-Werte landen in den Settings."""
+) -> tuple[list[dict[str, Any]], set[str], dict[str, dict[str, Any]]]:
+    """Stufe 2: TR-064-Hosts + WAN + WLAN je Endpunkt lesen; WAN/Router-Detail landen in den Settings."""
     all_tr064: list[dict[str, Any]] = []
     wan_endpoints: set[str] = set()
+    wlan_by_mac: dict[str, dict[str, Any]] = {}
     if endpoints and settings.fritz_user and settings.fritz_pass:
         tr064_verify = not getattr(settings, "tr064_insecure_tls", False)
         if not tr064_verify:
@@ -295,6 +297,14 @@ def fetch_tr064_stage(
                     h["endpoint"] = host_part
                 all_tr064.extend(hosts)
                 log.info("TR-064: %s Hosts von %s gelesen", len(hosts), ep)
+                # W13/Backlog #112 #2: WLAN-Geraete (Rate/Band/Signal) pro Endpunkt sammeln
+                for wmac, w in tr064.fetch_wlan_devices_with_fallback(
+                    ep, settings.fritz_user, settings.fritz_pass, verify=tr064_verify
+                ).items():
+                    w["endpoint"] = host_part
+                    wlan_by_mac[wmac] = w
+                if wlan_by_mac:
+                    log.info("TR-064: %s WLAN-Geraete gelesen", len(wlan_by_mac))
                 wan = tr064.fetch_wan_with_fallback(ep, settings.fritz_user, settings.fritz_pass, verify=tr064_verify)
                 if wan:
                     log.info(
@@ -329,7 +339,7 @@ def fetch_tr064_stage(
         db.set_setting(conn, "wan_endpoint", "")
         db.set_setting(conn, "router_detail", "")
         conn.commit()
-    return all_tr064, wan_endpoints
+    return all_tr064, wan_endpoints, wlan_by_mac
 
 
 def port_plan_for(settings: Settings) -> list[int]:
@@ -420,6 +430,9 @@ def _finalize_device(
     d["vendor"] = oui.lookup(d["mac"], ctx["oui_table"])
     if not d["vendor"]:
         d["vendor"] = oui.lookup_online(d["mac"], ctx["settings"], ctx["conn"], ctx["oui_budget"])
+    # W13: WLAN-Details (TR-064) als JSON an das Geraet haengen (nur wenn vorhanden)
+    if d["mac"] in ctx["wlan_by_mac"]:
+        d["wlan"] = json.dumps(ctx["wlan_by_mac"][d["mac"]], ensure_ascii=False)
     if not d.get("hostname") and d.get("ip"):
         d["hostname"] = ctx["hostnames"].get(d["ip"], "")
     if "tr064_active" in d:
@@ -503,7 +516,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     """Pipeline: sammeln -> zusammenfuehren -> anreichern -> finalisieren (Q-3)."""
     subnets, found, oui_table, v6_by_mac, gateway, gateway6 = gather_raw(settings, conn)
     endpoints = endpoints_for(settings, gateway)
-    all_tr064, _wan_endpoints = fetch_tr064_stage(settings, endpoints, conn)
+    all_tr064, _wan_endpoints, wlan_by_mac = fetch_tr064_stage(settings, endpoints, conn)
     vpn_pool_eff = effective_vpn_pool(settings, endpoints)
     if vpn_pool_eff != (getattr(settings, "vpn_pool", "off") or "off"):
         log.info(
@@ -562,6 +575,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         "v6_by_mac": v6_by_mac,
         "oui_table": oui_table,
         "oui_budget": {"left": settings.oui_online_max},
+        "wlan_by_mac": wlan_by_mac,
         "gateway": gateway,
         "gateway6": gateway6,
         "vpn_pool_eff": vpn_pool_eff,

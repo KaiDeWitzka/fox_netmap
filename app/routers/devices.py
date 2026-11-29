@@ -1,5 +1,6 @@
 """Router Geraete (W7/Q-4): Liste, Detail, Bearbeiten, Loeschen, Mehrfach-Zuordnung."""
 
+import json
 import sqlite3
 from typing import Any
 
@@ -47,6 +48,11 @@ def device_detail(
     if dev is None or not token_allows(row, dev):
         raise HTTPException(status_code=404, detail="device not found")
     dev["site"] = site_of(dev.get("subnet", ""), request.app.state.settings)
+    # W13: WLAN-JSON-Spalte in ein Objekt aufloesen (kaputtes JSON -> {})
+    try:
+        dev["wlan"] = json.loads(dev.get("wlan") or "{}")
+    except ValueError:
+        dev["wlan"] = {}
     return dev  # type: ignore[return-value]
 
 

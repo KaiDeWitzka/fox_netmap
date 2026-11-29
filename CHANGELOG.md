@@ -4,6 +4,13 @@
 
 ### Added
 
+- TR-064 WLAN pro Geraet (Backlog #112 #2): Geraete aus `X_AVM-DE_GetWLANDeviceListPath` (Fallback
+  `GetGenericWLANDeviceEntry`) mit Standard/Band, Signal, Datenrate (down/up) landen als JSON in der
+  neuen Spalte `devices.wlan` und erscheinen im Geraete-Detail-Panel (UI 6 Sprachen). 2 Regressionstests
+  - UI-Check. Handbuecher aktualisiert
+
+### Added
+
 - TR-064 Router-Detail „Pack 1" (Backlog #112 #1): DeviceInfo (IGD `GetInfo`), WAN-Sync-Raten
   (`WANCommonInterfaceConfig` `GetCommonLinkProperties`) und Port-Forwards (`GetGenericPortMappingEntry`,
   Cap 256) landen als `router_detail` in den Settings und erscheinen via `/api/meta` im Detail-Panel

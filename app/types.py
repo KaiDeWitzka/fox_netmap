@@ -85,6 +85,7 @@ class DeviceRow(TypedDict, total=False):
     category_reason: str
     vpn: int
     room: str
+    wlan: str  # JSON mit WLAN-Details vom TR-064 (W13), leer = keine
     port_count: int
     ports_str: str | None  # GROUP_CONCAT liefert NULL, wenn ein Geraet keine Ports hat
     x: float | None
@@ -94,8 +95,10 @@ class DeviceRow(TypedDict, total=False):
 
 
 class DeviceDetail(DeviceRow, total=False):
-    """GET /api/device/{mac}: Zeile + verschachtelte Tabellen."""
+    """GET /api/device/{mac}: Zeile + verschachtelte Tabellen. wlan ist hier das geparste JSON-Objekt
+    (in device_detail aus der Spalte aufgeloest; Any, weil DeviceRow.wlan str ist)."""
 
+    wlan: Any
     ports: list[PortRow]
     layout: LayoutRow
     history: list[HistoryRow]

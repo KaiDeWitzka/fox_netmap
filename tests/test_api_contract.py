@@ -31,6 +31,7 @@ DEVICE_ROW_KEYS = {
     "category_reason",
     "vpn",
     "room",
+    "wlan",
     "port_count",
     "ports_str",
     "x",
