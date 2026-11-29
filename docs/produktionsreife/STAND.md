@@ -1,5 +1,7 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-11-29, `main` 40adf3c; **Release v1.9.3 durch**: PR #145 (W9) + PR #146 (Versions-Bump 1.9.3 + CHANGELOG) von Kai im UI gemerged; Tag `v1.9.3` auf `40adf3c` (altes Tag auf 8d9a105 ersetzt, weil release.yml `Tag == app.__version__` prueft); release.yml-Run 46285653542 **success** (test/image/release), GHCR-Image `1.9.3@sha256:2e7d6a90…`, GitHub-Release v1.9.3 mit SBOM (CycloneDX + SPDX) + Trivy-Bericht; foxhole Draft-PR #56 (tipi_version 15, Digest-Pin)
+- **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), **Release v1.9.3 durch** (`40adf3c`, foxhole PR #56 offen – Kai merged im UI); keine Welle ohne explizites Go
 - **Stand:** 2026-11-29, W10 Doku-Backlog PR #148 + W11 TR-064-Bulk-Hostliste PR #149 (Commit `d5938cb`) als Draft-PRs offen - Kai merged im UI; main 40adf3c (v1.9.3)
 - **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), Release v1.9.3 in Arbeit (PR #146 + Tag-Move + foxhole); danach keine Welle ohne explizites Go
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` (Befunde Stand a63750f, vor jedem Fix gegen aktuellen Stand prüfen)
