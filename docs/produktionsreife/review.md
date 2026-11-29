@@ -29,3 +29,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 3
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/tr064-router-detail-2c98f8`, Draft-PR #151, Diff `main..vibe/tr064-router-detail-2c98f8` (Commit `c5ff7e1`)
+- **Umfang:** TR-064 Router-Detail Pack 1 (Backlog #112 #1): `fetch_router_detail` in `app/scanner/tr064.py` (IGD GetInfo, WANCommonInterfaceConfig, Port-Forwards Cap 256), `router_detail`-Setting in `pipeline.py`, `/api/meta` + `MetaResponse`, UI `showRouterDetail` (app.js) + i18n 6 Sprachen + `tests/ui/router_detail.mjs`; 2 tr064-Regressionstests + META_KEYS; CHANGELOG + 6 Handbuecher
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (480 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 neue Tests failen auf main
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

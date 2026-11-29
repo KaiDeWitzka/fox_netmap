@@ -33,7 +33,7 @@ function shortName(v) {
   return s.length > NAME_MAX ? s.slice(0, NAME_MAX - 1) + "…" : s;
 }
 
-let META = { gateway: "", wan_ip: "", wan_status: "", wan_endpoint: "" };
+let META = { gateway: "", wan_ip: "", wan_status: "", wan_endpoint: "", router_detail: {} };
 let SITES = [];
 let SITE_MAP = {};
 
@@ -827,7 +827,10 @@ function renderMap() {
       wheelSensitivity: 0.2,
     });
     cy.on("tap", "node", (e) => {
-      if (e.target.data("virtual")) return;
+      if (e.target.data("virtual")) {
+        if (e.target.data("id") === "internet") showRouterDetail(); // W12: Router-Detail (TR-064)
+        return;
+      }
       const id = e.target.data("id");
       if (spotlightNode === id) clearSpotlight();
       else {
@@ -958,6 +961,54 @@ async function showDetail(mac) {
       showDetail(mac);
     });
   }
+  showSidebar("detail");
+}
+
+function fmtRate(bps) {
+  const v = Number(bps) || 0;
+  if (v >= 1e6) return (v / 1e6).toFixed(1) + " Mbit/s";
+  if (v >= 1e3) return Math.round(v / 1e3) + " kbit/s";
+  return v + " bit/s";
+}
+
+function showRouterDetail() {
+  // W12/Backlog #112 #1: Router-Detail Pack 1 (TR-064) im Detail-Panel des Internet-Knotens
+  const el = document.getElementById("detail-content");
+  const rd = META.router_detail || {};
+  const dev = rd.device || {};
+  const link = rd.link || {};
+  const wan = rd.wan || {};
+  const pf = Array.isArray(rd.port_forwards) ? rd.port_forwards : [];
+  const rows = [];
+  const kv = (k, v) => {
+    if (v !== undefined && v !== null && v !== "") rows.push(`<tr><th scope="row">${esc(t(k))}</th><td>${esc(String(v))}</td></tr>`);
+  };
+  kv("router.manufacturer", dev.ManufacturerName);
+  kv("router.model", dev.ModelName);
+  kv("router.serial", dev.SerialNumber);
+  kv("router.sw", dev.SoftwareVersion);
+  kv("router.hw", dev.HardwareVersion);
+  kv("router.wan", [wan.wan_ip, wan.status].filter(Boolean).join(" · "));
+  kv("router.access", link.access_type);
+  kv("router.syncDown", link.down_max ? fmtRate(link.down_max) : "");
+  kv("router.syncUp", link.up_max ? fmtRate(link.up_max) : "");
+  let html = `<h2>${esc(t("router.title"))}</h2>`;
+  html += rows.length ? `<table>` + rows.join("") + `</table>` : `<p class="muted">${esc(t("router.none"))}</p>`;
+  if (pf.length) {
+    html +=
+      `<h3>${esc(t("router.portforwards"))}</h3><table><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.int"))}</th><th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
+      pf
+        .map(
+          (p) =>
+            `<tr><td>${esc(p.desc)}</td><td>${esc(p.ext_port)}</td><td>${esc(p.proto)}</td>` +
+            `<td>${esc(p.int_client)}:${esc(p.int_port)}</td><td>${p.enabled ? "✓" : "—"}</td></tr>`
+        )
+        .join("") +
+      `</tbody></table>`;
+  }
+  el.innerHTML = html;
   showSidebar("detail");
 }
 

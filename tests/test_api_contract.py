@@ -38,7 +38,7 @@ DEVICE_ROW_KEYS = {
     "connected_to",
     "site",
 }
-META_KEYS = {"version", "gateway", "gateway6", "wan_ip", "wan_status", "wan_endpoint"}
+META_KEYS = {"version", "gateway", "gateway6", "wan_ip", "wan_status", "wan_endpoint", "router_detail"}
 
 
 def _dev(mac: str, ip: str, **kw) -> dict:

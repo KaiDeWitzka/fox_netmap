@@ -454,6 +454,101 @@ def test_tr064_fetch_hosts_bulk_fehler_fallback_auf_einzel_calls(monkeypatch):
     assert sum("GetGenericHostEntry" in c for c in calls) == 1
 
 
+IGD_INFO = ENVELOPE % (
+    '<u:GetInfoResponse xmlns:u="urn:dslforum-org:service:InternetGatewayDevice:1">'
+    "<NewModelName>FRITZ!Box 7590</NewModelName><NewSerialNumber>ABC123</NewSerialNumber>"
+    "<NewSoftwareVersion>7.57</NewSoftwareVersion><NewHardwareVersion>rev2</NewHardwareVersion>"
+    "<NewManufacturerName>AVM</NewManufacturerName></u:GetInfoResponse>"
+)
+LINK_PROPS = ENVELOPE % (
+    '<u:GetCommonLinkPropertiesResponse xmlns:u="urn:dslforum-org:service:WANCommonInterfaceConfig:1">'
+    "<NewWANAccessType>DSL</NewWANAccessType>"
+    "<NewLayer1DownstreamMaxBitRate>109999000</NewLayer1DownstreamMaxBitRate>"
+    "<NewLayer1UpstreamMaxBitRate>42000000</NewLayer1UpstreamMaxBitRate>"
+    "</u:GetCommonLinkPropertiesResponse>"
+)
+PF_COUNT = ENVELOPE % (
+    '<u:GetPortMappingNumberOfEntriesResponse xmlns:u="urn:dslforum-org:service:WANIPConnection:1">'
+    "<NewPortMappingNumberOfEntries>2</NewPortMappingNumberOfEntries></u:GetPortMappingNumberOfEntriesResponse>"
+)
+PF_ENTRY_0 = ENVELOPE % (
+    '<u:GetGenericPortMappingEntryResponse xmlns:u="urn:dslforum-org:service:WANIPConnection:1">'
+    "<NewEnabled>1</NewEnabled><NewPortMappingDescription>Web</NewPortMappingDescription>"
+    "<NewExternalPort>443</NewExternalPort><NewProtocol>TCP</NewProtocol>"
+    "<NewInternalPort>443</NewInternalPort><NewInternalClient>192.168.178.30</NewInternalClient>"
+    "</u:GetGenericPortMappingEntryResponse>"
+)
+PF_ENTRY_1 = ENVELOPE % (
+    '<u:GetGenericPortMappingEntryResponse xmlns:u="urn:dslforum-org:service:WANIPConnection:1">'
+    "<NewEnabled>0</NewEnabled><NewPortMappingDescription>Alt</NewPortMappingDescription>"
+    "<NewExternalPort>8080</NewExternalPort><NewProtocol>TCP</NewProtocol>"
+    "<NewInternalPort>80</NewInternalPort><NewInternalClient>192.168.178.31</NewInternalClient>"
+    "</u:GetGenericPortMappingEntryResponse>"
+)
+WAN_STATUS_RESP = ENVELOPE % (
+    '<u:GetStatusInfoResponse xmlns:u="urn:dslforum-org:service:WANIPConnection:1">'
+    "<NewStatus>Connected</NewStatus><NewUptime>3600</NewUptime></u:GetStatusInfoResponse>"
+)
+WAN_IP_RESP = ENVELOPE % (
+    '<u:GetExternalIPAddressResponse xmlns:u="urn:dslforum-org:service:WANIPConnection:1">'
+    "<NewExternalIPAddress>203.0.113.10</NewExternalIPAddress></u:GetExternalIPAddressResponse>"
+)
+
+
+def _router_detail_fake_post(calls, with_igd=True):
+    def fake_post(url, content=None, headers=None, auth=None, timeout=None, verify=None):
+        body = _body_str(content)
+        calls.append(body)
+        if "InternetGatewayDevice" in body and "GetInfo" in body:
+            return _FakeResponse(IGD_INFO) if with_igd else _FakeResponse("", 404)
+        if "GetCommonLinkProperties" in body:
+            return _FakeResponse(LINK_PROPS)
+        if "GetPortMappingNumberOfEntries" in body:
+            return _FakeResponse(PF_COUNT)
+        if "GetGenericPortMappingEntry" in body:
+            return _FakeResponse(PF_ENTRY_1 if "<NewIndex>1</NewIndex>" in body else PF_ENTRY_0)
+        if "GetStatusInfo" in body:
+            return _FakeResponse(WAN_STATUS_RESP)
+        if "GetExternalIPAddress" in body:
+            return _FakeResponse(WAN_IP_RESP)
+        return _FakeResponse("", 404)
+
+    return fake_post
+
+
+def test_tr064_router_detail_pack1(monkeypatch):
+    """W12/Backlog #112 #1: DeviceInfo + Sync-Raten + Port-Forwards + WAN in einem Detail-Dict."""
+    calls = []
+    monkeypatch.setattr(tr064.httpx, "post", _router_detail_fake_post(calls))
+    d = tr064.fetch_router_detail("http://192.168.178.1:49000", "user", "pass")
+    assert d["device"]["ModelName"] == "FRITZ!Box 7590"
+    assert d["device"]["SerialNumber"] == "ABC123"
+    assert d["device"]["SoftwareVersion"] == "7.57"
+    assert d["link"] == {"access_type": "DSL", "down_max": 109999000, "up_max": 42000000}
+    assert d["wan"]["wan_ip"] == "203.0.113.10" and d["wan"]["status"] == "Connected"
+    assert len(d["port_forwards"]) == 2
+    assert d["port_forwards"][0] == {
+        "enabled": True,
+        "desc": "Web",
+        "ext_port": "443",
+        "proto": "TCP",
+        "int_port": "443",
+        "int_client": "192.168.178.30",
+    }
+    assert d["port_forwards"][1]["enabled"] is False and d["port_forwards"][1]["ext_port"] == "8080"
+    assert sum("GetGenericPortMappingEntry" in c for c in calls) == 2
+
+
+def test_tr064_router_detail_einzelteile_duerfen_fehlschlagen(monkeypatch):
+    """W12/N-5: IGD antwortet nicht (404) -> device leer, Rest gefuellt, kein Abbruch."""
+    calls = []
+    monkeypatch.setattr(tr064.httpx, "post", _router_detail_fake_post(calls, with_igd=False))
+    d = tr064.fetch_router_detail("http://192.168.178.1:49000", "user", "pass")
+    assert d["device"] == {}
+    assert d["link"]["down_max"] == 109999000
+    assert len(d["port_forwards"]) == 2
+
+
 def test_tr064_soap_fault_wird_gelesen(monkeypatch):
     import pytest
 

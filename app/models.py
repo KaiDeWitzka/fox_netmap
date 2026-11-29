@@ -1,7 +1,9 @@
 """Response-Models (W7/TL-5): response_model= an den JSON-Routen, damit der Vertrag im OpenAPI-Schema
 sichtbar ist. Bei dynamischen Dicts (scan_state) bleibt extra='allow', damit keine Spalte herausfaellt."""
 
-from pydantic import BaseModel, ConfigDict
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class HealthResponse(BaseModel):
@@ -15,6 +17,7 @@ class MetaResponse(BaseModel):
     wan_ip: str
     wan_status: str
     wan_endpoint: str
+    router_detail: dict[str, Any] = Field(default_factory=dict)
 
 
 class SitesResponse(BaseModel):
