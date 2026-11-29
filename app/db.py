@@ -219,6 +219,10 @@ def _migrate_inner(conn: sqlite3.Connection) -> None:
         # v1.6.14: Raum/Ebene (frei vergebbar, z. B. "EG Wohnzimmer") fuer Karten-Gruppierung, Filter, Exporte
         conn.execute("ALTER TABLE devices ADD COLUMN room TEXT NOT NULL DEFAULT ''")
         log.info("Migration: Spalte devices.room ergaenzt")
+    if "wlan" not in cols:
+        # W13/Backlog #112 #2: WLAN-Details vom TR-064 (Rate/Band/Signal) als JSON
+        conn.execute("ALTER TABLE devices ADD COLUMN wlan TEXT NOT NULL DEFAULT ''")
+        log.info("Migration: Spalte devices.wlan ergaenzt")
     # W3: Scanzustand um Fehler-Spalten erweitert (SF-2, W4 nutzt sie)
     ss_cols = {r["name"] for r in conn.execute("PRAGMA table_info(scan_state)")}
     for col, decl in (
@@ -306,8 +310,8 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
     row = conn.execute("SELECT first_seen, category_override FROM devices WHERE mac = ?", (dev["mac"],)).fetchone()
     if row is None:
         conn.execute(
-            "INSERT INTO devices (mac, ip, ip6, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, note, first_seen, last_seen)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO devices (mac, ip, ip6, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, note, first_seen, last_seen)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 dev["mac"],
                 dev.get("ip", ""),
@@ -322,6 +326,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("connection", ""),
                 dev.get("link_port", ""),
                 dev.get("category_reason", ""),
+                dev.get("wlan", ""),
                 "",
                 now,
                 # C-5: last_seen nur setzen, wenn das Geraet online ist (sonst greift die Aufbewahrung nie)
@@ -336,6 +341,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
             "UPDATE devices SET ip=COALESCE(NULLIF(?, ''), ip), ip6=COALESCE(NULLIF(?, ''), ip6), vpn=?, "
             "hostname=COALESCE(NULLIF(?, ''), hostname), vendor=COALESCE(NULLIF(?, ''), vendor), category=?, status=?, "
             "subnet=?, source=?, connection=?, link_port=?, category_reason=?, "
+            "wlan=COALESCE(NULLIF(?, ''), wlan), "
             # C-5: last_seen nur bei online aktualisieren, sonst Aufbewahrungsfrist nie erreicht
             "last_seen=CASE WHEN ? = 'online' THEN ? ELSE last_seen END WHERE mac=?",
             (
@@ -351,6 +357,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("connection", ""),
                 dev.get("link_port", ""),
                 dev.get("category_reason", ""),
+                dev.get("wlan", ""),
                 dev.get("status", "online"),
                 now,
                 dev["mac"],

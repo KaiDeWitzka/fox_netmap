@@ -549,6 +549,75 @@ def test_tr064_router_detail_einzelteile_duerfen_fehlschlagen(monkeypatch):
     assert len(d["port_forwards"]) == 2
 
 
+WLAN_LIST = ENVELOPE % (
+    '<u:X_AVM-DE_GetWLANDeviceListPathResponse xmlns:u="urn:dslforum-org:service:WLANConfiguration:1">'
+    "<NewWLANDeviceList>"
+    + __import__("xml.sax.saxutils", fromlist=["escape"]).escape(
+        "<WLANDeviceList>"
+        "<WLANDevice><MACAddress>AA:BB:CC:DD:EE:FF</MACAddress><IPAddress>192.168.178.30</IPAddress>"
+        "<HostName>wohnzimmer-tv</HostName><Standard>802.11ax</Standard><SignalStrength>-55</SignalStrength>"
+        "<MaxBitRate>1200000000</MaxBitRate><LastDataDownstreamRate>866000000</LastDataDownstreamRate>"
+        "<LastDataUpstreamRate>120000000</LastDataUpstreamRate><X_AVM-DE_Band>5 GHz</X_AVM-DE_Band></WLANDevice>"
+        "</WLANDeviceList>"
+    )
+    + "</NewWLANDeviceList></u:X_AVM-DE_GetWLANDeviceListPathResponse>"
+)
+WLAN_COUNT = ENVELOPE % (
+    '<u:GetWLANDeviceNumberOfEntriesResponse xmlns:u="urn:dslforum-org:service:WLANConfiguration:1">'
+    "<NewWLANDeviceNumberOfEntries>1</NewWLANDeviceNumberOfEntries></u:GetWLANDeviceNumberOfEntriesResponse>"
+)
+WLAN_ENTRY = ENVELOPE % (
+    '<u:GetGenericWLANDeviceEntryResponse xmlns:u="urn:dslforum-org:service:WLANConfiguration:1">'
+    "<NewMACAddress>11:22:33:44:55:66</NewMACAddress><NewIPAddress>192.168.178.31</NewIPAddress>"
+    "<NewHostName>nas</NewHostName><NewStandard>802.11ac</NewStandard></u:GetGenericWLANDeviceEntryResponse>"
+)
+
+
+def test_tr064_wlan_bulk_ein_call(monkeypatch):
+    """W13/Backlog #112 #2: WLAN-Geraete per Bulk-Call X_AVM-DE_GetWLANDeviceListPath (1 Call)."""
+    calls = []
+
+    def fake_post(url, content=None, headers=None, auth=None, timeout=None, verify=None):
+        body = _body_str(content)
+        calls.append(body)
+        if "X_AVM-DE_GetWLANDeviceListPath" in body:
+            return _FakeResponse(WLAN_LIST)
+        return _FakeResponse("", 404)
+
+    monkeypatch.setattr(tr064.httpx, "post", fake_post)
+    devs = tr064.fetch_wlan_devices("http://192.168.178.1:49000", "user", "pass")
+    assert len(calls) == 1
+    w = devs["aa:bb:cc:dd:ee:ff"]
+    assert w["hostname"] == "wohnzimmer-tv"
+    assert w["standard"] == "802.11ax"
+    assert w["band"] == "5 GHz"
+    assert w["signal"] == -55
+    assert w["rate_down"] == 866000000
+    assert w["rate_up"] == 120000000
+
+
+def test_tr064_wlan_fallback_auf_einzel_calls(monkeypatch):
+    """W13: ohne AVM-Bulk-Call -> GetWLANDeviceNumberOfEntries + GetGenericWLANDeviceEntry."""
+    calls = []
+
+    def fake_post(url, content=None, headers=None, auth=None, timeout=None, verify=None):
+        body = _body_str(content)
+        calls.append(body)
+        if "X_AVM-DE_GetWLANDeviceListPath" in body:
+            return _FakeResponse(SOAP_FAULT, 500)
+        if "GetWLANDeviceNumberOfEntries" in body:
+            return _FakeResponse(WLAN_COUNT)
+        if "GetGenericWLANDeviceEntry" in body:
+            return _FakeResponse(WLAN_ENTRY)
+        return _FakeResponse("", 404)
+
+    monkeypatch.setattr(tr064.httpx, "post", fake_post)
+    devs = tr064.fetch_wlan_devices("http://192.168.178.1:49000", "user", "pass")
+    assert list(devs) == ["11:22:33:44:55:66"]
+    assert devs["11:22:33:44:55:66"]["standard"] == "802.11ac"
+    assert sum("GetGenericWLANDeviceEntry" in c for c in calls) == 1
+
+
 def test_tr064_soap_fault_wird_gelesen(monkeypatch):
     import pytest
 

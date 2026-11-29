@@ -128,6 +128,7 @@ Al hacer clic en un dispositivo (o en ⚙) se abre el panel derecho con las pest
   **wlan:…** para dispositivos WLAN sin nodo propio.
 - **Internet ↔ router:** si TR-064 lee el estado WAN (p. ej. de la FRITZ!Box), el mapa conecta el nodo Internet con el router — por la IP de pasarela o el endpoint TR-064 (nombre/IP como «fritz.box»), aunque la pasarela no esté en la lista (`wan_endpoint` en `/api/meta`). Estado WAN ≠ «Connected» → nodo Internet sin conexión.
 - **Detalles del router:** clic en el nodo Internet muestra los detalles TR-064 del router: fabricante/modelo/número de serie/firmware (DeviceInfo), estado WAN, tasas de sincronización de bajada/subida y reenvío de puertos (`router_detail` en `/api/meta`).
+- **WLAN por dispositivo:** TR-064 entrega detalles WLAN por dispositivo (estándar/banda, señal, tasa ↓/↑) — visibles en el detalle del dispositivo (`wlan` en `/api/device/{mac}`).
 - **Tabla e impresión:** la celda de categoría muestra el mismo símbolo que el mapa más el texto. Los filtros
   y el selector de categoría son listas nativas y solo muestran texto.
 

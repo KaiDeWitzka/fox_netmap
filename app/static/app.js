@@ -887,6 +887,15 @@ async function showDetail(mac) {
     [t("d.category"), esc(t("cat." + d.category))], [t("d.reason"), esc(reasonText(d))], [t("d.status"), esc(d.status)], [t("d.subnet"), esc(d.subnet)], [t("d.site"), esc(d.site || "–")], [t("d.room"), esc(d.room || "–")], [t("d.source"), esc(d.source)],
     [t("d.vpn"), d.vpn ? t("d.yes") : "–"],
     [t("d.connection"), esc(connectionText(d))], [t("d.connected"), esc(d.layout.connected_to || t("d.auto"))], [t("d.note"), esc(d.note)],
+    // W13/Backlog #112 #2: WLAN-Details vom TR-064 (Standard/Band, Signal, Rate)
+    ...(() => {
+      const w = typeof d.wlan === "string" ? (() => { try { return JSON.parse(d.wlan || "{}"); } catch { return {}; } })() : d.wlan || {};
+      const extra = [];
+      if (w.standard || w.band) extra.push([t("d.wlanStd"), esc([w.standard, w.band].filter(Boolean).join(" · "))]);
+      if (w.signal) extra.push([t("d.wlanSignal"), esc(String(w.signal) + " dBm")]);
+      if (w.rate_down || w.rate_up) extra.push([t("d.wlanRate"), esc(fmtRate(w.rate_down) + " ↓ / " + fmtRate(w.rate_up) + " ↑")]);
+      return extra;
+    })(),
     [t("d.firstSeen"), esc(fmtTs(d.first_seen))], [t("d.lastSeen"), esc(fmtTs(d.last_seen))],
   ];
   let html = `<h2>${esc(d.hostname || d.ip)}</h2><table>` + rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v ?? ""}</td></tr>`).join("") + "</table>";
