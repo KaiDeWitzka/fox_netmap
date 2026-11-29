@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/produktionsreife/`: Vorlagen-Sync aus `coding_vorlage` (`9f2acec`) – neu `KONTEXT.md`
+  (Standard-Kontextfenster fuer alle teilnehmenden KIs) und `review.md` (Review-Runde
+  Vibe → Claude → Vibe, siehe UEBERGABE 9.6); `UEBERGABE.md` Abschnitt 9 auf die generalisierte
+  Fassung gehoben (Push nur auf Arbeits-Branch + Draft-PR, Kai merged im UI; Wellen starten erst
+  nach explizitem Go von Kai; Artefakte/Scans pro PR und Release; `review.md` im Kampagnenstand),
+  neu Abschnitt 13 Rahmenbedingungen (stehend, von Kai); Abschnitte 1–8 und 10–12 unveraendert
+
 ## [1.9.2] – 2026-11-28
 
 ### Fixed
