@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Doku: `docs/produktionsreife/AGENT-UEBERGABE.md` Schritt 6 (foxhole nachziehen) praezisiert - Bump via
+  `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (tipi_version+1 + updated_at; Runtipi
+  erkennt Updates ueber `tipi_version`, nicht ueber `version`/`updated_at`) - Befund foxhole PR #51
+
 ## [1.9.2] – 2026-11-28
 
 ### Fixed
