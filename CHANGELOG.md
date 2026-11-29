@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.4] – 2026-11-29
+
 ### Changed
 
 - TR-064: Hostliste wird per Bulk-Call `X_AVM-DE_GetHostListPath` in einem SOAP-Call gelesen (statt
