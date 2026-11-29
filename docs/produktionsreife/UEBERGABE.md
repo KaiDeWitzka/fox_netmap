@@ -1629,10 +1629,13 @@ Begriffe, die unten vorkommen:
 
 > [!WARNING]
 >
-> - **Kein Push, kein Merge, kein Tag, kein Release, keine Änderung an Branch-Tracking.** Die
->   Kampagne endet mit Commits auf dem Arbeitsbranch. Der Mensch pusht.
-> - **Kein Scan eines echten Netzes.** Nie `python -m app scanner` ohne `NETZ_SUBNETS=127.0.0.0/30`,
->   nie `docker compose up` mit Standard-Subnetzen, kein mDNS, SNMP oder TR-064 gegen echte Geräte.
+> - **Kein Merge, kein Tag, kein Release auf `main`, keine Änderung an Branch-Tracking.** Push nur
+>   auf den Arbeits-Branch (`vibe/<slug>-<session>`, siehe 9.7) mit Draft-PR; Kai merged im UI
+>   (Ruleset verlangt Human-Approval). „Volle Kontrolle über CI-Pipeline und Merge-Prozess" heißt:
+>   Der Agent definiert und pflegt Pipeline und Prozess, merged aber nicht selbst auf `main`.
+> - **Kein Scan eines echten Netzes.** Nie `<scanner-startbefehl>` ohne `<TEST_SUBNETZ>` (z. B.
+>   `NETZ_SUBNETS=127.0.0.0/30`), nie `docker compose up` mit Standard-Subnetzen, keine Sonden gegen
+>   echte Geräte.
 >   Tests laufen gegen Fakes, Mocks und 127.0.0.1.
 > - **Keine Anfragen an Dritte aus dem App-Code heraus** (OUI-Online, Webhooks, Gotify, Ntfy).
 >   Tests mocken diese Ziele.
@@ -1642,9 +1645,10 @@ Begriffe, die unten vorkommen:
 
 ### 9.2 Ablauf je Welle
 
-1. **Plan lesen:** Abschnitt 7 nennt die Aufgaben, Abschnitt 8 die Dateien je Aufgabe. Vor dem
-   Start mit `grep -rn` prüfen, ob die Dateiliste noch stimmt. Code kann sich seit dem Review
-   bewegt haben; Zeilennummern sind Stand Commit `a63750f`.
+1. **Plan lesen:** Das Projekt-Dokument (`docs/produktionsreife/UEBERGABE.md` im Projekt-Repo, dort
+   die Abschnitte <6–8>) nennt die Aufgaben und die Dateien je Aufgabe. Vor dem Start mit
+   `grep -rn` prüfen, ob die Dateiliste noch stimmt. Code kann sich seit dem Review bewegt haben;
+   Zeilennummern sind Stand Commit `<review-commit>`.
 2. **Dateibesitz festlegen:** Jede Datei gehört in einer Welle genau einem Writer oder dem
    Orchestrator. Eine einzige geteilte Datei reicht, um eine Welle zu zerstören.
 3. **Writer parallel starten:** alle Writer einer Welle in einer einzigen Nachricht mit mehreren
@@ -1653,7 +1657,8 @@ Begriffe, die unten vorkommen:
    für Scouts der nächsten Welle nutzen; Lesen kollidiert mit nichts.
 5. **Gate** (Abschnitt 9.5), dann **Advisor** (Abschnitt 9.6), dann **Commit** (Abschnitt 9.7),
    dann **Checkliste und Kampagnenstand aktualisieren** (Abschnitte 9.8 und 10).
-6. **Nächste Welle** erst nach dem Commit der vorigen.
+6. **Nächste Welle** erst nach dem Commit der vorigen **und** nach explizitem Go von Kai. Wellen
+   starten nur auf Signal des Menschen.
 
 ### 9.3 Dateibesitz und geteilte Ressourcen
 
@@ -1758,23 +1763,33 @@ Erst wenn **alle** Writer einer Welle zurück sind, in dieser Reihenfolge:
      && npx --no-install eslint app/static tests/ui_dom_check.mjs
    ```
 
-   Bis Welle 0 durch ist, gelten nur die Teile, die schon existieren (Abschnitt 6, Basislinie).
+   Bis Welle 0 durch ist, gelten nur die Teile, die schon existieren (Basislinie im Projekt-Dokument).
    Ab Welle 0 steht derselbe Befehl als `scripts/gate.sh` im Repo.
+
+   Vollständiges Gate (an die Projekt-Sprachen anpassen): `ruff check` + `ruff format --check`,
+   `mypy --strict`, `pytest --cov` (Schwelle im Projekt, Ziel mindestens 90 % laut Abnahmekriterien),
+   UI-DOM-Check, `eslint`, `prettier --check` auf der expliziten Markdown-Liste, `pip-audit`
+   (bzw. `uv export … | uvx pip-audit`).
 
 4. **Container-Prüfung** nur in Wellen, die `Dockerfile`, `docker/entrypoint.sh`,
    `docker-compose.yml` oder Abhängigkeiten ändern: die Schritte des CI-Jobs `docker` aus
-   `.github/workflows/ci.yml` lokal nachfahren, mit `NETZ_SUBNETS=127.0.0.0/30`.
+   `.github/workflows/ci.yml` lokal nachfahren, mit `<TEST_SUBNETZ>` (z. B.
+   `NETZ_SUBNETS=127.0.0.0/30`).
 5. **Rot ist rot.** Ein Gate mit Harness-Fehlern (Optionsfehler, Tracebacks im Runner) ist kein
    Ergebnis. Erst das Werkzeug reparieren, dann neu prüfen. Ein Fehler in einer Datei, die kein Writer
    angefasst hat, ist bis zum Beweis des Gegenteils ein Wettlauf um eine geteilte Ressource: Daten
    löschen, einmal neu laufen lassen, dann urteilen.
+6. **Artefakte und Scans:** Pro PR laufen in CI mindestens Secret-Scan (gitleaks), Vulnerability-Scan
+   (Trivy) und CodeQL; SBOM (CycloneDX + SPDX) als PR-Artefakt. Beim Release-Tag: SBOM + Trivy-Report
+   als Release-Assets. Bei Image-Änderungen: Digest-Pin (`<version>@sha256:<digest>`) + Layer-Check —
+   so bleibt das gehärtete Image aktuell.
 
 ### 9.6 Advisor vor jedem Commit, der Verhalten ändert
 
 - **Wer:** ein frischer Unteragent auf dem stärksten verfügbaren Modell, ohne den Verlauf der Welle.
   Nie der Orchestrator selbst, nie ein Writer der Welle.
-- **Was er bekommt:** den Diff der Welle (`git diff`), die Abnahmekriterien der Welle aus Abschnitt 7,
-  die Nicht-Regressions-Kriterien aller früheren Wellen und den Gate-Befehl.
+- **Was er bekommt:** den Diff der Welle (`git diff`), die Abnahmekriterien der Welle aus dem
+  Projekt-Dokument, die Nicht-Regressions-Kriterien aller früheren Wellen und den Gate-Befehl.
 - **Was er tut:** liest den Diff gegen die Kriterien, lässt das Gate selbst laufen, prüft jeden
   Regressionstest durch Rückbau des Fixes in einer Kopie, und versucht die schärfste Behauptung der
   Writer zu widerlegen. Er antwortet mit **APPROVED** oder einer konkreten Nacharbeitsliste
@@ -1789,6 +1804,12 @@ Erst wenn **alle** Writer einer Welle zurück sind, in dieser Reihenfolge:
   Advisor committen. Das steht dann im Wellenbericht.
 - **Ohne stärkeres Modell:** den Diff kalt neu lesen, als wäre er fremd, jeden Regressionstest
   zurückbauen, und im Bericht sagen, dass keine unabhängige Prüfung möglich war.
+- **Review über Datei statt Unteragent (Multi-KI-Betrieb):** Sind mehrere KIs beteiligt (z. B. Vibe
+  als Autor, Claude als Reviewer), läuft die Prüfung über `docs/produktionsreife/review.md`: Der
+  Autor trägt Scope, Diff-Referenz (Branch/PR/Commit-Bereich), Prüfbefehle und offene Fragen ein; der
+  Reviewer antwortet in derselben Datei mit **APPROVED** oder einer Nacharbeitsliste (`Datei:Zeile`,
+  was falsch ist, woran man es sieht). Der Autor liest die Antwort ein, arbeitet ab und vermerkt das
+  Ergebnis in `ARCHIV.md`; erledigte Runden werden in `review.md` auf `erledigt` gesetzt.
 
 ### 9.7 Commit, nur durch den Orchestrator
 
@@ -1798,9 +1819,9 @@ Erst wenn **alle** Writer einer Welle zurück sind, in dieser Reihenfolge:
 - `git status` und `git log -1` direkt vor **jedem** Commit.
 - Ein Commit je Welle, Pfade einzeln gestaget, Nachricht im Stil des Repos: Conventional Commits,
   deutsch, Umlaute im Betreff als `ae oe ue ss` wie in der bestehenden Historie, zum Beispiel
-  `fix(security): Embed-Token-Scope auch fuer GET /api/device/{mac} (W2-S1)`.
-- Branch: `vibe/produktionsreife` vom Commit `a63750f` oder dem aktuellen `main`, falls der Mensch
-  das so vorgibt. Branch-Präfix `vibe/` ist Konvention des Repos (`CONTRIBUTING.md`).
+  `fix(security): <kurzbeschreibung> (W<n>-<ID>)`.
+- Branch: `vibe/<slug>-<session>` vom aktuellen `main`. Branch-Präfix `vibe/` ist Konvention des
+  Repos (`CONTRIBUTING.md`).
 
 ### 9.8 Kampagnenstand auf Platte, nach jeder Welle
 
@@ -1813,8 +1834,10 @@ Die Kampagne überlebt den Kontext des Orchestrators nur, wenn ihr Stand auf Pla
   Welle eine Zeile mit Ergebnis und Commit.
 - **`docs/produktionsreife/checkliste.html`**: die Checkliste nach Abschnitt 10, nach jeder Welle
   aktualisiert und im Wellen-Commit enthalten.
-- Vor jedem Update die Befund-ID über alle drei Dateien greppen. Ein Status an zwei Stellen veraltet
-  an der Stelle, an die man nicht gedacht hat.
+- **`docs/produktionsreife/review.md`**: offene Review-Runde (siehe 9.6); erledigte Runden landen in
+  `ARCHIV.md`.
+- Vor jedem Update die Befund-ID über alle Dateien (`STAND.md`, `ARCHIV.md`, `checkliste.html`,
+  `review.md`) greppen. Ein Status an zwei Stellen veraltet an der Stelle, an die man nicht gedacht hat.
 - Nach dem Commit einer Welle und dem Update der Dateien ist ein guter Moment, den eigenen Kontext
   zu verdichten (Kontext komprimieren oder neue Sitzung), danach `STAND.md` neu lesen.
 
@@ -2280,3 +2303,20 @@ Die Sicherheitsprüfung lief gegen die App auf 127.0.0.1 mit `curl` und kleinen 
 | ----------------- | ------- | ------------ | ----- |
 | Claude Opus 5.5   | 11      | 27,7 Mio.    | 17,87 |
 | Claude Sonnet 5.5 | 8       | 13,5 Mio.    | 6,64  |
+
+## 13. Rahmenbedingungen (stehend, von Kai)
+
+- **Präzedenz:** Explizite Anweisung von Kai im Chat > dieses Dokument > Session-Brief
+  (`AGENT-UEBERGABE.md`, nur für neue Chats). Siehe auch `KONTEXT.md` für das Standard-Kontextfenster
+  aller teilnehmenden KIs.
+- **Sicherheit und Datenschutz:** BSI-Grundschutz und DSGVO beachten; Barrierefreiheit nach
+  BITV 2.0 / WCAG 2.1 AA (z. B. Kontrast als Test). Design-Guides (emilkowalski/skills) gelten nur
+  für UI/Animation.
+- **Lieferung:** Code als Docker-Container mit allen Abhängigkeiten im Repo; gehärtetes Image aktuell
+  halten (Digest-Pins, siehe 9.5 Punkt 6).
+- **Runtipi-Flow:** `<projekt-repo>` → `<runtipi-store-repo>` (z. B. `foxhole`) direkt.
+- **Doku-Pflicht bei jedem Merge:** `CHANGELOG.md [Unreleased]`, betroffene Handbücher/README,
+  `STAND.md`/`ARCHIV.md`; SBOM, Scan-Bericht und Release-Informationen gemäß 9.5.
+- **Sichtbarkeit:** Nur Kai ändert public/private eines Repos.
+- **Sprache/Konventionen:** Deutsch, Conventional Commits, Umlaute im Betreff als `ae oe ue ss`,
+  `Co-authored-by`-Trailer (siehe 9.7).
