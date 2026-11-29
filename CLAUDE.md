@@ -28,6 +28,8 @@ Session-Brief (`AGENT-UEBERGABE.md`).
 
 - Kein Merge, kein Tag, kein Release auf `main`, außer Kai weist es ausdrücklich an. Push nur auf
   `vibe/<kurz-slug>` mit Draft-PR, Kai merged im UI.
+- Branches löscht der Agent nie, auch nicht den eigenen Arbeits-Branch. Kai löscht ihn nach dem
+  Merge im UI. Bestehende Branches werden nicht umgeschrieben (kein Force-Push).
 - **Kein Scan eines echten Netzes.** Nur Fakes, Mocks, 127.0.0.1 oder ein Test-Subnetz (z. B.
   `NETZ_SUBNETS=127.0.0.0/30`). Kein `docker compose up` mit Standard-Subnetzen. Keine echten
   Netzwerkdaten committen, nur Platzhalter wie `<pve-ip>` und TEST-NET (`192.0.2.0/24`).
