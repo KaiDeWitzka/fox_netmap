@@ -57,7 +57,7 @@ def _parse_fields(root: ET.Element) -> dict[str, Any]:
     return out
 
 
-def _soap_call(
+def _soap_call_root(
     base_url: str,
     path: str,
     service: str,
@@ -67,7 +67,7 @@ def _soap_call(
     password: str,
     timeout: float = 8.0,
     verify: bool = True,
-) -> dict[str, Any]:
+) -> ET.Element:
     url = f"{base_url.rstrip('/')}{path}"
     headers = {"Content-Type": 'text/xml; charset="utf-8"', "SOAPAction": f'"{service}#{action}"'}
     auth = httpx.DigestAuth(user, password) if user else None
@@ -96,7 +96,23 @@ def _soap_call(
     fault = _soap_fault_root(root)
     if fault:
         raise TR064Error(f"{action} -> SOAP Fault: {fault}")
-    return _parse_fields(root)
+    return root
+
+
+def _soap_call(
+    base_url: str,
+    path: str,
+    service: str,
+    action: str,
+    args: dict[str, Any],
+    user: str,
+    password: str,
+    timeout: float = 8.0,
+    verify: bool = True,
+) -> dict[str, Any]:
+    return _parse_fields(
+        _soap_call_root(base_url, path, service, action, args, user, password, timeout=timeout, verify=verify)
+    )
 
 
 def _normalize_base(base_url: str) -> str:
@@ -105,8 +121,46 @@ def _normalize_base(base_url: str) -> str:
     return base_url.rstrip("/")
 
 
+def _parse_host_list(xml_text: str) -> list[dict[str, Any]]:
+    """X_AVM-DE_GetHostListPath liefert die gesamte Hostliste als eingebettetes XML (NewHostList)."""
+    hosts: list[dict[str, Any]] = []
+    root = ET.fromstring(xml_text)  # noqa: S314 - TR-064-Antwort aus dem LAN; Groessenlimit in _soap_call_root (S-15)
+    for host_el in root.iter():
+        if host_el.tag.split("}")[-1] != "Host":
+            continue
+        f = {el.tag.split("}")[-1]: (el.text or "").strip() for el in host_el}
+        mac = netutil.normalize_mac_key(f.get("MACAddress", ""))
+        if mac or f.get("IPAddress"):
+            hosts.append(
+                {
+                    "mac": mac,
+                    "ip": f.get("IPAddress", ""),
+                    "hostname": f.get("HostName", ""),
+                    "active": f.get("Active", "0") == "1",
+                    "type": f.get("InterfaceType", "") or f.get("X_AVM-DE_ConnectionType", ""),
+                    "source": "tr064",
+                }
+            )
+    return hosts
+
+
 def fetch_hosts(base_url: str, user: str, password: str, verify: bool = True) -> list[dict[str, Any]]:
     base_url = _normalize_base(base_url)
+    # W11/Backlog #112 #3: Bulk-Call X_AVM-DE_GetHostListPath (1 statt 1+n SOAP-Calls je Scan)
+    try:
+        root = _soap_call_root(
+            base_url, HOSTS_PATH, HOSTS_SERVICE, "X_AVM-DE_GetHostListPath", {}, user, password, verify=verify
+        )
+        el = next((e for e in root.iter() if e.tag.split("}")[-1] == "NewHostList" and e.text), None)
+        if el is None:
+            raise TR064Error("X_AVM-DE_GetHostListPath: NewHostList fehlt")
+        hosts = _parse_host_list((el.text or "").strip())
+        if len(hosts) > 4096:
+            log.warning("TR-064 Hostliste: %s Eintraege - auf 4096 begrenzt", len(hosts))
+            hosts = hosts[:4096]
+        return hosts
+    except (TR064Error, ET.ParseError) as exc:
+        log.info("TR-064: Bulk-Hostliste nicht verfuegbar (%s) - Fallback auf GetGenericHostEntry", exc)
     count = _soap_call(base_url, HOSTS_PATH, HOSTS_SERVICE, "GetHostNumberOfEntries", {}, user, password, verify=verify)
     try:
         n = int(count.get("NewHostNumberOfEntries", "0") or 0)

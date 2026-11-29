@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- TR-064: Hostliste wird per Bulk-Call `X_AVM-DE_GetHostListPath` in einem SOAP-Call gelesen (statt
+  `GetHostNumberOfEntries` + `GetGenericHostEntry` je Host); Boxen ohne AVM-Call fallen auf den
+  Einzelabruf zurueck. 2 Regressionstests in `tests/test_scanner.py`. Backlog #112 #3
+
 ## [1.9.3] – 2026-11-29
 
 ### Added
