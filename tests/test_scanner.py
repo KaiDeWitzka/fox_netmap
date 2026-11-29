@@ -389,6 +389,71 @@ def test_tr064_fetch_hosts(monkeypatch):
     assert hosts[0]["type"] == "LAN"
 
 
+HOST_LIST = ENVELOPE % (
+    '<u:X_AVM-DE_GetHostListPathResponse xmlns:u="urn:dslforum-org:service:Hosts:1">'
+    "<NewHostList>"
+    + __import__("xml.sax.saxutils", fromlist=["escape"]).escape(
+        "<HostList>"
+        "<Host><MACAddress>AA:BB:CC:DD:EE:FF</MACAddress><IPAddress>192.168.178.30</IPAddress>"
+        "<HostName>wohnzimmer-tv</HostName><Active>1</Active><InterfaceType>LAN</InterfaceType></Host>"
+        "<Host><MACAddress>11:22:33:44:55:66</MACAddress><IPAddress>192.168.178.31</IPAddress>"
+        "<HostName>nas</HostName><Active>0</Active><InterfaceType>WLAN</InterfaceType>"
+        "<X_AVM-DE_ConnectionType>IP</X_AVM-DE_ConnectionType></Host>"
+        "</HostList>"
+    )
+    + "</NewHostList></u:X_AVM-DE_GetHostListPathResponse>"
+)
+
+
+def test_tr064_fetch_hosts_bulk_ein_soap_call(monkeypatch):
+    """W11/Backlog #112 #3: X_AVM-DE_GetHostListPath liefert alle Hosts in EINEM Call."""
+    calls = []
+
+    def fake_post(url, content=None, headers=None, auth=None, timeout=None, verify=None):
+        body = _body_str(content)
+        calls.append(body)
+        if "X_AVM-DE_GetHostListPath" in body:
+            return _FakeResponse(HOST_LIST)
+        return _FakeResponse("", 404)
+
+    monkeypatch.setattr(tr064.httpx, "post", fake_post)
+    hosts = tr064.fetch_hosts("http://192.168.178.1:49000", "user", "pass")
+    assert len(calls) == 1
+    assert len(hosts) == 2
+    assert hosts[0]["mac"] == "aa:bb:cc:dd:ee:ff"
+    assert hosts[0]["ip"] == "192.168.178.30"
+    assert hosts[0]["hostname"] == "wohnzimmer-tv"
+    assert hosts[0]["active"] is True
+    assert hosts[0]["type"] == "LAN"
+    assert hosts[1]["mac"] == "11:22:33:44:55:66"
+    assert hosts[1]["active"] is False
+    assert hosts[1]["type"] == "WLAN"
+
+
+def test_tr064_fetch_hosts_bulk_fehler_fallback_auf_einzel_calls(monkeypatch):
+    """W11: aeltere Box ohne X_AVM-DE_GetHostListPath -> Fallback GetGenericHostEntry je Index."""
+    calls = []
+
+    def fake_post(url, content=None, headers=None, auth=None, timeout=None, verify=None):
+        body = _body_str(content)
+        calls.append(body)
+        if "X_AVM-DE_GetHostListPath" in body:
+            return _FakeResponse(SOAP_FAULT, 500)
+        if "GetHostNumberOfEntries" in body:
+            return _FakeResponse(HOSTS_COUNT)
+        if "GetGenericHostEntry" in body:
+            return _FakeResponse(HOST_ENTRY)
+        return _FakeResponse("", 404)
+
+    monkeypatch.setattr(tr064.httpx, "post", fake_post)
+    hosts = tr064.fetch_hosts("http://192.168.178.1:49000", "user", "pass")
+    assert len(hosts) == 1
+    assert hosts[0]["mac"] == "aa:bb:cc:dd:ee:ff"
+    assert sum("X_AVM-DE_GetHostListPath" in c for c in calls) == 1
+    assert sum("GetHostNumberOfEntries" in c for c in calls) == 1
+    assert sum("GetGenericHostEntry" in c for c in calls) == 1
+
+
 def test_tr064_soap_fault_wird_gelesen(monkeypatch):
     import pytest
 
@@ -416,7 +481,8 @@ def test_tr064_https_fallback_auf_http(monkeypatch):
     monkeypatch.setattr(tr064.httpx, "post", fake_post)
     hosts = tr064.fetch_hosts_with_fallback("https://192.168.178.1:49000", "user", "pass")
     assert len(hosts) == 1
-    assert urls[0].startswith("https://") and urls[1].startswith("http://")
+    # W11: erst Bulk-Call (X_AVM-DE_GetHostListPath), dann alter Weg - https schlaegt fehl, http klappt
+    assert urls[0].startswith("https://") and any(u.startswith("http://") for u in urls)
 
 
 def test_tr064_verify_default_true(monkeypatch):

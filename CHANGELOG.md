@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- TR-064: Hostliste wird per Bulk-Call `X_AVM-DE_GetHostListPath` in einem SOAP-Call gelesen (statt
+  `GetHostNumberOfEntries` + `GetGenericHostEntry` je Host); Boxen ohne AVM-Call fallen auf den
+  Einzelabruf zurueck. 2 Regressionstests in `tests/test_scanner.py`. Backlog #112 #3
+
 ## [1.9.3] – 2026-11-29
 
 ### Added
@@ -14,6 +20,9 @@
   der Online-Fallback wird dadurch geschont. `load_oui_table` fuegt Seed und `data/oui.txt` zusammen
   (vorher: nur die erste vorhandene Datei). Schreibfehler auf `data/oui.txt` brechen den Scan nicht
   ab (WARN einmal pro Praefix, Treffer bleibt im `oui_cache`). 3 Regressionstests in `tests/test_scanner.py`
+- Doku: `docs/01-anforderungen.md` Abschnitt 5 - doppelte Docker-/PVE-Zeilen entfernt, Online-OUI-Zeile
+  korrigiert (Default aus seit v1.5.0, seit v1.9.3 lokale Persistenz in `data/oui.txt`); GitHub-Issue #112
+  (Backlog) auf Stand 2026-11-29 / v1.9.3 aktualisiert, Punkt #13 (Proxmox VE) als umgesetzt markiert
 
 ### Changed
 

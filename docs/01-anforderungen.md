@@ -117,13 +117,9 @@ Scanner (zyklisch/manuell)
   Einstellungen (E-9, eigener Abschnitt "Proxmox VE") + Scanner-Stage `app/scanner/pve.py` (read-only GETs,
   MAC aus Config, IP via Guest-Agent/ARP, alle NICs + cores/memory/ostype, SDN-Subnetze als Scan-Subnetze, CT→Container, VM→Server/NAS, Anbindung an PVE-Host) - Issue #112 #13
 - Kubernetes-Cluster erkennen (kubelet/API read-only) — Backlog, Issue #112 #15 (kommt nach Proxmox)
-- Scan der Containerlandschaft (Container/Container-Hosts erkennen und in der Karte abbilden) — Backlog, Issue #112 #12
-- Verbindung Proxmox VE (VMs/CTs über die Proxmox-API auslesen, als Geräte abbilden) - **umgesetzt**:
-  Einstellungen (E-9, eigener Abschnitt "Proxmox VE") + Scanner-Stage `app/scanner/pve.py` (read-only GETs,
-  MAC aus Config, IP via Guest-Agent/ARP, alle NICs + cores/memory/ostype, SDN-Subnetze als Scan-Subnetze, CT→Container, VM→Server/NAS, Anbindung an PVE-Host) - Issue #112 #13
 - Container als Unterzeilen des Docker-Hosts in der Tabelle (verschachtelte Ansicht) — Backlog, Issue #112 #16
 - Docker-Bridge-Fallback (ARP-Scan der Bridge-Netze bei geschlossener Engine-API, NETZ_DOCKER_BRIDGE_SCAN) — Backlog, Issue #112 #17
-- Online-OUI-Fallback: umgesetzt — `NETZ_OUI_ONLINE_ENABLED` (Default an), `NETZ_OUI_ONLINE_MAX` (max. Lookups pro Scan, Default 10), `NETZ_OUI_ONLINE_URL` (Default `https://api.macvendors.com`); nur bei lokalem Fehltreffer, Ergebnis gecacht in DB-Tabelle `oui_cache`; in den Einstellungen änderbar
+- Online-OUI-Fallback: umgesetzt — `NETZ_OUI_ONLINE_ENABLED` (**Default aus** seit v1.5.0, Privacy by Default; Kai-Entscheidung Chat 2026-11-29: bleibt opt-in), `NETZ_OUI_ONLINE_MAX` (max. Lookups pro Scan, Default 10), `NETZ_OUI_ONLINE_URL` (Default `https://api.macvendors.com`); nur bei lokalem Fehltreffer; seit v1.9.3 werden Treffer zusätzlich lokal in `data/oui.txt` persistiert (Fallback-Schonung), außerdem Cache in DB-Tabelle `oui_cache`; in den Einstellungen änderbar
 
 ## 6. Out of Scope (bestätigt)
 
