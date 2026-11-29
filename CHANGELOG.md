@@ -10,6 +10,7 @@
 
 ### Changed
 
+- `docs/produktionsreife/`: Regel „Branch nach Merge löschen“ aus `coding_vorlage` (PR #2) übernommen — `UEBERGABE.md` §9.1/§9.7 und `AGENT-UEBERGABE.md` §2: Der Agent löscht nie Branches (auch nicht den eigenen Arbeits-Branch); nach dem Merge löscht Kai den Arbeits-Branch im UI (oder „Branch nach Merge löschen“ ist im Repo aktiviert)
 - `docs/produktionsreife/`: Vorlagen-Sync aus `coding_vorlage` (`9f2acec`) – neu `KONTEXT.md`
   (Standard-Kontextfenster fuer alle teilnehmenden KIs) und `review.md` (Review-Runde
   Vibe → Claude → Vibe, siehe UEBERGABE 9.6); `UEBERGABE.md` Abschnitt 9 auf die generalisierte
