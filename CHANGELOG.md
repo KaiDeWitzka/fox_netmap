@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.3] – 2026-11-29
+
 ### Added
 
 - `CLAUDE.md` im Repo-Root: wird von Claude Code automatisch geladen, bindet `KONTEXT.md` und
