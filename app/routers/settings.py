@@ -11,6 +11,9 @@ from ..config import get_settings
 from ..settings_schema import FIELDS, exposed_fields
 from .common import get_conn, require_auth
 
+# Felder, deren Rand-Leerzeichen beim Speichern entfernt werden (PVE lehnt sonst mit HTTP 401 ab)
+PVE_STRIP_FIELDS = ("pve_urls", "pve_user", "pve_token_id", "pve_token_secret")
+
 router = APIRouter()
 
 
@@ -96,6 +99,10 @@ def patch_settings(
     if error:
         raise HTTPException(status_code=422, detail=error)
     data = {k: v for k, v in body.model_dump().items() if k in body.model_fields_set}
+    # PVE-401: Leerzeichen/Zeilenenden aus dem Kopieren fuehren bei PVE zu HTTP 401 -> beim Speichern entfernen
+    for key in PVE_STRIP_FIELDS:
+        if isinstance(data.get(key), str):
+            data[key] = data[key].strip()
     # S-7: wer den FRITZ!Box-Endpunkt aendert, darf das gespeicherte Passwort nicht an den neuen Host senden
     if any(k in data for k in ("fritz_url", "fritz_urls", "fritz_user")) and "fritz_pass" not in data:
         if get_settings().fritz_pass:  # Umgebungs-Passwort aktiv

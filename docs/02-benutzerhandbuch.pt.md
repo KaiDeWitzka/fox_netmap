@@ -214,10 +214,12 @@ Para que o fox_netmap possa ler VM/CT sem guardar uma palavra-passe:
 
 1. No Proxmox VE: **Datacenter → Permissions → Roles → Create** - ID do papel `fox_netmap`, privilégios `VM.Audit` e `Sys.Audit` (apenas leitura; com SDN, adicione também `SDN.Audit` para as sub-redes).
 2. **Datacenter → Permissions → API Tokens → Add** - utilizador `root@pam`, ID do token `fox_netmap`, deixar **Privilege Separation ativado** (predefinição). O segredo é mostrado apenas uma vez - copie-o!
-3. **Datacenter → Permissions → Add** - caminho `/`, utilizador `root@pam!fox_netmap`, papel `fox_netmap` (assim o token tem apenas leitura, apesar de `root@pam`).
+3. **Datacenter → Permissions → Add → API Token Permission** - caminho `/`, utilizador `root@pam!fox_netmap`, papel `fox_netmap` (assim o token tem apenas leitura, apesar de `root@pam`).
 4. No fox_netmap em **Definições → Proxmox VE**: URL `https://<ip-pve>:8006`, utilizador `root@pam`, ID do token `root@pam!fox_netmap`, segredo = segredo copiado. Ativar a varredura.
 
 Alternativa: usar um utilizador dedicado (p. ex. `monitor@pve`) com o mesmo papel em vez de `root@pam`. Ativar `NETZ_PVE_INSECURE_TLS` apenas na LAN própria (risco MITM).
+
+**Resolução de problemas:** HTTP 401 no log significa que o PVE rejeita o início de sessão (ID do token ou segredo errados, token expirado ou eliminado) - não é uma questão de permissões; recriar o token e introduzir o novo segredo. HTTP 403 ou nenhum nó significa: sessão iniciada, mas falta o papel (passo 3 como **API Token Permission**, não como User Permission). O fox_netmap remove espaços iniciais/finais do ID do token e do segredo ao guardar. Verificação a partir do host Docker (aspas simples por causa do `!`): `curl -sk -o /dev/null -w '%{http_code}\n' -H 'Authorization: PVEAPIToken=root@pam!fox_netmap=<secret>' https://<pve-ip>:8006/api2/json/nodes` - `200` = token correto.
 
 ---
 

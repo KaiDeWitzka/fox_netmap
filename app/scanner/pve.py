@@ -89,8 +89,31 @@ def parse_pve_urls(spec: str) -> list[str]:
 
 
 def auth_header_value(settings: Any) -> str:
-    """Wert fuer den PVEAPIToken-Header: <token_id>=<secret> (token_id enthaelt user@realm!name)."""
-    return f"{settings.pve_token_id}={settings.pve_token_secret}"
+    """Wert fuer den PVEAPIToken-Header: <token_id>=<secret> (token_id enthaelt user@realm!name).
+
+    Leerzeichen/Zeilenenden (z. B. beim Kopieren aus dem PVE-Dialog angehaengt) werden entfernt -
+    sonst lehnt PVE das Token mit HTTP 401 ab.
+    """
+    token_id = str(settings.pve_token_id or "").strip()
+    secret = str(settings.pve_token_secret or "").strip()
+    return f"{token_id}={secret}"
+
+
+def pve_http_hint(exc: Exception) -> str:
+    """Hinweis zum HTTP-Status: 401 = Anmeldung abgelehnt (Token-ID/Secret), 403 = Rechte fehlen."""
+    text = str(exc)
+    if "HTTP 401" in text:
+        return (
+            " - HTTP 401: PVE lehnt die Anmeldung ab (keine Rechtefrage). Token-ID (user@realm!name) und"
+            " Secret pruefen, Token ggf. abgelaufen oder geloescht; im Zweifel Token neu anlegen und das"
+            " Secret neu einsetzen"
+        )
+    if "HTTP 403" in text:
+        return (
+            " - HTTP 403: Token angemeldet, aber Rechte fehlen. Rolle (VM.Audit, Sys.Audit, ggf. SDN.Audit)"
+            " ueber Datacenter > Permissions > Add > API Token Permission auf Pfad / zuweisen"
+        )
+    return ""
 
 
 def config_complete(settings: Any) -> bool:
@@ -221,6 +244,10 @@ def fetch_sdn_subnets(base: str, auth: str, verify: bool, timeout: float = DEFAU
     try:
         vnets = api_get(base, "/cluster/sdn/vnets", auth, verify, timeout)
     except PveError as exc:
+        if "HTTP 401" in str(exc):
+            # Anmeldung abgelehnt - Hinweis kommt beim /nodes-Aufruf, hier nur ohne SDN.Audit-Irrweg melden
+            warn_once(f"pve:{base}:sdn", "SDN-API nicht verfuegbar (%s) - keine SDN-Subnetze gelesen", exc)
+            return []
         if "HTTP 4" in str(exc) or "HTTP 5" in str(exc):
             warn_once(
                 f"pve:{base}:sdn",
@@ -363,7 +390,7 @@ def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], 
         try:
             nodes = fetch_nodes(base, auth, verify, DEFAULT_TIMEOUT)
         except PveError as exc:
-            warn_once(f"pve:{base}", "PVE-API nicht erreichbar (%s): %s", base, exc)
+            warn_once(f"pve:{base}", "PVE-API nicht erreichbar (%s): %s%s", base, exc, pve_http_hint(exc))
             continue
         log.info("Proxmox VE: %s erreichbar, %s Knoten", base, len(nodes))
         for node in nodes:
@@ -374,7 +401,9 @@ def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], 
             try:
                 guests = _guests_for_node(base, node_name, auth, verify, url_host, host_mac, arp)
             except PveError as exc:
-                warn_once(f"pve:{base}:{node_name}", "PVE-Gäste nicht lesbar (%s): %s", node_name, exc)
+                warn_once(
+                    f"pve:{base}:{node_name}", "PVE-Gäste nicht lesbar (%s): %s%s", node_name, exc, pve_http_hint(exc)
+                )
                 continue
             for dev in guests:
                 devices.append(dev)
