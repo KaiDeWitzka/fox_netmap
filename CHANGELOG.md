@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Proxmox VE: Leerzeichen/Zeilenenden am Anfang/Ende von Token-ID und Token-Secret (typisch beim Kopieren
+  aus dem PVE-Dialog) fuehrten zu HTTP 401 bei `/nodes` und `/cluster/sdn/vnets`. Sie werden jetzt beim
+  Speichern und beim Aufbau des `PVEAPIToken`-Headers entfernt. Das Log unterscheidet 401 (Anmeldung
+  abgelehnt: Token-ID/Secret pruefen) von 403 (Rolle fehlt); der SDN.Audit-Hinweis erscheint nicht mehr
+  bei 401. Handbuch (6 Sprachen): Schritt 3 als „API Token Permission", Fehlersuche mit `curl`-Gegenprobe.
+  5 Regressionstests
+
 ### Added
 
 - TR-064 WLAN pro Geraet (Backlog #112 #2): Geraete aus `X_AVM-DE_GetWLANDeviceListPath` (Fallback

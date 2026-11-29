@@ -211,10 +211,12 @@ So that fox_netmap can read VMs/containers without storing a password:
 
 1. In Proxmox VE: **Datacenter → Permissions → Roles → Create** - role ID `fox_netmap`, privileges `VM.Audit` and `Sys.Audit` (read-only; with SDN also add `SDN.Audit` for the subnets).
 2. **Datacenter → Permissions → API Tokens → Add** - user `root@pam`, token ID `fox_netmap`, keep **Privilege Separation enabled** (default). The secret is shown only once - copy it!
-3. **Datacenter → Permissions → Add** - path `/`, user `root@pam!fox_netmap`, role `fox_netmap` (so the token has read-only access despite `root@pam`).
+3. **Datacenter → Permissions → Add → API Token Permission** - path `/`, user `root@pam!fox_netmap`, role `fox_netmap` (so the token has read-only access despite `root@pam`).
 4. In fox_netmap under **Settings → Proxmox VE** enter: URL `https://<pve-ip>:8006`, user `root@pam`, token ID `root@pam!fox_netmap`, secret = the copied secret. Enable the scan.
 
 Alternatively use a dedicated user (e.g. `monitor@pve`) with the same role instead of `root@pam`. Only enable `NETZ_PVE_INSECURE_TLS` in your own LAN (MITM risk).
+
+**Troubleshooting:** HTTP 401 in the log means PVE rejects the login (wrong token ID or secret, token expired or deleted) - it is not a permission issue; recreate the token and enter the new secret. HTTP 403 or no nodes means: logged in, but the role is missing (step 3 as **API Token Permission**, not as User Permission). fox_netmap strips leading/trailing whitespace from token ID and secret when saving. Cross-check from the Docker host (single quotes because of `!`): `curl -sk -o /dev/null -w '%{http_code}\n' -H 'Authorization: PVEAPIToken=root@pam!fox_netmap=<secret>' https://<pve-ip>:8006/api2/json/nodes` - `200` = token OK.
 
 ---
 

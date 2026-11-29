@@ -173,3 +173,17 @@ def test_validate_patch_pve_pure_function():
     assert err and "user@realm" in err
     err = validate_patch({"pve_token_id": "root@pam"})
     assert err and "!name" in err
+
+
+def test_pve_patch_strips_whitespace_from_token(auth_client, app):
+    # PVE-401: Leerzeichen/Zeilenende aus dem Kopieren werden beim Speichern entfernt
+    r = auth_client.patch(
+        "/api/settings",
+        json={**PVE_FULL, "pve_token_id": " root@pam!fox_netmap ", "pve_token_secret": " 0000-secret \n"},
+    )
+    assert r.status_code == 200, r.text
+    conn = db.connect(app.state.db_path)
+    assert db.get_setting(conn, "pve_token_id") == "root@pam!fox_netmap"
+    assert db.get_setting(conn, "pve_token_secret") == "0000-secret"
+    conn.close()
+    assert app.state.settings.pve_token_secret == "0000-secret"

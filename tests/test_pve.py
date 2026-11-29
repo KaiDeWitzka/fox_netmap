@@ -56,6 +56,7 @@ class PveHandler(BaseHTTPRequestHandler):
     seen_headers: ClassVar[list[dict[str, str]]] = []
     agent_http: ClassVar[int] = 200
     sdn_http: ClassVar[int] = 200
+    expected_auth: ClassVar[str] = ""  # gesetzt: falscher Header -> 401 wie echtes PVE
 
     def _json(self, payload: Any, status: int = 200) -> None:
         body = json.dumps(payload).encode()
@@ -67,6 +68,9 @@ class PveHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         type(self).seen_headers.append(dict(self.headers))
+        if type(self).expected_auth and self.headers.get("Authorization", "") != type(self).expected_auth:
+            self._json({"data": None}, status=401)  # PVE: Token unbekannt/Secret falsch
+            return
         p = self.path
         if p == "/api2/json/cluster/sdn/vnets":
             self._json(SDN_VNETS) if type(self).sdn_http == 200 else self._json(
@@ -108,6 +112,7 @@ def pve_server():
     PveHandler.seen_headers = []
     PveHandler.agent_http = 200
     PveHandler.sdn_http = 200
+    PveHandler.expected_auth = ""
     srv = ThreadingHTTPServer(("127.0.0.1", 0), PveHandler)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
@@ -281,3 +286,44 @@ def test_settings_schema_pve_fields() -> None:
     for key in ("pve_enabled", "pve_urls", "pve_user", "pve_token_id", "pve_token_secret", "pve_insecure_tls"):
         assert key in FIELDS, key
     assert FIELDS["pve_token_secret"].secret is True
+
+
+# --- PVE-401: Leerzeichen in Token-ID/Secret und irrefuehrender SDN.Audit-Hinweis ---
+
+
+def test_auth_header_value_strips_whitespace() -> None:
+    s = make_settings(pve_token_id=f"  {TOKEN_ID} ", pve_token_secret=f" {SECRET}\n")
+    assert pve.auth_header_value(s) == f"{TOKEN_ID}={SECRET}"
+
+
+def test_stage_secret_with_whitespace_authenticates(pve_server: int, caplog: pytest.LogCaptureFixture) -> None:
+    # beim Kopieren aus dem PVE-Dialog angehaengtes Leerzeichen/Zeilenende darf nicht zu HTTP 401 fuehren
+    PveHandler.expected_auth = f"PVEAPIToken={TOKEN_ID}={SECRET}"
+    s = make_settings(
+        pve_enabled=True,
+        pve_urls=f"http://127.0.0.1:{pve_server}",
+        pve_user="root@pam",
+        pve_token_id=f"{TOKEN_ID} ",
+        pve_token_secret=f"{SECRET} \n",
+    )
+    with caplog.at_level(logging.WARNING):
+        devs, _parent, sdn = pve.pve_stage(s, [])
+    assert len(devs) == 3 and sdn == ["192.0.2.0/26"]
+    assert "HTTP 401" not in caplog.text
+
+
+def test_stage_401_hint_names_token_not_sdn_audit(pve_server: int, caplog: pytest.LogCaptureFixture) -> None:
+    # HTTP 401 = Anmeldung abgelehnt (Token-ID/Secret), nicht fehlende Rechte -> kein SDN.Audit-Hinweis
+    PveHandler.expected_auth = "PVEAPIToken=anderes@pam!x=y"
+    with caplog.at_level(logging.WARNING):
+        devs, _parent, sdn = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), [])
+    assert devs == [] and sdn == []
+    assert "HTTP 401" in caplog.text
+    assert "Token-ID" in caplog.text and "Secret" in caplog.text
+    assert "SDN.Audit" not in caplog.text
+    assert SECRET not in caplog.text
+
+
+def test_pve_http_hint_403_names_token_permission() -> None:
+    assert "API Token Permission" in pve.pve_http_hint(pve.PveError("x/nodes: HTTP 403"))
+    assert pve.pve_http_hint(pve.PveError("x/nodes: HTTP 404")) == ""
