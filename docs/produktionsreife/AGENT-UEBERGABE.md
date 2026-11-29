@@ -36,7 +36,7 @@
 3. Commit (Deutsch, Conventional, Co-authored-by), push, **Draft-PR** mit ausgefülltem `.github/PULL_REQUEST_TEMPLATE.md` (Titel/Body via Datei + `--title "$(cat …)" --body-file …`).
 4. PR-URL an Kai melden, CI beobachten (`gh pr checks <nr>`); bei Fehlern Log lesen (`gh run view <id> --job <jobid> --log`), fixen, pushen.
 5. **Release** (nur auf explizite Anweisung): Bump-PR (`__version__`, CHANGELOG `[Unreleased]` → `[X.Y.Z] – <datum>`) → Kai merged → annotierten Tag `vX.Y.Z` auf dem Merge-Commit (`git tag -a … -F <msgfile>`, `git push origin vX.Y.Z`, `git ls-remote` deref prüfen) → Release-Workflow grün prüfen → GitHub-Release-Assets (sbom.cdx.json, sbom.spdx.json, trivy-report.txt) + GHCR-Digest (Registry-API, anonymous token) verifizieren; bei Image-Änderungen Layer-Check (tar-Liste auf `usr/sbin/ip` etc.).
-6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json `version`, ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“.
+6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json per `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (bumped tipi_version+1 + updated_at — Runtipi-Update-Erkennung läuft über tipi_version, NICHT über version/updated_at), ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“.
 
 ## 5. Sandbox-Quirks (wichtig!)
 
