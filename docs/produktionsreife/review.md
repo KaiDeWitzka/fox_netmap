@@ -13,3 +13,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell"); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 2
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/tr064-bulk-hosts-2c98f8` (auf W10-Branch #148), Draft-PR #149, Diff `vibe/doku-backlog-2c98f8..vibe/tr064-bulk-hosts-2c98f8` (Commit `d5938cb`)
+- **Umfang:** TR-064-Hostliste per Bulk-Call `X_AVM-DE_GetHostListPath` (Backlog #112 #3): `_soap_call` -> `_soap_call_root` refactored, `_parse_host_list`, Bulk-first mit Fallback auf `GetGenericHostEntry` in `fetch_hosts`; 2 Regressionstests + 1 angepasster Fallback-Test in `tests/test_scanner.py`; CHANGELOG
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (478 pytest, ruff, mypy --strict, UI-DOM, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 neue Tests failen ohne Fix
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

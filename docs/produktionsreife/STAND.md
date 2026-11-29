@@ -1,6 +1,9 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
 - **Stand:** 2026-11-29, `main` 40adf3c (Release v1.9.3 durch, PR #145/#146 gemerged); W10 Doku-Backlog Commit `3b5e349`, W11 = Backlog #112 #3 TR-064-Bulk-Hostliste folgt
+- **Stand:** 2026-11-29, `main` 40adf3c; **Release v1.9.3 durch**: PR #145 (W9) + PR #146 (Versions-Bump 1.9.3 + CHANGELOG) von Kai im UI gemerged; Tag `v1.9.3` auf `40adf3c` (altes Tag auf 8d9a105 ersetzt, weil release.yml `Tag == app.__version__` prueft); release.yml-Run 46285653542 **success** (test/image/release), GHCR-Image `1.9.3@sha256:2e7d6a90…`, GitHub-Release v1.9.3 mit SBOM (CycloneDX + SPDX) + Trivy-Bericht; foxhole Draft-PR #56 (tipi_version 15, Digest-Pin)
+- **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), **Release v1.9.3 durch** (`40adf3c`, foxhole PR #56 offen – Kai merged im UI); keine Welle ohne explizites Go
+- **Stand:** 2026-11-29, W10 Doku-Backlog PR #148 + W11 TR-064-Bulk-Hostliste PR #149 (Commit `d5938cb`) als Draft-PRs offen - Kai merged im UI; main 40adf3c (v1.9.3)
 - **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), Release v1.9.3 in Arbeit (PR #146 + Tag-Move + foxhole); danach keine Welle ohne explizites Go
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` (Befunde Stand a63750f, vor jedem Fix gegen aktuellen Stand prüfen)
 
@@ -40,3 +43,5 @@
 - **W9 (2026-11-29, Commit `3f61590`, Draft-PR #145):** erledigt (lokal). OUI-Online-Treffer landen automatisch in `data/oui.txt` (Seed-Format, Duplikat-Check) zusaetzlich zum `oui_cache`; `load_oui_table` merged Seed + `data/oui.txt` (vorher nur die erste vorhandene Datei - Seed-Verlust bei reiner Online-Datei). 3 Regressionstests in `tests/test_scanner.py` (vorher rot auf main, nachher gruen). Gate gruen: ruff/format, `mypy --strict app`, pytest+cov, UI-DOM, eslint 0 errors, prettier, pip-audit. Doku: CHANGELOG [Unreleased], README(.en), `04-datenschutz.md`, 6 Handbuecher. Review-Runde 1 in `review.md` offen (Claude); Advisor-Ersatz solo (Diff kalt neu gelesen, 9.6).
 
 - **W10 (2026-11-29, Commit `3b5e349`):** Doku-Welle. `docs/01-anforderungen.md` Abschnitt 5 (Duplikate entfernt, Online-OUI-Default/Persistenz korrigiert), CHANGELOG [Unreleased], GitHub-Issue #112 auf Stand 2026-11-29/v1.9.3 (Punkt #13 umgesetzt). Reine Doku -> kein Advisor (UEBERGABE 9.6).
+
+- **W11 (2026-11-29, Commit `d5938cb`, PR #149):** erledigt (lokal). Backlog #112 #3: TR-064-Hostliste per Bulk-Call `X_AVM-DE_GetHostListPath` (1 statt 1+n SOAP-Calls), Fallback auf GetGenericHostEntry bei aelteren Boxen; 2 Regressionstests (vorher rot), gate.sh gruen (478 pytest). Review-Runde 2 in review.md offen (Claude).
