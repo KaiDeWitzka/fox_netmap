@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `CLAUDE.md` im Repo-Root: wird von Claude Code automatisch geladen, bindet `KONTEXT.md` und
+  `AGENT-UEBERGABE.md` ein und fasst die stehenden Regeln aus `docs/produktionsreife/` zusammen
+  (Praezedenz, harte Grenzen, Gate, Doku-Pflicht); keine Aenderung an App, Tests oder Abhaengigkeiten
+
 ### Changed
 
 - Doku: `docs/produktionsreife/AGENT-UEBERGABE.md` Schritt 6 (foxhole nachziehen) praezisiert - Bump via
