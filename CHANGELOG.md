@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- TR-064 Router-Detail „Pack 1" (Backlog #112 #1): DeviceInfo (IGD `GetInfo`), WAN-Sync-Raten
+  (`WANCommonInterfaceConfig` `GetCommonLinkProperties`) und Port-Forwards (`GetGenericPortMappingEntry`,
+  Cap 256) landen als `router_detail` in den Settings und erscheinen via `/api/meta` im Detail-Panel
+  des Internet-Knotens (Klick auf die Wolke); UI in 6 Sprachen. Einzelne SOAP-Calls duerfen fehlschlagen
+  (Feld bleibt leer, Scan laeuft weiter). 2 Regressionstests + UI-Check. Handbuecher aktualisiert
+
 ## [1.9.4] – 2026-11-29
 
 ### Changed

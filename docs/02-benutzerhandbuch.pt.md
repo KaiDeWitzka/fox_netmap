@@ -124,6 +124,7 @@ Clicar num dispositivo (ou em ⚙) abre o painel direito com os separadores **De
   de sub-rede ativam-se sozinhos; «Só online» está ativo por omissão.
 - Nós virtuais: **Internet** (com IP WAN), **Gateway** (se o gateway não estiver na lista) e **wlan:…** para
 - **Internet ↔ roteador:** se o TR-064 lê o estado WAN (p. ex. da FRITZ!Box), o mapa liga o nó Internet ao roteador — pelo IP do gateway ou pelo endpoint TR-064 (hostname/IP como "fritz.box"), mesmo que o gateway não esteja na lista (`wan_endpoint` em `/api/meta`). Estado WAN ≠ "Connected" → nó Internet offline.
+- **Detalhes do roteador:** clique no nó Internet mostra os detalhes TR-064 do roteador: fabricante/modelo/número de série/firmware (DeviceInfo), estado WAN, taxas de sincronização de descida/subida e redirecionamento de portas (`router_detail` em `/api/meta`).
   dispositivos WLAN sem nó próprio.
 - **Tabela e impressão:** a célula de categoria mostra o mesmo símbolo do mapa mais o texto. Os filtros e a
   seleção de categoria são listas nativas e mostram só texto.

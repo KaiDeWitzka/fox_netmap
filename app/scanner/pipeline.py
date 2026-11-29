@@ -4,6 +4,7 @@ run.py haelt nur noch run_once/apply_scan/main und importiert von hier, damit be
 Imports und Monkeypatches auf app.scanner.run weitergreifen."""
 
 import ipaddress
+import json
 import logging
 import os
 import sqlite3
@@ -305,6 +306,12 @@ def fetch_tr064_stage(
                     )
                     db.set_setting(conn, "wan_ip", wan["wan_ip"])
                     db.set_setting(conn, "wan_status", wan["status"])
+                    # W12/Backlog #112 #1: Router-Detail (DeviceInfo, Sync-Raten, Port-Forwards) als JSON-Setting
+                    rd = tr064.fetch_router_detail_with_fallback(
+                        ep, settings.fritz_user, settings.fritz_pass, verify=tr064_verify
+                    )
+                    if any(rd.values()):
+                        db.set_setting(conn, "router_detail", json.dumps(rd, ensure_ascii=False))
                     # Router-Endpunkt merken: darueber wird der Internet-Knoten mit dem Router verbunden
                     wan_endpoints.add(host_part)
                     conn.commit()
@@ -320,6 +327,7 @@ def fetch_tr064_stage(
         db.set_setting(conn, "wan_ip", "")
         db.set_setting(conn, "wan_status", "")
         db.set_setting(conn, "wan_endpoint", "")
+        db.set_setting(conn, "router_detail", "")
         conn.commit()
     return all_tr064, wan_endpoints
 

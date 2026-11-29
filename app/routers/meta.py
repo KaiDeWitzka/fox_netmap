@@ -1,5 +1,6 @@
 """Router Meta/Health/Logs/Layout (W7/Q-4): oeffentliche Health, Meta/Sites (S-10), Logs, Layout-Reset."""
 
+import json
 import os
 import sqlite3
 from typing import Any
@@ -37,7 +38,17 @@ def meta(
         wan_ip=db.get_setting(conn, "wan_ip") or "",
         wan_status=db.get_setting(conn, "wan_status") or "",
         wan_endpoint=db.get_setting(conn, "wan_endpoint") or "",
+        router_detail=_router_detail(conn),
     )
+
+
+def _router_detail(conn: sqlite3.Connection) -> dict[str, Any]:
+    raw = db.get_setting(conn, "router_detail") or ""
+    try:
+        val = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    return val if isinstance(val, dict) else {}
 
 
 @router.get("/api/sites", response_model=SitesResponse)

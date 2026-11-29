@@ -126,6 +126,7 @@ Cliccando su un dispositivo (o su ⚙) si apre il pannello laterale a destra con
   «Solo online» è attivo per impostazione predefinita.
 - Nodi virtuali: **Internet** (con IP WAN), **Gateway** (se il gateway non è nell'elenco) e **wlan:…** per
 - **Internet ↔ router:** se TR-064 legge lo stato WAN (p. es. dalla FRITZ!Box), la mappa collega il nodo Internet al router — tramite l'IP del gateway o l'endpoint TR-064 (hostname/IP come "fritz.box"), anche se il gateway non è nell'elenco (`wan_endpoint` in `/api/meta`). Stato WAN ≠ "Connected" → nodo Internet offline.
+- **Dettagli del router:** clic sul nodo Internet mostra i dettagli TR-064 del router: produttore/modello/numero di serie/firmware (DeviceInfo), stato WAN, velocità di sincronizzazione in downstream/upstream e port forwarding (`router_detail` in `/api/meta`).
   dispositivi WLAN senza nodo proprio.
 - **Tabella e stampa:** la cella categoria mostra lo stesso simbolo della mappa più il testo. I filtri e la
   selezione della categoria sono elenchi nativi e mostrano solo testo.

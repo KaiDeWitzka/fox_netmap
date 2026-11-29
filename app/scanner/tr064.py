@@ -16,6 +16,21 @@ WAN_SERVICES = (
     ("urn:dslforum-org:service:WANIPConnection:1", "/upnp/control/wanipconn"),
     ("urn:dslforum-org:service:WANPPPConnection:1", "/upnp/control/wanpppconn1"),
 )
+IGD_SERVICE = "urn:dslforum-org:service:InternetGatewayDevice:1"
+IGD_PATH = "/upnp/control/igd"
+WAN_COMMON_SERVICE = "urn:dslforum-org:service:WANCommonInterfaceConfig:1"
+WAN_COMMON_PATH = "/upnp/control/wancommonifconfig1"
+PORT_FORWARD_CAP = 256
+_DEVICE_INFO_KEYS = (
+    "NewModelName",
+    "NewSerialNumber",
+    "NewSoftwareVersion",
+    "NewHardwareVersion",
+    "NewManufacturerName",
+    "NewManufacturerOUI",
+    "NewDescription",
+    "NewUpTime",
+)
 
 
 class TR064Error(Exception):
@@ -265,6 +280,82 @@ def fetch_wan(base_url: str, user: str, password: str, verify: bool = True) -> d
             "service": service,
         }
     return None
+
+
+def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, Any]:
+    """W12/Backlog #112 #1 - Router-Detail Pack 1: DeviceInfo (IGD GetInfo), WAN-Sync-Raten
+    (WANCommonInterfaceConfig GetCommonLinkProperties), Port-Forwards (WANIP/PPPConnection).
+    Einzelne Calls duerfen fehlschlagen (N-5) - das jeweilige Feld bleibt dann leer."""
+    base_url = _normalize_base(base_url)
+    detail: dict[str, Any] = {"device": {}, "link": {}, "wan": {}, "port_forwards": []}
+
+    def _int(v: Any) -> int:
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return 0  # S-15: kaputte Zahl -> 0, Scan laeuft weiter
+
+    with suppress(TR064Error):
+        info = _soap_call(base_url, IGD_PATH, IGD_SERVICE, "GetInfo", {}, user, password, verify=verify)
+        detail["device"] = {k[len("New") :]: str(v)[:128] for k, v in info.items() if k in _DEVICE_INFO_KEYS}
+    with suppress(TR064Error):
+        link = _soap_call(
+            base_url, WAN_COMMON_PATH, WAN_COMMON_SERVICE, "GetCommonLinkProperties", {}, user, password, verify=verify
+        )
+        detail["link"] = {
+            "access_type": link.get("NewWANAccessType", ""),
+            "down_max": _int(link.get("NewLayer1DownstreamMaxBitRate")),
+            "up_max": _int(link.get("NewLayer1UpstreamMaxBitRate")),
+        }
+    with suppress(TR064Error):
+        wan = fetch_wan(base_url, user, password, verify=verify)
+        if wan:
+            detail["wan"] = wan
+    for service, path in WAN_SERVICES:
+        try:
+            raw = _soap_call(
+                base_url, path, service, "GetPortMappingNumberOfEntries", {}, user, password, verify=verify
+            )
+            n = _int(raw.get("NewPortMappingNumberOfEntries"))
+        except TR064Error:
+            continue
+        if n > PORT_FORWARD_CAP:
+            log.warning("TR-064 meldet %s Port-Forwards - auf %s begrenzt", n, PORT_FORWARD_CAP)
+            n = PORT_FORWARD_CAP
+        for i in range(n):
+            with suppress(TR064Error):
+                e = _soap_call(
+                    base_url,
+                    path,
+                    service,
+                    "GetGenericPortMappingEntry",
+                    {"NewIndex": str(i)},
+                    user,
+                    password,
+                    verify=verify,
+                )
+                detail["port_forwards"].append(
+                    {
+                        "enabled": e.get("NewEnabled", "0") == "1",
+                        "desc": str(e.get("NewPortMappingDescription", ""))[:128],
+                        "ext_port": str(e.get("NewExternalPort", ""))[:8],
+                        "proto": str(e.get("NewProtocol", ""))[:8],
+                        "int_port": str(e.get("NewInternalPort", ""))[:8],
+                        "int_client": str(e.get("NewInternalClient", ""))[:64],
+                    }
+                )
+        if detail["port_forwards"]:
+            break  # erster WAN-Service mit Eintraegen genuegt
+    return detail
+
+
+def fetch_router_detail_with_fallback(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, Any]:
+    base_url = _normalize_base(base_url)
+    detail = fetch_router_detail(base_url, user, password, verify=verify)
+    fb = _http_fallback_url(base_url)
+    if fb and not any(detail.values()):
+        return fetch_router_detail(fb, user, password, verify=verify)
+    return detail
 
 
 # --- Mesh-Topologie (X_AVM-DE_GetMeshListPath) ------------------------------------------------------------
