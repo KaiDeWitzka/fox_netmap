@@ -1,6 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2026-11-29, `main` dbedded; **Release v1.9.4 durch** (Tag v1.9.4 auf dbedded, release-Run 46297094878 success, GHCR `1.9.4@sha256:703859f2…`, foxhole Draft-PR #57); W12 = Backlog #112 #1 TR-064-Router-Detail als Draft-PR #151 (Commit `c5ff7e1`)
+- **Stand:** 2026-11-29, `main` f25a2b7 (W12 PR #151 gemerged); Release v1.9.4 durch (dbedded); W13 = Backlog #112 #2 WLAN pro Geraet als Draft-PR #152 (Commits `7270cfe`+`38f8b0e`); foxhole PR #57 (1.9.4) offen
 - **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), **Release v1.9.3 durch** (`40adf3c`, foxhole PR #56 offen – Kai merged im UI); keine Welle ohne explizites Go
 - **Stand:** 2026-11-29, W10 Doku-Backlog PR #148 + W11 TR-064-Bulk-Hostliste PR #149 (Commit `d5938cb`) als Draft-PRs offen - Kai merged im UI; main 40adf3c (v1.9.3)
 - **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), Release v1.9.3 in Arbeit (PR #146 + Tag-Move + foxhole); danach keine Welle ohne explizites Go
@@ -46,3 +46,5 @@
 - **W11 (2026-11-29, Commit `d5938cb`, PR #149):** erledigt (lokal). Backlog #112 #3: TR-064-Hostliste per Bulk-Call `X_AVM-DE_GetHostListPath` (1 statt 1+n SOAP-Calls), Fallback auf GetGenericHostEntry bei aelteren Boxen; 2 Regressionstests (vorher rot), gate.sh gruen (478 pytest). Review-Runde 2 in review.md offen (Claude).
 
 - **W12 (2026-11-29, Commit `c5ff7e1`, PR #151):** erledigt (lokal). Backlog #112 #1: TR-064 Router-Detail Pack 1 (DeviceInfo, Sync-Raten, Port-Forwards) via `router_detail`-Setting + `/api/meta` + UI am Internet-Knoten, i18n 6 Sprachen. 2 Regressionstests (vorher rot) + UI-Check; gate.sh gruen (480 pytest). Review-Runde 3 in review.md offen (Claude).
+
+- **W13 (2026-11-29, PR #152):** erledigt (lokal). Backlog #112 #2: TR-064 WLAN pro Geraet (X_AVM-DE_GetWLANDeviceListPath, Fallback Einzelabruf) -> Spalte devices.wlan -> /api/device/{mac} -> Detail-Panel, i18n 6 Sprachen. 2 Regressionstests (vorher rot) + UI-Check; gate.sh gruen (482 pytest). Review-Runde 4 in review.md offen (Claude).

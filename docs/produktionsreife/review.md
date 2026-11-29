@@ -45,3 +45,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 4
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/tr064-wlan-2c98f8`, Draft-PR #152, Diff `main..vibe/tr064-wlan-2c98f8` (Commits `7270cfe`, `38f8b0e`)
+- **Umfang:** TR-064 WLAN pro Geraet (Backlog #112 #2): `fetch_wlan_devices`/`_parse_wlan_list` in `app/scanner/tr064.py` (Bulk + Fallback, Cap 256), `wlan_by_mac` in `pipeline.py` + `_attach_wlan`, Spalte `devices.wlan` (db.py Migration + upsert COALESCE), `DeviceDetail.wlan` + Parse in `routers/devices.py`, UI Detail-Panel (app.js) + i18n 6 Sprachen, Fixtures (api_devices_sample.json, devs_fixture.mjs, DEVICE_ROW_KEYS); 2 tr064-Tests + UI-Check wlan_detail.mjs; CHANGELOG + 6 Handbuecher
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (482 pytest, ruff inkl. C901, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 neue WLAN-Tests failen auf main
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
