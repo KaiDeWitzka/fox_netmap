@@ -4,7 +4,7 @@ from datetime import UTC
 
 from app import db
 from app.config import Settings
-from app.scanner import categorize, discover, oui, ports, snmp, tr064
+from app.scanner import categorize, discover, oui, pipeline, ports, snmp, tr064
 from app.scanner.run import apply_scan, effective_settings
 
 SEED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "data", "oui_seed.txt")
@@ -880,6 +880,57 @@ def test_oui_online_error_warn_once_no_traceback(tmp_path, monkeypatch, caplog):
     assert budget2["left"] == 4
     assert "Traceback" not in caplog.text
     conn.close()
+
+
+def test_oui_online_treffer_landet_in_lokaler_oui_datei(tmp_path, monkeypatch):
+    """W9: Online-Treffer wird zusaetzlich in data/oui.txt uebernommen (Seed-Format),
+    damit kuenftige Scans lokal treffen und der Online-Fallback geschont wird."""
+    conn, settings = make(tmp_path)
+    settings = settings.model_copy(
+        update={"oui_online_enabled": True, "oui_online_max": 5, "oui_online_url": "https://oui.example"}
+    )
+    monkeypatch.setattr(oui, "_http_get", lambda url, timeout=5.0: "ExampleVendor Inc.")
+    v = oui.lookup_online("AA:BB:CC:11:22:33", settings, conn, {"left": 5})
+    assert v == "ExampleVendor Inc."
+    oui_file = tmp_path / "oui.txt"
+    assert oui.load_oui(str(oui_file)).get("AABBCC") == "ExampleVendor Inc."
+    assert "AA:BB:CC\t(hex)\tExampleVendor Inc." in oui_file.read_text(encoding="utf-8")
+    conn.execute("DELETE FROM oui_cache")
+    conn.commit()
+    assert oui.lookup_online("aa:bb:cc:99:88:77", settings, conn, {"left": 5}) == "ExampleVendor Inc."
+    assert oui_file.read_text(encoding="utf-8").count("(hex)") == 1
+    conn.close()
+
+
+def test_oui_online_oui_datei_nicht_schreibbar(tmp_path, monkeypatch, caplog):
+    """W9/N-5: Schreibfehler in data/oui.txt bricht den Scan nicht ab - warn_once,
+    Treffer bleibt im oui_cache."""
+    conn, settings = make(tmp_path)
+    settings = settings.model_copy(
+        update={"oui_online_enabled": True, "oui_online_max": 5, "oui_online_url": "https://oui.example"}
+    )
+    monkeypatch.setattr(oui, "_http_get", lambda url, timeout=5.0: "ExampleVendor Inc.")
+    (tmp_path / "oui.txt").mkdir()
+    with caplog.at_level(logging.WARNING):
+        v = oui.lookup_online("AA:BB:CC:11:22:33", settings, conn, {"left": 5})
+    assert v == "ExampleVendor Inc."
+    assert db.get_oui_cache(conn, "AABBCC") == "ExampleVendor Inc."
+    assert "oui.txt" in caplog.text
+    assert "Traceback" not in caplog.text
+    conn.close()
+
+
+def test_load_oui_table_merges_seed_und_data_oui(tmp_path):
+    """W9: data/oui.txt gewinnt pro Praefix, der Seed bleibt erhalten
+    (vorher wurde nur die erste vorhandene Datei geladen)."""
+    settings = Settings(data_dir=str(tmp_path))
+    (tmp_path / "oui.txt").write_text(
+        "00:04:0E\t(hex)\tOnlineUeberschrieb\nAA:BB:CC\t(hex)\tOnlineVendor\n", encoding="utf-8"
+    )
+    table = pipeline.load_oui_table(settings)
+    assert table.get("00040E") == "OnlineUeberschrieb"
+    assert table.get("AABBCC") == "OnlineVendor"
+    assert table.get("000C43") == "TP-LINK TECHNOLOGIES CO., LTD."
 
 
 def test_discover_mixed_v4_v6_sort(monkeypatch):

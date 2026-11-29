@@ -21,11 +21,9 @@ log = logging.getLogger("fox_netmap")
 
 
 def load_oui_table(settings: Settings) -> dict[str, str]:
-    for path in (os.path.join(settings.data_dir, "oui.txt"), SEED_OUI):
-        table = oui.load_oui(path)
-        if table:
-            return table
-    return {}
+    table = oui.load_oui(SEED_OUI)
+    table.update(oui.load_oui(os.path.join(settings.data_dir, "oui.txt")))
+    return table
 
 
 def add_source(d: dict[str, Any], src: str) -> None:

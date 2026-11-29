@@ -7,6 +7,11 @@
 - `CLAUDE.md` im Repo-Root: wird von Claude Code automatisch geladen, bindet `KONTEXT.md` und
   `AGENT-UEBERGABE.md` ein und fasst die stehenden Regeln aus `docs/produktionsreife/` zusammen
   (Praezedenz, harte Grenzen, Gate, Doku-Pflicht); keine Aenderung an App, Tests oder Abhaengigkeiten
+- OUI-Online-Treffer werden automatisch in die lokale OUI-Datenbank uebernommen (`data/oui.txt`,
+  Seed-Format; Duplikate werden nicht angehaengt) und stehen kuenftigen Scans offline zur Verfuegung -
+  der Online-Fallback wird dadurch geschont. `load_oui_table` fuegt Seed und `data/oui.txt` zusammen
+  (vorher: nur die erste vorhandene Datei). Schreibfehler auf `data/oui.txt` brechen den Scan nicht
+  ab (WARN einmal pro Praefix, Treffer bleibt im `oui_cache`). 3 Regressionstests in `tests/test_scanner.py`
 
 ### Changed
 

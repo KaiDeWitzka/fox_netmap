@@ -104,6 +104,20 @@ def parse_vendor(body: str) -> str:
     return _PRINTABLE_RE.sub("", vendor)[:128]
 
 
+def append_oui_entry(path: str, prefix: str, vendor: str) -> bool:
+    """Online-Treffer dauerhaft in die lokale OUI-Datei uebernehmen (Seed-Format);
+    Duplikate werden nicht angehaengt. Rueckgabe: True wenn angehaengt."""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                m = LINE_RE.match(line.strip())
+                if m and (m.group(1) + m.group(2) + m.group(3)).upper() == prefix:
+                    return False
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(f"{prefix[0:2]}:{prefix[2:4]}:{prefix[4:6]}\t(hex)\t{vendor}\n")
+    return True
+
+
 def lookup_online(mac: str, settings: Settings, conn: sqlite3.Connection, budget: dict[str, Any]) -> str:
     """Online-OUI-Fallback: nur bei leerem lokalem Treffer, gecacht in oui_cache, mit Budget pro Scan."""
     if not getattr(settings, "oui_online_enabled", False):
@@ -149,6 +163,17 @@ def lookup_online(mac: str, settings: Settings, conn: sqlite3.Connection, budget
             url,
         )
         return ""
-    if vendor and conn is not None:
-        _db.set_oui_cache(conn, prefix, vendor)
+    if vendor:
+        if conn is not None:
+            _db.set_oui_cache(conn, prefix, vendor)
+        oui_path = os.path.join(settings.data_dir, "oui.txt")
+        try:
+            append_oui_entry(oui_path, prefix, vendor)
+        except OSError as exc:
+            warn_once(
+                f"oui:file:{prefix}",
+                "lokale OUI-Datei %s nicht beschreibbar (%s) - Treffer nur im oui_cache",
+                oui_path,
+                type(exc).__name__,
+            )
     return vendor
