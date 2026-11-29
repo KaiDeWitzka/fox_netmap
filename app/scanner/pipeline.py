@@ -404,6 +404,11 @@ def pve_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[Devi
     return pve.pve_stage(settings, live)
 
 
+def _attach_wlan(d: dict[str, Any], ctx: Ctx) -> None:
+    if d.get("mac") in ctx["wlan_by_mac"]:
+        d["wlan"] = json.dumps(ctx["wlan_by_mac"][d["mac"]], ensure_ascii=False)
+
+
 def _finalize_device(
     d: dict[str, Any],
     ctx: Ctx,
@@ -430,9 +435,7 @@ def _finalize_device(
     d["vendor"] = oui.lookup(d["mac"], ctx["oui_table"])
     if not d["vendor"]:
         d["vendor"] = oui.lookup_online(d["mac"], ctx["settings"], ctx["conn"], ctx["oui_budget"])
-    # W13: WLAN-Details (TR-064) als JSON an das Geraet haengen (nur wenn vorhanden)
-    if d["mac"] in ctx["wlan_by_mac"]:
-        d["wlan"] = json.dumps(ctx["wlan_by_mac"][d["mac"]], ensure_ascii=False)
+    _attach_wlan(d, ctx)  # W13: WLAN-Details (TR-064) als JSON an das Geraet haengen
     if not d.get("hostname") and d.get("ip"):
         d["hostname"] = ctx["hostnames"].get(d["ip"], "")
     if "tr064_active" in d:
