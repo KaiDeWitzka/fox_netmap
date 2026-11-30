@@ -111,9 +111,20 @@ def pve_http_hint(exc: Exception) -> str:
     if "HTTP 403" in text:
         return (
             " - HTTP 403: Token angemeldet, aber Rechte fehlen. Rolle (VM.Audit, Sys.Audit, ggf. SDN.Audit)"
-            " ueber Datacenter > Permissions > Add > API Token Permission auf Pfad / zuweisen"
+            " ueber Datacenter > Permissions > Add > API Token Permission auf Pfad / zuweisen; mit"
+            " Privilege Separation braucht auch der Benutzer selbst die Rolle (User Permission)"
         )
     return ""
+
+
+def pve_agent_hint(exc: Exception) -> str:
+    """Hinweis fuer den Guest-Agent-Aufruf: 403 heisst hier fehlendes Agent-Recht, nicht SDN/VM.Audit."""
+    if "HTTP 403" in str(exc):
+        return (
+            " - HTTP 403: Rolle braucht fuer Agent-IPs VM.GuestAgent.Audit (PVE 9) bzw. VM.Monitor (PVE 8,"
+            " nicht rein lesend); ohne das Recht werden IPs per ARP ermittelt"
+        )
+    return pve_http_hint(exc)
 
 
 def config_complete(settings: Any) -> bool:
@@ -337,7 +348,12 @@ def _guests_for_node(
             try:
                 agent_ips = fetch_agent_ips(base, node_name, guest["vmid"], auth, verify, DEFAULT_TIMEOUT)
             except PveError as exc:
-                warn_once(f"pve:{base}:{node_name}:agent:{guest['vmid']}", "PVE-Agent nicht lesbar: %s", exc)
+                warn_once(
+                    f"pve:{base}:{node_name}:agent:{guest['vmid']}",
+                    "PVE-Agent nicht lesbar: %s%s",
+                    exc,
+                    pve_agent_hint(exc),
+                )
                 agent_ips = []
             ip = agent_ips[0] if agent_ips else ""
         if not ip and mac:

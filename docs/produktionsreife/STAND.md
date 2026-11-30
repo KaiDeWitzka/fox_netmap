@@ -1,6 +1,7 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
 - **Stand:** 2026-11-29, W14 Log-Level-Schalter als Draft-PR #156 (Commit `c77dbdb`); Release v1.9.5: Bump-PR #154 gemerged, Tag v1.9.5 folgt auf Merge-Commit
+- **Stand:** 2026-11-30, `main` bdc42d4 (PR #153 PVE-401 gemerged); Folge-Fix PVE-Agent-403 (Hinweis auf `VM.GuestAgent.Audit`/`VM.Monitor`, Privilege Separation am Benutzer) auf `vibe/pve-agent-403-dnf9` als Draft-PR - auf direkte Anweisung von Kai, ohne Welle; Kai merged im UI
 - **Stand:** 2026-11-29, `main` f25a2b7 (W12 PR #151 gemerged); Release v1.9.4 durch (dbedded); W13 = Backlog #112 #2 WLAN pro Geraet als Draft-PR #152 (Commits `7270cfe`+`38f8b0e`); foxhole PR #57 (1.9.4) offen
 - **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), **Release v1.9.3 durch** (`40adf3c`, foxhole PR #56 offen – Kai merged im UI); keine Welle ohne explizites Go
 - **Stand:** 2026-11-29, W10 Doku-Backlog PR #148 + W11 TR-064-Bulk-Hostliste PR #149 (Commit `d5938cb`) als Draft-PRs offen - Kai merged im UI; main 40adf3c (v1.9.3)
