@@ -117,6 +117,10 @@ und der Code auf `main` `df0ce0e`.
    ungetestet.
 3. In Ordnung: Scan-Werte, Secret über `init_db`, `subnet`->`subnets`, C-2 (leere Zeilen),
    Idempotenz, `effective_settings`.
+4. CI: CodeQL (Pflicht-Check im Ruleset) ist rot, schon auf `9138651`:
+   `tests/test_migrations.py:128` `"http://fritz.box" in urls` meldet „Incomplete URL substring
+   sanitization“ (2x high). Fehlalarm, blockiert aber den Merge. Fällt mit Punkt 1 weg; sonst die
+   Liste vergleichen statt Teilstring (`urls.split(",") == [...]`).
 
 Weiteres Vorgehen (mit Kai abgestimmt): Claude setzt den Fix für 1 und 2 in einem eigenen Draft-PR
 von `main` um (Alias `fritz_url` entfernen, Passwort nur bei echter Änderung der TR-064-Felder
