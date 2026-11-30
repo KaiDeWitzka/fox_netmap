@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.5] – 2026-11-29
+
 ### Fixed
 
 - Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende
