@@ -146,6 +146,7 @@ Al hacer clic en un dispositivo (o en ⚙) se abre el panel derecho con las pest
   (http + https, IPv6 entre `[…]`).
 - **Columna IPv6:** dirección v6 encontrada (coincidencia MAC NDP, columna «IPv6») directamente en la tabla, «–» si no se conoce ninguna.
 - Los dispositivos sin MAC (p. ej. IPs sueltas de la subred VPN) muestran «–» como MAC.
+- **Contenedores como subfilas:** los dispositivos de la categoría `Container` (contenedores Docker, CT de PVE) con host en «conectado a» aparecen indentados (↳) justo debajo de su host. Si el host no está en el resultado filtrado, la fila queda plana.
 
 ---
 

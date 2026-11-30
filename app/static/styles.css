@@ -265,6 +265,8 @@ aside#detail {
 #device-table .sel-col { width: 34px; text-align: center; padding: 4px; cursor: default; }
 #device-table .sel-col input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent-strong); cursor: pointer; }
 #device-table tr.selected td { background: color-mix(in srgb, var(--accent-strong) 18%, transparent); }
+#device-table tr.sub-row td.cell-hostname { padding-left: 1.9em; position: relative; }
+#device-table tr.sub-row td.cell-hostname::before { content: "↳"; position: absolute; left: 0.6em; opacity: 0.55; }
 .bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; font-size: 13px; border-bottom: 1px solid var(--border); }
 .bulk-bar select { background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; max-width: 260px; }
 .bulk-bar button { background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; cursor: pointer; }

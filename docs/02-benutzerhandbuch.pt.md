@@ -144,6 +144,7 @@ Clicar num dispositivo (ou em ⚙) abre o painel direito com os separadores **De
   (http + https, IPv6 entre `[…]`).
 - **Coluna IPv6:** endereço v6 encontrado (correspondência MAC NDP, coluna "IPv6") diretamente na tabela, "–" se desconhecido.
 - Dispositivos sem MAC (p. ex. IPs avulsos da sub-rede VPN) mostram «–» como MAC.
+- **Contêineres como sub-linhas:** dispositivos da categoria `Container` (contêineres Docker, CTs do PVE) com host em "conectado a" aparecem indentados (↳) logo abaixo do host. Se o host não estiver no resultado filtrado, a linha fica plana.
 
 ---
 

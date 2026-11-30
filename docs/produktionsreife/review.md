@@ -133,6 +133,22 @@ schließen; Entscheidung bei Kai.
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 - Nacharbeit nach Merge von #159 (`main` 1a1ddc4, TR-064-Fix): `fritz_url` ist kein Legacy-Alias mehr (`LEGACY_SETTING_ALIASES` nur noch `subnet`, plus `_dedupe_fritz_urls`) -> Assertions in `tests/test_migrations.py` umgedreht (`fritz_url` bleibt stehen, `fritz_urls` exakt geprueft); Teilstring-Vergleich `"http://fritz.box" in urls` durch exakten Vergleich `== "http://fritz2.box"` ersetzt (CodeQL wieder gruen). `main` per Merge-Commit in den Branch geholt (Konflikt nur in STAND.md).
 
+# review.md — Review-Runde 8
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/docker-subrows-bridge-2c98f8`, PR #160 (gemerged `9d13d4d`)
+- **Umfang:** W17 = Backlog #112 #16 + #17: Container als Unterzeilen unter dem Host in der Tabelle (app.js/styles.css/i18n 6 Sprachen, UI-Check container_subrows.mjs) + `NETZ_DOCKER_BRIDGE_SCAN` Bridge-Fallback bei geschlossener Docker-API (docker.py bridge_fallback_stage, pipeline.py 4-Tupel, 3 Tests in test_docker.py). Doku: 6 Handbuecher, 05-betrieb.md, 03-sicherheit.md 2.18, CHANGELOG.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (511 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit, env-table check)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
 # review.md — Review-Runde 9
 
 - **Status:** `in_review`

@@ -14,12 +14,17 @@ from typing import Any
 
 from ..logsetup import warn_once
 from ..types import Device
+from . import discover
 
 log = logging.getLogger("fox_netmap")
 
 HTTP_PORT = 2375
 HTTPS_PORT = 2376
 DEFAULT_TIMEOUT = 10.0
+
+# Backlog #112 #17: Docker-Default-Pool 172.17.0.0/16-172.31.0.0/16; je Bridge-Netz das erste /24
+# (der Sweep in discover.py ist pro Subnetz auf MAX_SWEEP_HOSTS begrenzt, ein /16 wuerde leer laufen).
+DEFAULT_BRIDGE_SUBNETS = tuple(f"172.{i}.0.0/24" for i in range(17, 32))
 
 
 class DockerError(Exception):
@@ -151,13 +156,13 @@ def to_device(c: dict[str, Any], host_ip: str, host_mac: str) -> Device:
     }
 
 
-def docker_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str], list[str]]:
+def docker_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str], list[str], bool]:
     """Stufe nach SNMP: Docker-Hosts abfragen, Container als Geraete liefern.
 
-    Rueckgabe: (Container-Devices, {Container-MAC: Host-MAC}, zusaetzliche Subnetze).
+    Rueckgabe: (Container-Devices, {Container-MAC: Host-MAC}, zusaetzliche Subnetze, API erreichbar).
     """
     if not getattr(settings, "docker_enabled", False):
-        return [], {}, []
+        return [], {}, [], False
     verify = not getattr(settings, "docker_insecure_tls", False)
     if not verify:
         log.warning(
@@ -174,17 +179,19 @@ def docker_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device
             if p in open_ports:
                 targets.setdefault((d["ip"], p), None)
     if not targets:
-        return [], {}, []
+        return [], {}, [], False
 
     host_mac_by_ip = {d["ip"]: d.get("mac", "") for d in live if d.get("ip")}
     existing_ips = {d.get("ip") for d in live if d.get("ip")}
     devices: list[Device] = []
     parent: dict[str, str] = {}
     extra_subnets: list[str] = []
+    api_reachable = False
     for host, port in targets:
         info = _fetch_host(host, port, token, verify)
         if info is None:
             continue
+        api_reachable = True
         subnets_by_net = network_subnets(info["networks"])
         host_mac = host_mac_by_ip.get(host, "")
         for c in parse_containers(info["containers"], subnets_by_net):
@@ -197,7 +204,36 @@ def docker_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device
                 extra_subnets.append(c["subnet"])
     if devices:
         log.info("Docker: %s Container erkannt", len(devices))
-    return devices, parent, sorted(set(extra_subnets))
+    return devices, parent, sorted(set(extra_subnets)), api_reachable
+
+
+def bridge_fallback_subnets(settings: Any, api_reachable: bool) -> list[str]:
+    """Backlog #112 #17: bei geschlossener Docker-API (2375/2376) die bekannten lokalen Bridge-Netze."""
+    if not getattr(settings, "docker_enabled", False) or not getattr(settings, "docker_bridge_scan", False):
+        return []
+    if api_reachable:
+        return []
+    return list(DEFAULT_BRIDGE_SUBNETS)
+
+
+def bridge_fallback_stage(
+    settings: Any, api_reachable: bool, known_ips: set[str], known_macs: set[str]
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """#17: Docker-API nicht erreichbar -> Bridge-Netze des lokalen Hosts per ARP/Ping-Sweep.
+
+    Rueckgabe: (neue Geraete, gescannte Subnetze). Nur sinnvoll fuer den lokalen Host - die
+    Bridge-Netze fremder Docker-Hosts sind von hier aus nicht erreichbar.
+    """
+    subs = bridge_fallback_subnets(settings, api_reachable)
+    if not subs:
+        return [], []
+    found = discover.discover(subs, getattr(settings, "scan_timeout", 1.0))
+    devs = [
+        d for d in found if d.get("ip") and d["ip"] not in known_ips and d.get("mac") and d["mac"] not in known_macs
+    ]
+    if devs:
+        log.info("Docker-Bridge-Fallback: %s Host(s) in %s Bridge-Netz(en) per ARP/Ping gefunden", len(devs), len(subs))
+    return devs, subs
 
 
 def _fetch_host(host: str, port: int | None, token: str, verify: bool) -> dict[str, Any] | None:
