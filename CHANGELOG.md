@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Log-Level-Schalter `NETZ_LOG_LEVEL` / `log_level` (Default `info`, umstellbar auf `debug` per Env,
+  Settings-UI oder PATCH `/api/settings`; wirksam sofort im Web und ab naechstem Scan im Scanner).
+  TR-064-Fallback-Meldungen (Bulk-Call nicht verfuegbar) loggen jetzt auf DEBUG statt INFO. Doku: README,
+  Env-Referenz (05-betrieb.md, regeneriert), 6 Handbuecher; Tests in test_logging.py/test_settings_api.py
+
 ### Fixed
 
 - Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende

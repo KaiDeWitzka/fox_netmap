@@ -218,7 +218,7 @@ def main() -> None:
     os.makedirs(settings.data_dir, exist_ok=True)
     conn = db.connect(db.db_path(settings.data_dir))
     db.init_db(conn)
-    log = get_logger(data_dir=settings.data_dir)
+    log = get_logger(data_dir=settings.data_dir, level=settings.log_level)  # W14: NETZ_LOG_LEVEL
     log.info("Scanner startet: Intervall %ss, Daten: %s", settings.scan_interval, settings.data_dir)
     stop = {"flag": False}
 

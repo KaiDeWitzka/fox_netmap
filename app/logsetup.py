@@ -7,6 +7,13 @@ from typing import Any
 
 _warned_once: set[str] = set()
 
+_LEVELS = {"debug": logging.DEBUG, "info": logging.INFO, "warning": logging.WARNING, "error": logging.ERROR}
+
+
+def apply_log_level(level: str) -> None:
+    """W14: Log-Level zur Laufzeit setzen (NETZ_LOG_LEVEL / Settings log_level)."""
+    logging.getLogger("fox_netmap").setLevel(_LEVELS.get(str(level).strip().lower(), logging.INFO))
+
 
 def reset_run_warnings() -> None:
     """SF-8: Warn-einmal-pro-Lauf-Meldungen zuruecksetzen (zu Beginn jedes Scans)."""
@@ -35,11 +42,12 @@ def install_access_log_filter() -> None:
     logging.getLogger("uvicorn.access").addFilter(TokenRedactFilter())
 
 
-def get_logger(name: str = "fox_netmap", data_dir: str = "/data") -> logging.Logger:
+def get_logger(name: str = "fox_netmap", data_dir: str = "/data", level: str = "info") -> logging.Logger:
     logger = logging.getLogger(name)
     if logger.handlers:
+        logger.setLevel(_LEVELS.get(str(level).strip().lower(), logging.INFO))
         return logger
-    logger.setLevel(logging.INFO)
+    logger.setLevel(_LEVELS.get(str(level).strip().lower(), logging.INFO))
     os.makedirs(data_dir, exist_ok=True)
     log_path = os.path.join(data_dir, "netmap.log")
     file_handler = RotatingFileHandler(log_path, maxBytes=1_000_000, backupCount=3, encoding="utf-8")

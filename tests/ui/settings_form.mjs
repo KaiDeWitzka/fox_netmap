@@ -31,6 +31,7 @@ export async function run() {
   h.doc.getElementById("settings-form").dispatchEvent(new h.w.Event("submit", { cancelable: true }));
   await sleep(100);
   h.check("settings_form: gespeichertes Theme wird sofort angewandt", h.doc.documentElement.dataset.theme === "light");
+  h.check("W14: Log-Level-Select geladen (Default info)", h.doc.getElementById("st-loglevel").value === "info");
 
   h.check("S-8: nicht konfiguriertes Secret (fritz_pass) -> Feld leer, Loeschen-Button versteckt",
     h.doc.getElementById("st-fritzpass").value === "" && h.doc.getElementById("st-fritzpass-clear").hidden);

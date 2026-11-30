@@ -187,3 +187,14 @@ def test_pve_patch_strips_whitespace_from_token(auth_client, app):
     assert db.get_setting(conn, "pve_token_secret") == "0000-secret"
     conn.close()
     assert app.state.settings.pve_token_secret == "0000-secret"
+
+
+def test_log_level_default_and_patch_w14(auth_client):
+    body = auth_client.get("/api/settings").json()
+    assert body["log_level"] == "info"
+    r = auth_client.patch("/api/settings", json={"log_level": "debug"})
+    assert r.status_code == 200
+    assert auth_client.get("/api/settings").json()["log_level"] == "debug"
+    r = auth_client.patch("/api/settings", json={"log_level": "verbose"})
+    assert r.status_code == 422
+    assert "log_level" in r.json()["detail"]

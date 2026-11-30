@@ -103,7 +103,7 @@ def _register_pages(app: FastAPI, static_dir: str, settings: Settings) -> None:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     os.makedirs(settings.data_dir, exist_ok=True)
-    log = get_logger(data_dir=settings.data_dir)
+    log = get_logger(data_dir=settings.data_dir, level=settings.log_level)  # W14: NETZ_LOG_LEVEL
     log.info(
         "fox_netmap %s startet: http://%s:%s (Daten: %s)",
         settings.app_version,

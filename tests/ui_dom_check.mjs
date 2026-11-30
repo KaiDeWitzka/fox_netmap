@@ -90,6 +90,7 @@ w.fetch = async (url, opts = {}) => {
         oui_online_enabled: true,
         oui_online_max: 10,
         oui_online_url: "",
+        log_level: "info",
         alarm_whitelist: "",
         sites: "",
         vpn_pool: "off",

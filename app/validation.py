@@ -241,6 +241,8 @@ def _check_notify(data: dict[str, Any]) -> str | None:
 
 
 def _check_misc(data: dict[str, Any]) -> str | None:
+    if "log_level" in data and str(data["log_level"]).strip().lower() not in ("info", "debug"):
+        return "log_level muss info oder debug sein"
     if str(data.get("snmp_community", "")).strip() and re.search(r"\s", data["snmp_community"].strip()):
         return "snmp_community darf keine Leerzeichen enthalten"
     if "vpn_pool" in data:
