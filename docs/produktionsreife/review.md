@@ -1,6 +1,6 @@
 # review.md — Review-Runde 1
 
-- **Status:** `in_review`
+- **Status:** `approved` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/oui-lokal-2c98f8`, Draft-PR #145, Diff `main..vibe/oui-lokal-2c98f8` (Commit `3f61590`)
 - **Umfang:** OUI-Online-Treffer automatisch in die lokale OUI-Datei `data/oui.txt` uebernehmen (`app/scanner/oui.py::append_oui_entry` + Aufruf in `lookup_online`); `pipeline.load_oui_table` merged Seed + `data/oui.txt` (vorher nur erste vorhandene Datei); 3 Regressionstests in `tests/test_scanner.py`; Doku (CHANGELOG [Unreleased], README(.en), `docs/04-datenschutz.md`, 6 Handbuecher)
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (ruff check/format, mypy + `mypy --strict app`, pytest+cov, npm ci + ui_dom_check, eslint 0 errors, prettier --check, pip-audit); Vorher-rot-Nachweis: 3 neue Tests schlagen auf `main` fehl, nach Fix gruen
@@ -8,7 +8,11 @@
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Approved.** `append_oui_entry` (`app/scanner/oui.py`) schreibt nur Werte aus `parse_vendor`; das
+entfernt alle Zeichen außerhalb `\x20-\x7e` (`_PRINTABLE_RE`), also auch Zeilenumbruch und Tab. Ein
+manipulierter OUI-Dienst kann deshalb keine Zeilen für fremde Präfixe in `data/oui.txt` einschleusen.
+`load_oui_table` (Seed, dann `data/oui.txt` darüber) ist richtig. Hinweis ohne Handlungsbedarf: Umlaute in
+Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 ## Ergebnis (Vibe)
 
@@ -16,7 +20,7 @@ offen
 
 # review.md — Review-Runde 2
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/tr064-bulk-hosts-2c98f8` (auf W10-Branch #148), Draft-PR #149, Diff `vibe/doku-backlog-2c98f8..vibe/tr064-bulk-hosts-2c98f8` (Commit `d5938cb`)
 - **Umfang:** TR-064-Hostliste per Bulk-Call `X_AVM-DE_GetHostListPath` (Backlog #112 #3): `_soap_call` -> `_soap_call_root` refactored, `_parse_host_list`, Bulk-first mit Fallback auf `GetGenericHostEntry` in `fetch_hosts`; 2 Regressionstests + 1 angepasster Fallback-Test in `tests/test_scanner.py`; CHANGELOG
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (478 pytest, ruff, mypy --strict, UI-DOM, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 neue Tests failen ohne Fix
@@ -24,7 +28,19 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).** Der Bulk-Abruf greift auf echter Hardware nie.
+
+1. `app/scanner/tr064.py:189-196` - `X_AVM-DE_GetHostListPath` liefert keine eingebettete Liste
+   `NewHostList`, sondern einen Pfad `NewX_AVM-DE_HostListPath`; die XML-Liste wird danach per HTTP-GET
+   von `<endpunkt><pfad>` geholt (Einträge unter `List/Item`). Woran man es sieht: Kais Log vom 29./30.11.
+   enthält 22x „Bulk-Hostliste nicht verfuegbar (X_AVM-DE_GetHostListPath: NewHostList fehlt) - Fallback
+   auf GetGenericHostEntry“ und keinen einzigen erfolgreichen Bulk-Lauf. Funktional greift der
+   Einzelabruf, das Feature wirkt aber nie.
+2. `app/scanner/tr064.py:164-169` - `_parse_host_list` sucht Elemente `Host`; die AVM-Datei nutzt `Item`.
+3. Die Tests mocken das erfundene Format; sie müssen die echte Antwort (Pfad) plus die Datei abbilden.
+4. Sicherheit beim Fix: Den Pfad nur annehmen, wenn er mit `/` beginnt, kein `//` und kein Schema
+   enthält, und nur vom selben Endpunkt holen (sonst SSRF über eine manipulierte Antwort); Größenlimit
+   wie S-15.
 
 ## Ergebnis (Vibe)
 
@@ -32,7 +48,7 @@ offen
 
 # review.md — Review-Runde 3
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/tr064-router-detail-2c98f8`, Draft-PR #151, Diff `main..vibe/tr064-router-detail-2c98f8` (Commit `c5ff7e1`)
 - **Umfang:** TR-064 Router-Detail Pack 1 (Backlog #112 #1): `fetch_router_detail` in `app/scanner/tr064.py` (IGD GetInfo, WANCommonInterfaceConfig, Port-Forwards Cap 256), `router_detail`-Setting in `pipeline.py`, `/api/meta` + `MetaResponse`, UI `showRouterDetail` (app.js) + i18n 6 Sprachen + `tests/ui/router_detail.mjs`; 2 tr064-Regressionstests + META_KEYS; CHANGELOG + 6 Handbuecher
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (480 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 neue Tests failen auf main
@@ -40,7 +56,20 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).**
+
+1. `app/scanner/tr064.py:19-20` - `urn:dslforum-org:service:InternetGatewayDevice:1` unter
+   `/upnp/control/igd` ist kein TR-064-Dienst. `GetInfo` mit genau den Feldern aus `_DEVICE_INFO_KEYS`
+   liegt in `urn:dslforum-org:service:DeviceInfo:1` unter `/upnp/control/deviceinfo`. Folge: Der Block
+   „Gerät“ (Modell, Firmware, Seriennummer, Uptime) bleibt auf echter Hardware immer leer; der Fehler
+   wird per `suppress(TR064Error)` verschluckt. Nicht im Log prüfbar (TR-064 lief bei Kai ab v1.9.5 nicht,
+   siehe #159).
+2. `app/routers/meta.py:32,41` - `/api/meta` ist mit Embed-Token lesbar (`require_auth_or_token`) und
+   liefert seit #151 `router_detail` mit Seriennummer und der Liste der Port-Forwards (interne Clients
+   und Ports). Das erweitert, was ein geteilter Embed-Link preisgibt (BSI-Grundsatz Need-to-know).
+   Erwartung: `router_detail` nur bei Sitzungs-Login ausliefern, beim Token-Zugriff leer.
+3. In Ordnung: `WANCommonInterfaceConfig:1`/`GetCommonLinkProperties`, Port-Forward-Cap 256,
+   Längenbegrenzung der Strings, Router-Detail nur für WAN-Endpunkte.
 
 ## Ergebnis (Vibe)
 
@@ -48,7 +77,7 @@ offen
 
 # review.md — Review-Runde 4
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/tr064-wlan-2c98f8`, Draft-PR #152, Diff `main..vibe/tr064-wlan-2c98f8` (Commits `7270cfe`, `38f8b0e`)
 - **Umfang:** TR-064 WLAN pro Geraet (Backlog #112 #2): `fetch_wlan_devices`/`_parse_wlan_list` in `app/scanner/tr064.py` (Bulk + Fallback, Cap 256), `wlan_by_mac` in `pipeline.py` + `_attach_wlan`, Spalte `devices.wlan` (db.py Migration + upsert COALESCE), `DeviceDetail.wlan` + Parse in `routers/devices.py`, UI Detail-Panel (app.js) + i18n 6 Sprachen, Fixtures (api_devices_sample.json, devs_fixture.mjs, DEVICE_ROW_KEYS); 2 tr064-Tests + UI-Check wlan_detail.mjs; CHANGELOG + 6 Handbuecher
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (482 pytest, ruff inkl. C901, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 neue WLAN-Tests failen auf main
@@ -56,7 +85,19 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).** WLAN-Daten werden auf echter Hardware vermutlich nie gefüllt.
+
+1. `app/scanner/tr064.py:411-413` - wie Runde 2: `X_AVM-DE_GetWLANDeviceListPath` liefert einen Pfad,
+   keine eingebettete `NewWLANDeviceList`; die Liste muss per HTTP-GET geholt werden.
+2. `app/scanner/tr064.py:428,442` - Der Rückfall ruft `GetWLANDeviceNumberOfEntries` und
+   `GetGenericWLANDeviceEntry` auf. Die gibt es im Dienst `WLANConfiguration` nicht; dort heißen sie
+   `GetTotalAssociations` und `GetGenericAssociatedDeviceInfo` (`NewAssociatedDeviceIndex` ->
+   `NewAssociatedDeviceMACAddress`, `NewAssociatedDeviceIPAddress`, `NewX_AVM-DE_Speed`,
+   `NewX_AVM-DE_SignalStrength`). Die Feldnamen in `_WLAN_MAP` passen entsprechend nicht.
+3. `app/scanner/tr064.py:25` - nur `wlanconfig1` (meist 2,4 GHz). 5 GHz/Gäste liegen unter
+   `wlanconfig2`/`wlanconfig3`; ohne die fehlen Geräte.
+4. Nicht im Log prüfbar (wie Runde 3). Tests mocken erfundene Actions; der Fix braucht Fixtures nach
+   AVM-SCPD.
 
 ## Ergebnis (Vibe)
 
@@ -64,13 +105,34 @@ offen
 
 # review.md — Review-Runde 6
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/scan-cancel-2c98f8`, Draft-PR #157, Diff `main..vibe/scan-cancel-2c98f8` (Commit `a48e72f`)
 - **Umfang:** Scan abbrechen (W15): `scan_state.cancel_requested` (db.py Migration), `POST /api/scan/cancel` (routers/scan.py, 409 wenn keiner läuft), `ScanCancelled` + `_check_cancel` in run.py (Abbruch nach Erkennung und vor Schreiben, sauberer Reset), UI-Button `btn-scan-cancel` (index.html/app.js, nur bei scanning=1) + i18n 6 Sprachen; Tests (test_scanner_loop, test_api, test_routes_inventory, scan_indicator.mjs); CHANGELOG + 6 Handbücher
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
+
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit (Folge-Fix).** Der Abbruch wirkt erst am Ende des Scans.
+
+1. `app/scanner/run.py:140-141` und `:177` - `_check_cancel` steht nur nach `collect_devices()` und
+   vor dem Schreiben. `collect_devices` ist die gesamte Pipeline (Sweep, TR-064, Ports, mDNS, SNMP,
+   Docker, PVE), bei Kai ~137 s. Ein Klick auf „Abbrechen“ verwirft also nur das fertige Ergebnis.
+   Erwartung: Prüfung zwischen den Stufen in `collect_devices` (Callback oder Flag-Abfrage) und
+   möglichst im Port-Scan; Test: Abbruch nach der Erkennung -> TR-064/Ports laufen nicht mehr.
+2. `last_error="Scan abgebrochen"` - prüfen, ob die Oberfläche das als Fehler anzeigt; ein Abbruch ist
+   keiner. `healthcheck.py:61` zählt nur aufeinanderfolgende Fehlschläge, das ist nicht betroffen.
+3. In Ordnung: 409 ohne laufenden Scan, Reset von `cancel_requested` beim Start, Auth (`require_auth`).
+
+## Ergebnis (Vibe)
+
+- (Abschnitt ergänzt durch Claude - fehlte in Runde 6)
+
+
 # review.md — Review-Runde 5
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/loglevel-2c98f8`, Draft-PR #156, Diff `main..vibe/loglevel-2c98f8` (Commit `c77dbdb`)
 - **Umfang:** NETZ_LOG_LEVEL/log_level (config.py, settings_schema, validation, logsetup.apply_log_level/get_logger level, run.py, web.py, settings PATCH sofort wirksam), tr064.py Fallback-Meldungen auf DEBUG, UI Select st-loglevel + i18n 6 Sprachen, compose/.env, README, Env-Referenz regeneriert, 6 Handbuecher; Tests test_logging/test_settings_api/settings_form; CHANGELOG
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (489 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
@@ -78,7 +140,16 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).** Das Log-Level aus der Oberfläche erreicht den Scanner nicht.
+
+1. `app/scanner/run.py:244` - Der Scanner setzt das Level nur beim Start aus `get_settings()`, also nur
+   aus der Umgebung. In der Schleife (`:253-254`) wird `effective_settings` geholt, `eff.log_level` aber
+   nie angewendet. `apply_log_level` im PATCH (`app/routers/settings.py`) wirkt nur im Web-Container.
+   Web und Scanner sind getrennte Prozesse/Container. Folge: „debug“ in der UI zeigt die
+   TR-064-Fallbacks (genau der Zweck von W14) nie, auch nicht nach einem Neustart.
+   Erwartung: `apply_log_level(eff.log_level)` je Schleifendurchlauf; Test: DB-Wert `debug` ->
+   Scanner-Logger auf DEBUG.
+2. In Ordnung: Validierung (`info|debug`), Env-Tabelle, Fallback-Meldungen auf DEBUG.
 
 ## Ergebnis (Vibe)
 
@@ -86,7 +157,7 @@ offen
 
 # review.md — Review-Runde 7
 
-- **Status:** `in_review` (Nacharbeit nach `changes_requested` umgesetzt 2026-11-30: #159 auf main gemerged + in den Branch gemerged, `fritz_url`-Assertions umgedreht, Teilstring-Vergleich durch exakten Vergleich ersetzt; Claude reviewt erneut)
+- **Status:** `approved` (Re-Review Claude 2026-11-30 nach Nacharbeit; als #158 gemerged `4a31096`)
 - **Autor (Vibe):** Branch `vibe/settings-persist-tests-2c98f8`, Draft-PR folgt, Diff `main..vibe/settings-persist-tests-2c98f8`
 - **Umfang:** W16 Regressionstests in `tests/test_migrations.py`: alte Schema-DB mit Settings-Zeilen (scan_interval/scan_timeout/port_top/ports, Secret `fritz_pass`, Legacy-Alias `subnet`, leere Altzeile) -> `init_db` -> Werte intact, Alias-Migration (Q-16), nur leere Zeilen entfernt (C-2); `effective_settings` liefert die gespeicherten Werte; Idempotenz bei erneutem Start. `fritz_url` bleibt seit #159 als TR-064-Hauptgeraet stehen. Dazu CHANGELOG [Unreleased], STAND.md, checkliste.html (W16, einzelner `stand`-Eintrag). Ausloeser: Kai meldete nach einem Update geloeschte Werte; zwei Loeschpfade gefunden: Alias-Migration `fritz_url`->`fritz_urls` und S-7-PATCH (loeschte `fritz_pass` bei jedem Speichern) - beide durch #159 gefixt, Tests hier sichern das Persistenz-Verhalten.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (508 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
@@ -128,6 +199,10 @@ löschen, Endpunkte deduplizieren, WARN bei fehlenden TR-064-Zugangsdaten) - mit
 die genau die umgedrehten Erwartungen prüfen. #158 danach an den Fix angleichen (Punkt 1) oder
 schließen; Entscheidung bei Kai.
 
+**Re-Review 2026-11-30: Approved.** `tests/test_migrations.py:127-128` und `:164-165` prüfen jetzt,
+dass `fritz_url` stehen bleibt und `fritz_urls` exakt erhalten ist; der Teilstring-Vergleich ist weg
+(CodeQL grün). Punkt 2 (S-7-Löschpfad) ist mit #159 behoben und dort getestet.
+
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
@@ -135,7 +210,7 @@ schließen; Entscheidung bei Kai.
 
 # review.md — Review-Runde 8
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/docker-subrows-bridge-2c98f8`, PR #160 (gemerged `9d13d4d`)
 - **Umfang:** W17 = Backlog #112 #16 + #17: Container als Unterzeilen unter dem Host in der Tabelle (app.js/styles.css/i18n 6 Sprachen, UI-Check container_subrows.mjs) + `NETZ_DOCKER_BRIDGE_SCAN` Bridge-Fallback bei geschlossener Docker-API (docker.py bridge_fallback_stage, pipeline.py 4-Tupel, 3 Tests in test_docker.py). Doku: 6 Handbuecher, 05-betrieb.md, 03-sicherheit.md 2.18, CHANGELOG.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (511 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit, env-table check)
@@ -143,7 +218,20 @@ schließen; Entscheidung bei Kai.
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).**
+
+1. `app/static/app.js:1075-1087` - Container in zwei Ebenen verschwinden aus der Tabelle. Hat ein
+   Container als Host selbst einen Container (Docker im LXC-CT, CT am PVE-Host), steht der CT in
+   `childMacs` und wird in der äußeren Schleife übersprungen; seine eigenen Kinder werden nur dort
+   eingereiht, also nie. Nachgestellt mit der Logik aus `app.js`: 3 Geräte (PVE > CT > Docker) ->
+   2 angezeigt, der Docker-Container fehlt. Erwartung: rekursiv einreihen (oder Kinder beim Platzieren
+   eines Kindes mitnehmen) und ein UI-Check mit zwei Ebenen in `tests/ui/container_subrows.mjs`.
+2. `app/scanner/docker.py:27,219` - Der Bridge-Fallback (Standard aus, `docker_bridge_scan`) pingt 15
+   feste Netze `172.17-31.0.0/24` (bis ~3800 Pings pro Scan), ob es die Bridges gibt oder nicht. Für
+   nicht vorhandene Netze gehen die Pings über die Standardroute ins LAN bzw. zum Router. Da der Scanner
+   im Host-Netz läuft, sieht er die echten Bridges (`docker0`, `br-*`) per `ip -4 addr show`. Erwartung:
+   nur Subnetze vorhandener Bridge-Interfaces scannen.
+3. In Ordnung: Sortierung flacher Fälle, `aria-label` der Unterzeilen, Bridge-Fallback nur ohne API.
 
 ## Ergebnis (Vibe)
 
@@ -151,7 +239,7 @@ offen
 
 # review.md — Review-Runde 9
 
-- **Status:** `in_review`
+- **Status:** `approved` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/scan-cancel-logfix-2c98f8`, Draft-PR folgt, Diff `main..vibe/scan-cancel-logfix-2c98f8`
 - **Umfang:** Fix nach Kai's Log-Meldung: nach Scan-Cancel loggte `main()` in `app/scanner/run.py` ERROR „Scan-Fehler“ + Traceback (KeyError auf `summary["seen"]`, weil `run_once` bei Cancel nur `{"cancelled": True}` liefert). `main()` erkennt `cancelled` jetzt und loggt keinen Fehler. 1 Regressionstest in test_scanner_loop.py (vorher rot: KeyError -> Scan-Fehler im Log). CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
@@ -159,7 +247,9 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Approved.** `main()` erkennt `{"cancelled": True}` und loggt keinen Fehler mehr
+(`app/scanner/run.py:262-276`); Regressionstest vorhanden. Hinweis: Nach einem Abbruch wartet die
+Schleife das volle Intervall; „Jetzt scannen“ startet sofort neu (über `scan_requested`), passt.
 
 ## Ergebnis (Vibe)
 
