@@ -86,10 +86,10 @@ offen
 
 # review.md — Review-Runde 7
 
-- **Status:** `changes_requested` (Nacharbeit, Review Claude 2026-11-30)
+- **Status:** `in_review` (Nacharbeit nach `changes_requested` umgesetzt 2026-11-30: #159 auf main gemerged + in den Branch gemerged, `fritz_url`-Assertions umgedreht, Teilstring-Vergleich durch exakten Vergleich ersetzt; Claude reviewt erneut)
 - **Autor (Vibe):** Branch `vibe/settings-persist-tests-2c98f8`, Draft-PR folgt, Diff `main..vibe/settings-persist-tests-2c98f8`
-- **Umfang:** W16 Regressionstests in `tests/test_migrations.py`: alte Schema-DB mit Settings-Zeilen (scan_interval/scan_timeout/port_top/ports, Secret `fritz_pass`, Legacy-Aliase `subnet`/`fritz_url`, leere Altzeile) -> `init_db` -> Werte intact, Alias-Migration (Q-16), nur leere Zeilen entfernt (C-2); `effective_settings` liefert die gespeicherten Werte; Idempotenz bei erneutem Start. Dazu CHANGELOG [Unreleased], STAND.md, checkliste.html (W16, einzelner `stand`-Eintrag). Ausloeser: Kai meldete nach einem Update geloeschte Werte; Code-Analyse (db.py/config.py/routers/settings.py) fand keinen Loeschpfad fuer nicht-leere Werte.
-- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
+- **Umfang:** W16 Regressionstests in `tests/test_migrations.py`: alte Schema-DB mit Settings-Zeilen (scan_interval/scan_timeout/port_top/ports, Secret `fritz_pass`, Legacy-Alias `subnet`, leere Altzeile) -> `init_db` -> Werte intact, Alias-Migration (Q-16), nur leere Zeilen entfernt (C-2); `effective_settings` liefert die gespeicherten Werte; Idempotenz bei erneutem Start. `fritz_url` bleibt seit #159 als TR-064-Hauptgeraet stehen. Dazu CHANGELOG [Unreleased], STAND.md, checkliste.html (W16, einzelner `stand`-Eintrag). Ausloeser: Kai meldete nach einem Update geloeschte Werte; zwei Loeschpfade gefunden: Alias-Migration `fritz_url`->`fritz_urls` und S-7-PATCH (loeschte `fritz_pass` bei jedem Speichern) - beide durch #159 gefixt, Tests hier sichern das Persistenz-Verhalten.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (508 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
 - **Offene Fragen:** keine
 
 ## Antwort des Reviewers (Claude)
