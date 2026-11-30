@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-11-30, `main` df0ce0e (W15 #157 gemerged); TR-064-Fix (Passwort-Verlust beim Speichern, `fritz_url`-Alias-Migration entfernt, Endpunkte je Host einmal, WARN bei fehlenden Zugangsdaten) auf `vibe/tr064-settings-dnf9` als Draft-PR - auf Anweisung von Kai; Review Runde 7 (#158) mit Nacharbeit beantwortet
 - **Stand:** 2026-11-29, `main` 92ce4ab (W14 PR #156 gemerged); Release v1.9.5 durch (Tag auf 231c5f7, Run 46386786663 success, foxhole PR #58 offen); W15 Scan-abbrechen als Draft-PR #157 (Commit `a48e72f`)
 - **Stand:** 2026-11-29, W14 Log-Level-Schalter als Draft-PR #156 (Commit `c77dbdb`); Release v1.9.5: Bump-PR #154 gemerged, Tag v1.9.5 folgt auf Merge-Commit
 - **Stand:** 2026-11-30, `main` bdc42d4 (PR #153 PVE-401 gemerged); Folge-Fix PVE-Agent-403 (Hinweis auf `VM.GuestAgent.Audit`/`VM.Monitor`, Privilege Separation am Benutzer) auf `vibe/pve-agent-403-dnf9` als Draft-PR - auf direkte Anweisung von Kai, ohne Welle; Kai merged im UI
