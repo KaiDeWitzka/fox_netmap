@@ -262,9 +262,10 @@ def _migrate_tokens(conn: sqlite3.Connection) -> None:
         log.info("Migration: %s Embed-Tokens auf SHA-256 umgestellt", len(rows))
 
 
-# Q-16: Alt-Aliase aus frueheren Versionen -> kanonische Schluessel (subnets, fritz_urls).
-# Die env-Felder NETZ_SUBNET/NETZ_FRITZ_URL bleiben als deprecated kompatibel.
-LEGACY_SETTING_ALIASES = (("subnet", "subnets"), ("fritz_url", "fritz_urls"))
+# Q-16: Alt-Aliase aus frueheren Versionen -> kanonische Schluessel (subnets).
+# fritz_url ist KEIN Alias: es ist das TR-064-Hauptgeraet (UI-Feld, Scanner nutzt es). Frueher stand
+# es hier und wanderte bei jedem Start nach fritz_urls -> nach dem naechsten Speichern doppelt (Kai, 2026-11-30).
+LEGACY_SETTING_ALIASES = (("subnet", "subnets"),)
 
 
 def _migrate_setting_aliases(conn: sqlite3.Connection) -> None:
@@ -277,8 +278,8 @@ def _migrate_setting_aliases(conn: sqlite3.Connection) -> None:
             continue
         cur = conn.execute("SELECT value FROM settings WHERE key = ?", (new,)).fetchone()
         cur_val = cur["value"] if cur else ""
-        # fritz_url wurde bisher zuerst angefragt; bei subnets gewinnt der kanonische Wert
-        merged = row["value"] + "," + cur_val if new == "fritz_urls" and cur_val else cur_val or row["value"]
+        # der kanonische Wert gewinnt
+        merged = cur_val or row["value"]
         conn.execute(
             "INSERT INTO settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
             (new, merged),
@@ -286,10 +287,32 @@ def _migrate_setting_aliases(conn: sqlite3.Connection) -> None:
         conn.execute("DELETE FROM settings WHERE key = ?", (old,))
 
 
+def _dedupe_fritz_urls(conn: sqlite3.Connection) -> None:
+    """Doppelte Eintraege in fritz_urls entfernen (Altlast der frueheren fritz_url-Alias-Migration).
+
+    Entfernt exakte Doppel und Eintraege, die dem Hauptgeraet fritz_url entsprechen; Reihenfolge bleibt.
+    """
+    row = conn.execute("SELECT value FROM settings WHERE key = 'fritz_urls'").fetchone()
+    if row is None or not row["value"]:
+        return
+    main_row = conn.execute("SELECT value FROM settings WHERE key = 'fritz_url'").fetchone()
+    seen = {main_row["value"].strip()} if main_row and main_row["value"].strip() else set()
+    kept: list[str] = []
+    for part in (p.strip() for p in row["value"].split(",")):
+        if part and part not in seen:
+            seen.add(part)
+            kept.append(part)
+    cleaned = ",".join(kept)
+    if cleaned != row["value"]:
+        conn.execute("UPDATE settings SET value = ? WHERE key = 'fritz_urls'", (cleaned,))
+        log.info("Migration: doppelte TR-064-Endpunkte in fritz_urls entfernt")
+
+
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
     _migrate(conn)
     _migrate_setting_aliases(conn)  # Q-16
+    _dedupe_fritz_urls(conn)
     # C-2: leere Altzeilen loeschen (app.js sendete frueher jedes Feld; leer darf nicht die Umgebung ueberschreiben)
     conn.execute("DELETE FROM settings WHERE value = ''")
     conn.execute("INSERT OR IGNORE INTO scan_state (id, last_scan, next_scan, scanning) VALUES (1, NULL, NULL, 0)")

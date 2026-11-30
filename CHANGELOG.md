@@ -5,10 +5,10 @@
 ### Added
 
 - Regressionstests (W16): gespeicherte Einstellungen ueberleben Updates/Migrationen - alte DB mit
-  Settings-Zeilen (Scan-Werte, Secret, Legacy-Aliase `subnet`/`fritz_url`, leere Altzeile) -> `init_db` ->
+  Settings-Zeilen (Scan-Werte, Secret, Legacy-Alias `subnet`, leere Altzeile) -> `init_db` ->
   Werte intact, Alias-Migration uebernimmt, nur leere Zeilen (C-2) werden entfernt; `effective_settings`
-  liefert die gespeicherten Werte an Web+Scanner; Idempotenz bei erneutem Start. 2 Tests in
-  `tests/test_migrations.py`
+  liefert die gespeicherten Werte an Web+Scanner; Idempotenz bei erneutem Start. `fritz_url` bleibt seit
+  #159 als TR-064-Hauptgeraet unveraendert stehen (kein Alias mehr). 2 Tests in `tests/test_migrations.py`
 - Scan abbrechen (W15): Button **Scan abbrechen** im Header (nur sichtbar während ein Scan läuft) +
   `POST /api/scan/cancel` (409 wenn keiner läuft). Flag `scan_state.cancel_requested`; der Scanner bricht
   nach der Erkennung ab, schreibt nichts und setzt den Zustand sauber zurück. UI 6 Sprachen, Tests
@@ -20,6 +20,17 @@
 
 ### Fixed
 
+- TR-064: Jedes Speichern der Einstellungen (z. B. nur des Proxmox-Secrets) loeschte das gespeicherte
+  FRITZ!Box-Passwort, weil die UI Hauptgeraet, weitere Endpunkte und Benutzer immer mitschickt (S-7 pruefte
+  „kommt vor“ statt „hat sich geaendert“). Jetzt nur bei echter Aenderung; mit Umgebungs-Passwort kein 422
+  mehr beim Speichern ohne TR-064-Aenderung.
+- TR-064: Der Start verschob das Hauptgeraet (`fritz_url`) per Alt-Alias-Migration nach „Weitere Endpunkte“
+  (`fritz_urls`); nach dem naechsten Speichern stand es doppelt da und die FRITZ!Box wurde doppelt
+  abgefragt. `fritz_url` ist kein Alias mehr (Nachtrag Q-16 in `docs/entscheidungen.md`), `init_db`
+  entfernt doppelte Eintraege, der Scanner fragt jeden Host nur einmal ab.
+- TR-064: Fehlen Benutzer oder Passwort bei konfiguriertem TR-064, steht im Log jetzt „TR-064 übersprungen:
+  … fehlt“ statt nichts. 13 Regressionstests (`tests/test_tr064_settings.py`), 2 angepasst
+  in `tests/test_settings_schema.py`
 - Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende
   Recht (`VM.GuestAgent.Audit` unter PVE 9, `VM.Monitor` unter PVE 8) und den ARP-Fallback; der allgemeine
   403-Hinweis erwaehnt, dass mit Privilege Separation auch der Benutzer selbst die Rolle braucht. Handbuch (6

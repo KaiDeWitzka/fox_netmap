@@ -264,6 +264,17 @@ def endpoints_for(settings: Settings, gateway: str) -> list[str]:
     elif gateway:
         endpoints.append(f"http://{gateway}:49000")
     endpoints += [u.strip() for u in settings.fritz_urls.split(",") if u.strip()]
+    # dieselbe FRITZ!Box (gleicher Host) nur einmal abfragen - der erste Eintrag gewinnt (Hauptgeraet vorn)
+    unique: list[str] = []
+    hosts_seen: set[str] = set()
+    for ep in endpoints:
+        host = (urlparse(ep if "://" in ep else "http://" + ep).hostname or ep).lower()
+        if host in hosts_seen:
+            log.debug("TR-064: Endpunkt %s doppelt (Host %s schon in der Liste) - uebersprungen", ep, host)
+            continue
+        hosts_seen.add(host)
+        unique.append(ep)
+    endpoints = unique
     for ep in endpoints:
         norm = ep if "://" in ep else "http://" + ep
         if norm.startswith("https://") and urlparse(norm).netloc.endswith(":49000"):
@@ -281,6 +292,15 @@ def fetch_tr064_stage(
     all_tr064: list[dict[str, Any]] = []
     wan_endpoints: set[str] = set()
     wlan_by_mac: dict[str, dict[str, Any]] = {}
+    configured = bool(settings.fritz_url or settings.fritz_urls.strip() or settings.fritz_user or settings.fritz_pass)
+    if endpoints and configured and not (settings.fritz_user and settings.fritz_pass):
+        missing = " und ".join(
+            n for n, v in (("Benutzer", settings.fritz_user), ("Passwort", settings.fritz_pass)) if not v
+        )
+        log.warning(
+            "TR-064 übersprungen: %s fehlt (Einstellungen → TR-064 bzw. NETZ_FRITZ_USER/NETZ_FRITZ_PASS)",
+            missing,
+        )
     if endpoints and settings.fritz_user and settings.fritz_pass:
         tr064_verify = not getattr(settings, "tr064_insecure_tls", False)
         if not tr064_verify:
