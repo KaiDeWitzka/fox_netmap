@@ -83,3 +83,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 7
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/settings-persist-tests-2c98f8`, Draft-PR folgt, Diff `main..vibe/settings-persist-tests-2c98f8`
+- **Umfang:** W16 Regressionstests in `tests/test_migrations.py`: alte Schema-DB mit Settings-Zeilen (scan_interval/scan_timeout/port_top/ports, Secret `fritz_pass`, Legacy-Aliase `subnet`/`fritz_url`, leere Altzeile) -> `init_db` -> Werte intact, Alias-Migration (Q-16), nur leere Zeilen entfernt (C-2); `effective_settings` liefert die gespeicherten Werte; Idempotenz bei erneutem Start. Dazu CHANGELOG [Unreleased], STAND.md, checkliste.html (W16, einzelner `stand`-Eintrag). Ausloeser: Kai meldete nach einem Update geloeschte Werte; Code-Analyse (db.py/config.py/routers/settings.py) fand keinen Loeschpfad fuer nicht-leere Werte.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (495 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

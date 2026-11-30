@@ -3,6 +3,7 @@ import sqlite3
 import pytest
 
 from app import db
+from app.config import Settings, effective_settings
 
 OLD_SCHEMA = """
 CREATE TABLE devices (
@@ -81,4 +82,84 @@ def test_migrate_reraises_other_errors(monkeypatch, tmp_path):
     monkeypatch.setattr(db, "_migrate_inner", boom)
     with pytest.raises(sqlite3.OperationalError):
         db._migrate(conn)
+    conn.close()
+
+
+def _old_db_with_settings(path, rows):
+    conn = sqlite3.connect(path)
+    conn.executescript(OLD_SCHEMA)
+    for k, v in rows.items():
+        conn.execute("INSERT INTO settings (key, value) VALUES (?,?)", (k, v))
+    conn.commit()
+    conn.close()
+
+
+def test_settings_survive_upgrade_and_stay_effective(tmp_path):
+    path = str(tmp_path / "alt.db")
+    _old_db_with_settings(
+        path,
+        {
+            "scan_interval": "300",
+            "scan_timeout": "0.5",
+            "port_top": "200",
+            "ports": "22,80,443",
+            "subnets": "192.168.1.0/24",
+            "subnet": "10.9.0.0/24",
+            "fritz_urls": "http://fritz2.box",
+            "fritz_url": "http://fritz.box",
+            "fritz_pass": "geheim123",
+            "theme": "light",
+            "alarm_whitelist": "",
+        },
+    )
+    conn = db.connect(path)
+    db.init_db(conn)
+    assert db.get_setting(conn, "scan_interval") == "300"
+    assert db.get_setting(conn, "scan_timeout") == "0.5"
+    assert db.get_setting(conn, "port_top") == "200"
+    assert db.get_setting(conn, "ports") == "22,80,443"
+    assert db.get_setting(conn, "fritz_pass") == "geheim123"
+    assert db.get_setting(conn, "theme") == "light"
+    # Q-16: Legacy-Aliase werden uebernommen; bei subnets gewinnt der kanonische Wert
+    assert db.get_setting(conn, "subnet") is None
+    assert db.get_setting(conn, "fritz_url") is None
+    assert db.get_setting(conn, "subnets") == "192.168.1.0/24"
+    urls = db.get_setting(conn, "fritz_urls")
+    assert "http://fritz.box" in urls and "http://fritz2.box" in urls
+    # C-2: nur leere Altzeilen werden beim Start entfernt
+    assert db.get_setting(conn, "alarm_whitelist") is None
+    base = Settings(
+        scan_interval=900, scan_timeout=1.0, port_top=1000, ports="", subnets="", fritz_pass="", theme="dark"
+    )
+    eff = effective_settings(conn, base)
+    assert eff.scan_interval == 300
+    assert eff.scan_timeout == 0.5
+    assert eff.port_top == 200
+    assert eff.ports == "22,80,443"
+    assert eff.fritz_pass == "geheim123"
+    assert eff.subnets == "192.168.1.0/24"
+    # erneuter Start (naechstes Update) aendert nichts
+    db.init_db(conn)
+    assert db.get_setting(conn, "scan_interval") == "300"
+    assert db.get_setting(conn, "ports") == "22,80,443"
+    assert db.get_setting(conn, "fritz_pass") == "geheim123"
+    assert effective_settings(conn, base).scan_interval == 300
+    # C-2: gespeicherter leerer String wird beim Start entfernt, der Default greift wieder
+    db.set_setting(conn, "ports", "")
+    conn.commit()
+    db.init_db(conn)
+    assert db.get_setting(conn, "ports") is None
+    assert effective_settings(conn, base).ports == ""
+    conn.close()
+
+
+def test_legacy_setting_aliases_moved_when_canonical_empty(tmp_path):
+    path = str(tmp_path / "alt2.db")
+    _old_db_with_settings(path, {"subnet": "10.9.0.0/24", "fritz_url": "http://alt.box"})
+    conn = db.connect(path)
+    db.init_db(conn)
+    assert db.get_setting(conn, "subnets") == "10.9.0.0/24"
+    assert db.get_setting(conn, "fritz_urls") == "http://alt.box"
+    assert db.get_setting(conn, "subnet") is None
+    assert db.get_setting(conn, "fritz_url") is None
     conn.close()
