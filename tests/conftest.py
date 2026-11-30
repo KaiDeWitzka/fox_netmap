@@ -73,3 +73,5 @@ def no_host_neigh4(monkeypatch):
     from app.scanner import discover
 
     monkeypatch.setattr(discover, "neigh4_table", lambda: {})
+    # arping nie aus Tests heraus senden; Tests, die es brauchen, ersetzen arp_probe selbst
+    monkeypatch.setattr(discover, "arp_probe", lambda ip: None)

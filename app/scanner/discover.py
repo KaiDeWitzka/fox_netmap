@@ -110,6 +110,72 @@ def arp_table_with_state() -> dict[str, tuple[str, str]]:
     return {ip: (mac, "") for ip, mac in arp_table().items()}
 
 
+# arping nur fuer MAC-Konflikte: hoechstens so viele Ziele pro Scan (je ~2 s)
+ARP_PROBE_MAX = 16
+ARP_PROBE_TIMEOUT_S = 2
+_ARPING_REPLY = re.compile(r"reply from (\S+) \[([0-9A-Fa-f:]{17})\]")
+
+
+def parse_arping(text: str, ip: str) -> set[str]:
+    """iputils-arping-Ausgabe -> MACs, die fuer genau diese IP geantwortet haben."""
+    macs: set[str] = set()
+    for m in _ARPING_REPLY.finditer(text):
+        mac = netutil.normalize_mac(m.group(2))
+        if m.group(1) == ip and mac:
+            macs.add(mac)
+    return macs
+
+
+def _onlink_dev(ip: str) -> str | None:
+    """Interface, ueber das ip direkt (ohne Router) erreichbar ist - sonst None (ARP sieht nur L2)."""
+    out = subprocess.run(  # noqa: S603 - resolved via netutil (PATH + sbin), kontrolliert
+        [netutil.resolve_bin("ip"), "-4", "route", "get", ip], capture_output=True, text=True, timeout=5
+    ).stdout
+    parts = out.split()
+    if not parts or "via" in parts or parts[0] in ("local", "broadcast", "unreachable") or "dev" not in parts:
+        return None
+    idx = parts.index("dev") + 1
+    return parts[idx] if idx < len(parts) else None
+
+
+def arp_probe(ip: str) -> set[str] | None:
+    """Fragt per ARP-Broadcast, wer JETZT auf ip antwortet (arping -b, nur NET_RAW, aendert keinen Cache).
+
+    Rueckgabe: Menge der antwortenden MACs (leer = keine Antwort) oder None, wenn nicht pruefbar
+    (Ziel hinter Router, arping fehlt oder darf nicht senden).
+    """
+    try:
+        ipaddress.IPv4Address(ip)
+        dev = _onlink_dev(ip)
+        if dev is None:
+            return None
+        cmd = [
+            netutil.resolve_bin("arping"),
+            "-b",  # bei Broadcast bleiben: bei echtem IP-Konflikt antworten beide Geraete
+            "-c",
+            "2",
+            "-w",
+            str(ARP_PROBE_TIMEOUT_S),
+            "-I",
+            dev,
+            ip,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=ARP_PROBE_TIMEOUT_S + 3)  # noqa: S603
+    except ValueError:
+        return None
+    except (OSError, subprocess.SubprocessError) as exc:
+        warn_once(
+            "bin:arping",
+            "arping nicht ausfuehrbar (%s) - MAC-Konflikte nach ARP-Zustand entschieden",
+            type(exc).__name__,
+        )
+        return None
+    if res.returncode not in (0, 1):
+        warn_once("bin:arping", "arping fehlgeschlagen (Exit %s): %s", res.returncode, (res.stderr or "").strip()[:200])
+        return None
+    return parse_arping(res.stdout, ip)
+
+
 def parse_neigh6(text: str) -> dict[str, str]:
     table = {}
     for line in text.splitlines():

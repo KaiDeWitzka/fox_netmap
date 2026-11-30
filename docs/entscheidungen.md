@@ -88,3 +88,17 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   pro Gast im Detail; SDN-Subnetze landen zusaetzlich als Scan-Subnetze (wie Docker-Bridge-Subnetze); 17 Tests in
   `tests/test_pve.py`.
 - **Später:** Kubernetes (Backlog #15), verschachtelte Container-Ansicht (#16), Docker-Bridge-Fallback (#17).
+
+## E-10 – MAC-Konflikte ARP vs TR-064: arping statt ARP-Cache löschen (Kai, 2026-11-30)
+
+- **Anlass:** Log "MAC-Konflikt bei <ip>: ARP … vs TR-064 … -> ARP gewinnt", obwohl der ARP-Eintrag
+  veraltet war. Linux hält `STALE`-Einträge lange (`gc_thresh1`), `/proc/net/arp` zeigt den Zustand
+  nicht, und die Tabelle wurde vor dem Ping-Sweep gelesen.
+- **Verworfen:** ARP-Eintrag löschen (`ip neigh del`) und neu pingen. Braucht `NET_ADMIN` (seit v1.5.0
+  bewusst entfernt) und ändert im `network_mode: host` den ARP-Cache des Docker-Hosts.
+- **Entscheidung:** ARP per `ip -4 neigh` mit Zustand, erst nach dem Sweep gelesen. Reihenfolge im
+  Konflikt: inaktiver TR-064-Eintrag verliert; `arping -b` (nur `NET_RAW` per Datei-Capability wie
+  ping, nur für Konflikt-IPs, höchstens 16 pro Scan, nur direkt erreichbare Ziele) entscheidet; MAC nur
+  aus der Historie verliert; ARP `STALE`/`DELAY`/`PROBE` verliert gegen aktives TR-064; sonst ARP mit
+  WARN. Antworten beide MACs → WARN „IP-Konflikt“. Tests: `tests/test_arp_konflikt.py`,
+  `tests/test_compose.py::test_dockerfile_arping_with_net_raw_capability`.

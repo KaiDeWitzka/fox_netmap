@@ -69,7 +69,7 @@ def test_dockerfile_scanner_binaries_survive_autoremove():
         "autoremove-Befehl fehlt nicht (entfernt libcap2 -> ip kaputt)"
     )
     # 3) Build-Zeit-Verifikation: RUN bricht ab, wenn ein Binary fehlt
-    assert re.search(r"for b in ip ping snmpwalk; do", text), "Binary-Check-RUN fehlt"
+    assert re.search(r"for b in ip ping snmpwalk arping; do", text), "Binary-Check-RUN fehlt"
     assert "exit 1" in text, "Binary-Check-RUN bricht nicht ab"
     # 4) setcap-/purge-Flow: dpkg --purge --force-depends (kein Cascade auf iproute2)
     assert "setcap cap_net_raw+ep" in text
@@ -80,5 +80,18 @@ def test_ci_docker_job_checks_runtime_binaries():
     """CI-Runtime-Pruefung: der docker-Job muss das gebaute Image auf ip/ping/snmpwalk pruefen."""
     ci = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "Runtime-Binaries pruefen" in ci
-    assert "for b in ip ping snmpwalk" in ci
+    assert "for b in ip ping snmpwalk arping" in ci
     assert "docker run --rm --entrypoint /bin/sh" in ci
+
+
+def test_dockerfile_arping_with_net_raw_capability():
+    """MAC-Konflikt (2026-11-30): arping (iputils) prueft, wer eine IP gerade hat - braucht NET_RAW per
+    Datei-Capability wie ping (Bounding-Set des Scanners: nur NET_RAW, kein NET_ADMIN)."""
+    text = DOCKERFILE.read_text(encoding="utf-8")
+    assert re.search(r"\biputils-arping\b", text), "iputils-arping fehlt im Dockerfile"
+    assert 'setcap cap_net_raw+ep "$(readlink -f "$(command -v arping)")"' in text
+    ci = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "arping hat NET_RAW ohne root im Scanner-Kontext" in ci
+    assert "operation not permitted" in ci
+    compose = (REPO / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "NET_ADMIN" not in compose.split("cap_add:", 1)[1].split("environment:", 1)[0], "kein NET_ADMIN noetig"

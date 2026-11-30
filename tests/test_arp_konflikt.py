@@ -139,3 +139,126 @@ def test_neigh4_table_runs_ip_neigh_and_handles_missing_binary(monkeypatch):
 
     monkeypatch.setattr(discover.subprocess, "run", boom)
     assert REAL_NEIGH4() == {}
+
+
+# --- Stufe 2: arping als Schiedsrichter (nur fuer Konflikt-IPs) ---
+
+REAL_ARP_PROBE = getattr(discover, "arp_probe", None)
+
+ROUTE_ONLINK = "192.0.2.33 dev eth0 src 192.0.2.10 uid 10001 \n    cache \n"
+ROUTE_VIA = "198.51.100.7 via 192.0.2.1 dev eth0 src 192.0.2.10 uid 10001 \n    cache \n"
+ARPING_TR = (
+    "ARPING 192.0.2.33 from 192.0.2.10 eth0\n"
+    "Unicast reply from 192.0.2.33 [BC:24:11:67:14:23]  0.612ms\n"
+    "Unicast reply from 192.0.2.33 [BC:24:11:67:14:23]  0.588ms\n"
+    "Sent 2 probes (2 broadcast(s))\nReceived 2 response(s)\n"
+)
+ARPING_BOTH = (
+    "ARPING 192.0.2.33 from 192.0.2.10 eth0\n"
+    "Unicast reply from 192.0.2.33 [B0:4A:39:01:78:3C]  0.701ms\n"
+    "Unicast reply from 192.0.2.33 [BC:24:11:67:14:23]  0.733ms\n"
+    "Sent 2 probes (2 broadcast(s))\nReceived 2 response(s)\n"
+)
+
+
+def _fake_run(outputs):
+    import subprocess
+
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        name = cmd[1] if cmd[0].endswith("ip") else "arping"
+        out, rc = outputs[name]
+        return subprocess.CompletedProcess(cmd, rc, stdout=out, stderr="")
+
+    return run, calls
+
+
+def test_parse_arping_replies_only_for_target():
+    assert discover.parse_arping(ARPING_BOTH, "192.0.2.33") == {ARP_MAC, TR_MAC}
+    assert discover.parse_arping(ARPING_TR.replace("192.0.2.33 [", "192.0.2.99 ["), "192.0.2.33") == set()
+
+
+def test_arp_probe_uses_route_dev_and_broadcast(monkeypatch):
+    run, calls = _fake_run({"-4": (ROUTE_ONLINK, 0), "arping": (ARPING_TR, 0)})
+    monkeypatch.setattr(discover.subprocess, "run", run)
+    assert REAL_ARP_PROBE("192.0.2.33") == {TR_MAC}
+    assert calls[0][1:] == ["-4", "route", "get", "192.0.2.33"]
+    cmd = calls[1]
+    assert "-b" in cmd and cmd[cmd.index("-I") + 1] == "eth0" and cmd[-1] == "192.0.2.33"
+    assert "-U" not in cmd and "-A" not in cmd  # nie fremde ARP-Caches aendern
+
+
+def test_arp_probe_skips_routed_targets(monkeypatch):
+    run, calls = _fake_run({"-4": (ROUTE_VIA, 0), "arping": (ARPING_TR, 0)})
+    monkeypatch.setattr(discover.subprocess, "run", run)
+    assert REAL_ARP_PROBE("198.51.100.7") is None
+    assert len(calls) == 1  # kein arping fuer Ziele hinter einem Router
+
+
+def test_arp_probe_no_reply_returns_empty_set(monkeypatch):
+    run, _ = _fake_run(
+        {"-4": (ROUTE_ONLINK, 0), "arping": ("ARPING 192.0.2.33\nSent 2 probes\nReceived 0 response(s)\n", 1)}
+    )
+    monkeypatch.setattr(discover.subprocess, "run", run)
+    assert REAL_ARP_PROBE("192.0.2.33") == set()
+
+
+def test_arp_probe_missing_binary_returns_none(monkeypatch, caplog):
+    import subprocess
+
+    def run(cmd, **kw):
+        if cmd[0].endswith("ip"):
+            return subprocess.CompletedProcess(cmd, 0, stdout=ROUTE_ONLINK, stderr="")
+        raise FileNotFoundError("arping")
+
+    monkeypatch.setattr(discover.subprocess, "run", run)
+    with caplog.at_level(logging.WARNING):
+        assert REAL_ARP_PROBE("192.0.2.33") is None
+    assert "arping" in caplog.text
+
+
+def test_arping_confirms_tr064_even_if_arp_reachable(monkeypatch, caplog):
+    monkeypatch.setattr(discover, "arp_probe", lambda ip: {TR_MAC})
+    found = [{"ip": IP, "mac": ARP_MAC, "source": "ping+arp", "arp_state": "REACHABLE"}]
+    with caplog.at_level(logging.INFO):
+        out = merge_sources(found, _tr(active=True))
+    assert [d["mac"] for d in out] == [TR_MAC]
+    assert "arping" in caplog.text and "ARP gewinnt" not in caplog.text
+
+
+def test_arping_confirms_arp_without_warning(monkeypatch, caplog):
+    monkeypatch.setattr(discover, "arp_probe", lambda ip: {ARP_MAC})
+    found = [{"ip": IP, "mac": ARP_MAC, "source": "ping+arp", "arp_state": "STALE"}]
+    with caplog.at_level(logging.WARNING):
+        out = merge_sources(found, _tr(active=True))
+    assert out[0]["mac"] == ARP_MAC
+    assert "MAC-Konflikt" not in caplog.text
+
+
+def test_arping_both_answer_is_ip_conflict(monkeypatch, caplog):
+    monkeypatch.setattr(discover, "arp_probe", lambda ip: {ARP_MAC, TR_MAC})
+    found = [{"ip": IP, "mac": ARP_MAC, "source": "ping+arp", "arp_state": "REACHABLE"}]
+    with caplog.at_level(logging.WARNING):
+        out = merge_sources(found, _tr(active=True))
+    assert out[0]["mac"] == ARP_MAC
+    assert "IP-Konflikt" in caplog.text and ARP_MAC in caplog.text and TR_MAC in caplog.text
+
+
+def test_arping_skipped_for_inactive_tr064_and_budget_limited(monkeypatch):
+    calls = []
+    monkeypatch.setattr(discover, "arp_probe", lambda ip: calls.append(ip) or None)
+    merge_sources([{"ip": IP, "mac": ARP_MAC, "source": "arp", "arp_state": "STALE"}], _tr(active=False))
+    assert calls == []  # inaktiver TR-064-Eintrag -> kein arping noetig
+    n = discover.ARP_PROBE_MAX + 5
+    found = [
+        {"ip": f"192.0.2.{i}", "mac": f"02:00:00:00:01:{i:02x}", "source": "arp", "arp_state": "REACHABLE"}
+        for i in range(1, n + 1)
+    ]
+    tr = {
+        f"02:00:00:00:02:{i:02x}": {"mac": f"02:00:00:00:02:{i:02x}", "ip": f"192.0.2.{i}", "active": True}
+        for i in range(1, n + 1)
+    }
+    merge_sources(found, tr)
+    assert len(calls) == discover.ARP_PROBE_MAX
