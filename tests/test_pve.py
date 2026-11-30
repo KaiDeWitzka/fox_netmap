@@ -327,3 +327,21 @@ def test_stage_401_hint_names_token_not_sdn_audit(pve_server: int, caplog: pytes
 def test_pve_http_hint_403_names_token_permission() -> None:
     assert "API Token Permission" in pve.pve_http_hint(pve.PveError("x/nodes: HTTP 403"))
     assert pve.pve_http_hint(pve.PveError("x/nodes: HTTP 404")) == ""
+
+
+def test_stage_agent_403_hints_guest_agent_privilege(pve_server: int, caplog: pytest.LogCaptureFixture) -> None:
+    # PVE-Agent 403: Rolle braucht VM.GuestAgent.Audit (PVE 9) bzw. VM.Monitor (PVE 8), nicht SDN.Audit
+    PveHandler.agent_http = 403
+    with caplog.at_level(logging.WARNING):
+        devs, _parent, _sdn = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), [])
+    assert devs  # Gäste kommen trotzdem (ARP-/Config-Fallback)
+    assert "HTTP 403" in caplog.text
+    assert "VM.GuestAgent.Audit" in caplog.text and "VM.Monitor" in caplog.text
+    assert "SDN.Audit" not in caplog.text
+    assert SECRET not in caplog.text
+
+
+def test_pve_http_hint_403_mentions_user_acl_with_privsep() -> None:
+    # Privilege Separation: Token darf nur die Schnittmenge aus Benutzer- und Token-Rechten
+    hint = pve.pve_http_hint(pve.PveError("x/nodes: HTTP 403"))
+    assert "Privilege Separation" in hint and "Benutzer" in hint

@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende
+  Recht (`VM.GuestAgent.Audit` unter PVE 9, `VM.Monitor` unter PVE 8) und den ARP-Fallback; der allgemeine
+  403-Hinweis erwaehnt, dass mit Privilege Separation auch der Benutzer selbst die Rolle braucht. Handbuch (6
+  Sprachen): Agent-Recht in der Rollenliste, Hinweis zu eigenem Benutzer + Token. 2 Regressionstests
 - Proxmox VE: Leerzeichen/Zeilenenden am Anfang/Ende von Token-ID und Token-Secret (typisch beim Kopieren
   aus dem PVE-Dialog) fuehrten zu HTTP 401 bei `/nodes` und `/cluster/sdn/vnets`. Sie werden jetzt beim
   Speichern und beim Aufbau des `PVEAPIToken`-Headers entfernt. Das Log unterscheidet 401 (Anmeldung
