@@ -1773,6 +1773,15 @@ function bindScan() {
     }
     pollScanStatus();
   });
+  // W15: laufenden Scan abbrechen
+  document.getElementById("btn-scan-cancel").addEventListener("click", async () => {
+    try {
+      await apiJson("/api/scan/cancel", { method: "POST" });
+    } catch (e) {
+      showAlert(t("msg.rejected") + (e.detail || e.message));
+    }
+    pollScanStatus();
+  });
 }
 
 let lastScanSeen = null;
@@ -1786,6 +1795,7 @@ async function pollScanStatus() {
     const s = await apiJson("/api/scan/status");
     const el = document.getElementById("scan-status");
     el.classList.toggle("running", !!s.scanning);
+    document.getElementById("btn-scan-cancel").hidden = !s.scanning; // W15
     const text =
       (s.scanning ? t("scan.running") : "") +
       (s.last_scan ? t("scan.last") + fmtTs(s.last_scan) : t("scan.none")) +

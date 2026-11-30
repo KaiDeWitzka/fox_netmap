@@ -230,6 +230,7 @@ def _migrate_inner(conn: sqlite3.Connection) -> None:
         ("last_error_at", "TEXT"),
         ("consecutive_failures", "INTEGER NOT NULL DEFAULT 0"),
         ("scan_started_at", "TEXT"),
+        ("cancel_requested", "INTEGER NOT NULL DEFAULT 0"),  # W15: Scan abbrechen
     ):
         if col not in ss_cols:
             conn.execute(f"ALTER TABLE scan_state ADD COLUMN {col} {decl}")

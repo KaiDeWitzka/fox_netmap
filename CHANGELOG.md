@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Scan abbrechen (W15): Button **Scan abbrechen** im Header (nur sichtbar während ein Scan läuft) +
+  `POST /api/scan/cancel` (409 wenn keiner läuft). Flag `scan_state.cancel_requested`; der Scanner bricht
+  nach der Erkennung ab, schreibt nichts und setzt den Zustand sauber zurück. UI 6 Sprachen, Tests
+  (Scanner-Loop + API + UI-Check), Handbücher
+
 ## [1.9.5] – 2026-11-29
 
 ### Fixed

@@ -4,7 +4,7 @@ import sqlite3
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .. import db
 from ..models import ScanStatusResponse
@@ -20,6 +20,17 @@ def trigger_scan(
     db.set_setting(conn, "scan_requested", db.utcnow())
     conn.commit()
     return {"status": "queued"}
+
+
+@router.post("/api/scan/cancel")
+def cancel_scan(conn: sqlite3.Connection = Depends(get_conn), _: None = Depends(require_auth)) -> dict[str, Any]:
+    """W15: laufenden Scan abbrechen (Flag in scan_state, Scanner bricht nach der Erkennung ab)."""
+    state = db.get_scan_state(conn) or {}
+    if not state.get("scanning"):
+        raise HTTPException(status_code=409, detail="kein Scan laeuft gerade")
+    db.set_scan_state(conn, cancel_requested=1)
+    conn.commit()
+    return {"status": "cancel_requested"}
 
 
 @router.get("/api/scan/status", response_model=ScanStatusResponse)

@@ -6,7 +6,7 @@ Stand: November 2026 · App-Version: `app/__init__.py` bzw. `/api/meta`
 
 fox_netmap ist eine interaktive, durchsuchbare Netzwerkkarte für das Heimnetz: bis zu ~200 Geräte
 über mehrere Subnetze/VLANs, mit Topologie („Verbunden mit“), offenen Ports, Verlauf, Alarmen und
-Exporten (JSON/CSV/PDF-Druck). Daten liegen persistent in SQLite, Scans laufen zyklisch oder manuell.
+Exporten (JSON/CSV/PDF-Druck). Daten liegen persistent in SQLite, Scans laufen zyklisch oder manuell (Button **Jetzt scannen**; laufender Scan ueber **Scan abbrechen** stoppbar, `POST /api/scan/cancel`).
 
 > Die Kartenbilder `docs/screenshots/01-karte.svg` und `01-karte-dunkel.png` sind schematische Darstellungen
 > von v1.6.1 mit Testdaten. Die übrigen Abbildungen (`*.svg`) sind schematische Darstellungen der

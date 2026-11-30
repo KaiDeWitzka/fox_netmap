@@ -563,3 +563,19 @@ def test_settings_tr064_insecure_tls_roundtrip(auth_client):
     assert str(auth_client.get("/api/settings").json()["tr064_insecure_tls"]).lower() == "true"
     assert auth_client.patch("/api/settings", json={"tr064_insecure_tls": False}).status_code == 200
     assert str(auth_client.get("/api/settings").json()["tr064_insecure_tls"]).lower() == "false"
+
+
+def test_scan_cancel_w15(auth_client, app):
+    # kein Scan laeuft -> 409
+    r = auth_client.post("/api/scan/cancel")
+    assert r.status_code == 409
+    # Scan laeuft -> Flag gesetzt
+    conn = db.connect(db.db_path(app.state.settings.data_dir))
+    db.set_scan_state(conn, scanning=1)
+    conn.commit()
+    r = auth_client.post("/api/scan/cancel")
+    assert r.status_code == 200
+    assert db.get_scan_state(conn)["cancel_requested"] == 1
+    db.set_scan_state(conn, scanning=0, cancel_requested=0)
+    conn.commit()
+    conn.close()
