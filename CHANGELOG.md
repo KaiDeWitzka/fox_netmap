@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.6] – 2026-11-30
+
 ### Added
 
 - Backlog #112 #17: `NETZ_DOCKER_BRIDGE_SCAN` (Default `false`) - erreicht die Docker-API keinen Host

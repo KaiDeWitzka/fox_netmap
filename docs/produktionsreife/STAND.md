@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-11-30, `main` 1e059a3 (#161 W18 gemerged); Release v1.9.6 in Arbeit: Bump-PR auf `vibe/release-1.9.6-2c98f8`, Tag folgt nach Merge
 - **Stand:** 2026-11-30, `main` 9d13d4d (#160 W17 gemerged); W18 Fix Scan-Cancel-Log als Draft-PR #161 auf `vibe/scan-cancel-logfix-2c98f8`; Release v1.9.6 nach Merge von #161 geplant
 - **Stand:** 2026-11-30, `main` 4a31096 (#158 W16 gemerged); W18 Fix Scan-Cancel-Log (kein ERROR/Traceback mehr nach Cancel) als Draft-PR auf `vibe/scan-cancel-logfix-2c98f8`; W17 (#16+#17) als Draft-PR #160 auf `vibe/docker-subrows-bridge-2c98f8`; Release v1.9.6 nach den Merges geplant
 - **Stand:** 2026-11-30, `main` 4a31096 (#158 W16 gemerged); W17 Backlog #112 #16+#17 (Container-Unterzeilen in der Tabelle + NETZ_DOCKER_BRIDGE_SCAN Bridge-Fallback) als Draft-PR auf `vibe/docker-subrows-bridge-2c98f8`; Release v1.9.6 nach Merge geplant
