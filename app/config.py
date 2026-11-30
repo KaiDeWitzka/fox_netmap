@@ -75,6 +75,8 @@ class Settings(BaseSettings):
     event_retention_days: int = 90
     theme: str = "dark"
     lang: str = "de"
+    # W14: Log-Level (info|debug) - debug zeigt z. B. TR-064-Fallbacks (Bulk-Call nicht verfuegbar)
+    log_level: str = "info"
     auto_export: bool = False
     auto_export_dir: str = "exports"
     auto_export_interval_hours: int = 24

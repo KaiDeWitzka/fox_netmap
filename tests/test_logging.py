@@ -31,3 +31,16 @@ def test_no_orphan_netmap_loggers():
 
     out = subprocess.run(["grep", "-rn", 'getLogger("netmap', "app/"], capture_output=True, text=True).stdout
     assert out == ""
+
+
+def test_apply_log_level_w14():
+    from app.logsetup import apply_log_level
+
+    root = logging.getLogger("fox_netmap")
+    apply_log_level("debug")
+    assert root.level == logging.DEBUG
+    apply_log_level("INFO")
+    assert root.level == logging.INFO
+    apply_log_level("kaputt")  # ungueltig -> INFO
+    assert root.level == logging.INFO
+    apply_log_level("info")

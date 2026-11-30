@@ -8,6 +8,17 @@
   `POST /api/scan/cancel` (409 wenn keiner läuft). Flag `scan_state.cancel_requested`; der Scanner bricht
   nach der Erkennung ab, schreibt nichts und setzt den Zustand sauber zurück. UI 6 Sprachen, Tests
   (Scanner-Loop + API + UI-Check), Handbücher
+- Log-Level-Schalter `NETZ_LOG_LEVEL` / `log_level` (Default `info`, umstellbar auf `debug` per Env,
+  Settings-UI oder PATCH `/api/settings`; wirksam sofort im Web und ab naechstem Scan im Scanner).
+  TR-064-Fallback-Meldungen (Bulk-Call nicht verfuegbar) loggen jetzt auf DEBUG statt INFO. Doku: README,
+  Env-Referenz (05-betrieb.md, regeneriert), 6 Handbuecher; Tests in test_logging.py/test_settings_api.py
+
+### Fixed
+
+- Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende
+  Recht (`VM.GuestAgent.Audit` unter PVE 9, `VM.Monitor` unter PVE 8) und den ARP-Fallback; der allgemeine
+  403-Hinweis erwaehnt, dass mit Privilege Separation auch der Benutzer selbst die Rolle braucht. Handbuch (6
+  Sprachen): Agent-Recht in der Rollenliste, Hinweis zu eigenem Benutzer + Token. 2 Regressionstests
 
 ## [1.9.5] – 2026-11-29
 
