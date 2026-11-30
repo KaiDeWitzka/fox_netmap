@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.7] – 2026-11-30
+
 ### Fixed
 
 - Scanner: MAC-Konflikte ARP vs TR-064 („MAC-Konflikt bei <ip> … -> ARP gewinnt“) wurden auch bei
