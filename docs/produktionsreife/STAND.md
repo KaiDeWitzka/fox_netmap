@@ -1,6 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2026-11-29, `main` 863ba1b (W13 PR #152 gemerged); Fix PVE-401 (Leerzeichen in Token-ID/Secret, 401/403-Hinweise im Log) auf `vibe/pve-auth-401-dnf9` als Draft-PR - auf direkte Anweisung von Kai, ohne Welle; Kai merged im UI
+- **Stand:** 2026-11-29, `main` 92ce4ab (W14 PR #156 gemerged); Release v1.9.5 durch (Tag auf 231c5f7, Run 46386786663 success, foxhole PR #58 offen); W15 Scan-abbrechen als Draft-PR #157 (Commit `a48e72f`)
 - **Stand:** 2026-11-29, `main` f25a2b7 (W12 PR #151 gemerged); Release v1.9.4 durch (dbedded); W13 = Backlog #112 #2 WLAN pro Geraet als Draft-PR #152 (Commits `7270cfe`+`38f8b0e`); foxhole PR #57 (1.9.4) offen
 - **Nächste Welle:** keine – **W0–W8 erledigt, Release durch, ZK-13 APPROVED** (114/114 Checkliste-Punkte erledigt; ZK-8 @ `9d24b24` CI-Docker-Job grün, ZK-13 Advisor-Review 2026-11-28 in ARCHIV.md, ÜBERGABE §9.1); **W9 (PR #145) gemerged** (`8d9a105`), **Release v1.9.3 durch** (`40adf3c`, foxhole PR #56 offen – Kai merged im UI); keine Welle ohne explizites Go
 - **Stand:** 2026-11-29, W10 Doku-Backlog PR #148 + W11 TR-064-Bulk-Hostliste PR #149 (Commit `d5938cb`) als Draft-PRs offen - Kai merged im UI; main 40adf3c (v1.9.3)
@@ -49,3 +49,5 @@
 - **W12 (2026-11-29, Commit `c5ff7e1`, PR #151):** erledigt (lokal). Backlog #112 #1: TR-064 Router-Detail Pack 1 (DeviceInfo, Sync-Raten, Port-Forwards) via `router_detail`-Setting + `/api/meta` + UI am Internet-Knoten, i18n 6 Sprachen. 2 Regressionstests (vorher rot) + UI-Check; gate.sh gruen (480 pytest). Review-Runde 3 in review.md offen (Claude).
 
 - **W13 (2026-11-29, PR #152):** erledigt (lokal). Backlog #112 #2: TR-064 WLAN pro Geraet (X_AVM-DE_GetWLANDeviceListPath, Fallback Einzelabruf) -> Spalte devices.wlan -> /api/device/{mac} -> Detail-Panel, i18n 6 Sprachen. 2 Regressionstests (vorher rot) + UI-Check; gate.sh gruen (482 pytest). Review-Runde 4 in review.md offen (Claude).
+
+- **W15 (2026-11-29, Commit `a48e72f`, PR #157):** erledigt (lokal). Scan abbrechen: Button im Header (nur bei scanning=1) + POST /api/scan/cancel (409/Flag), Scanner bricht sauber ab (ScanCancelled, nichts geschrieben). Tests (Loop/API/Routen/UI), Doku; gate.sh gruen. Review-Runde 6 in review.md offen (Claude).
