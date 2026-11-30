@@ -215,12 +215,12 @@ backend avec HTTP 422.
 
 Pour que fox_netmap puisse lire les VM/CT sans stocker de mot de passe :
 
-1. Dans Proxmox VE : **Datacenter → Permissions → Roles → Create** - ID de rôle `fox_netmap`, privilèges `VM.Audit` et `Sys.Audit` (lecture seule ; avec SDN, ajoutez aussi `SDN.Audit` pour les sous-réseaux).
+1. Dans Proxmox VE : **Datacenter → Permissions → Roles → Create** - ID de rôle `fox_netmap`, privilèges `VM.Audit` et `Sys.Audit` (lecture seule ; avec SDN, ajoutez aussi `SDN.Audit` pour les sous-réseaux). Pour les adresses IP de l'agent invité QEMU, ajoutez aussi `VM.GuestAgent.Audit` (PVE 9) ; sous PVE 8 le privilège s'appelle `VM.Monitor` et n'est pas en lecture seule - sans lui, fox_netmap détermine les IP via ARP.
 2. **Datacenter → Permissions → API Tokens → Add** - utilisateur `root@pam`, ID de jeton `fox_netmap`, laisser **Privilege Separation activé** (par défaut). Le secret n'est affiché qu'une seule fois - copiez-le !
 3. **Datacenter → Permissions → Add → API Token Permission** - chemin `/`, utilisateur `root@pam!fox_netmap`, rôle `fox_netmap` (le jeton n'a ainsi qu'un accès lecture, malgré `root@pam`).
 4. Dans fox_netmap sous **Paramètres → Proxmox VE** : URL `https://<ip-pve>:8006`, utilisateur `root@pam`, ID de jeton `root@pam!fox_netmap`, secret = secret copié. Activer le scan.
 
-Alternative : utiliser un utilisateur dédié (p. ex. `monitor@pve`) avec le même rôle au lieu de `root@pam`. N'activer `NETZ_PVE_INSECURE_TLS` que dans votre propre LAN (risque MITM).
+Alternative : utiliser un utilisateur dédié (p. Avec la séparation des privilèges, le jeton ne peut faire que ce que l'utilisateur **et** le jeton ont le droit de faire : attribuez alors aussi le rôle à l'utilisateur lui-même comme **User Permission** sur `/` (`pveum acl list` affiche ensuite deux entrées) ; l'ID de jeton dans fox_netmap est `<user>!fox_netmap`. ex. `monitor@pve`) avec le même rôle au lieu de `root@pam`. N'activer `NETZ_PVE_INSECURE_TLS` que dans votre propre LAN (risque MITM).
 
 **Dépannage :** HTTP 401 dans le journal signifie que PVE refuse la connexion (ID de jeton ou secret erroné, jeton expiré ou supprimé) - ce n'est pas un problème de droits ; recréer le jeton et saisir le nouveau secret. HTTP 403 ou aucun nœud signifie : connecté, mais le rôle manque (étape 3 en tant que **API Token Permission**, pas User Permission). fox_netmap supprime les espaces en début/fin de l'ID de jeton et du secret à l'enregistrement. Contrôle depuis l'hôte Docker (guillemets simples à cause du `!`) : `curl -sk -o /dev/null -w '%{http_code}\n' -H 'Authorization: PVEAPIToken=root@pam!fox_netmap=<secret>' https://<pve-ip>:8006/api2/json/nodes` - `200` = jeton correct.
 

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende
+  Recht (`VM.GuestAgent.Audit` unter PVE 9, `VM.Monitor` unter PVE 8) und den ARP-Fallback; der allgemeine
+  403-Hinweis erwaehnt, dass mit Privilege Separation auch der Benutzer selbst die Rolle braucht. Handbuch (6
+  Sprachen): Agent-Recht in der Rollenliste, Hinweis zu eigenem Benutzer + Token. 2 Regressionstests
+
 ## [1.9.5] – 2026-11-29
 
 ### Fixed

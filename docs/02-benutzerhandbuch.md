@@ -217,12 +217,12 @@ abgewiesen.
 
 Damit fox_netmap VMs/CTs auslesen darf, ohne ein Passwort zu speichern:
 
-1. In Proxmox VE: **Datacenter → Permissions → Roles → Create** - Role-ID `fox_netmap`, Privileges `VM.Audit` und `Sys.Audit` (nur lesend; bei SDN-Nutzung zusätzlich `SDN.Audit` für die Subnetze).
+1. In Proxmox VE: **Datacenter → Permissions → Roles → Create** - Role-ID `fox_netmap`, Privileges `VM.Audit` und `Sys.Audit` (nur lesend; bei SDN-Nutzung zusätzlich `SDN.Audit` für die Subnetze). Für IP-Adressen aus dem QEMU Guest Agent zusätzlich `VM.GuestAgent.Audit` (PVE 9); unter PVE 8 heißt das Recht `VM.Monitor` und ist nicht rein lesend - ohne es ermittelt fox_netmap die IPs per ARP.
 2. **Datacenter → Permissions → API Tokens → Add** - User `root@pam`, Token-ID `fox_netmap`, **Privilege Separation eingeschaltet lassen** (Default). Das Secret wird nur einmal angezeigt - kopieren!
 3. **Datacenter → Permissions → Add → API Token Permission** - Path `/`, User `root@pam!fox_netmap`, Role `fox_netmap` (damit das Token trotz `root@pam` nur Lesezugriff hat).
 4. In fox_netmap unter **Einstellungen → Proxmox VE** eintragen: URL `https://<pve-ip>:8006`, Benutzer `root@pam`, Token-ID `root@pam!fox_netmap`, Secret = kopiertes Secret. Scan aktivieren.
 
-Alternativ statt `root@pam` einen eigenen User (z. B. `monitor@pve`) mit derselben Role verwenden. `NETZ_PVE_INSECURE_TLS` nur im eigenen LAN aktivieren (MITM-Risiko).
+Alternativ statt `root@pam` einen eigenen User (z. Mit Privilege Separation darf das Token nur, was Benutzer **und** Token gemeinsam dürfen: Die Role dann zusätzlich als **User Permission** auf `/` dem Benutzer selbst zuweisen (`pveum acl list` zeigt danach zwei Einträge); Token-ID in fox_netmap ist `<user>!fox_netmap`. B. `monitor@pve`) mit derselben Role verwenden. `NETZ_PVE_INSECURE_TLS` nur im eigenen LAN aktivieren (MITM-Risiko).
 
 **Fehlersuche:** HTTP 401 im Log heißt, PVE lehnt die Anmeldung ab (Token-ID oder Secret falsch, Token abgelaufen oder gelöscht) - das ist keine Rechtefrage; Token neu anlegen und das Secret neu einsetzen. HTTP 403 bzw. keine Knoten heißt: angemeldet, aber die Role fehlt (Schritt 3 als **API Token Permission**, nicht als User Permission). Leerzeichen am Anfang/Ende von Token-ID und Secret entfernt fox_netmap beim Speichern. Gegenprobe vom Docker-Host (einfache Anführungszeichen wegen `!`): `curl -sk -o /dev/null -w '%{http_code}\n' -H 'Authorization: PVEAPIToken=root@pam!fox_netmap=<secret>' https://<pve-ip>:8006/api2/json/nodes` - `200` = Token in Ordnung.
 
