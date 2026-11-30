@@ -4,6 +4,11 @@
 
 ### Added
 
+- Regressionstests (W16): gespeicherte Einstellungen ueberleben Updates/Migrationen - alte DB mit
+  Settings-Zeilen (Scan-Werte, Secret, Legacy-Alias `subnet`, leere Altzeile) -> `init_db` ->
+  Werte intact, Alias-Migration uebernimmt, nur leere Zeilen (C-2) werden entfernt; `effective_settings`
+  liefert die gespeicherten Werte an Web+Scanner; Idempotenz bei erneutem Start. `fritz_url` bleibt seit
+  #159 als TR-064-Hauptgeraet unveraendert stehen (kein Alias mehr). 2 Tests in `tests/test_migrations.py`
 - Scan abbrechen (W15): Button **Scan abbrechen** im Header (nur sichtbar während ein Scan läuft) +
   `POST /api/scan/cancel` (409 wenn keiner läuft). Flag `scan_state.cancel_requested`; der Scanner bricht
   nach der Erkennung ab, schreibt nichts und setzt den Zustand sauber zurück. UI 6 Sprachen, Tests
