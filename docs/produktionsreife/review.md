@@ -136,9 +136,25 @@ schließen; Entscheidung bei Kai.
 # review.md — Review-Runde 8
 
 - **Status:** `in_review`
-- **Autor (Vibe):** Branch `vibe/docker-subrows-bridge-2c98f8`, Draft-PR folgt, Diff `main..vibe/docker-subrows-bridge-2c98f8`
-- **Umfang:** W17 = Backlog #112 #16 + #17. #16 (UI): Container (Kategorie `Container` mit `connected_to`) als Unterzeilen direkt unter ihrem Host in der Tabelle — `renderTable` in app.js sortiert Kinder nach dem Host ein (class `sub-row`, ↳-Einrueckung in styles.css, aria-label `row.subOf` in 6 Sprachen); fehlt der Host im gefilterten Ergebnis, bleibt die Zeile flach. #17 (Scanner/Settings): `NETZ_DOCKER_BRIDGE_SCAN`/`docker_bridge_scan` (config.py, settings_schema.py, SettingsPatch, .env.example, compose) — erreicht die Docker-API keinen Host, scannt `docker.bridge_fallback_stage` die lokalen Bridge-Netze (`DEFAULT_BRIDGE_SUBNETS` = 172.17.0.0/24–172.31.0.0/24, Docker-Default-Pool, je /24 wg. Sweep-Cap) per `discover.discover` und uebernimmt neue Hosts inkl. Port-Scan (pipeline.py); `docker_stage` liefert jetzt ein 4-Tupel inkl. `api_reachable`. Doku: 6 Handbuecher Abschnitt 4, 05-betrieb.md (Env-Tabelle regeneriert), 03-sicherheit.md 2.18, CHANGELOG. Tests: test_docker.py (3 neue #17-Tests, 4-Tupel-Anpassung), UI-Check tests/ui/container_subrows.mjs.
-- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit, env-table check)
+- **Autor (Vibe):** Branch `vibe/docker-subrows-bridge-2c98f8`, PR #160 (gemerged `9d13d4d`)
+- **Umfang:** W17 = Backlog #112 #16 + #17: Container als Unterzeilen unter dem Host in der Tabelle (app.js/styles.css/i18n 6 Sprachen, UI-Check container_subrows.mjs) + `NETZ_DOCKER_BRIDGE_SCAN` Bridge-Fallback bei geschlossener Docker-API (docker.py bridge_fallback_stage, pipeline.py 4-Tupel, 3 Tests in test_docker.py). Doku: 6 Handbuecher, 05-betrieb.md, 03-sicherheit.md 2.18, CHANGELOG.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (511 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit, env-table check)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 9
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/scan-cancel-logfix-2c98f8`, Draft-PR folgt, Diff `main..vibe/scan-cancel-logfix-2c98f8`
+- **Umfang:** Fix nach Kai's Log-Meldung: nach Scan-Cancel loggte `main()` in `app/scanner/run.py` ERROR „Scan-Fehler“ + Traceback (KeyError auf `summary["seen"]`, weil `run_once` bei Cancel nur `{"cancelled": True}` liefert). `main()` erkennt `cancelled` jetzt und loggt keinen Fehler. 1 Regressionstest in test_scanner_loop.py (vorher rot: KeyError -> Scan-Fehler im Log). CHANGELOG [Unreleased].
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
 - **Offene Fragen:** keine
 
 ## Antwort des Reviewers (Claude)
