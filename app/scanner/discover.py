@@ -69,6 +69,47 @@ def arp_table() -> dict[str, str]:
         return {}
 
 
+# Nachbar-Zustaende, bei denen der Kernel die MAC zuletzt NICHT bestaetigt hat (Eintrag kann veraltet sein)
+UNCONFIRMED_ARP_STATES = frozenset({"STALE", "DELAY", "PROBE"})
+
+
+def parse_neigh4(text: str) -> dict[str, tuple[str, str]]:
+    """`ip -4 neigh show` -> {ip: (mac, zustand)}; FAILED/INCOMPLETE und Null-MACs werden verworfen."""
+    table: dict[str, tuple[str, str]] = {}
+    for line in text.splitlines():
+        parts = line.split()
+        if not parts or "lladdr" not in parts:
+            continue
+        idx = parts.index("lladdr") + 1
+        if idx >= len(parts):
+            continue
+        mac = parts[idx].lower()
+        state = parts[-1].upper()
+        if mac != "00:00:00:00:00:00" and state not in ("FAILED", "INCOMPLETE"):
+            table[parts[0]] = (mac, state)
+    return table
+
+
+def neigh4_table() -> dict[str, tuple[str, str]]:
+    """ARP-Tabelle mit Zustand (REACHABLE/STALE/...) - /proc/net/arp kennt den Zustand nicht."""
+    try:
+        out = subprocess.run(  # noqa: S603 - resolved via netutil (PATH + sbin), kontrolliert
+            [netutil.resolve_bin("ip"), "-4", "neigh", "show"], capture_output=True, text=True, timeout=10
+        ).stdout
+        return parse_neigh4(out)
+    except (OSError, subprocess.SubprocessError) as exc:
+        warn_once("bin:ip-neigh4", "ip -4 neigh nicht ausfuehrbar (%s) - ARP ohne Zustand", type(exc).__name__)
+        return {}
+
+
+def arp_table_with_state() -> dict[str, tuple[str, str]]:
+    """{ip: (mac, zustand)} aus `ip -4 neigh`; Fallback /proc/net/arp mit leerem Zustand (= unbekannt)."""
+    table = neigh4_table()
+    if table:
+        return table
+    return {ip: (mac, "") for ip, mac in arp_table().items()}
+
+
 def parse_neigh6(text: str) -> dict[str, str]:
     table = {}
     for line in text.splitlines():
@@ -296,19 +337,30 @@ def _probe_subnet_v6(
 
 
 def _devices_from_live(
-    live: dict[str, str], arp: dict[str, str], neigh6: dict[str, str], subnets: list[str]
+    live: dict[str, str],
+    arp: dict[str, str],
+    neigh6: dict[str, str],
+    subnets: list[str],
+    arp_states: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Live-Map + ARP/NDP -> Geraete-Liste (inkl. ARP-only-Eintraege im Subnetz-Umfang)."""
+    """Live-Map + ARP/NDP -> Geraete-Liste (inkl. ARP-only-Eintraege im Subnetz-Umfang).
+
+    arp_state (REACHABLE/STALE/... oder "" = unbekannt) nutzt merge_sources fuer MAC-Konflikte und entfernt es.
+    """
+    states = arp_states or {}
     devices: list[dict[str, Any]] = []
     for ip in sorted(live, key=ip_sort_key):
         source = live[ip]
         v6 = ":" in ip
         mac = neigh6.get(ip) if v6 else arp.get(ip)
+        dev: dict[str, Any] = {"ip": ip, "mac": mac, "source": source}
         if mac:
             base = "ndp" if v6 else "arp"
             if source != base and not source.endswith("+" + base):
-                source = source + "+" + base
-        devices.append({"ip": ip, "mac": mac, "source": source})
+                dev["source"] = source + "+" + base
+            if not v6:
+                dev["arp_state"] = states.get(ip, "")
+        devices.append(dev)
     arp_only = 0
     for ip, mac in arp.items():
         if ":" in ip:
@@ -319,7 +371,7 @@ def _devices_from_live(
             in_scope = False
         if in_scope and ip not in live:
             arp_only += 1
-            devices.append({"ip": ip, "mac": mac, "source": "arp"})
+            devices.append({"ip": ip, "mac": mac, "source": "arp", "arp_state": states.get(ip, "")})
     log.info("ARP: %s Eintraege im Subnetz-Umfang (nur gleiche L2-Schicht sichtbar)", arp_only)
     return devices
 
@@ -327,7 +379,6 @@ def _devices_from_live(
 def discover(subnets: list[str], timeout: float = 1.0) -> list[dict[str, Any]]:
     """Erkennung je Subnetz: je Sonde eine Funktion (Q-14); Ergebnis identisch zur alten Monolith-Funktion."""
     reset_run_warnings()  # SF-8: Warn-einmal-pro-Lauf ab Scanbeginn
-    arp = arp_table()
     neigh6 = neigh6_table()
     live: dict[str, str] = {}
     for subnet in subnets:
@@ -340,4 +391,8 @@ def discover(subnets: list[str], timeout: float = 1.0) -> list[dict[str, Any]]:
             neigh6 = _probe_subnet_v6(net, subnet, timeout, neigh6, live)
         else:
             _probe_subnet_v4(subnet, timeout, live)
-    return _devices_from_live(live, arp, neigh6, subnets)
+    # ARP erst NACH dem Sweep lesen: der Ping hat veraltete Eintraege ggf. neu aufgeloest (Kai, 2026-11-30)
+    arp4 = arp_table_with_state()
+    arp = {ip: mac for ip, (mac, _state) in arp4.items()}
+    arp_states = {ip: state for ip, (_mac, state) in arp4.items()}
+    return _devices_from_live(live, arp, neigh6, subnets, arp_states)

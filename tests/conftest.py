@@ -64,3 +64,12 @@ def auth_client(client):
     r = client.post("/api/login", json={"username": "admin", "password": "secret"})
     assert r.status_code == 200
     return client
+
+
+@pytest.fixture(autouse=True)
+def no_host_neigh4(monkeypatch):
+    """ARP-Konflikt (2026-11-30): discover liest ARP jetzt per `ip -4 neigh`. Tests duerfen nicht von der
+    Nachbartabelle des Test-Rechners abhaengen -> standardmaessig leer, dann greift der gemockte arp_table."""
+    from app.scanner import discover
+
+    monkeypatch.setattr(discover, "neigh4_table", lambda: {})
