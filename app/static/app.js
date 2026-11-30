@@ -1062,11 +1062,36 @@ function renderTable() {
       renderTable();
     });
   });
-  const rows = [...devices].sort((a, b) => {
+  const cmpRows = (a, b) => {
     const va = String(a[sortKey] ?? "").toLowerCase();
     const vb = String(b[sortKey] ?? "").toLowerCase();
     return (va < vb ? -1 : va > vb ? 1 : 0) * sortDir;
-  });
+  };
+  const rows = [...devices].sort(cmpRows);
+  // Backlog #112 #16: Container (Kategorie "Container" mit connected_to) als Unterzeilen direkt unter
+  // ihrem Host einsortieren; fehlt der Host im aktuellen (gefilterten) Ergebnis, bleibt die Zeile flach
+  const byMac = new Map(rows.map((d) => [d.mac, d]));
+  const childrenOf = new Map();
+  const childMacs = new Set();
+  for (const d of rows) {
+    if (d.category === "Container" && d.connected_to && d.connected_to !== d.mac && byMac.has(d.connected_to)) {
+      const kids = childrenOf.get(d.connected_to) || [];
+      kids.push(d);
+      childrenOf.set(d.connected_to, kids);
+      childMacs.add(d.mac);
+    }
+  }
+  const ordered = [];
+  const placed = new Set();
+  for (const d of rows) {
+    if (placed.has(d.mac) || childMacs.has(d.mac)) continue;
+    ordered.push(d);
+    placed.add(d.mac);
+    for (const k of (childrenOf.get(d.mac) || []).sort(cmpRows)) {
+      ordered.push(k);
+      placed.add(k.mac);
+    }
+  }
   // F-2: laufende Eingabe (Fokus + Wert + Cursor) merken, nach dem Neuaufbau wiederherstellen
   const active = document.activeElement;
   const inTbody = active && active.closest && active.closest("#device-table tbody");
@@ -1076,7 +1101,7 @@ function renderTable() {
       : null;
   tbody.innerHTML = "";
   const frag = document.createDocumentFragment(); // ab ~200 Zeilen spuerbar schneller
-  for (const d of rows) {
+  for (const d of ordered) {
     const tr = document.createElement("tr");
     if (!EMBED) {
       const td = document.createElement("td");
@@ -1100,6 +1125,11 @@ function renderTable() {
     tr.tabIndex = 0;
     tr.dataset.mac = d.mac;
     tr.setAttribute("aria-label", t("row.aria", { v: d.hostname || d.ip || d.mac }));
+    if (d.category === "Container" && d.connected_to && byMac.has(d.connected_to)) {
+      const p = byMac.get(d.connected_to);
+      tr.classList.add("sub-row");
+      tr.setAttribute("aria-label", t("row.subOf", { v: p.hostname || p.ip || p.mac }));
+    }
     tr.addEventListener("click", (e) => { if (e.target.tagName !== "SELECT" && e.target.tagName !== "INPUT") showDetail(d.mac); });
     tr.addEventListener("keydown", (e) => {
       // F-8: Enter auf Link/Button/Select/Input in der Zeile nicht verschlucken
@@ -1215,6 +1245,7 @@ function buildCell(d, key) {
     td.appendChild(dot);
     td.appendChild(document.createTextNode(d.status ?? ""));
   } else if (key === "hostname") {
+    td.classList.add("cell-hostname");
     const label = d.hostname || d.ip || "";
     td.textContent = label;
     td.title = label;

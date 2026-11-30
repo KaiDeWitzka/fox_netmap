@@ -147,6 +147,7 @@ Rechts öffnet sich bei Klick auf ein Gerät (oder über ⚙) die Seitenleiste m
   IPv6 in `[…]`) angezeigt.
 - **IPv6-Spalte:** gefundene v6-Adresse (NDP-MAC-Match, Spalte „IPv6“) direkt in der Tabelle, „–“ wenn keine bekannt.
 - Geräte ohne MAC (z. B. reine IP-Funde aus dem VPN-Subnetz) zeigen als MAC „–“.
+- **Container als Unterzeilen:** Geräte der Kategorie `Container` (Docker-Container, PVE-CT) mit „Verbunden mit“-Host erscheinen eingerückt (↳) direkt unter ihrem Host. Fehlt der Host im gefilterten Ergebnis, bleibt die Zeile flach.
 
 ---
 
