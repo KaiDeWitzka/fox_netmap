@@ -31,6 +31,7 @@ SPECIAL_NOTES = {
     "host": "Bind-Adresse im Container",
     "embed_ancestors": "CSP frame-ancestors fuer `/embed`",
     "oui_online_url": "nur bei aktiviertem Online-OUI (Datenschutz, Default aus)",
+    "docker_bridge_scan": "Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) Bridge-Netze des lokalen Hosts (172.17.0.0/24-172.31.0.0/24) per ARP/Ping scannen; Default aus",
     "pve_enabled": "Token read-only anlegen (Rolle fox_netmap, VM.Audit+Sys.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE'",
     "pve_token_secret": "Secret des API-Tokens; wird nur einmal in PVE angezeigt - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE'",
 }

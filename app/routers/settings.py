@@ -61,6 +61,7 @@ class SettingsPatch(BaseModel):
     docker_hosts: str | None = None
     docker_insecure_tls: bool | None = None
     docker_token: str | None = None
+    docker_bridge_scan: bool | None = None
     pve_enabled: bool | None = None
     pve_urls: str | None = None
     pve_user: str | None = None
