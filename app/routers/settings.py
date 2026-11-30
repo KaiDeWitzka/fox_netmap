@@ -78,6 +78,7 @@ class SettingsPatch(BaseModel):
     event_retention_days: int | None = None
     theme: str | None = None
     lang: str | None = None
+    log_level: str | None = None  # W14
     auto_export: bool | None = None
     auto_export_dir: str | None = None
     auto_export_interval_hours: int | None = None
@@ -124,4 +125,8 @@ def patch_settings(
         db.set_setting(conn, key, str(value).lower() if isinstance(value, bool) else str(value))
         setattr(settings, key, value)
     conn.commit()
+    if "log_level" in data:  # W14: Log-Level sofort anwenden
+        from ..logsetup import apply_log_level
+
+        apply_log_level(str(data["log_level"]))
     return {"ok": True}

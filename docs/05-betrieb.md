@@ -146,6 +146,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_EVENT_RETENTION_DAYS` | int | 90 | 0-3650 | - |  |
 | `NETZ_THEME` | str | `dark` | - | - |  |
 | `NETZ_LANG` | str | `de` | - | - |  |
+| `NETZ_LOG_LEVEL` | str | `info` | - | - |  |
 | `NETZ_AUTO_EXPORT` | bool | `false` | - | - |  |
 | `NETZ_AUTO_EXPORT_DIR` | str | `exports` | - | - |  |
 | `NETZ_AUTO_EXPORT_INTERVAL_HOURS` | int | 24 | 0-720 | - |  |

@@ -200,7 +200,9 @@ def fetch_hosts(base_url: str, user: str, password: str, verify: bool = True) ->
             hosts = hosts[:4096]
         return hosts
     except (TR064Error, ET.ParseError) as exc:
-        log.info("TR-064: Bulk-Hostliste nicht verfuegbar (%s) - Fallback auf GetGenericHostEntry", exc)
+        log.debug(
+            "TR-064: Bulk-Hostliste nicht verfuegbar (%s) - Fallback auf GetGenericHostEntry", exc
+        )  # W14: erst bei NETZ_LOG_LEVEL=debug sichtbar
     count = _soap_call(base_url, HOSTS_PATH, HOSTS_SERVICE, "GetHostNumberOfEntries", {}, user, password, verify=verify)
     try:
         n = int(count.get("NewHostNumberOfEntries", "0") or 0)
@@ -417,7 +419,9 @@ def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = T
             devices = dict(list(devices.items())[:WLAN_CAP])
         return devices
     except (TR064Error, ET.ParseError) as exc:
-        log.info("TR-064: WLAN-Bulk nicht verfuegbar (%s) - Fallback GetGenericWLANDeviceEntry", exc)
+        log.debug(
+            "TR-064: WLAN-Bulk nicht verfuegbar (%s) - Fallback GetGenericWLANDeviceEntry", exc
+        )  # W14: erst bei NETZ_LOG_LEVEL=debug sichtbar
     out: dict[str, dict[str, Any]] = {}
     try:
         raw = _soap_call(

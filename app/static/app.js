@@ -1535,6 +1535,7 @@ function bindSidebar() {
     const body = {
       theme: document.getElementById("st-theme").value,
       lang: document.getElementById("st-lang").value,
+      log_level: document.getElementById("st-loglevel").value,
       scan_interval: parseInt(document.getElementById("st-interval").value, 10),
       subnets: document.getElementById("st-subnets").value,
       scan_timeout: parseFloat(document.getElementById("st-scantimeout").value),
@@ -1815,6 +1816,7 @@ async function loadSettings() {
   }
   document.getElementById("st-theme").value = s.theme;
   document.getElementById("st-lang").value = s.lang || "de";
+  document.getElementById("st-loglevel").value = s.log_level === "debug" ? "debug" : "info";
   document.getElementById("st-interval").value = s.scan_interval;
   document.getElementById("st-subnets").value = s.subnets;
   document.getElementById("st-scantimeout").value = s.scan_timeout;

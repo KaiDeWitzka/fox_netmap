@@ -90,6 +90,7 @@ FIELDS: dict[str, SettingField] = {
     # UI
     "theme": SettingField(*_STR),
     "lang": SettingField(*_STR),
+    "log_level": SettingField(*_STR),  # W14: info|debug
     # Auto-Export
     "auto_export": SettingField(*_BOOL),
     "auto_export_dir": SettingField(*_STR),
