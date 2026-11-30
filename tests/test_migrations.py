@@ -120,12 +120,12 @@ def test_settings_survive_upgrade_and_stay_effective(tmp_path):
     assert db.get_setting(conn, "ports") == "22,80,443"
     assert db.get_setting(conn, "fritz_pass") == "geheim123"
     assert db.get_setting(conn, "theme") == "light"
-    # Q-16: Legacy-Aliase werden uebernommen; bei subnets gewinnt der kanonische Wert
+    # Q-16: subnet wird nach subnets uebernommen (kanonischer Wert gewinnt); fritz_url ist seit #159
+    # KEIN Alias mehr (TR-064-Hauptgeraet) und bleibt unveraendert stehen
     assert db.get_setting(conn, "subnet") is None
-    assert db.get_setting(conn, "fritz_url") is None
     assert db.get_setting(conn, "subnets") == "192.168.1.0/24"
-    urls = db.get_setting(conn, "fritz_urls")
-    assert "http://fritz.box" in urls and "http://fritz2.box" in urls
+    assert db.get_setting(conn, "fritz_url") == "http://fritz.box"
+    assert db.get_setting(conn, "fritz_urls") == "http://fritz2.box"
     # C-2: nur leere Altzeilen werden beim Start entfernt
     assert db.get_setting(conn, "alarm_whitelist") is None
     base = Settings(
@@ -159,7 +159,8 @@ def test_legacy_setting_aliases_moved_when_canonical_empty(tmp_path):
     conn = db.connect(path)
     db.init_db(conn)
     assert db.get_setting(conn, "subnets") == "10.9.0.0/24"
-    assert db.get_setting(conn, "fritz_urls") == "http://alt.box"
     assert db.get_setting(conn, "subnet") is None
-    assert db.get_setting(conn, "fritz_url") is None
+    # fritz_url ist seit #159 kein Alias mehr und bleibt stehen
+    assert db.get_setting(conn, "fritz_url") == "http://alt.box"
+    assert db.get_setting(conn, "fritz_urls") is None
     conn.close()
