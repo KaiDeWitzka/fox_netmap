@@ -145,6 +145,7 @@ Un clic sur un appareil (ou ⚙) ouvre le panneau latéral à droite avec les on
   (http + https, IPv6 entre `[…]`).
 - **Colonne IPv6 :** adresse v6 trouvée (correspondance MAC NDP, colonne « IPv6 ») directement dans le tableau, « – » si inconnue.
 - Les appareils sans MAC (p. ex. IP seules du sous-réseau VPN) affichent « – » comme MAC.
+- **Conteneurs en sous-lignes :** les appareils de la catégorie `Container` (conteneurs Docker, CT PVE) avec un hôte « connecté à » apparaissent indentés (↳) directement sous leur hôte. Si l'hôte est absent du résultat filtré, la ligne reste plate.
 
 ---
 

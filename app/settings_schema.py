@@ -71,6 +71,7 @@ FIELDS: dict[str, SettingField] = {
     "docker_hosts": SettingField(*_STR),
     "docker_insecure_tls": SettingField(*_BOOL),
     "docker_token": SettingField(*_STR, secret=True),
+    "docker_bridge_scan": SettingField(*_BOOL),  # Backlog #112 #17: Bridge-Fallback bei geschlossener API
     # Proxmox VE API (VMs/CTs, read-only GETs, Token-Auth statt Passwort, E-9; Backlog #112 #13)
     "pve_enabled": SettingField(*_BOOL),
     "pve_urls": SettingField(*_STR),

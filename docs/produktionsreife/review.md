@@ -132,3 +132,19 @@ schließen; Entscheidung bei Kai.
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 - Nacharbeit nach Merge von #159 (`main` 1a1ddc4, TR-064-Fix): `fritz_url` ist kein Legacy-Alias mehr (`LEGACY_SETTING_ALIASES` nur noch `subnet`, plus `_dedupe_fritz_urls`) -> Assertions in `tests/test_migrations.py` umgedreht (`fritz_url` bleibt stehen, `fritz_urls` exakt geprueft); Teilstring-Vergleich `"http://fritz.box" in urls` durch exakten Vergleich `== "http://fritz2.box"` ersetzt (CodeQL wieder gruen). `main` per Merge-Commit in den Branch geholt (Konflikt nur in STAND.md).
+
+# review.md — Review-Runde 8
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/docker-subrows-bridge-2c98f8`, Draft-PR folgt, Diff `main..vibe/docker-subrows-bridge-2c98f8`
+- **Umfang:** W17 = Backlog #112 #16 + #17. #16 (UI): Container (Kategorie `Container` mit `connected_to`) als Unterzeilen direkt unter ihrem Host in der Tabelle — `renderTable` in app.js sortiert Kinder nach dem Host ein (class `sub-row`, ↳-Einrueckung in styles.css, aria-label `row.subOf` in 6 Sprachen); fehlt der Host im gefilterten Ergebnis, bleibt die Zeile flach. #17 (Scanner/Settings): `NETZ_DOCKER_BRIDGE_SCAN`/`docker_bridge_scan` (config.py, settings_schema.py, SettingsPatch, .env.example, compose) — erreicht die Docker-API keinen Host, scannt `docker.bridge_fallback_stage` die lokalen Bridge-Netze (`DEFAULT_BRIDGE_SUBNETS` = 172.17.0.0/24–172.31.0.0/24, Docker-Default-Pool, je /24 wg. Sweep-Cap) per `discover.discover` und uebernimmt neue Hosts inkl. Port-Scan (pipeline.py); `docker_stage` liefert jetzt ein 4-Tupel inkl. `api_reachable`. Doku: 6 Handbuecher Abschnitt 4, 05-betrieb.md (Env-Tabelle regeneriert), 03-sicherheit.md 2.18, CHANGELOG. Tests: test_docker.py (3 neue #17-Tests, 4-Tupel-Anpassung), UI-Check tests/ui/container_subrows.mjs.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit, env-table check)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

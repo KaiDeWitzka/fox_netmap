@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # TLS-Zertifikatspruefung fuer 2376 abschalten (selbstsigniert); nur im eigenen LAN (MITM-Risiko)
     docker_insecure_tls: bool = False
     docker_token: str = ""  # Bearer-Token fuer API-geschuetzte Daemons; secret, nie geloggt
+    # Bridge-Fallback (Backlog #112 #17): bei nicht erreichbarer Docker-API (2375/2376) die
+    # bekannten Bridge-Netze des lokalen Hosts per ARP/Ping scannen. Default AUS.
+    docker_bridge_scan: bool = False
     # Proxmox VE API (Backlog #112 #13, E-9): default AUS, ein PVE-API-Token kann admin-aequivalent
     # sein. Nur read-only GETs auf Port 8006/HTTPS, Authentifizierung per API-Token - kein Passwort.
     pve_enabled: bool = False

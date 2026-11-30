@@ -408,10 +408,12 @@ def snmp_stage(settings: Settings, live: list[dict[str, Any]], gateway: str) -> 
     return snmp_map
 
 
-def docker_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str], list[str]]:
+def docker_stage(
+    settings: Settings, live: list[dict[str, Any]]
+) -> tuple[list[Device], dict[str, str], list[str], bool]:
     """Stufe 5b: Docker-Hosts (NETZ_DOCKER_HOSTS oder offene Ports 2375/2376) read-only abfragen.
 
-    Liefert (Container-Devices, {Container-MAC: Host-MAC}, zusaetzliche Container-Subnetze).
+    Liefert (Container-Devices, {Container-MAC: Host-MAC}, zusaetzliche Container-Subnetze, API erreichbar).
     """
     return docker.docker_stage(settings, live)
 
@@ -561,13 +563,23 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     scan_ports_stage(settings, live, port_plan_for(settings))
     hostnames, mdns_map = names_mdns_stage(settings, live)
     snmp_map = snmp_stage(settings, live, gateway)
-    container_devs, docker_parent, docker_subnets = docker_stage(settings, live)
+    container_devs, docker_parent, docker_subnets, docker_api_ok = docker_stage(settings, live)
     if container_devs:
         existing_ips = {d.get("ip") for d in devices if d.get("ip")}
         added = [dict(d) for d in container_devs if d.get("ip") not in existing_ips]
         if added:
             log.info("Docker: %s Container als Geraete uebernommen", len(added))
         devices.extend(added)
+    # Backlog #112 #17: Docker-API nicht erreichbar -> Bridge-Netze des lokalen Hosts per ARP/Ping
+    bridge_devs, bridge_subs = docker.bridge_fallback_stage(
+        settings,
+        docker_api_ok,
+        {str(d["ip"]) for d in devices if d.get("ip")},
+        {str(d["mac"]) for d in devices if d.get("mac")},
+    )
+    if bridge_devs:
+        devices.extend(bridge_devs)
+        scan_ports_stage(settings, bridge_devs, port_plan_for(settings))
     pve_devs, pve_parent, pve_subnets = pve_stage(settings, live)
     if pve_devs:
         by_mac = {d.get("mac"): d for d in devices if d.get("mac")}
@@ -590,7 +602,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
             added_pve += 1
         if added_pve:
             log.info("Proxmox VE: %s VMs/CTs als Geraete uebernommen", added_pve)
-    extra_subnets = [s for s in docker_subnets + pve_subnets if s and s not in subnets]
+    extra_subnets = [s for s in docker_subnets + pve_subnets + bridge_subs if s and s not in subnets]
     ctx: Ctx = {
         "settings": settings,
         "conn": conn,

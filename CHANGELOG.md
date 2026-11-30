@@ -4,6 +4,14 @@
 
 ### Added
 
+- Backlog #112 #17: `NETZ_DOCKER_BRIDGE_SCAN` (Default `false`) - erreicht die Docker-API keinen Host
+  (2375/2376 geschlossen), werden die Bridge-Netze des lokalen Hosts (172.17.0.0/24-172.31.0.0/24,
+  Docker-Default-Pool) per ARP/Ping gescannt und als Geraete uebernommen (nur lokaler Host). Env +
+  PATCH, Env-Referenz (05-betrieb.md) + Sicherheitskonzept 2.18; 3 Regressionstests in test_docker.py
+- Backlog #112 #16: Container (Kategorie `Container`, Docker/PVE-CT) mit „Verbunden mit"-Host erscheinen
+  in der Tabelle als eingerückte Unterzeilen (↳) direkt unter ihrem Host (aria-label „Untergerät von …",
+  6 Sprachen); fehlt der Host im gefilterten Ergebnis, bleibt die Zeile flach. UI-Check
+  tests/ui/container_subrows.mjs; Handbuecher Abschnitt 4 (6 Sprachen)
 - Regressionstests (W16): gespeicherte Einstellungen ueberleben Updates/Migrationen - alte DB mit
   Settings-Zeilen (Scan-Werte, Secret, Legacy-Alias `subnet`, leere Altzeile) -> `init_db` ->
   Werte intact, Alias-Migration uebernimmt, nur leere Zeilen (C-2) werden entfernt; `effective_settings`
