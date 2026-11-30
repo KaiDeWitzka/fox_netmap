@@ -259,20 +259,22 @@ def main() -> None:
         started = time.perf_counter()
         try:
             summary = run_once(eff, conn)
-            log.info(
-                "Scan fertig in %.1fs: %s Geraete gesehen, %s neu",
-                time.perf_counter() - started,
-                summary["seen"],
-                summary["new"],
-            )
-            for d in summary["new_devices"]:
+            # W15: Cancel liefert {"cancelled": True} ohne seen/new - kein Scan-Fehler loggen
+            if not summary.get("cancelled"):
                 log.info(
-                    "neues Geraet: %s %s %s %s",
-                    d.get("mac"),
-                    d.get("ip"),
-                    d.get("hostname") or "-",
-                    d.get("vendor") or "-",
+                    "Scan fertig in %.1fs: %s Geraete gesehen, %s neu",
+                    time.perf_counter() - started,
+                    summary["seen"],
+                    summary["new"],
                 )
+                for d in summary["new_devices"]:
+                    log.info(
+                        "neues Geraet: %s %s %s %s",
+                        d.get("mac"),
+                        d.get("ip"),
+                        d.get("hostname") or "-",
+                        d.get("vendor") or "-",
+                    )
         except Exception:
             log.exception("Scan-Fehler")
         deadline = time.time() + eff.scan_interval

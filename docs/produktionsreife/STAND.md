@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-11-30, `main` 4a31096 (#158 W16 gemerged); W18 Fix Scan-Cancel-Log (kein ERROR/Traceback mehr nach Cancel) als Draft-PR auf `vibe/scan-cancel-logfix-2c98f8`; W17 (#16+#17) als Draft-PR #160 auf `vibe/docker-subrows-bridge-2c98f8`; Release v1.9.6 nach den Merges geplant
 - **Stand:** 2026-11-30, `main` 1a1ddc4 (#159 TR-064-Fix gemerged: Passwort bleibt beim Speichern, `fritz_url` nicht mehr als Alias migriert, `fritz_urls`-Dedupe); Release v1.9.5 durch (Tag 231c5f7, Run 46386786663 success, foxhole PR #58 offen); W16 Regressionstests Settings-Persistenz als Draft-PR #158 auf `vibe/settings-persist-tests-2c98f8` (main nach #159 in den Branch gemerged, Tests an neues Alias-Verhalten angepasst)
 - **Stand:** 2026-11-30, `main` df0ce0e (W15 #157 gemerged); TR-064-Fix als PR #159 gemerged (`1a1ddc4`); Nacharbeit #158: main gemerged, `fritz_url`-Assertions umgedreht, exakter Vergleich statt Teilstring (CodeQL)
 - **Stand:** 2026-11-29, `main` 92ce4ab (W14 PR #156 gemerged); Release v1.9.5 durch (Tag auf 231c5f7, Run 46386786663 success, foxhole PR #58 offen); W15 Scan-abbrechen als Draft-PR #157 (Commit `a48e72f`)

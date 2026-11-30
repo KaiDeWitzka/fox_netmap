@@ -160,3 +160,35 @@ def test_run_once_cancel_w15(tmp_path, monkeypatch):
     assert st["cancel_requested"] == 0
     assert "abgebrochen" in (st["last_error"] or "")
     conn.close()
+
+
+def test_main_loop_cancel_w15_kein_scan_fehler(tmp_path, monkeypatch, caplog):
+    """Fix: Cancel in main() darf nicht als Scan-Fehler (ERROR+Traceback) geloggt werden -
+    run_once liefert {"cancelled": True} ohne seen/new, main greift dann nicht mehr darauf zu."""
+    settings = Settings(data_dir=str(tmp_path), scan_interval=60, history_hours=1)
+    monkeypatch.setattr(run, "get_settings", lambda: settings)
+    calls = {"n": 0}
+
+    def fake_run_once(s, c):
+        calls["n"] += 1
+        return {"cancelled": True}
+
+    monkeypatch.setattr(run, "run_once", fake_run_once)
+    monkeypatch.setattr(run, "get_logger", lambda **kw: logging.getLogger("fox_netmap.test"))
+    sleeps = {"n": 0}
+
+    def fake_sleep(s):
+        sleeps["n"] += 1
+        if sleeps["n"] >= 3:
+            raise RuntimeError("stop-loop")
+
+    monkeypatch.setattr(run.time, "sleep", fake_sleep)
+    try:
+        with caplog.at_level(logging.INFO, logger="fox_netmap.test"), pytest.raises(RuntimeError, match="stop-loop"):
+            run.main()
+    finally:
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+    assert calls["n"] >= 1
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR], caplog.text
+    assert "Scan-Fehler" not in caplog.text

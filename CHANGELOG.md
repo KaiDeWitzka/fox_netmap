@@ -20,6 +20,10 @@
 
 ### Fixed
 
+- Scan abbrechen (W15): nach einem Cancel lieferte `run_once` `{"cancelled": True}` ohne `seen`/`new` -
+  `main()` griff trotzdem auf `summary["seen"]` zu und loggte danach ERROR „Scan-Fehler“ + Traceback
+  (KeyError). Cancel wird jetzt in `main()` erkannt und ohne Fehler-Log quittiert. 1 Regressionstest
+  (test_scanner_loop.py, vorher rot)
 - TR-064: Jedes Speichern der Einstellungen (z. B. nur des Proxmox-Secrets) loeschte das gespeicherte
   FRITZ!Box-Passwort, weil die UI Hauptgeraet, weitere Endpunkte und Benutzer immer mitschickt (S-7 pruefte
   „kommt vor“ statt „hat sich geaendert“). Jetzt nur bei echter Aenderung; mit Umgebungs-Passwort kein 422

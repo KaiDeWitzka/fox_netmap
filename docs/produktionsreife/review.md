@@ -132,3 +132,19 @@ schließen; Entscheidung bei Kai.
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 - Nacharbeit nach Merge von #159 (`main` 1a1ddc4, TR-064-Fix): `fritz_url` ist kein Legacy-Alias mehr (`LEGACY_SETTING_ALIASES` nur noch `subnet`, plus `_dedupe_fritz_urls`) -> Assertions in `tests/test_migrations.py` umgedreht (`fritz_url` bleibt stehen, `fritz_urls` exakt geprueft); Teilstring-Vergleich `"http://fritz.box" in urls` durch exakten Vergleich `== "http://fritz2.box"` ersetzt (CodeQL wieder gruen). `main` per Merge-Commit in den Branch geholt (Konflikt nur in STAND.md).
+
+# review.md — Review-Runde 9
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/scan-cancel-logfix-2c98f8`, Draft-PR folgt, Diff `main..vibe/scan-cancel-logfix-2c98f8`
+- **Umfang:** Fix nach Kai's Log-Meldung: nach Scan-Cancel loggte `main()` in `app/scanner/run.py` ERROR „Scan-Fehler“ + Traceback (KeyError auf `summary["seen"]`, weil `run_once` bei Cancel nur `{"cancelled": True}` liefert). `main()` erkennt `cancelled` jetzt und loggt keinen Fehler. 1 Regressionstest in test_scanner_loop.py (vorher rot: KeyError -> Scan-Fehler im Log). CHANGELOG [Unreleased].
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
