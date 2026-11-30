@@ -42,6 +42,16 @@ export async function run() {
   h.check("scan_indicator: scanning 1->0 mit neuem last_scan ruft loadDevices() erneut auf (b454ca8)", devicesCalls(h) > before);
   h.check("scan_indicator: scanning=0 -> Klasse 'running' entfernt", !el.classList.contains("running"));
   h.check("scan_indicator: scanning=0 -> Text enthaelt scan.running nicht mehr", !el.textContent.includes(runningText));
+  // W15: Abbrechen-Button nur waehrend laufendem Scan sichtbar + POST /api/scan/cancel
+  const cancelBtn = h.doc.getElementById("btn-scan-cancel");
+  h.check("W15: cancel-Button bei scanning=0 versteckt", cancelBtn.hidden);
+  state.scanning = 1;
+  await h.w.eval("pollScanStatus()");
+  await sleep(30);
+  h.check("W15: cancel-Button bei scanning=1 sichtbar", !cancelBtn.hidden);
+  cancelBtn.click();
+  await sleep(50);
+  h.check("W15: Klick auf cancel-Button sendet POST /api/scan/cancel", h.calls.some((c) => c.url.includes("/api/scan/cancel") && c.method === "POST"));
 
   const h2 = makeHarness({ devices: [], scanStatus: { scanning: 0, last_scan: null, next_scan: null } });
   const deadline2 = Date.now() + 5000;

@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-11-29, `main` 92ce4ab (W14 PR #156 gemerged); Release v1.9.5 durch (Tag auf 231c5f7, Run 46386786663 success, foxhole PR #58 offen); W15 Scan-abbrechen als Draft-PR #157 (Commit `a48e72f`)
 - **Stand:** 2026-11-29, W14 Log-Level-Schalter als Draft-PR #156 (Commit `c77dbdb`); Release v1.9.5: Bump-PR #154 gemerged, Tag v1.9.5 folgt auf Merge-Commit
 - **Stand:** 2026-11-30, `main` bdc42d4 (PR #153 PVE-401 gemerged); Folge-Fix PVE-Agent-403 (Hinweis auf `VM.GuestAgent.Audit`/`VM.Monitor`, Privilege Separation am Benutzer) auf `vibe/pve-agent-403-dnf9` als Draft-PR - auf direkte Anweisung von Kai, ohne Welle; Kai merged im UI
 - **Stand:** 2026-11-29, `main` f25a2b7 (W12 PR #151 gemerged); Release v1.9.4 durch (dbedded); W13 = Backlog #112 #2 WLAN pro Geraet als Draft-PR #152 (Commits `7270cfe`+`38f8b0e`); foxhole PR #57 (1.9.4) offen
@@ -51,4 +52,5 @@
 
 - **W13 (2026-11-29, PR #152):** erledigt (lokal). Backlog #112 #2: TR-064 WLAN pro Geraet (X_AVM-DE_GetWLANDeviceListPath, Fallback Einzelabruf) -> Spalte devices.wlan -> /api/device/{mac} -> Detail-Panel, i18n 6 Sprachen. 2 Regressionstests (vorher rot) + UI-Check; gate.sh gruen (482 pytest). Review-Runde 4 in review.md offen (Claude).
 
+- **W15 (2026-11-29, Commit `a48e72f`, PR #157):** erledigt (lokal). Scan abbrechen: Button im Header (nur bei scanning=1) + POST /api/scan/cancel (409/Flag), Scanner bricht sauber ab (ScanCancelled, nichts geschrieben). Tests (Loop/API/Routen/UI), Doku; gate.sh gruen. Review-Runde 6 in review.md offen (Claude).
 - **W14 (2026-11-29, Commit `c77dbdb`, PR #156):** erledigt (lokal). NETZ_LOG_LEVEL/log_level (info|debug, Default info; Env + Settings-UI + PATCH sofort wirksam), TR-064-Fallback-Meldungen auf DEBUG. Tests + Doku; gate.sh gruen (489 pytest). Review-Runde 5 in review.md offen (Claude).

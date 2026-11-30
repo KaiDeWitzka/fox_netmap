@@ -141,3 +141,22 @@ def test_main_loop_calls_run_once(tmp_path, monkeypatch):
         signal.signal(signal.SIGINT, signal.SIG_DFL)
     assert calls["n"] >= 1
     assert sleeps["n"] == 3
+
+
+def test_run_once_cancel_w15(tmp_path, monkeypatch):
+    """W15: cancel_requested mitten im Scan -> ScanCancelled, sauberer Zustand (scanning=0, Flag reset)."""
+    conn, settings = make(tmp_path)
+
+    def fake_collect(settings, conn):
+        db.set_scan_state(conn, cancel_requested=1)  # Cancel waehrend der Erkennung
+        conn.commit()
+        return []
+
+    monkeypatch.setattr(run, "collect_devices", fake_collect)
+    out = run.run_once(settings, conn)
+    assert out == {"cancelled": True}
+    st = db.get_scan_state(conn)
+    assert st["scanning"] == 0
+    assert st["cancel_requested"] == 0
+    assert "abgebrochen" in (st["last_error"] or "")
+    conn.close()

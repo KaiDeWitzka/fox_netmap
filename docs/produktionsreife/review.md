@@ -62,6 +62,12 @@ offen
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
+# review.md — Review-Runde 6
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/scan-cancel-2c98f8`, Draft-PR #157, Diff `main..vibe/scan-cancel-2c98f8` (Commit `a48e72f`)
+- **Umfang:** Scan abbrechen (W15): `scan_state.cancel_requested` (db.py Migration), `POST /api/scan/cancel` (routers/scan.py, 409 wenn keiner läuft), `ScanCancelled` + `_check_cancel` in run.py (Abbruch nach Erkennung und vor Schreiben, sauberer Reset), UI-Button `btn-scan-cancel` (index.html/app.js, nur bei scanning=1) + i18n 6 Sprachen; Tests (test_scanner_loop, test_api, test_routes_inventory, scan_indicator.mjs); CHANGELOG + 6 Handbücher
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
 # review.md — Review-Runde 5
 
 - **Status:** `in_review`

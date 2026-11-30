@@ -119,12 +119,26 @@ def apply_retention(conn: sqlite3.Connection, settings: Settings, now: str) -> i
     return len(rows)
 
 
+class ScanCancelled(Exception):
+    """W15: laufender Scan wurde per POST /api/scan/cancel abgebrochen."""
+
+
+def _cancel_requested(conn: sqlite3.Connection) -> bool:
+    return bool((db.get_scan_state(conn) or {}).get("cancel_requested"))
+
+
+def _check_cancel(conn: sqlite3.Connection) -> None:
+    if _cancel_requested(conn):
+        raise ScanCancelled()
+
+
 def run_once(settings: Settings, conn: sqlite3.Connection) -> dict[str, Any]:
     log.info("Scan gestartet (Subnetze: %s)", ", ".join(settings.subnet_list) or "auto")
-    db.set_scan_state(conn, scanning=1, scan_started_at=db.utcnow())  # SF-3: Startzeit fuer Haenger-Erkennung
+    db.set_scan_state(conn, scanning=1, scan_started_at=db.utcnow(), cancel_requested=0)  # SF-3 + W15
     conn.commit()
     try:
         devices = collect_devices(settings, conn)
+        _check_cancel(conn)  # W15: Abbruch nach der Erkennung
         # SF-1: leere Erkennung darf bei online Bestand nichts offline setzen oder loeschen.
         # Die Sperre greift nur, wenn keine Subnetze bekannt oder die Sonden-Binaerdateien fehlen -
         # sonst wuerde ein wirklich leeres Netz nie offline anzeigen.
@@ -160,6 +174,7 @@ def run_once(settings: Settings, conn: sqlite3.Connection) -> dict[str, Any]:
             n_tr,
             n_only_tr,
         )
+        _check_cancel(conn)  # W15: Abbruch vor dem Schreiben
         summary = apply_scan(conn, settings, devices, skip_offline=skip_offline)
         # VPN-Clients (z. B. .201/.202 der FRITZ!Box) kommen und gehen mit dem VPN-Tunnel -> kein Alarm
         for d in summary["new_online"]:
@@ -189,6 +204,14 @@ def run_once(settings: Settings, conn: sqlite3.Connection) -> dict[str, Any]:
         db.set_scan_state(conn, last_error=None, last_error_at=None, consecutive_failures=0)
         conn.commit()
         return summary
+    except ScanCancelled:
+        # W15: Abbruch ist kein Fehler - Zustand sauber zuruecksetzen
+        log.info("Scan abgebrochen (Cancel angefordert)")
+        db.set_scan_state(
+            conn, scanning=0, cancel_requested=0, last_error="Scan abgebrochen", last_error_at=db.utcnow()
+        )
+        conn.commit()
+        return {"cancelled": True}
     except Exception as exc:
         # SF-2: Scanfehler im Scanzustand sichtbar machen (Healthcheck wertet ab 3 Fehlern aus)
         try:
@@ -207,7 +230,7 @@ def run_once(settings: Settings, conn: sqlite3.Connection) -> dict[str, Any]:
         raise
     finally:
         next_scan = db.utcnow()
-        db.set_scan_state(conn, scanning=0, next_scan=next_scan)
+        db.set_scan_state(conn, scanning=0, cancel_requested=0, next_scan=next_scan)
         conn.commit()
 
 

@@ -4,6 +4,10 @@
 
 ### Added
 
+- Scan abbrechen (W15): Button **Scan abbrechen** im Header (nur sichtbar während ein Scan läuft) +
+  `POST /api/scan/cancel` (409 wenn keiner läuft). Flag `scan_state.cancel_requested`; der Scanner bricht
+  nach der Erkennung ab, schreibt nichts und setzt den Zustand sauber zurück. UI 6 Sprachen, Tests
+  (Scanner-Loop + API + UI-Check), Handbücher
 - Log-Level-Schalter `NETZ_LOG_LEVEL` / `log_level` (Default `info`, umstellbar auf `debug` per Env,
   Settings-UI oder PATCH `/api/settings`; wirksam sofort im Web und ab naechstem Scan im Scanner).
   TR-064-Fallback-Meldungen (Bulk-Call nicht verfuegbar) loggen jetzt auf DEBUG statt INFO. Doku: README,

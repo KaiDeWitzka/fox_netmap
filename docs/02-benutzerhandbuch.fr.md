@@ -286,7 +286,7 @@ service mDNS, p. ex. `_ipp._tcp` (4) > fabricant OUI (3) > ports ouverts (1–5)
 Le port 53 seul ne fait plus d'un appareil un routeur ; SMB (445) seul compte comme client. Quelques ports élevés
 sans ambiguïté sont testés en plus (62078 iOS, 8009 Google Cast, 1400 Sonos, 8006 Proxmox), sauf liste propre dans
 `NETZ_PORTS`. Le panneau de détails indique sous **Détecté via** le signal décisif. Une catégorie définie
-manuellement prime toujours. La recherche de services mDNS est une seule requête locale (`NETZ_MDNS_ENABLED`).
+manuellement (bouton **Analyser maintenant** ; un scan en cours peut être arrêté avec **Annuler le scan**, `POST /api/scan/cancel`) prime toujours. La recherche de services mDNS est une seule requête locale (`NETZ_MDNS_ENABLED`).
 
 ---
 

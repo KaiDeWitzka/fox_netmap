@@ -31,6 +31,7 @@ EXPECTED_ROUTES = {
     ("/api/meta", ("GET",)),
     ("/api/rooms", ("GET",)),
     ("/api/scan", ("POST",)),
+    ("/api/scan/cancel", ("POST",)),  # W15
     ("/api/scan/status", ("GET",)),
     ("/api/settings", ("GET",)),
     ("/api/settings", ("PATCH",)),
