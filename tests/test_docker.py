@@ -156,23 +156,24 @@ def test_to_device_synthetic_mac_and_container_flag() -> None:
 
 def test_stage_disabled_by_default() -> None:
     s = Settings(auth_enabled=False)  # docker_enabled default False
-    assert docker.docker_stage(s, []) == ([], {}, [])
+    assert docker.docker_stage(s, []) == ([], {}, [], False)
 
 
 def test_stage_reads_explicit_host(docker_server: int) -> None:
     s = make_settings(docker_hosts=f"127.0.0.1:{docker_server}")
     live = [{"ip": "127.0.0.1", "mac": "aa:bb:cc:dd:ee:ff", "ports": []}]
-    devs, parent, subnets = docker.docker_stage(s, live)
+    devs, parent, subnets, api_ok = docker.docker_stage(s, live)
     assert {d["hostname"] for d in devs} == {"web", "db"}
     assert parent["ip:172.17.0.2"] == "aa:bb:cc:dd:ee:ff"
     assert "172.17.0.0/16" in subnets and "172.18.0.0/16" in subnets
+    assert api_ok is True
 
 
 def test_stage_auto_detects_open_docker_port(docker_server: int, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(docker, "HTTP_PORT", docker_server)  # Fixture-Port simuliert 2375 (HTTP)
     s = make_settings(docker_hosts="")  # kein expliziter Host
     live = [{"ip": "127.0.0.1", "mac": "aa:bb:cc:dd:ee:ff", "ports": [{"port": docker_server}]}]
-    devs, _, _ = docker.docker_stage(s, live)
+    devs, _, _, _ = docker.docker_stage(s, live)
     assert {d["hostname"] for d in devs} == {"web", "db"}
 
 
@@ -182,15 +183,16 @@ def test_stage_skips_ip_already_scanned(docker_server: int) -> None:
         {"ip": "127.0.0.1", "mac": "aa:bb:cc:dd:ee:ff", "ports": []},
         {"ip": "172.17.0.2", "mac": "02:42:ac:11:00:02", "ports": []},
     ]
-    devs, _, _ = docker.docker_stage(s, live)
+    devs, _, _, _ = docker.docker_stage(s, live)
     assert {d["hostname"] for d in devs} == {"db"}  # web hat IP, die schon als Geraet existiert
 
 
 def test_stage_unreachable_host_warns_once(caplog: pytest.LogCaptureFixture) -> None:
     s = make_settings(docker_hosts="127.0.0.1:1")  # Port 1: Verbindung verweigert
     with caplog.at_level(logging.WARNING):
-        devs, parent, subnets = docker.docker_stage(s, [])
+        devs, parent, subnets, api_ok = docker.docker_stage(s, [])
     assert devs == [] and parent == {} and subnets == []
+    assert api_ok is False
     assert "Docker-API nicht erreichbar" in caplog.text
 
 
@@ -199,6 +201,35 @@ def test_classify_container_wins() -> None:
     assert cat == categorize.CONTAINER
     assert reason == "docker:container"
     assert categorize.CONTAINER in categorize.CATEGORIES
+
+
+def test_bridge_fallback_off_by_default() -> None:
+    s = make_settings()  # docker_bridge_scan default False
+    assert docker.bridge_fallback_subnets(s, api_reachable=False) == []
+    assert docker.bridge_fallback_stage(s, False, set(), set()) == ([], [])
+
+
+def test_bridge_fallback_only_when_api_unreachable() -> None:
+    s = make_settings(docker_bridge_scan=True)
+    subs = docker.bridge_fallback_subnets(s, api_reachable=False)
+    assert subs == list(docker.DEFAULT_BRIDGE_SUBNETS)
+    assert "172.17.0.0/24" in subs and "172.31.0.0/24" in subs and len(subs) == 15
+    assert docker.bridge_fallback_subnets(s, api_reachable=True) == []  # API lief -> kein Fallback
+    off = make_settings(docker_bridge_scan=True, docker_enabled=False)
+    assert docker.bridge_fallback_subnets(off, api_reachable=False) == []
+
+
+def test_bridge_fallback_stage_merges_only_new(monkeypatch: pytest.MonkeyPatch) -> None:
+    s = make_settings(docker_bridge_scan=True)
+    fake = [
+        {"ip": "172.17.0.2", "mac": "02:42:ac:11:00:02", "hostname": "", "ports": []},
+        {"ip": "172.17.0.3", "mac": "02:42:ac:11:00:03", "hostname": "", "ports": []},
+    ]
+    monkeypatch.setattr(docker.discover, "discover", lambda subs, timeout: fake)
+    devs, subs = docker.bridge_fallback_stage(s, False, known_ips={"172.17.0.2"}, known_macs=set())
+    assert [d["ip"] for d in devs] == ["172.17.0.3"]  # Bekannte IP wird nicht dupliziert
+    assert subs == list(docker.DEFAULT_BRIDGE_SUBNETS)
+    assert docker.bridge_fallback_stage(s, True, set(), set()) == ([], [])  # API erreichbar -> nichts
 
 
 def test_docker_ports_are_fingerprint_ports(monkeypatch: pytest.MonkeyPatch) -> None:

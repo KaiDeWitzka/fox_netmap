@@ -141,6 +141,7 @@ Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and
   IPv6 in `[…]`).
 - **IPv6 column:** discovered v6 address (NDP MAC match, column “IPv6”) directly in the table, “–” if none known.
 - Devices without a MAC (e.g. pure IP finds from the VPN subnet) show "–" as MAC.
+- **Containers as sub-rows:** devices of category `Container` (Docker containers, PVE CTs) with a "Connected to" host appear indented (↳) directly under their host. If the host is not in the filtered result, the row stays flat.
 
 ---
 
