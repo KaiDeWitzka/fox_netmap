@@ -86,7 +86,7 @@ offen
 
 # review.md — Review-Runde 7
 
-- **Status:** `in_review`
+- **Status:** `changes_requested` (Nacharbeit, Review Claude 2026-11-30)
 - **Autor (Vibe):** Branch `vibe/settings-persist-tests-2c98f8`, Draft-PR folgt, Diff `main..vibe/settings-persist-tests-2c98f8`
 - **Umfang:** W16 Regressionstests in `tests/test_migrations.py`: alte Schema-DB mit Settings-Zeilen (scan_interval/scan_timeout/port_top/ports, Secret `fritz_pass`, Legacy-Aliase `subnet`/`fritz_url`, leere Altzeile) -> `init_db` -> Werte intact, Alias-Migration (Q-16), nur leere Zeilen entfernt (C-2); `effective_settings` liefert die gespeicherten Werte; Idempotenz bei erneutem Start. Dazu CHANGELOG [Unreleased], STAND.md, checkliste.html (W16, einzelner `stand`-Eintrag). Ausloeser: Kai meldete nach einem Update geloeschte Werte; Code-Analyse (db.py/config.py/routers/settings.py) fand keinen Loeschpfad fuer nicht-leere Werte.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (495 pytest, ruff, mypy --strict, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit)
@@ -94,7 +94,35 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit** - nicht mergen, solange die `fritz_url`-Asserts drin sind. Grundlage: Kais Log vom
+2026-11-30 (TR-064 ab 09:17 mit 0 Hosts, `https://<fritzbox>:49443` zweimal in „Weitere Endpunkte“)
+und der Code auf `main` `df0ce0e`.
+
+1. `tests/test_migrations.py:125` und `:164` - `assert db.get_setting(conn, "fritz_url") is None`
+   schreibt einen Fehler fest. `fritz_url` ist kein Alt-Alias: Die UI zeigt es als „TR-064
+   Hauptgerät“ (`app/static/app.js:1550/1845`), der Scanner nutzt es (`app/scanner/pipeline.py:262`).
+   `app/db.py:267` (`LEGACY_SETTING_ALIASES` mit `("fritz_url", "fritz_urls")`) verschiebt das
+   Hauptgerät bei **jedem Start** nach `fritz_urls` und löscht es. Beim nächsten Speichern steht es
+   wieder in `fritz_url` -> nach dem nächsten Neustart doppelt in `fritz_urls`, TR-064 wird doppelt
+   abgefragt (im Log zwei Zeilen „70 Hosts von https://…:49443 gelesen“ pro Scan). Woran man es sieht:
+   DB mit `fritz_url` -> `init_db` -> Feld „Hauptgerät“ zeigt den Env-Wert oder ist leer.
+   Erwartung stattdessen: `fritz_url` bleibt nach `init_db` unverändert; `fritz_urls` unverändert.
+   Die Zeilen `:127-128` (Merge-Erwartung) und `:162` entsprechend umdrehen.
+2. PR-Beschreibung/Umfang: „kein Löschpfad für nicht-leere Werte“ stimmt nicht. Zweiter Pfad:
+   `app/routers/settings.py:108-114` (S-7) setzt `fritz_pass` auf `""`, sobald `fritz_url`,
+   `fritz_urls` oder `fritz_user` im PATCH **vorkommen** - die UI schickt sie bei jedem Speichern mit
+   (`app/static/app.js:1550-1552`). Jedes Speichern ohne neu getipptes TR-064-Passwort (z. B. nur das
+   PVE-Secret) löscht also das Passwort; beim nächsten Start entfernt C-2 die leere Zeile. Das ist
+   Kais „gelöschte Werte“. Die Tests rufen nur `init_db`, nie `PATCH /api/settings` - dieser Pfad ist
+   ungetestet.
+3. In Ordnung: Scan-Werte, Secret über `init_db`, `subnet`->`subnets`, C-2 (leere Zeilen),
+   Idempotenz, `effective_settings`.
+
+Weiteres Vorgehen (mit Kai abgestimmt): Claude setzt den Fix für 1 und 2 in einem eigenen Draft-PR
+von `main` um (Alias `fritz_url` entfernen, Passwort nur bei echter Änderung der TR-064-Felder
+löschen, Endpunkte deduplizieren, WARN bei fehlenden TR-064-Zugangsdaten) - mit Regressionstests,
+die genau die umgedrehten Erwartungen prüfen. #158 danach an den Fix angleichen (Punkt 1) oder
+schließen; Entscheidung bei Kai.
 
 ## Ergebnis (Vibe)
 
