@@ -107,8 +107,11 @@ if __name__ == "__main__":
 
 
 def test_legacy_alias_migrated(tmp_path):
-    """Q-16 (W7): Alt-Schluessel subnet/fritz_url in der Datenbank werden beim Start auf die
-    kanonischen subnets/fritz_urls migriert und geloescht (fritz_url bleibt als erster Endpunkt erhalten)."""
+    """Q-16 (W7): Alt-Schluessel subnet wird beim Start auf subnets migriert und geloescht.
+
+    fritz_url ist seit 2026-11-30 KEIN Alias mehr (TR-064-Hauptgeraet, UI-Feld) und bleibt stehen;
+    vorher wanderte es bei jedem Start nach fritz_urls und stand nach dem naechsten Speichern doppelt da.
+    """
     conn = _conn(tmp_path)
     db.set_setting(conn, "subnet", "10.0.0.0/24")
     db.set_setting(conn, "fritz_url", "192.168.178.1:49000")
@@ -116,20 +119,20 @@ def test_legacy_alias_migrated(tmp_path):
     conn.commit()
     db.init_db(conn)  # zweiter Start fuehrt die Alias-Migration aus
     assert db.get_setting(conn, "subnet") is None
-    assert db.get_setting(conn, "fritz_url") is None
     assert db.get_setting(conn, "subnets") == "10.0.0.0/24"
-    assert db.get_setting(conn, "fritz_urls") == "192.168.178.1:49000,192.168.178.2:49000"
+    assert db.get_setting(conn, "fritz_url") == "192.168.178.1:49000"
+    assert db.get_setting(conn, "fritz_urls") == "192.168.178.2:49000"
     conn.close()
 
 
-def test_legacy_alias_migrated_allein(tmp_path):
-    """Q-16: nur fritz_url gesetzt -> landet komplett in fritz_urls."""
+def test_fritz_url_allein_bleibt_hauptgeraet(tmp_path):
+    """nur fritz_url gesetzt -> bleibt Hauptgeraet, fritz_urls wird nicht angelegt."""
     conn = _conn(tmp_path)
     db.set_setting(conn, "fritz_url", "192.168.178.1:49000")
     conn.commit()
     db.init_db(conn)
-    assert db.get_setting(conn, "fritz_url") is None
-    assert db.get_setting(conn, "fritz_urls") == "192.168.178.1:49000"
+    assert db.get_setting(conn, "fritz_url") == "192.168.178.1:49000"
+    assert db.get_setting(conn, "fritz_urls") is None
     conn.close()
 
 

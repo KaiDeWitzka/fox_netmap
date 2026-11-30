@@ -34,6 +34,13 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
 - **Noch offen (bewusst):** die Env-Aliase `NETZ_SUBNET` und `NETZ_FRITZ_URL` bleiben als
   deprecated kompatibel (`Settings.subnet`/`fritz_url` in `app/config.py`); sie werden in einer
   größeren Version zusammen mit der Datenmigration entfernt.
+- **Nachtrag 2026-11-30 (Kai, TR-064-Fehler):** `fritz_url` ist **kein** Alias mehr. Die
+  Oberfläche hat weiterhin das Feld „TR-064 Hauptgerät“, das in `fritz_url` speichert, und der
+  Scanner fragt es zuerst ab. Die Migration verschob es bei jedem Start nach `fritz_urls`; nach dem
+  nächsten Speichern stand es doppelt da und die FRITZ!Box wurde doppelt abgefragt. Jetzt: nur
+  `subnet` → `subnets` wird migriert, `fritz_url` bleibt; `init_db` entfernt doppelte Einträge in
+  `fritz_urls` (auch solche gleich `fritz_url`), der Scanner fragt jeden Host nur einmal ab. Tests:
+  `tests/test_tr064_settings.py`, `tests/test_settings_schema.py::test_legacy_alias_migrated`.
 
 ## D-3 – `/docs` und `/openapi.json` werden abgeschaltet (W8)
 

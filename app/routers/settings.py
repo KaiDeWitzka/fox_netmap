@@ -88,6 +88,20 @@ class SettingsPatch(BaseModel):
     oui_online_url: str | None = None
 
 
+def _norm_endpoints(value: Any) -> list[str]:
+    return [p.strip() for p in str(value or "").split(",") if p.strip()]
+
+
+def _tr064_target_changed(data: dict[str, Any], current: Any) -> bool:
+    """True, wenn der PATCH fritz_url, fritz_urls oder fritz_user wirklich aendert (Rand-Leerzeichen egal)."""
+    for key in ("fritz_url", "fritz_urls", "fritz_user"):
+        if key not in data or data[key] is None:
+            continue
+        if _norm_endpoints(data[key]) != _norm_endpoints(getattr(current, key, "")):
+            return True
+    return False
+
+
 @router.patch("/api/settings")
 def patch_settings(
     body: SettingsPatch, request: Request, conn: sqlite3.Connection = Depends(get_conn), _: None = Depends(require_auth)
@@ -104,8 +118,10 @@ def patch_settings(
     for key in PVE_STRIP_FIELDS:
         if isinstance(data.get(key), str):
             data[key] = data[key].strip()
-    # S-7: wer den FRITZ!Box-Endpunkt aendert, darf das gespeicherte Passwort nicht an den neuen Host senden
-    if any(k in data for k in ("fritz_url", "fritz_urls", "fritz_user")) and "fritz_pass" not in data:
+    # S-7: wer den FRITZ!Box-Endpunkt aendert, darf das gespeicherte Passwort nicht an den neuen Host senden.
+    # Nur bei echter Aenderung - die UI schickt die TR-064-Felder bei jedem Speichern mit (Kai, 2026-11-30:
+    # Speichern des PVE-Secrets loeschte sonst das TR-064-Passwort).
+    if _tr064_target_changed(data, settings) and "fritz_pass" not in data:
         if get_settings().fritz_pass:  # Umgebungs-Passwort aktiv
             raise HTTPException(
                 status_code=422,

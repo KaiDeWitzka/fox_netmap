@@ -15,6 +15,17 @@
 
 ### Fixed
 
+- TR-064: Jedes Speichern der Einstellungen (z. B. nur des Proxmox-Secrets) loeschte das gespeicherte
+  FRITZ!Box-Passwort, weil die UI Hauptgeraet, weitere Endpunkte und Benutzer immer mitschickt (S-7 pruefte
+  „kommt vor“ statt „hat sich geaendert“). Jetzt nur bei echter Aenderung; mit Umgebungs-Passwort kein 422
+  mehr beim Speichern ohne TR-064-Aenderung.
+- TR-064: Der Start verschob das Hauptgeraet (`fritz_url`) per Alt-Alias-Migration nach „Weitere Endpunkte“
+  (`fritz_urls`); nach dem naechsten Speichern stand es doppelt da und die FRITZ!Box wurde doppelt
+  abgefragt. `fritz_url` ist kein Alias mehr (Nachtrag Q-16 in `docs/entscheidungen.md`), `init_db`
+  entfernt doppelte Eintraege, der Scanner fragt jeden Host nur einmal ab.
+- TR-064: Fehlen Benutzer oder Passwort bei konfiguriertem TR-064, steht im Log jetzt „TR-064 übersprungen:
+  … fehlt“ statt nichts. 13 Regressionstests (`tests/test_tr064_settings.py`), 2 angepasst
+  in `tests/test_settings_schema.py`
 - Proxmox VE: HTTP 403 beim Guest-Agent (`.../agent/network-get-interfaces`) nennt im Log jetzt das fehlende
   Recht (`VM.GuestAgent.Audit` unter PVE 9, `VM.Monitor` unter PVE 8) und den ARP-Fallback; der allgemeine
   403-Hinweis erwaehnt, dass mit Privilege Separation auch der Benutzer selbst die Rolle braucht. Handbuch (6

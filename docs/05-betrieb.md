@@ -52,7 +52,7 @@ Prüfen:
 2. Compose-Änderungen (Env, Ports, Command) brauchen immer ein Recreate: `docker compose up -d`
    (ein `restart` allein reicht nicht).
 3. Migrationen laufen automatisch beim Start (`db.init_db`): Schema idempotent, Alias-Migration
-   `subnet`→`subnets` / `fritz_url`→`fritz_urls` (Q-16), Token-Hashing idempotent (2.12),
+   `subnet`→`subnets` (Q-16; `fritz_url` bleibt seit 2026-11-30 Hauptgerät), doppelte `fritz_urls` entfernt, Token-Hashing idempotent (2.12),
    Dedupe nicht-destruktiv (nur `ip:`-Platzhalter, K-3).
 4. Danach prüfen: `docker compose ps` (healthy?), `curl -s http://localhost:8399/api/health`,
    Log: `docker compose logs netmap | tail -50`.
@@ -119,7 +119,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_SCAN_TIMEOUT` | float | 1.0 | 0.2-10 | - |  |
 | `NETZ_PORT_TOP` | int | 1000 | 0-65535 | - |  |
 | `NETZ_PORTS` | str | (leer) | - | - |  |
-| `NETZ_FRITZ_URL` | str | (leer) | - | - | Alt-Alias von `NETZ_FRITZ_URLS`; DB-Zeilen werden beim Start migriert (Q-16) |
+| `NETZ_FRITZ_URL` | str | (leer) | - | - | TR-064-Hauptgeraet (UI-Feld „Hauptgerät“); wird vor `NETZ_FRITZ_URLS` abgefragt, gleicher Host nur einmal |
 | `NETZ_FRITZ_URLS` | str | (leer) | - | - |  |
 | `NETZ_FRITZ_USER` | str | (leer) | - | - |  |
 | `NETZ_FRITZ_MESH` | bool | `true` | - | - |  |

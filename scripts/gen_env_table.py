@@ -24,7 +24,7 @@ END = "<!-- GEN:ENV-TABLE:END -->"
 
 ALIAS_NOTES = {
     "subnet": "Alt-Alias von `NETZ_SUBNETS`; DB-Zeilen werden beim Start migriert (Q-16)",
-    "fritz_url": "Alt-Alias von `NETZ_FRITZ_URLS`; DB-Zeilen werden beim Start migriert (Q-16)",
+    "fritz_url": "TR-064-Hauptgeraet (UI-Feld „Hauptgerät“); wird vor `NETZ_FRITZ_URLS` abgefragt, gleicher Host nur einmal",
 }
 SPECIAL_NOTES = {
     "auth_enabled": "immer Umgebung (E-2/S-9), nie per PATCH/DB",
