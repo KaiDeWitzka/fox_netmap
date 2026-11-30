@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.5] – 2026-11-29
+
 ### Fixed
 
 - Proxmox VE: Leerzeichen/Zeilenenden am Anfang/Ende von Token-ID und Token-Secret (typisch beim Kopieren
