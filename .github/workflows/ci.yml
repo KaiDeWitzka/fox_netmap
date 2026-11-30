@@ -46,10 +46,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Image bauen
         run: docker compose build
-      - name: Runtime-Binaries pruefen (ip/ping/snmpwalk duerfen nie fehlen - sonst WARN "ip route nicht ausfuehrbar")
+      - name: Runtime-Binaries pruefen (ip/ping/snmpwalk/arping duerfen nie fehlen - sonst WARN "ip route nicht ausfuehrbar")
         run: |
           docker run --rm --entrypoint /bin/sh "$IMAGE" -c \
-            'for b in ip ping snmpwalk; do command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: $b fehlt im Image"; exit 1; }; done; echo "binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk)"'
+            'for b in ip ping snmpwalk arping; do command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: $b fehlt im Image"; exit 1; }; done; echo "binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk) $(command -v arping)"'
       - name: Trivy-Cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -118,6 +118,16 @@ jobs:
         run: |
           docker exec fox-netmap-scanner setpriv --reuid=10001 --regid=10001 --clear-groups \
             --bounding-set=-all,+net_raw --inh-caps=-all ping -c 1 -W 2 127.0.0.1
+      - name: arping hat NET_RAW ohne root im Scanner-Kontext (MAC-Konflikte)
+        run: |
+          set -eu
+          docker exec fox-netmap-scanner python3 -c "import os, shutil; p = os.path.realpath(shutil.which('arping') or '/usr/sbin/arping'); os.getxattr(p, 'security.capability'); print('arping-Capability ok:', p)"
+          # Raw-Socket als UID 10001 mit Bounding-Set nur NET_RAW: darf nicht an EPERM scheitern
+          # (lo ist nicht ARP-faehig - eine Fehlermeldung dazu ist erwartet, EPERM nicht; kein echtes Netz)
+          out=$(docker exec fox-netmap-scanner setpriv --reuid=10001 --regid=10001 --clear-groups \
+            --bounding-set=-all,+net_raw --inh-caps=-all arping -c 1 -w 1 -I lo 127.0.0.1 2>&1 || true)
+          echo "$out"
+          if echo "$out" | grep -qi "operation not permitted"; then echo "FEHLER: arping ohne NET_RAW"; exit 1; fi
       - name: Bestandsdaten übernommen, Root-Dateisystem schreibgeschützt
         run: |
           set -eu

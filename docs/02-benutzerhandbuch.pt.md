@@ -267,7 +267,7 @@ Dois serviços compose partilham o volume `./data`:
 **Fontes por scan (prioridade de junção):** varrimento ping + ARP (`/proc/net/arp`) + sonda TCP
 (80/443/22/445/8080) para hosts bloqueados em ICMP (p. ex. sub-rede VPN) → TR-064 (dispositivo
 principal + `NETZ_FRITZ_URLS`, junção por IP, repetidores via `tr064_parent`) → SNMP (CAM/LLDP)
-→ mDNS/DNS. Conflitos de MAC: vence a MAC ARP. Duplicados (mesmo IP): no arranque, apenas um marcador `ip:<ip>` é unido à MAC real do mesmo IP; duas MAC reais nunca são unidas (ambas são mantidas, o IP do dispositivo offline mais antigo é limpo).
+→ mDNS/DNS. Conflitos de MAC (mesmo IP, ARP e TR-064 indicam MAC diferentes): uma entrada inativa da FRITZ!Box perde; caso contrário, o scanner pergunta via `arping` (broadcast ARP, só `NET_RAW`, não altera nenhuma cache ARP) quem tem o IP neste momento. Sem resposta decide o estado ARP: não confirmado (`STALE`/`DELAY`/`PROBE`) → vence TR-064, confirmado (`REACHABLE`) → vence ARP com aviso. Se ambas as MAC responderem, o log indica um conflito de IP real. Duplicados (mesmo IP): no arranque, apenas um marcador `ip:<ip>` é unido à MAC real do mesmo IP; duas MAC reais nunca são unidas (ambas são mantidas, o IP do dispositivo offline mais antigo é limpo).
 
 **Ciclo:** a cada 900 s por defeito + acionamento manual (▶ Scan). Cada scan escreve o histórico
 (`device_history`), eventos (`device_events`: online/offline/portas alteradas/novo) e dispara

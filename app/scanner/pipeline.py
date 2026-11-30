@@ -63,15 +63,92 @@ def _merge_addr(target: dict[str, Any], ip: str) -> None:
         target["ip6"] = ip
 
 
+def _adopt_history_mac(d: dict[str, Any], conn: sqlite3.Connection | None) -> None:
+    """Ohne ARP-MAC: bekannte MAC zur IP aus der Historie, sonst Platzhalter ip:<ip>."""
+    hist = known_mac(conn, d["ip"])
+    d["mac"] = hist or f"ip:{d['ip']}"
+    if hist:
+        d["mac_source"] = "history"  # nicht live gesehen -> verliert im Konflikt gegen aktives TR-064
+
+
+def _arping_verdict(ip: str, arp_mac: str, tr_mac: str, budget: dict[str, int]) -> bool | None:
+    """arping als Schiedsrichter: True = TR-064, False = ARP, None = keine Aussage (dann ARP-Zustand)."""
+    if budget["left"] <= 0:
+        return None
+    budget["left"] -= 1
+    answers = discover.arp_probe(ip)
+    if not answers:
+        return None
+    if tr_mac in answers and arp_mac in answers:
+        log.warning(
+            "IP-Konflikt bei %s: arping-Antworten von %s und %s - zwei Geraete mit derselben IP", ip, arp_mac, tr_mac
+        )
+        return False
+    if tr_mac in answers:
+        log.info(
+            "MAC-Konflikt bei %s: arping bestaetigt TR-064 %s, ARP %s veraltet -> TR-064 gewinnt", ip, tr_mac, arp_mac
+        )
+        return True
+    if arp_mac in answers:
+        log.info(
+            "MAC-Konflikt bei %s: arping bestaetigt ARP %s, TR-064 %s veraltet -> ARP gewinnt", ip, arp_mac, tr_mac
+        )
+        return False
+    log.info("MAC-Konflikt bei %s: arping antwortet %s (weder ARP noch TR-064)", ip, ", ".join(sorted(answers)))
+    return None
+
+
+def _tr064_wins_conflict(
+    dev: dict[str, Any], arp_mac: str, tr_mac: str, h: dict[str, Any], budget: dict[str, int]
+) -> bool:
+    """MAC-Konflikt gleiche IP: True = TR-064-MAC uebernehmen, False = bisherige (ARP-)MAC behalten.
+
+    Reihenfolge (Kai, 2026-11-30): inaktiver TR-064-Eintrag ist selbst veraltet -> ARP; arping-Antwort
+    (wer hat die IP JETZT) entscheidet; MAC nur aus der Historie -> TR-064; ARP-Zustand STALE/DELAY/PROBE
+    (vom Kernel nicht bestaetigt) -> TR-064; sonst (REACHABLE/PERMANENT/unbekannt) -> ARP mit WARN wie bisher.
+    """
+    ip = h.get("ip", "")
+    if not h.get("active", True):
+        log.debug("MAC-Konflikt bei %s: TR-064 %s inaktiv -> ARP %s bleibt", ip, tr_mac, arp_mac)
+        return False
+    verdict = _arping_verdict(ip, arp_mac, tr_mac, budget)
+    if verdict is not None:
+        return verdict
+    if dev.get("mac_source") == "history":
+        log.info(
+            "MAC-Konflikt bei %s: %s nur aus der Historie vs TR-064 %s (aktiv) -> TR-064 gewinnt", ip, arp_mac, tr_mac
+        )
+        return True
+    state = str(dev.get("arp_state") or "")
+    if state in discover.UNCONFIRMED_ARP_STATES:
+        log.info(
+            "MAC-Konflikt bei %s: ARP %s (%s, unbestaetigt) vs TR-064 %s (aktiv) -> TR-064 gewinnt",
+            ip,
+            arp_mac,
+            state,
+            tr_mac,
+        )
+        return True
+    log.warning(
+        "MAC-Konflikt bei %s: ARP %s%s vs TR-064 %s -> ARP gewinnt",
+        ip,
+        arp_mac,
+        f" ({state})" if state else "",
+        tr_mac,
+    )
+    return False
+
+
 def merge_sources(
     found: list[dict[str, Any]], tr064_hosts: dict[str, dict[str, Any]], conn: sqlite3.Connection | None = None
 ) -> list[dict[str, Any]]:
     by_mac: dict[str, dict[str, Any]] = {}
+    probe_budget = {"left": discover.ARP_PROBE_MAX}  # arping nur fuer Konflikte, begrenzt pro Scan
     for d in found:
         if not d.get("ip"):
             continue
         if not d.get("mac"):
-            d["mac"] = known_mac(conn, d["ip"]) or f"ip:{d['ip']}"
+            _adopt_history_mac(d, conn)
         existing = by_mac.get(d["mac"])
         if existing is None:
             by_mac[d["mac"]] = d
@@ -86,12 +163,12 @@ def merge_sources(
         elif h.get("ip") in by_ip:
             dev = by_ip[h["ip"]]
             existing = dev.get("mac", "")
-            if existing.startswith("ip:") or not existing:
+            # Platzhalter-MAC oder Konflikt zugunsten TR-064 -> TR-064-MAC uebernehmen
+            if existing.startswith("ip:") or not existing or _tr064_wins_conflict(dev, existing, mac, h, probe_budget):
                 by_mac.pop(existing, None)
                 dev["mac"] = mac
                 by_mac[mac] = dev
             else:
-                log.warning("MAC-Konflikt bei %s: ARP %s vs TR-064 %s -> ARP gewinnt", h.get("ip"), existing, mac)
                 dev = by_mac[existing]
         else:
             dev = None
@@ -116,6 +193,9 @@ def merge_sources(
                 "tr064_active": h.get("active", True),
                 "vpn": topology.is_vpn_tr064(h.get("type", "")),
             }
+    for d in by_mac.values():  # interne Hilfsfelder nicht in die Pipeline weiterreichen
+        d.pop("arp_state", None)
+        d.pop("mac_source", None)
     return list(by_mac.values())
 
 

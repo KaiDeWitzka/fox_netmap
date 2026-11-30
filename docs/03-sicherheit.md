@@ -93,14 +93,14 @@ Einbettungen). Empfehlung: auf die eigenen Seiten einschränken, z. B.
 
 ### 2.5 Container-Härtung (seit v1.5.0)
 
-| Maßnahme                    | Web-Oberfläche (`netmap`)          | Scanner (`netmap-scanner`)                              |
-| --------------------------- | ---------------------------------- | ------------------------------------------------------- |
-| Benutzer                    | UID/GID 10001                      | UID/GID 10001                                           |
-| Capabilities (Bounding-Set) | keine                              | nur `NET_RAW` (für ping)                                |
-| `no-new-privileges`         | ja                                 | nein – ping erhält `NET_RAW` über eine Datei-Capability |
-| Root-Dateisystem            | schreibgeschützt, `/tmp` als tmpfs | schreibgeschützt, `/tmp` als tmpfs                      |
-| Netzwerk                    | Bridge, nur Port 8399              | Host-Netzwerk (nötig für ARP/NDP)                       |
-| Healthcheck                 | `GET /api/health`                  | Scan-Schleife darf nicht > 5 min überfällig sein        |
+| Maßnahme                    | Web-Oberfläche (`netmap`)          | Scanner (`netmap-scanner`)                                 |
+| --------------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| Benutzer                    | UID/GID 10001                      | UID/GID 10001                                              |
+| Capabilities (Bounding-Set) | keine                              | nur `NET_RAW` (ping, arping)                               |
+| `no-new-privileges`         | ja                                 | nein – ping/arping erhalten `NET_RAW` per Datei-Capability |
+| Root-Dateisystem            | schreibgeschützt, `/tmp` als tmpfs | schreibgeschützt, `/tmp` als tmpfs                         |
+| Netzwerk                    | Bridge, nur Port 8399              | Host-Netzwerk (nötig für ARP/NDP)                          |
+| Healthcheck                 | `GET /api/health`                  | Scan-Schleife darf nicht > 5 min überfällig sein           |
 
 **Dateirechte im Daten-Volume (S-17):** `umask 0o077` beim Start — `netmap.db`, `netmap.log`,
 Exporte und `initial-admin-password.txt` sind `0600` (nur Besitzer UID 10001).
@@ -109,7 +109,7 @@ Ablauf: Der Container startet als root nur für den Entrypoint (`docker/entrypoi
 Bestandsdaten im Daten-Volume einmalig an UID 10001 (Upgrade von v1.4.x), entfernt alle nicht benötigten
 Capabilities aus dem Bounding-Set und startet die Anwendung per `setpriv` als UID 10001. `NET_ADMIN`
 wird nicht mehr vergeben. Läuft der Container bereits mit `user:` als Nicht-root, startet die App direkt.
-Die CI prüft UID, Capabilities, `NoNewPrivs`, Schreibschutz und ping im laufenden Compose-Stack.
+Die CI prüft UID, Capabilities, `NoNewPrivs`, Schreibschutz, ping und arping (Datei-Capability, kein EPERM als UID 10001) im laufenden Compose-Stack. arping fragt nur bei MAC-Konflikten per ARP-Broadcast, wer eine IP gerade hat; es sendet keine unaufgeforderten ARP-Antworten (`-U`/`-A`) und ändert keinen ARP-Cache.
 
 ### 2.6 Datenschutz (Privacy by Default, seit v1.5.0)
 

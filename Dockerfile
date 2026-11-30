@@ -37,17 +37,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # ip damit zur Laufzeit killen).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
-       iputils-ping iproute2 snmp libcap2-bin \
+       iputils-ping iputils-arping iproute2 snmp libcap2-bin \
        libzstd1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
+    && setcap cap_net_raw+ep "$(readlink -f "$(command -v arping)")" \
     && dpkg --purge --force-depends libcap2-bin \
     && rm -rf /var/lib/apt/lists/*
 
 # Build bricht ab, wenn ein Scanner-Binary fehlt - so kann das nie wieder unbemerkt passieren
 # (CI prueft zusaetzlich das gebaute Image, siehe .github/workflows/ci.yml).
-RUN for b in ip ping snmpwalk; do \
+# arping (iputils, nur NET_RAW per Datei-Capability wie ping) prueft bei MAC-Konflikten ARP vs TR-064,
+# wer die IP gerade hat - per Broadcast, ohne den ARP-Cache des Hosts zu aendern.
+RUN for b in ip ping snmpwalk arping; do \
       command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: Binary '$b' fehlt im Runtime-Image" >&2; ls -la /usr/sbin /sbin 2>/dev/null >&2; exit 1; }; \
-    done && echo "Scanner-Binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk)"
+    done && echo "Scanner-Binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk) $(command -v arping)"
 
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10001 netmap \

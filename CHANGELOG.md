@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Scanner: MAC-Konflikte ARP vs TR-064 („MAC-Konflikt bei <ip> … -> ARP gewinnt“) wurden auch bei
+  veraltetem ARP-Eintrag zugunsten von ARP entschieden. Die ARP-Tabelle wird jetzt per `ip -4 neigh` mit
+  Zustand und erst nach dem Ping-Sweep gelesen. Im Konflikt verliert ein inaktiver FRITZ!Box-Eintrag still;
+  sonst fragt `arping -b` (ARP-Broadcast, nur `NET_RAW`, ändert keinen ARP-Cache, höchstens 16 Ziele pro
+  Scan), wer die IP gerade hat. Ohne Antwort verliert ein unbestätigter ARP-Eintrag (`STALE`/`DELAY`/`PROBE`)
+  oder eine MAC nur aus der Historie gegen aktives TR-064. Antworten beide MACs, meldet das Log einen echten
+  IP-Konflikt. Image: `iputils-arping` mit Datei-Capability `cap_net_raw+ep`, Build- und CI-Check
+  (Entscheidung E-10). Handbuch (6 Sprachen), `docs/03-sicherheit.md`. 21 Regressionstests
+
 ## [1.9.6] – 2026-11-30
 
 ### Added

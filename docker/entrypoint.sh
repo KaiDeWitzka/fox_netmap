@@ -4,7 +4,7 @@
 # Startet der Container als root (Standard), werden
 #   1. Bestandsdaten im Daten-Volume einmalig an den App-Benutzer übergeben (Upgrade von <= v1.4.x,
 #      als alles als root lief),
-#   2. alle Capabilities aus dem Bounding-Set entfernt – der Scanner behält nur NET_RAW für ping –,
+#   2. alle Capabilities aus dem Bounding-Set entfernt – der Scanner behält nur NET_RAW für ping/arping –,
 #   3. der Prozess als unprivilegierter Benutzer (UID/GID 10001) gestartet.
 # Läuft der Container bereits als Nicht-root (z. B. `user:` in Compose/Runtipi), wird direkt gestartet.
 set -eu
@@ -38,7 +38,7 @@ export HOME=/tmp
 export PATH="$PATH:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 case "$ROLE" in
     scanner)
-        # ping braucht NET_RAW (Datei-Capability auf /bin/ping). no-new-privs würde das verhindern.
+        # ping/arping brauchen NET_RAW (Datei-Capability auf den Binaries). no-new-privs würde das verhindern.
         exec setpriv --reuid="$APP_UID" --regid="$APP_GID" --clear-groups \
             --bounding-set=-all,+net_raw --inh-caps=-all \
             python -m app "$@"
