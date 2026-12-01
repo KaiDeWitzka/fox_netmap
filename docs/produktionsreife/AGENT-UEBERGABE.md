@@ -1,4 +1,4 @@
-<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-01, fox_netmap v1.9.7 (v1.9.8 in Arbeit durch Vibe). -->
+<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-01, fox_netmap v2.0.0. -->
 
 # AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-01)
 
@@ -6,10 +6,10 @@
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `a6bc215` (v1.9.7 + Fix-Paket #168 + Doku #169; v1.9.8 in Arbeit). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
-- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `badebf6` (fox_netmap gepinnt auf `1.9.7@sha256:f089475d…`, tipi_version 18).
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `917a15f` (v2.0.0, Versionssprung auf Wunsch von Kai, #170; enthält Fix-Paket #168 + Doku #169). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `badebf6` (fox_netmap gepinnt auf `1.9.7@sha256:f089475d…`, tipi_version 18; Nachzug auf 2.0.0 offen).
 - `fox_tmp` und `fox_datalyze` sind **gelöscht** (404) — Release-Flow ist repo → foxhole direkt. `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
-- Tags: `v1.9.0` … `v1.9.7` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
+- Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
 
 ## 2. Grundregeln (stehend, von Kai)
 
