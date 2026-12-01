@@ -105,7 +105,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 ## Ergebnis (Vibe)
 
-- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit 447ca0a (GetTotalAssociations + GetGenericAssociatedDeviceInfo, wlanconfig1..3; Bulk-Dateiformat nicht belegt -> nicht genutzt) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commits 447ca0a + Nachtrag (WLAN-Liste per Pfad laut AVM TR-064_WLAN_Configuration 2.23, Rückfall je Instanz 1..4, Band aus X_AVM-DE_FrequencyBand) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 

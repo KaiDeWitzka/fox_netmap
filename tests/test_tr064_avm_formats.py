@@ -4,8 +4,9 @@
   per HTTP-GET geholt (List/Item). Kais Log: 22x "NewHostList fehlt" -> Bulk griff nie.
 - Runde 3 (#151): GetInfo liegt in urn:dslforum-org:service:DeviceInfo:1 unter /upnp/control/deviceinfo,
   nicht in "InternetGatewayDevice:1"/igd. router_detail nicht per Embed-Token ausliefern.
-- Runde 4 (#152): WLANConfiguration hat GetTotalAssociations + GetGenericAssociatedDeviceInfo
-  (nicht GetWLANDeviceNumberOfEntries/GetGenericWLANDeviceEntry); Funkbaender wlanconfig1..3.
+- Runde 4 (#152): X_AVM-DE_GetWLANDeviceListPath liefert einen Pfad zu <List><Item> ueber ALLE Baender
+  (AVM TR-064_WLAN_Configuration 2.23); Rueckfall GetTotalAssociations + GetGenericAssociatedDeviceInfo je
+  Instanz 1..4. Band aus X_AVM-DE_FrequencyBand (2400/5000/6000) - die Instanznummer legt es nicht fest.
 """
 
 import json
@@ -179,45 +180,105 @@ def _assoc(mac: str, ip: str, speed: str, signal: str) -> str:
 
 
 def _total(n: int) -> str:
-    return (
-        ENV
-        % f'<u:GetTotalAssociationsResponse xmlns:u="x"><NewTotalAssociations>{n}</NewTotalAssociations></u:GetTotalAssociationsResponse>'
+    return ENV % (
+        f'<u:GetTotalAssociationsResponse xmlns:u="x"><NewTotalAssociations>{n}</NewTotalAssociations>'
+        "</u:GetTotalAssociationsResponse>"
     )
 
 
-def _info(channel: str, standard: str) -> str:
-    return (
-        ENV
-        % f'<u:GetInfoResponse xmlns:u="x"><NewChannel>{channel}</NewChannel><NewStandard>{standard}</NewStandard></u:GetInfoResponse>'
+def _info(channel: str, standard: str, freq: str) -> str:
+    return ENV % (
+        f'<u:GetInfoResponse xmlns:u="x"><NewChannel>{channel}</NewChannel><NewStandard>{standard}</NewStandard>'
+        f"<NewX_AVM-DE_FrequencyBand>{freq}</NewX_AVM-DE_FrequencyBand></u:GetInfoResponse>"
     )
 
 
-def test_wlan_reads_all_bands_with_documented_actions(monkeypatch):
+WLANLIST_PATH_RESP = ENV % (
+    '<u:X_AVM-DE_GetWLANDeviceListPathResponse xmlns:u="urn:dslforum-org:service:WLANConfiguration:1">'
+    "<NewX_AVM-DE_WLANDeviceListPath>/wlandevicelist.lua?sid=0123456789abcdef</NewX_AVM-DE_WLANDeviceListPath>"
+    "</u:X_AVM-DE_GetWLANDeviceListPathResponse>"
+)
+# Format laut AVM TR-064_WLAN_Configuration 2.23: <List><TotalAssociations/><Item>...</Item></List>
+WLANLIST_FILE = (
+    '<?xml version="1.0" encoding="utf-8"?><List><TotalAssociations>3</TotalAssociations>'
+    "<Item><AssociatedDeviceIndex>0</AssociatedDeviceIndex><AssociatedDeviceMACAddress>aa:bb:cc:00:00:01</AssociatedDeviceMACAddress>"
+    "<AssociatedDeviceIPAddress>192.0.2.40</AssociatedDeviceIPAddress><AssociatedDeviceAuthState>1</AssociatedDeviceAuthState>"
+    "<X_AVM-DE_Speed>65</X_AVM-DE_Speed><X_AVM-DE_SignalStrength>25</X_AVM-DE_SignalStrength>"
+    "<AssociatedDeviceChannel>6</AssociatedDeviceChannel><X_AVM-DE_ChannelWidth>20</X_AVM-DE_ChannelWidth>"
+    "<AssociatedDeviceGuest>0</AssociatedDeviceGuest></Item>"
+    "<Item><AssociatedDeviceIndex>1</AssociatedDeviceIndex><AssociatedDeviceMACAddress>aa:bb:cc:00:00:02</AssociatedDeviceMACAddress>"
+    "<AssociatedDeviceIPAddress>192.0.2.41</AssociatedDeviceIPAddress><AssociatedDeviceAuthState>1</AssociatedDeviceAuthState>"
+    "<X_AVM-DE_Speed>866</X_AVM-DE_Speed><X_AVM-DE_SignalStrength>60</X_AVM-DE_SignalStrength>"
+    "<AssociatedDeviceChannel>44</AssociatedDeviceChannel><X_AVM-DE_ChannelWidth>80</X_AVM-DE_ChannelWidth>"
+    "<AssociatedDeviceGuest>0</AssociatedDeviceGuest></Item>"
+    "<Item><AssociatedDeviceIndex>2</AssociatedDeviceIndex><AssociatedDeviceMACAddress>aa:bb:cc:00:00:03</AssociatedDeviceMACAddress>"
+    "<AssociatedDeviceIPAddress>192.0.2.42</AssociatedDeviceIPAddress><X_AVM-DE_Speed>144</X_AVM-DE_Speed>"
+    "<X_AVM-DE_SignalStrength>40</X_AVM-DE_SignalStrength><AssociatedDeviceChannel>11</AssociatedDeviceChannel>"
+    "<AssociatedDeviceGuest>1</AssociatedDeviceGuest></Item>"
+    "</List>"
+)
+# Box mit Instanz 1 = 5 GHz, 2 = 2,4 GHz (Zuordnung ist laut AVM hardwareabhaengig), 3 fehlt, 4 = Gast 2,4 GHz
+RADIOS = {
+    "wlanconfig1|<u:GetInfo ": _info("44", "ac", "5000"),
+    "wlanconfig2|<u:GetInfo ": _info("6", "n", "2400"),
+    "wlanconfig4|<u:GetInfo ": _info("11", "n", "2400"),
+}
+
+
+def test_wlan_bulk_list_covers_all_bands(monkeypatch):
+    calls, gets = _patch(
+        monkeypatch, {"X_AVM-DE_GetWLANDeviceListPath": WLANLIST_PATH_RESP, **RADIOS}, WLANLIST_FILE.encode()
+    )
+    devs = tr064.fetch_wlan_devices("http://192.0.2.1:49000", "u", "p")
+    assert gets == [("http://192.0.2.1:49000/wlandevicelist.lua?sid=0123456789abcdef", False)]
+    assert not any("GetGenericAssociatedDeviceInfo" in b for _u, b in calls), "Bulk griff -> kein Einzelabruf"
+    a, b, g = devs["aa:bb:cc:00:00:01"], devs["aa:bb:cc:00:00:02"], devs["aa:bb:cc:00:00:03"]
+    assert (a["ip"], a["speed"], a["signal"], a["channel"], a["band"], a["standard"]) == (
+        "192.0.2.40",
+        65,
+        25,
+        "6",
+        "2,4 GHz",
+        "802.11n",
+    )
+    assert (b["band"], b["channel"], b["channel_width"], b["standard"]) == ("5 GHz", "44", 80, "802.11ac")
+    assert g["guest"] is True and g["band"] == "2,4 GHz"
+    assert "guest" not in a
+
+
+def test_wlan_fallback_per_instance_band_from_frequency(monkeypatch):
+    # Bulk nicht verfuegbar -> Einzelabruf je Instanz 1..4; Band aus X_AVM-DE_FrequencyBand, nicht aus der Nummer
     routes = {
+        "X_AVM-DE_GetWLANDeviceListPath": _Resp("", 500),
         "wlanconfig1|GetTotalAssociations": _total(1),
-        "wlanconfig1|GetGenericAssociatedDeviceInfo": _assoc("AA:BB:CC:00:00:01", "192.0.2.40", "65", "25"),
-        "wlanconfig1|<u:GetInfo ": _info("6", "n"),
+        "wlanconfig1|GetGenericAssociatedDeviceInfo": _assoc("AA:BB:CC:00:00:02", "192.0.2.41", "866", "60"),
         "wlanconfig2|GetTotalAssociations": _total(1),
-        "wlanconfig2|GetGenericAssociatedDeviceInfo": _assoc("AA:BB:CC:00:00:02", "192.0.2.41", "866", "60"),
-        "wlanconfig2|<u:GetInfo ": _info("44", "ac"),
-        # wlanconfig3 (Gast) gibt es auf dieser Box nicht -> 404, darf nicht abbrechen
+        "wlanconfig2|GetGenericAssociatedDeviceInfo": _assoc("AA:BB:CC:00:00:01", "192.0.2.40", "65", "25"),
+        "wlanconfig4|GetTotalAssociations": _total(0),
+        **RADIOS,
+        # wlanconfig3 gibt es auf dieser Box nicht -> 404, darf nicht abbrechen
     }
     calls, _ = _patch(monkeypatch, routes)
     devs = tr064.fetch_wlan_devices("http://192.0.2.1:49000", "u", "p")
-    assert set(devs) == {"aa:bb:cc:00:00:01", "aa:bb:cc:00:00:02"}
-    a, b = devs["aa:bb:cc:00:00:01"], devs["aa:bb:cc:00:00:02"]
-    assert a["ip"] == "192.0.2.40" and a["speed"] == 65 and a["signal"] == 25 and a["band"] == "2,4 GHz"
-    assert a["channel"] == "6" and a["standard"] == "802.11n"
-    assert b["band"] == "5 GHz" and b["speed"] == 866 and b["channel"] == "44"
+    assert devs["aa:bb:cc:00:00:02"]["band"] == "5 GHz" and devs["aa:bb:cc:00:00:02"]["channel"] == "44"
+    assert devs["aa:bb:cc:00:00:01"]["band"] == "2,4 GHz" and devs["aa:bb:cc:00:00:01"]["standard"] == "802.11n"
     bodies = " ".join(body for _u, body in calls)
     assert "GetWLANDeviceNumberOfEntries" not in bodies and "GetGenericWLANDeviceEntry" not in bodies
-    assert "X_AVM-DE_GetWLANDeviceListPath" not in bodies  # Dateiformat nicht belegt -> nicht raten
     assert "<NewAssociatedDeviceIndex>0</NewAssociatedDeviceIndex>" in bodies
-    assert any(u.endswith("/upnp/control/wlanconfig3") for u, _b in calls)  # Gast/6 GHz versucht
+    assert any(u.endswith("/upnp/control/wlanconfig4") for u, _b in calls)  # Gast-Instanz 4 abgefragt
+
+
+def test_wlan_bulk_rejects_foreign_path(monkeypatch):
+    resp = WLANLIST_PATH_RESP.replace("/wlandevicelist.lua?sid=0123456789abcdef", "http://203.0.113.5/x")
+    calls, gets = _patch(monkeypatch, {"X_AVM-DE_GetWLANDeviceListPath": resp}, WLANLIST_FILE.encode())
+    assert tr064.fetch_wlan_devices("http://192.0.2.1:49000", "u", "p") == {}
+    assert gets == []  # kein Abruf eines fremden Ziels
+    assert any("GetTotalAssociations" in b for _u, b in calls)  # Rueckfall per SOAP auf dieselbe Box
 
 
 def test_wlan_caps_total_associations(monkeypatch):
     routes = {
+        "X_AVM-DE_GetWLANDeviceListPath": _Resp("", 500),
         "wlanconfig1|GetTotalAssociations": _total(100000),
         "wlanconfig1|GetGenericAssociatedDeviceInfo": _assoc("AA:BB:CC:00:00:01", "192.0.2.40", "65", "25"),
     }

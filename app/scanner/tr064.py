@@ -22,9 +22,10 @@ DEVICE_INFO_PATH = "/upnp/control/deviceinfo"
 WAN_COMMON_SERVICE = "urn:dslforum-org:service:WANCommonInterfaceConfig:1"
 WAN_COMMON_PATH = "/upnp/control/wancommonifconfig1"
 PORT_FORWARD_CAP = 256
-# Review Runde 4: je Funkband ein WLANConfiguration-Dienst (1 = 2,4 GHz, 2 = 5 GHz, 3 = Gast bzw. 6 GHz,
-# je nach Box). Abruf ueber die dokumentierten Actions GetTotalAssociations + GetGenericAssociatedDeviceInfo.
-WLAN_RADIOS = ((1, "2,4 GHz"), (2, "5 GHz"), (3, ""))
+# Review Runde 4 (AVM TR-064_WLAN_Configuration): bis zu vier WLANConfiguration-Instanzen; welche welches
+# Band (oder den Gast-AP) bedient, ist hardwareabhaengig -> Band aus X_AVM-DE_FrequencyBand (GetInfo).
+WLAN_INSTANCES = (1, 2, 3, 4)
+_FREQ_BAND = {"2400": "2,4 GHz", "5000": "5 GHz", "6000": "6 GHz"}
 WLAN_CAP = 256
 # Hostliste per Pfad (Runde 2): Groessenlimit fuer die heruntergeladene Datei
 LIST_MAX_BYTES = 5 * 1024 * 1024
@@ -400,7 +401,7 @@ _WLAN_STANDARDS = {"a", "b", "g", "n", "ac", "ax", "be"}
 
 
 def _wlan_radio_info(base_url: str, idx: int, user: str, password: str, verify: bool) -> dict[str, str]:
-    """Kanal und Standard des Funkbands (TR-064 WLANConfiguration GetInfo); Fehler -> leer."""
+    """Band, Kanal und Standard einer WLANConfiguration-Instanz (GetInfo); fehlt die Instanz -> leer."""
     with suppress(TR064Error):
         info = _soap_call(
             base_url,
@@ -413,23 +414,53 @@ def _wlan_radio_info(base_url: str, idx: int, user: str, password: str, verify: 
             verify=verify,
         )
         std = str(info.get("NewStandard", "")).strip()[:16]
-        return {
+        radio = {
+            "band": _FREQ_BAND.get(str(info.get("NewX_AVM-DE_FrequencyBand", "")).strip(), ""),
             "channel": str(info.get("NewChannel", "")).strip()[:8],
             "standard": f"802.11{std}" if std in _WLAN_STANDARDS else std,
         }
+        return {k: v for k, v in radio.items() if v and v != "0"}
     return {}
 
 
-def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, dict[str, Any]]:
-    """W13/Backlog #112 #2 + Review Runde 4: WLAN-Geraete je Funkband (wlanconfig1..3) ueber die
-    dokumentierten Actions GetTotalAssociations + GetGenericAssociatedDeviceInfo, keyed by MAC.
-
-    Der AVM-Bulk-Weg X_AVM-DE_GetWLANDeviceListPath liefert nur einen Pfad zu einer Datei, deren Format
-    hier nicht belegt ist - er wird bewusst nicht genutzt. Fehlt ein Funkband (z. B. kein Gast-WLAN), wird
-    es uebersprungen."""
-    base_url = _normalize_base(base_url)
+def _parse_wlan_list(xml_bytes: bytes, by_channel: dict[str, dict[str, str]]) -> dict[str, dict[str, Any]]:
+    """WLAN-Liste von X_AVM-DE_GetWLANDeviceListPath: <List><TotalAssociations/><Item>...</Item></List>
+    (AVM 2.23, alle Baender). Band/Standard ueber den Kanal der Instanz, die auf diesem Kanal sendet."""
     out: dict[str, dict[str, Any]] = {}
-    for idx, band in WLAN_RADIOS:
+    root = ET.fromstring(xml_bytes)  # noqa: S314 - Datei der FRITZ!Box aus dem LAN, Groessenlimit LIST_MAX_BYTES
+    for item in root.iter():
+        if item.tag.split("}")[-1] != "Item":
+            continue
+        f = {el.tag.split("}")[-1]: (el.text or "").strip() for el in item}
+        mac = netutil.normalize_mac_key(f.get("AssociatedDeviceMACAddress", ""))
+        channel = f.get("AssociatedDeviceChannel", "")[:8]
+        if not mac or channel in ("", "0"):  # Kanal 0 = mit keinem AP verbunden (AVM)
+            continue
+        radio = by_channel.get(channel, {})
+        entry: dict[str, Any] = {
+            "ip": f.get("AssociatedDeviceIPAddress", "")[:64],
+            "speed": _to_int(f.get("X_AVM-DE_Speed")),
+            "signal": _to_int(f.get("X_AVM-DE_SignalStrength")),
+            "channel": channel,
+            "channel_width": _to_int(f.get("X_AVM-DE_ChannelWidth")),
+            "band": radio.get("band", ""),
+            "standard": radio.get("standard", ""),
+        }
+        if f.get("AssociatedDeviceGuest") == "1":
+            entry["guest"] = True
+        out[mac] = {k: v for k, v in entry.items() if v not in ("", None, 0)}
+        if len(out) >= WLAN_CAP:
+            log.warning("TR-064: WLAN-Liste auf %s Geraete begrenzt", WLAN_CAP)
+            break
+    return out
+
+
+def _wlan_per_instance(
+    base_url: str, user: str, password: str, verify: bool, radios: dict[int, dict[str, str]]
+) -> dict[str, dict[str, Any]]:
+    """Rueckfall: GetTotalAssociations + GetGenericAssociatedDeviceInfo je Instanz 1..4."""
+    out: dict[str, dict[str, Any]] = {}
+    for idx in WLAN_INSTANCES:
         path = f"/upnp/control/wlanconfig{idx}"
         service = f"urn:dslforum-org:service:WLANConfiguration:{idx}"
         try:
@@ -442,7 +473,6 @@ def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = T
         if n + len(out) > WLAN_CAP:
             log.warning("TR-064: %s WLAN-Geraete auf wlanconfig%s - auf %s begrenzt", n, idx, WLAN_CAP)
             n = max(0, WLAN_CAP - len(out))
-        radio = _wlan_radio_info(base_url, idx, user, password, verify)
         for i in range(n):
             with suppress(TR064Error):
                 e = _soap_call(
@@ -462,12 +492,39 @@ def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = T
                     "ip": str(e.get("NewAssociatedDeviceIPAddress", "")).strip()[:64],
                     "speed": _to_int(e.get("NewX_AVM-DE_Speed")),
                     "signal": _to_int(e.get("NewX_AVM-DE_SignalStrength")),
-                    **radio,
+                    "channel_width": _to_int(e.get("NewX_AVM-DE_ChannelWidth")),
+                    **radios.get(idx, {}),
                 }
-                if band:
-                    entry["band"] = band
-                out[mac] = {k: v for k, v in entry.items() if v not in ("", None)}
+                out[mac] = {k: v for k, v in entry.items() if v not in ("", None, 0)}
     return out
+
+
+def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, dict[str, Any]]:
+    """W13/Backlog #112 #2 + Review Runde 4: WLAN-Geraete keyed by MAC.
+
+    Erst X_AVM-DE_GetWLANDeviceListPath (Pfad -> GET derselben Box, Liste ueber alle Baender), sonst
+    GetTotalAssociations + GetGenericAssociatedDeviceInfo je WLANConfiguration-Instanz 1..4. Band,
+    Kanal und Standard kommen aus GetInfo der Instanzen (X_AVM-DE_FrequencyBand)."""
+    base_url = _normalize_base(base_url)
+    radios = {idx: r for idx in WLAN_INSTANCES if (r := _wlan_radio_info(base_url, idx, user, password, verify))}
+    by_channel = {r["channel"]: r for r in radios.values() if r.get("channel")}
+    try:
+        res = _soap_call(
+            base_url,
+            "/upnp/control/wlanconfig1",
+            "urn:dslforum-org:service:WLANConfiguration:1",
+            "X_AVM-DE_GetWLANDeviceListPath",
+            {},
+            user,
+            password,
+            verify=verify,
+        )
+        raw = _fetch_box_path(base_url, res.get("NewX_AVM-DE_WLANDeviceListPath", ""), "WLAN-Liste", verify)
+        return _parse_wlan_list(raw, by_channel)
+    except (TR064Error, ET.ParseError) as exc:
+        # wie bei der Hostliste: auch bei ungueltigem Pfad nur SOAP-Rueckfall auf dieselbe Box, nie ein fremdes Ziel
+        log.debug("TR-064: WLAN-Liste nicht verfuegbar (%s) - Einzelabruf je Instanz", exc)
+    return _wlan_per_instance(base_url, user, password, verify, radios)
 
 
 def fetch_wlan_devices_with_fallback(
