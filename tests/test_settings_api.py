@@ -52,6 +52,10 @@ def test_fritz_endpoint_change_with_env_pass_rejected(auth_client, app, monkeypa
     try:
         r = auth_client.patch("/api/settings", json={"fritz_url": "192.168.178.2:49000"})
         assert r.status_code == 422
+        # Kai 2026-12-01: Meldung muss fuer Menschen verstaendlich sein, keine Feld-/HTTP-Begriffe
+        detail = r.json()["detail"]
+        assert "FRITZ!Box-Passwort" in detail and "erneut" in detail and "Ändern" in detail
+        assert "fritz_pass" not in detail and "PATCH" not in detail
         r = auth_client.patch("/api/settings", json={"fritz_url": "192.168.178.2:49000", "fritz_pass": "neu"})
         assert r.status_code == 200
     finally:

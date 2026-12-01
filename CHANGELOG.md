@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Einstellungen: Wer einen TR-064-Endpunkt oder den Benutzer ändert, ohne das FRITZ!Box-Passwort erneut
+  einzugeben, bekommt jetzt vor dem Speichern einen verständlichen Hinweis in der eingestellten Sprache; das
+  Passwortfeld wird markiert (`aria-invalid`) und fokussiert. Vorher kam bei Passwort aus der Umgebung die
+  technische Meldung „fritz_pass im selben PATCH“, bei in der App gespeichertem Passwort wurde es still
+  verworfen. Die 422-Meldung des Servers ist ebenfalls verständlich formuliert. Regressionstests
+  `tests/ui/tr064_pass_hint.mjs` und `test_fritz_endpoint_change_with_env_pass_rejected`; Hinweis in den
+  6 Benutzerhandbüchern.
+
 ## [2.0.0] – 2026-11-30
 
 ### Changed

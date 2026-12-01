@@ -2022,3 +2022,25 @@ const I18N_EXTRA17 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA17[lang] || {});
+
+const I18N_EXTRA18 = {
+  "de": {
+    "err.tr064PassNeeded": "Beim Ändern der TR-064-Endpunkte oder des Benutzers bitte das FRITZ!Box-Passwort erneut eingeben. Aus Sicherheitsgründen wird das hinterlegte Passwort nicht an geänderte Endpunkte gesendet."
+  },
+  "en": {
+    "err.tr064PassNeeded": "When changing the TR-064 endpoints or the user, please enter the FRITZ!Box password again. For security reasons, the stored password is not sent to changed endpoints."
+  },
+  "fr": {
+    "err.tr064PassNeeded": "En modifiant les points de terminaison TR-064 ou l’utilisateur, veuillez saisir à nouveau le mot de passe FRITZ!Box. Pour des raisons de sécurité, le mot de passe enregistré n’est pas envoyé aux points de terminaison modifiés."
+  },
+  "es": {
+    "err.tr064PassNeeded": "Al cambiar los puntos de conexión TR-064 o el usuario, vuelve a introducir la contraseña de la FRITZ!Box. Por seguridad, la contraseña guardada no se envía a puntos de conexión modificados."
+  },
+  "it": {
+    "err.tr064PassNeeded": "Quando modifichi gli endpoint TR-064 o l’utente, inserisci di nuovo la password della FRITZ!Box. Per motivi di sicurezza, la password memorizzata non viene inviata a endpoint modificati."
+  },
+  "pt": {
+    "err.tr064PassNeeded": "Ao alterar os endpoints TR-064 ou o utilizador, introduza novamente a palavra-passe da FRITZ!Box. Por motivos de segurança, a palavra-passe guardada não é enviada para endpoints alterados."
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA18[lang] || {});
