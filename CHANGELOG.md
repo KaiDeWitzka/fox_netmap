@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.0.0] – 2026-11-30
+
+### Changed
+
+- Versionssprung 1.9.7 → 2.0.0 auf ausdrückliche Anweisung von Kai: kumulierte Änderungen seit v1.9.5 (W14 Log-Level, W15 Scan abbrechen, #159 TR-064-Fix, W16 Settings-Persistenz-Tests, W17 Container-Unterzeilen + NETZ_DOCKER_BRIDGE_SCAN, W18 Scan-Cancel-Logfix, Fix-Paket #168 aus den Review-Runden 2–6 und 8)
+
 ### Fixed
 
 - TR-064 Hostliste (Review Runde 2): `X_AVM-DE_GetHostListPath` liefert einen Pfad; die Liste wird jetzt per
