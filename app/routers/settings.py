@@ -126,7 +126,11 @@ def patch_settings(
         if get_settings().fritz_pass:  # Umgebungs-Passwort aktiv
             raise HTTPException(
                 status_code=422,
-                detail="bei Aenderung des TR-064-Endpunkts muss fritz_pass im selben PATCH stehen (Umgebungs-Passwort ist aktiv)",
+                detail=(
+                    "Beim Ändern der TR-064-Endpunkte oder des Benutzers bitte das FRITZ!Box-Passwort erneut "
+                    "eingeben. Das hinterlegte Passwort wird aus Sicherheitsgründen nicht an geänderte "
+                    "Endpunkte gesendet."
+                ),
             )
         db.set_setting(conn, "fritz_pass", "")
     for key, value in data.items():

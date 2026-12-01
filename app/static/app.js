@@ -1622,10 +1622,23 @@ function bindSidebar() {
       msg.textContent = t("msg.check") + errs.join("; ");
       return;
     }
+    const passInput = document.getElementById("st-fritzpass");
+    if (tr064NeedsPass(body)) {
+      msg.textContent = t("err.tr064PassNeeded");
+      passInput.setAttribute("aria-invalid", "true");
+      passInput.focus();
+      return;
+    }
+    passInput.removeAttribute("aria-invalid");
     try {
       await apiJson("/api/settings", { method: "PATCH", body: JSON.stringify(body) });
       hideAlert();
       msg.textContent = t("msg.saved");
+      // neuer Stand gilt als geladen (Passwort ist jetzt hinterlegt, falls mitgeschickt)
+      tr064Loaded = {
+        fritz_url: body.fritz_url, fritz_urls: body.fritz_urls, fritz_user: body.fritz_user,
+        passConfigured: !!(tr064Loaded && tr064Loaded.passConfigured) || !!body.fritz_pass,
+      };
       applyTheme(body.theme); // F-15: gespeichertes Theme sofort anwenden
     } catch (e) {
       msg.textContent = t("msg.rejected") + (e.detail || e.message); // F-3: Detail statt stiller Erfolg
@@ -1859,6 +1872,18 @@ async function pollScanStatus() {
   }
 }
 
+// Kai 2026-12-01 (S-7 in der UI): zuletzt geladener TR-064-Stand. Wer Endpunkte oder Benutzer aendert,
+// muss das Passwort erneut eingeben - das Backend sendet ein hinterlegtes Passwort nie an geaenderte Ziele
+// (Umgebungs-Passwort: 422, gespeichertes Passwort: wird verworfen). Normalisierung wie _norm_endpoints.
+let tr064Loaded = null;
+function normEndpoints(v) {
+  return String(v || "").split(",").map((p) => p.trim()).filter(Boolean).join(",");
+}
+function tr064NeedsPass(body) {
+  if (!tr064Loaded || !tr064Loaded.passConfigured || body.fritz_pass) return false;
+  return ["fritz_url", "fritz_urls", "fritz_user"].some((k) => normEndpoints(body[k]) !== normEndpoints(tr064Loaded[k]));
+}
+
 async function loadSettings() {
   let s;
   try {
@@ -1888,6 +1913,10 @@ async function loadSettings() {
   document.getElementById("st-fritzurl").value = s.fritz_url || "";
   document.getElementById("st-fritzurls").value = s.fritz_urls || "";
   document.getElementById("st-fritzuser").value = s.fritz_user || "";
+  tr064Loaded = {
+    fritz_url: s.fritz_url || "", fritz_urls: s.fritz_urls || "", fritz_user: s.fritz_user || "",
+    passConfigured: !!(s.fritz_pass && typeof s.fritz_pass === "object" && s.fritz_pass.configured),
+  };
   document.getElementById("st-tr064insecuretls").checked = String(s.tr064_insecure_tls) === "true" || s.tr064_insecure_tls === true;
   document.getElementById("st-notifywebhook").value = s.notify_webhook || "";
   document.getElementById("st-notifygotify").value = s.notify_gotify || "";
