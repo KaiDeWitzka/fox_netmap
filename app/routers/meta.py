@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse
 
 from .. import db
+from ..auth import is_valid_session
 from ..models import HealthResponse, MetaResponse, SitesResponse
 from ..scanner.categorize import CATEGORIES
 from .common import get_conn, require_auth, require_auth_or_token
@@ -38,8 +39,14 @@ def meta(
         wan_ip=db.get_setting(conn, "wan_ip") or "",
         wan_status=db.get_setting(conn, "wan_status") or "",
         wan_endpoint=db.get_setting(conn, "wan_endpoint") or "",
-        router_detail=_router_detail(conn),
+        # Review Runde 3: Seriennummer und Port-Forwards (interne Clients/Ports) nicht ueber Embed-Links
+        router_detail=_router_detail(conn) if _has_session(request) else {},
     )
+
+
+def _has_session(request: Request) -> bool:
+    """True bei Sitzungs-Login oder abgeschalteter Anmeldung - False beim Zugriff nur per Embed-Token."""
+    return not request.app.state.settings.auth_enabled or is_valid_session(request.cookies.get("fox_session"))
 
 
 def _router_detail(conn: sqlite3.Connection) -> dict[str, Any]:

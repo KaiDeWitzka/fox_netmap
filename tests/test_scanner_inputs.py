@@ -80,6 +80,8 @@ def test_tr064_host_count_capped(monkeypatch):
     calls = {"n": 0}
 
     def fake_call(base_url, path, service, action, args, user, password, **kw):
+        if action == "X_AVM-DE_GetHostListPath":
+            raise tr064.TR064Error("aeltere Box ohne Bulk")  # Grenze des Einzelabrufs pruefen
         calls["n"] += 1
         if action == "GetHostNumberOfEntries":
             return {"NewHostNumberOfEntries": "1000000000"}

@@ -16,27 +16,18 @@ WAN_SERVICES = (
     ("urn:dslforum-org:service:WANIPConnection:1", "/upnp/control/wanipconn"),
     ("urn:dslforum-org:service:WANPPPConnection:1", "/upnp/control/wanpppconn1"),
 )
-IGD_SERVICE = "urn:dslforum-org:service:InternetGatewayDevice:1"
-IGD_PATH = "/upnp/control/igd"
+# Review Runde 3: GetInfo (Modell, Seriennummer, Firmware, Uptime) liegt im TR-064-Dienst DeviceInfo:1
+DEVICE_INFO_SERVICE = "urn:dslforum-org:service:DeviceInfo:1"
+DEVICE_INFO_PATH = "/upnp/control/deviceinfo"
 WAN_COMMON_SERVICE = "urn:dslforum-org:service:WANCommonInterfaceConfig:1"
 WAN_COMMON_PATH = "/upnp/control/wancommonifconfig1"
 PORT_FORWARD_CAP = 256
-WLAN_SERVICE = "urn:dslforum-org:service:WLANConfiguration:1"
-WLAN_PATH = "/upnp/control/wlanconfig1"
+# Review Runde 4: je Funkband ein WLANConfiguration-Dienst (1 = 2,4 GHz, 2 = 5 GHz, 3 = Gast bzw. 6 GHz,
+# je nach Box). Abruf ueber die dokumentierten Actions GetTotalAssociations + GetGenericAssociatedDeviceInfo.
+WLAN_RADIOS = ((1, "2,4 GHz"), (2, "5 GHz"), (3, ""))
 WLAN_CAP = 256
-# Feldname (ohne New-) -> Schluessel im WLAN-Eintrag; numerische Felder werden int
-_WLAN_MAP = {
-    "HostName": ("hostname", str),
-    "IPAddress": ("ip", str),
-    "Standard": ("standard", str),
-    "SignalStrength": ("signal", int),
-    "MaxBitRate": ("max_bitrate", int),
-    "LastDataDownstreamRate": ("rate_down", int),
-    "LastDataUpstreamRate": ("rate_up", int),
-    "LastDataTransmitRate": ("rate_tx", int),
-    "X_AVM-DE_Band": ("band", str),
-    "X_AVM-DE_Channel": ("channel", str),
-}
+# Hostliste per Pfad (Runde 2): Groessenlimit fuer die heruntergeladene Datei
+LIST_MAX_BYTES = 5 * 1024 * 1024
 
 
 def _to_int(v: Any) -> int:
@@ -161,14 +152,41 @@ def _normalize_base(base_url: str) -> str:
     return base_url.rstrip("/")
 
 
-def _parse_host_list(xml_text: str) -> list[dict[str, Any]]:
-    """X_AVM-DE_GetHostListPath liefert die gesamte Hostliste als eingebettetes XML (NewHostList)."""
+def _box_url(base_url: str, path: str, label: str) -> str:
+    """Abruf-URL fuer einen Pfad aus einer TR-064-Antwort. Nur relative Pfade auf derselben Box (SSRF-Schutz)."""
+    path = (path or "").strip()
+    if not path.startswith("/") or path.startswith("//") or "://" in path or "\\" in path:
+        raise TR064Error(f"{label}: ungültiger Pfad in der Antwort")
+    return base_url.rstrip("/") + path
+
+
+def _fetch_box_path(base_url: str, path: str, label: str, verify: bool, timeout: float = 10.0) -> bytes:
+    """GET auf einen Pfad derselben Box (ohne Redirects, Groessenlimit). Die URL enthaelt eine Session-ID
+    und wird deshalb nie geloggt."""
+    url = _box_url(base_url, path, label)
+    try:
+        with httpx.stream("GET", url, timeout=timeout, follow_redirects=False, verify=verify) as response:
+            if response.status_code >= 400:
+                raise TR064Error(f"{label}: HTTP {response.status_code}")
+            body = bytearray()
+            for chunk in response.iter_bytes():
+                body.extend(chunk)
+                if len(body) > LIST_MAX_BYTES:
+                    raise TR064Error(f"{label}: Antwort zu groß")
+    except httpx.HTTPError as exc:
+        raise TR064Error(f"{label}: Verbindungsfehler ({type(exc).__name__})") from exc
+    return bytes(body)
+
+
+def _parse_host_list(xml_bytes: bytes) -> list[dict[str, Any]]:
+    """Hostliste-Datei von X_AVM-DE_GetHostListPath: <List><Item>IPAddress, MACAddress, Active, HostName,
+    InterfaceType, ...</Item></List> (Review Runde 2 - frueher wurde ein eingebettetes NewHostList erwartet)."""
     hosts: list[dict[str, Any]] = []
-    root = ET.fromstring(xml_text)  # noqa: S314 - TR-064-Antwort aus dem LAN; Groessenlimit in _soap_call_root (S-15)
-    for host_el in root.iter():
-        if host_el.tag.split("}")[-1] != "Host":
+    root = ET.fromstring(xml_bytes)  # noqa: S314 - Datei der FRITZ!Box aus dem LAN, Groessenlimit LIST_MAX_BYTES
+    for item in root.iter():
+        if item.tag.split("}")[-1] != "Item":
             continue
-        f = {el.tag.split("}")[-1]: (el.text or "").strip() for el in host_el}
+        f = {el.tag.split("}")[-1]: (el.text or "").strip() for el in item}
         mac = netutil.normalize_mac_key(f.get("MACAddress", ""))
         if mac or f.get("IPAddress"):
             hosts.append(
@@ -186,15 +204,14 @@ def _parse_host_list(xml_text: str) -> list[dict[str, Any]]:
 
 def fetch_hosts(base_url: str, user: str, password: str, verify: bool = True) -> list[dict[str, Any]]:
     base_url = _normalize_base(base_url)
-    # W11/Backlog #112 #3: Bulk-Call X_AVM-DE_GetHostListPath (1 statt 1+n SOAP-Calls je Scan)
+    # W11/Backlog #112 #3 + Review Runde 2: X_AVM-DE_GetHostListPath liefert einen Pfad; die Liste wird
+    # per GET von derselben Box geholt (1 SOAP-Call + 1 GET statt 1+n SOAP-Calls je Scan)
     try:
-        root = _soap_call_root(
+        res = _soap_call(
             base_url, HOSTS_PATH, HOSTS_SERVICE, "X_AVM-DE_GetHostListPath", {}, user, password, verify=verify
         )
-        el = next((e for e in root.iter() if e.tag.split("}")[-1] == "NewHostList" and e.text), None)
-        if el is None:
-            raise TR064Error("X_AVM-DE_GetHostListPath: NewHostList fehlt")
-        hosts = _parse_host_list((el.text or "").strip())
+        raw = _fetch_box_path(base_url, res.get("NewX_AVM-DE_HostListPath", ""), "Hostliste", verify)
+        hosts = _parse_host_list(raw)
         if len(hosts) > 4096:
             log.warning("TR-064 Hostliste: %s Eintraege - auf 4096 begrenzt", len(hosts))
             hosts = hosts[:4096]
@@ -310,14 +327,14 @@ def fetch_wan(base_url: str, user: str, password: str, verify: bool = True) -> d
 
 
 def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, Any]:
-    """W12/Backlog #112 #1 - Router-Detail Pack 1: DeviceInfo (IGD GetInfo), WAN-Sync-Raten
+    """W12/Backlog #112 #1 - Router-Detail Pack 1: DeviceInfo (DeviceInfo:1 GetInfo), WAN-Sync-Raten
     (WANCommonInterfaceConfig GetCommonLinkProperties), Port-Forwards (WANIP/PPPConnection).
     Einzelne Calls duerfen fehlschlagen (N-5) - das jeweilige Feld bleibt dann leer."""
     base_url = _normalize_base(base_url)
     detail: dict[str, Any] = {"device": {}, "link": {}, "wan": {}, "port_forwards": []}
 
     with suppress(TR064Error):
-        info = _soap_call(base_url, IGD_PATH, IGD_SERVICE, "GetInfo", {}, user, password, verify=verify)
+        info = _soap_call(base_url, DEVICE_INFO_PATH, DEVICE_INFO_SERVICE, "GetInfo", {}, user, password, verify=verify)
         detail["device"] = {k[len("New") :]: str(v)[:128] for k, v in info.items() if k in _DEVICE_INFO_KEYS}
     with suppress(TR064Error):
         link = _soap_call(
@@ -379,75 +396,77 @@ def fetch_router_detail_with_fallback(base_url: str, user: str, password: str, v
     return detail
 
 
-def _wlan_entry(fields: dict[str, str]) -> dict[str, Any]:
-    entry: dict[str, Any] = {}
-    for raw_key, (key, conv) in _WLAN_MAP.items():
-        if raw_key in fields:
-            val = fields[raw_key]
-            entry[key] = conv(val[:32]) if conv is str else conv(val)
-    return entry
+_WLAN_STANDARDS = {"a", "b", "g", "n", "ac", "ax", "be"}
 
 
-def _parse_wlan_list(xml_text: str) -> dict[str, dict[str, Any]]:
-    """NewWLANDeviceList (X_AVM-DE_GetWLANDeviceListPath / GetWLANDeviceList) als eingebettetes XML."""
-    out: dict[str, dict[str, Any]] = {}
-    root = ET.fromstring(xml_text)  # noqa: S314 - TR-064-Antwort aus dem LAN; Groessenlimit in _soap_call_root (S-15)
-    for el in root.iter():
-        if el.tag.split("}")[-1] != "WLANDevice":
-            continue
-        f = {c.tag.split("}")[-1]: (c.text or "").strip() for c in el}
-        mac = netutil.normalize_mac_key(f.get("MACAddress", ""))
-        if mac:
-            out[mac] = _wlan_entry(f)
-    return out
+def _wlan_radio_info(base_url: str, idx: int, user: str, password: str, verify: bool) -> dict[str, str]:
+    """Kanal und Standard des Funkbands (TR-064 WLANConfiguration GetInfo); Fehler -> leer."""
+    with suppress(TR064Error):
+        info = _soap_call(
+            base_url,
+            f"/upnp/control/wlanconfig{idx}",
+            f"urn:dslforum-org:service:WLANConfiguration:{idx}",
+            "GetInfo",
+            {},
+            user,
+            password,
+            verify=verify,
+        )
+        std = str(info.get("NewStandard", "")).strip()[:16]
+        return {
+            "channel": str(info.get("NewChannel", "")).strip()[:8],
+            "standard": f"802.11{std}" if std in _WLAN_STANDARDS else std,
+        }
+    return {}
 
 
 def fetch_wlan_devices(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, dict[str, Any]]:
-    """W13/Backlog #112 #2: WLAN-Geraete (Rate/Band/Signal) per Bulk-Call X_AVM-DE_GetWLANDeviceListPath,
-    keyed by MAC. Fallback: GetWLANDeviceNumberOfEntries + GetGenericWLANDeviceEntry je Index."""
+    """W13/Backlog #112 #2 + Review Runde 4: WLAN-Geraete je Funkband (wlanconfig1..3) ueber die
+    dokumentierten Actions GetTotalAssociations + GetGenericAssociatedDeviceInfo, keyed by MAC.
+
+    Der AVM-Bulk-Weg X_AVM-DE_GetWLANDeviceListPath liefert nur einen Pfad zu einer Datei, deren Format
+    hier nicht belegt ist - er wird bewusst nicht genutzt. Fehlt ein Funkband (z. B. kein Gast-WLAN), wird
+    es uebersprungen."""
     base_url = _normalize_base(base_url)
-    try:
-        root = _soap_call_root(
-            base_url, WLAN_PATH, WLAN_SERVICE, "X_AVM-DE_GetWLANDeviceListPath", {}, user, password, verify=verify
-        )
-        el = next((e for e in root.iter() if e.tag.split("}")[-1] == "NewWLANDeviceList" and e.text), None)
-        if el is None:
-            raise TR064Error("X_AVM-DE_GetWLANDeviceListPath: NewWLANDeviceList fehlt")
-        devices = _parse_wlan_list((el.text or "").strip())
-        if len(devices) > WLAN_CAP:
-            log.warning("TR-064: %s WLAN-Geraete - auf %s begrenzt", len(devices), WLAN_CAP)
-            devices = dict(list(devices.items())[:WLAN_CAP])
-        return devices
-    except (TR064Error, ET.ParseError) as exc:
-        log.debug(
-            "TR-064: WLAN-Bulk nicht verfuegbar (%s) - Fallback GetGenericWLANDeviceEntry", exc
-        )  # W14: erst bei NETZ_LOG_LEVEL=debug sichtbar
     out: dict[str, dict[str, Any]] = {}
-    try:
-        raw = _soap_call(
-            base_url, WLAN_PATH, WLAN_SERVICE, "GetWLANDeviceNumberOfEntries", {}, user, password, verify=verify
-        )
-        n = _to_int(raw.get("NewWLANDeviceNumberOfEntries"))
-    except TR064Error:
-        return out
-    if n > WLAN_CAP:
-        log.warning("TR-064: %s WLAN-Geraete - auf %s begrenzt", n, WLAN_CAP)
-        n = WLAN_CAP
-    for i in range(n):
-        with suppress(TR064Error):
-            e = _soap_call(
-                base_url,
-                WLAN_PATH,
-                WLAN_SERVICE,
-                "GetGenericWLANDeviceEntry",
-                {"NewIndex": str(i)},
-                user,
-                password,
-                verify=verify,
-            )
-            mac = netutil.normalize_mac_key(e.get("NewMACAddress", ""))
-            if mac:
-                out[mac] = _wlan_entry({k[len("New") :]: v for k, v in e.items()})
+    for idx, band in WLAN_RADIOS:
+        path = f"/upnp/control/wlanconfig{idx}"
+        service = f"urn:dslforum-org:service:WLANConfiguration:{idx}"
+        try:
+            raw = _soap_call(base_url, path, service, "GetTotalAssociations", {}, user, password, verify=verify)
+        except TR064Error:
+            continue
+        n = _to_int(raw.get("NewTotalAssociations"))
+        if n <= 0:
+            continue
+        if n + len(out) > WLAN_CAP:
+            log.warning("TR-064: %s WLAN-Geraete auf wlanconfig%s - auf %s begrenzt", n, idx, WLAN_CAP)
+            n = max(0, WLAN_CAP - len(out))
+        radio = _wlan_radio_info(base_url, idx, user, password, verify)
+        for i in range(n):
+            with suppress(TR064Error):
+                e = _soap_call(
+                    base_url,
+                    path,
+                    service,
+                    "GetGenericAssociatedDeviceInfo",
+                    {"NewAssociatedDeviceIndex": str(i)},
+                    user,
+                    password,
+                    verify=verify,
+                )
+                mac = netutil.normalize_mac_key(e.get("NewAssociatedDeviceMACAddress", ""))
+                if not mac:
+                    continue
+                entry: dict[str, Any] = {
+                    "ip": str(e.get("NewAssociatedDeviceIPAddress", "")).strip()[:64],
+                    "speed": _to_int(e.get("NewX_AVM-DE_Speed")),
+                    "signal": _to_int(e.get("NewX_AVM-DE_SignalStrength")),
+                    **radio,
+                }
+                if band:
+                    entry["band"] = band
+                out[mac] = {k: v for k, v in entry.items() if v not in ("", None)}
     return out
 
 
@@ -475,10 +494,7 @@ _LINK_PRIO = {"LAN": 0, "WLAN": 1, "PLC": 2}
 
 def _mesh_url(base_url: str, path: str) -> str:
     """Baut die Abruf-URL. Nur relative Pfade auf derselben Box, keine fremden Hosts (SSRF-Schutz)."""
-    path = (path or "").strip()
-    if not path.startswith("/") or path.startswith("//") or "://" in path or "\\" in path:
-        raise TR064Error("Mesh: ungültiger Pfad in der Antwort")
-    return base_url.rstrip("/") + path
+    return _box_url(base_url, path, "Mesh")
 
 
 def fetch_mesh(base_url: str, user: str, password: str, timeout: float = 10.0, verify: bool = True) -> dict[str, Any]:

@@ -128,7 +128,7 @@ Rechts öffnet sich bei Klick auf ein Gerät (oder über ⚙) die Seitenleiste m
 - Virtuelle Knoten: **Internet** (mit WAN-IP), **Gateway** (falls das Gateway selbst nicht in der
   Geräteliste ist) und **wlan:…** für WLAN-Geräte ohne eigenen Knoten.
 - **Internet ↔ Router:** Liest TR-064 den WAN-Status aus (z. B. von der FRITZ!Box), verbindet die Karte den Internet-Knoten mit dem Router — über die Gateway-IP oder den TR-064-Endpunkt (Hostname/IP wie „fritz.box“), auch wenn das Gateway nicht in der Geräteliste steht (`wan_endpoint` in `/api/meta`). WAN-Status ≠ „Connected“ → Internet-Knoten offline.
-- **Router-Details:** Klick auf den Internet-Knoten zeigt TR-064-Router-Details: Hersteller/Modell/Seriennummer/Firmware (DeviceInfo), WAN-Status, Sync-Raten Download/Upload und Port-Forwards (`router_detail` in `/api/meta`).
+- **Router-Details:** Klick auf den Internet-Knoten zeigt TR-064-Router-Details: Hersteller/Modell/Seriennummer/Firmware (DeviceInfo), WAN-Status, Sync-Raten Download/Upload und Port-Forwards (`router_detail` in `/api/meta`, nur mit Anmeldung, nicht in eingebetteten Ansichten).
 - **WLAN pro Gerät:** TR-064 liefert WLAN-Details je Gerät (Standard/Band, Signal, Datenrate ↓/↑) — im Geräte-Detail sichtbar (`wlan` in `/api/device/{mac}`).
 - **Tabelle und Druck:** Die Kategoriezelle zeigt dasselbe Symbol wie die Karte plus Text. Die Filter und
   das Kategorie-Auswahlfeld sind native Auswahllisten und zeigen nur Text.

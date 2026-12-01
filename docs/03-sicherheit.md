@@ -27,7 +27,8 @@ Betrachtete Angreifer:
 gültigem Token), die statischen Dateien und `/login`. Die Token-Pfade (`/api/devices`,
 `/api/device/{mac}`, `/api/export/*`, `/api/meta`, `/api/sites`, `/api/scan/status`) brauchen eine
 Sitzung **oder** einen gültigen Embed-Token — `/api/meta` liefert WAN-IP, Gateway und Version und
-ist deshalb nicht öffentlich. `/docs` und `/openapi.json` sind abgeschaltet (D-3, siehe
+ist deshalb nicht öffentlich. Das Router-Detail darin (Seriennummer, Port-Forwards mit internen Clients
+und Ports) gibt es nur mit Sitzung; beim Zugriff per Embed-Token ist `router_detail` leer. `/docs` und `/openapi.json` sind abgeschaltet (D-3, siehe
 `docs/entscheidungen.md`).
 
 ### 2.1 Ausgabe-Escaping (seit v1.4.1)
