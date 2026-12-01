@@ -44,6 +44,8 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 ## Ergebnis (Vibe)
 
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit 447ca0a (Hostliste per Pfad + GET, List/Item, SSRF-Schutz) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
+
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
 # review.md — Review-Runde 3
@@ -73,6 +75,8 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 ## Ergebnis (Vibe)
 
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit 447ca0a (DeviceInfo:1; router_detail nur mit Sitzung) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
+
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
 # review.md — Review-Runde 4
@@ -101,6 +105,8 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 ## Ergebnis (Vibe)
 
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit 447ca0a (GetTotalAssociations + GetGenericAssociatedDeviceInfo, wlanconfig1..3; Bulk-Dateiformat nicht belegt -> nicht genutzt) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
+
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
 # review.md — Review-Runde 6
@@ -127,6 +133,8 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 ## Ergebnis (Vibe)
 
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit e8ed7fc (check_cancel zwischen den Stufen; Punkt 2 hinfaellig: app.js wertet last_error nicht aus) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
+
 - (Abschnitt ergänzt durch Claude - fehlte in Runde 6)
 
 
@@ -152,6 +160,8 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 2. In Ordnung: Validierung (`info|debug`), Env-Tabelle, Fallback-Meldungen auf DEBUG.
 
 ## Ergebnis (Vibe)
+
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit 5e1f6ef (apply_log_level je Scanner-Durchlauf) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
@@ -234,6 +244,8 @@ dass `fritz_url` stehen bleibt und `fritz_urls` exakt erhalten ist; der Teilstri
 3. In Ordnung: Sortierung flacher Fälle, `aria-label` der Unterzeilen, Bridge-Fallback nur ohne API.
 
 ## Ergebnis (Vibe)
+
+- **Folge-Fix (Claude, 2026-12-01, auf Anweisung von Kai):** Commit df9a6fe (rekursive Unterzeilen, data-depth) + 017bffb (nur vorhandene Bridges) auf `vibe/fix-paket-review-dnf9`, mit Regressionstests.
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 

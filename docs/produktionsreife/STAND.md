@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-01, `main` bc8a8f3 (#166 Reviews gemerged); Fix-Paket zu den Review-Runden 2, 3, 4, 5, 6, 8 und gitleaks-Härtung auf `vibe/fix-paket-review-dnf9` als Draft-PR - auf Anweisung von Kai; Kai merged im UI
 - **Stand:** 2026-11-30, `main` 33cf1be (v1.9.7-Bump gemerged, Tag/Release durch Vibe); Review-Runden 1-9 von Claude beantwortet: approved 1, 7, 9; Nacharbeit (Folge-Fix) 2, 3, 4, 5, 6, 8 - Details in review.md
 - **Stand:** 2026-11-30, `main` ef4d139 (#164 MAC-Konflikt/arping gemerged); Release v1.9.7 in Arbeit: Bump-PR auf `vibe/release-1.9.7-dnf9`, Tag folgt nach Merge
 - **Stand:** 2026-11-30, `main` bf60953 (v1.9.6); MAC-Konflikt ARP vs TR-064 (ARP-Zustand per `ip -4 neigh` nach dem Sweep, TR-064-`active`, `arping -b` als Schiedsrichter, `iputils-arping` im Image, E-10) auf `vibe/arp-konflikt-dnf9` als Draft-PR - auf Anweisung von Kai; Kai merged im UI

@@ -514,6 +514,7 @@ def test_tr064_router_detail_einzelteile_duerfen_fehlschlagen(monkeypatch):
 # Review Runde 4: WLAN (GetTotalAssociations + GetGenericAssociatedDeviceInfo, wlanconfig1..3)
 # -> tests/test_tr064_avm_formats.py
 
+
 def test_tr064_soap_fault_wird_gelesen(monkeypatch):
     import pytest
 
