@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.1] – 2026-12-01
+
 ### Fixed
 
 - Einstellungen: Wer einen TR-064-Endpunkt oder den Benutzer ändert, ohne das FRITZ!Box-Passwort erneut
