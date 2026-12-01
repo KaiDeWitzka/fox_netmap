@@ -1081,16 +1081,24 @@ function renderTable() {
       childMacs.add(d.mac);
     }
   }
+  // Review Runde 8: rekursiv einreihen (Docker im LXC-CT am PVE-Host = zwei Ebenen); depthOf fuer die
+  // Einrueckung. Was danach noch fehlt (z. B. gegenseitig verweisende Container), kommt flach ans Ende -
+  // keine Zeile darf verschwinden.
   const ordered = [];
   const placed = new Set();
-  for (const d of rows) {
-    if (placed.has(d.mac) || childMacs.has(d.mac)) continue;
+  const depthOf = new Map();
+  const place = (d, depth) => {
+    if (placed.has(d.mac)) return;
     ordered.push(d);
     placed.add(d.mac);
-    for (const k of (childrenOf.get(d.mac) || []).sort(cmpRows)) {
-      ordered.push(k);
-      placed.add(k.mac);
-    }
+    depthOf.set(d.mac, depth);
+    for (const k of (childrenOf.get(d.mac) || []).sort(cmpRows)) place(k, depth + 1);
+  };
+  for (const d of rows) {
+    if (!childMacs.has(d.mac)) place(d, 0);
+  }
+  for (const d of rows) {
+    if (!placed.has(d.mac)) place(d, 0);
   }
   // F-2: laufende Eingabe (Fokus + Wert + Cursor) merken, nach dem Neuaufbau wiederherstellen
   const active = document.activeElement;
@@ -1125,9 +1133,10 @@ function renderTable() {
     tr.tabIndex = 0;
     tr.dataset.mac = d.mac;
     tr.setAttribute("aria-label", t("row.aria", { v: d.hostname || d.ip || d.mac }));
-    if (d.category === "Container" && d.connected_to && byMac.has(d.connected_to)) {
+    if ((depthOf.get(d.mac) || 0) > 0) {
       const p = byMac.get(d.connected_to);
       tr.classList.add("sub-row");
+      tr.dataset.depth = String(depthOf.get(d.mac));
       tr.setAttribute("aria-label", t("row.subOf", { v: p.hostname || p.ip || p.mac }));
     }
     tr.addEventListener("click", (e) => { if (e.target.tagName !== "SELECT" && e.target.tagName !== "INPUT") showDetail(d.mac); });
