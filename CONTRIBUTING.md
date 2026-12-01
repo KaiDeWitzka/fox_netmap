@@ -48,8 +48,9 @@ Mit dem PR stimmst du zu, dass dein Beitrag unter der [MIT-Lizenz](LICENSE) steh
 
 ## Manuell zu pflegen (Dependabot sieht das nicht)
 
-| Ressource            | Datei                                | Pruefbefehl                                                             |
-| -------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| Cytoscape (vendored) | `app/static/vendor/cytoscape.min.js` | `npm view cytoscape version` vs. Kopfzeile der Datei                    |
-| gitleaks-Version     | `.github/workflows/gitleaks.yml`     | `gh api repos/gitleaks/gitleaks/releases/latest --jq .tag_name`         |
-| Trivy-Image          | `scripts/trivy.sh`                   | `docker buildx imagetools inspect ghcr.io/aquasecurity/trivy:<version>` |
+| Ressource            | Datei                                | Pruefbefehl                                                                                                                           |
+| -------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Cytoscape (vendored) | `app/static/vendor/cytoscape.min.js` | `npm view cytoscape version` vs. Kopfzeile der Datei                                                                                  |
+| gitleaks-Version     | `.github/workflows/gitleaks.yml`     | `gh api repos/gitleaks/gitleaks/releases/latest --jq .tag_name`                                                                       |
+| gitleaks-SHA-256     | `.github/workflows/gitleaks.yml`     | mit der Version ändern: Zeile `linux_x64.tar.gz` aus `gitleaks_<V>_checksums.txt` des Releases, gegen das Archiv prüfen (`sha256sum`) |
+| Trivy-Image          | `scripts/trivy.sh`                   | `docker buildx imagetools inspect ghcr.io/aquasecurity/trivy:<version>`                                                               |

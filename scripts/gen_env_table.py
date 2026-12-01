@@ -32,7 +32,9 @@ SPECIAL_NOTES = {
     "embed_ancestors": "CSP frame-ancestors fuer `/embed`",
     "oui_online_url": "nur bei aktiviertem Online-OUI (Datenschutz, Default aus)",
     "docker_bridge_scan": "Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) vorhandene Bridge-Netze des lokalen Hosts (docker0, br-<id>) per ARP/Ping scannen; Default aus",
-    "pve_enabled": "Token read-only anlegen (Rolle fox_netmap, VM.Audit+Sys.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE'",
+    "pve_enabled": "Token read-only anlegen (Rolle fox_netmap: VM.Audit+Sys.Audit, ggf. SDN.Audit und VM.GuestAgent.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE'",
+    "log_level": "`info`/`debug`; in der Oberflaeche aenderbar, wirkt in Web und Scanner ab dem naechsten Durchlauf (`debug` zeigt z. B. TR-064-Rueckfaelle)",
+    "fritz_urls": "weitere TR-064-Endpunkte, z. B. Repeater; WLAN-Daten werden je Endpunkt gelesen (Geraete am Repeater nur mit Repeater-Eintrag)",
     "pve_token_secret": "Secret des API-Tokens; wird nur einmal in PVE angezeigt - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE'",
 }
 EXTRA_NOTES = {

@@ -23,6 +23,15 @@
 - CI gitleaks: Download mit `curl -f` und Wiederholung, SHA-256 des Archivs fest im Workflow (#164 und #166
   waren wegen einer gespeicherten Fehlerseite rot, nicht wegen eines Funds).
 
+### Documentation
+
+- Benutzerhandbuch (6 Sprachen) zum Fix-Paket #168: WLAN-Details (Band je Funkmodul, Kanal, Kanalbreite,
+  Signalqualität in %, Mbit/s, Gast-WLAN) und Hinweis, Repeater als weiteren TR-064-Endpunkt einzutragen;
+  Container-Unterzeilen über mehrere Ebenen; „Scan abbrechen“ wirkt zwischen den Scan-Stufen; neue Zeile in
+  der Fehlerbehebung („WLAN-Werte fehlen“). Env-Tabelle: Beschreibungen für `NETZ_LOG_LEVEL` und
+  `NETZ_FRITZ_URLS`, PVE-Rollenliste um `SDN.Audit`/`VM.GuestAgent.Audit` ergänzt. `CONTRIBUTING.md`/README:
+  gitleaks-SHA-256 mit der Version pflegen.
+
 ## [1.9.7] – 2026-11-30
 
 ### Fixed

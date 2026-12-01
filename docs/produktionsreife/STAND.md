@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-01, `main` a89639c (#168 Fix-Paket gemerged); Doku-Nachzug zu #168 (Handbuch 6 Sprachen, Env-Tabelle, CONTRIBUTING/README) auf `vibe/doku-fix-paket-dnf9` als Draft-PR; Release v1.9.8 auf Zuruf von Kai
 - **Stand:** 2026-12-01, `main` bc8a8f3 (#166 Reviews gemerged); Fix-Paket zu den Review-Runden 2, 3, 4, 5, 6, 8 und gitleaks-Härtung auf `vibe/fix-paket-review-dnf9` als Draft-PR - auf Anweisung von Kai; Kai merged im UI
 - **Stand:** 2026-11-30, `main` 33cf1be (#165 Bump v1.9.7 gemerged, Tag/Release durch Vibe) enthielt fix #164 MAC-Konflikt ARP/TR-064); Review-Runden 1-9 von Claude beantwortet: approved 1, 7, 9; Nacharbeit (Folge-Fix) 2, 3, 4, 5, 6, 8 - Details in review.md; **Release v1.9.7 durch**: Tag v1.9.7 auf 33cf1be, Run 46516350757 success, GHCR `1.9.7@sha256:f089475d…`, SBOM + trivy-report am GitHub-Release; foxhole PR #61 (tipi_version 18, Digest-Pin) offen - Kai merged im UI
 - **Stand:** 2026-11-30, `main` ef4d139 (#164 MAC-Konflikt/arping gemerged); Release v1.9.7 in Arbeit: Bump-PR auf `vibe/release-1.9.7-dnf9`, Tag folgt nach Merge
