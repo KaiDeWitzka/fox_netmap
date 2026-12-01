@@ -1,15 +1,15 @@
-<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-11-28, fox_netmap v1.9.2. -->
+<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-01, fox_netmap v1.9.7 (v1.9.8 in Arbeit durch Vibe). -->
 
-# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-11-28)
+# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-01)
 
 **Neuer Chat, erste Nachricht an den Agenten:** `Lies docs/produktionsreife/AGENT-UEBERGABE.md und docs/produktionsreife/UEBERGABE.md (§9 Arbeitsprotokoll). Arbeite danach.`
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `3e99bd1` (v1.9.2). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html 114/114, STAND.md, ARCHIV.md).
-- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `7d2ffb4` (fox_netmap gepinnt auf `1.9.2@sha256:2cdd38eb…`, 45 Formularfelder inkl. 6 `NETZ_PVE_*`).
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `a6bc215` (v1.9.7 + Fix-Paket #168 + Doku #169; v1.9.8 in Arbeit). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `badebf6` (fox_netmap gepinnt auf `1.9.7@sha256:f089475d…`, tipi_version 18).
 - `fox_tmp` und `fox_datalyze` sind **gelöscht** (404) — Release-Flow ist repo → foxhole direkt. `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
-- Tags: `v1.9.0`, `v1.9.1`, `v1.9.2` (annotiert, deref = jeweiliger Merge-Commit auf main).
+- Tags: `v1.9.0` … `v1.9.7` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
 
 ## 2. Grundregeln (stehend, von Kai)
 
@@ -27,16 +27,16 @@
 - **Binaries:** `app/netutil.py::find_bin/resolve_bin` (PATH + `/usr/sbin` etc. — App-User-PATH hat oft kein sbin); `docker/entrypoint.sh` hängt sbin an PATH an (`export PATH="$PATH:…/sbin:/bin"`).
 - **Dockerfile-Falle (v1.9.2 gefixt):** `iproute2` hängt von `libcap2-bin` ab — `apt-get purge` entfernte iproute2 als Reverse-Dependency. Jetzt `dpkg --purge --force-depends libcap2-bin`, **kein autoremove**, plus Build-RUN-Check (bricht ab, wenn ip/ping/snmpwalk fehlen) und CI-Runtime-Check im `docker`-Job. Regressionstests in `tests/test_compose.py`.
 - **Gate:** `bash scripts/gate.sh` = ruff check/format, `mypy --strict app`, pytest+cov ≥ 84, UI-DOM (`node tests/ui_dom_check.mjs`), eslint, prettier (explicit MD-Liste), pip-audit. foxhole: `bun test` (30/30).
-- **Rulesets:** fox_netmap aktiv: 28260857 (main: test 3.12/3.13, docker, scan, CodeQL; squash/rebase only) + 28260895 (tags `refs/tags/*`, deletion/update verboten). foxhole hat noch die **alten** Rulesets — Rollout durch Kai mit JSONs auf Branch `vibe/rulesets-2b2bb8` ausstehend.
+- **Rulesets (Rollout erledigt, geprüft 2026-12-01):** fox_netmap 28378316 (main: Checks test 3.12/3.13, docker, scan, CodeQL python/javascript, code_scanning CodeQL errors/high; squash/rebase only) + 28378326 (Tags `~ALL`, deletion/update verboten). foxhole 28407214 „Protect main“ (deletion, non_fast_forward, linear history, PR squash/rebase, dismiss stale reviews, `require_extra_approval_for_unattributed_changes`, Check `test` strict) + 28379713 „Protect tags“ (`~ALL`, deletion/update verboten). foxhole hat kein gitleaks/CodeQL (nur `test.yml`, `renovate.yml`).
 
-## 4. Arbeitsablauf (Stand 2026-11-28)
+## 4. Arbeitsablauf (Stand 2026-12-01)
 
-1. Branch `vibe/<kurz-slug>-2b2bb8` von `origin/main`.
+1. Branch `vibe/<kurz-slug>-<session>` von `origin/main`.
 2. Änderungen + Tests; `bash scripts/gate.sh` grün (Exit-Code prüfen, nicht nur grep!); Doku (CHANGELOG `[Unreleased]`, betroffene docs, ggf. 6 Handbücher) aktualisieren.
 3. Commit (Deutsch, Conventional, Co-authored-by), push, **Draft-PR** mit ausgefülltem `.github/PULL_REQUEST_TEMPLATE.md` (Titel/Body via Datei + `--title "$(cat …)" --body-file …`).
 4. PR-URL an Kai melden, CI beobachten (`gh pr checks <nr>`); bei Fehlern Log lesen (`gh run view <id> --job <jobid> --log`), fixen, pushen.
 5. **Release** (nur auf explizite Anweisung): Bump-PR (`__version__`, CHANGELOG `[Unreleased]` → `[X.Y.Z] – <datum>`) → Kai merged → annotierten Tag `vX.Y.Z` auf dem Merge-Commit (`git tag -a … -F <msgfile>`, `git push origin vX.Y.Z`, `git ls-remote` deref prüfen) → Release-Workflow grün prüfen → GitHub-Release-Assets (sbom.cdx.json, sbom.spdx.json, trivy-report.txt) + GHCR-Digest (Registry-API, anonymous token) verifizieren; bei Image-Änderungen Layer-Check (tar-Liste auf `usr/sbin/ip` etc.).
-6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json per `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (bumped tipi_version+1 + updated_at — Runtipi-Update-Erkennung läuft über tipi_version, NICHT über version/updated_at), ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“.
+6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json per `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (bumped tipi_version+1 + updated_at — Runtipi-Update-Erkennung läuft über tipi_version, NICHT über version/updated_at), ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“. **Den foxhole-PR macht genau ein Agent** (bei v1.9.7 gab es doppelt #61/#62; der zweite Merge ließ den Test „updated_at ist aktuell“ auf foxhole-main rot werden, heilt mit dem nächsten Release-PR).
 
 ## 5. Sandbox-Quirks (wichtig!)
 
@@ -45,7 +45,9 @@
 - Shell ist **sh (dash)**, kein bash; keine assoziativen Arrays.
 - **Backticks in Inline-Strings werden ausgeführt** — Nachrichten immer via heredoc-Datei.
 - Meine Ausgabe kodiert `· … → „ “` nicht zuverlässig — in Dateien per Python `\uXXXX` oder Regex-Wildcards; **Umlaute passen**.
-- App-Token: keine Merges, keine Ruleset-/Tag-Delete-APIs. Tag-Push geht (create erlaubt, delete/force-update durch Ruleset blockiert).
+- App-Token: keine Merges, keine Ruleset-/Tag-Delete-APIs. **Tag-Push liefert in der Claude-Sandbox HTTP 403** (Proxy) — Tags setzen Kai (UI) oder Vibe.
+- GraphQL ist gesperrt → `gh api` per REST nutzen (auch PR-Body-Änderungen per `gh api -X PATCH repos/…/pulls/<nr>`, falls `gh pr edit` scheitert). GHCR und Docker Hub sind aus der Sandbox nicht erreichbar → Digest aus dem Run-Log des Release-Workflows lesen.
+- DNS-Tests, die echte Namensauflösung brauchen, schlagen lokal fehl; in CI prüfen.
 
 ## 6. Bekannte Fallen / Lessons
 
@@ -58,7 +60,9 @@
 
 ## 7. Offenes / Backlog
 
-- Issue **#112** (Backlog-Tracking, offen): #1–3 TR-064-Details offen, #12/#13 umgesetzt (Docker-Scan, Proxmox VE inkl. SDN), #14 IPv6, #15 Kubernetes, #16/#17 Container-Ansicht/Bridge-Fallback offen.
-- foxhole- und fox_orgtool-Rulesets-Rollout durch Kai ausstehend (JSONs auf foxhole-Branch `vibe/rulesets-2b2bb8`).
+- Issue **#112** (Backlog-Tracking, offen): umgesetzt #1–3 (TR-064 Bulk-Hostliste, WLAN-Details, Geräteinfos; mit #168 korrigiert: Liste per GET von derselben Box, `<List><Item>`, Band aus `X_AVM-DE_FrequencyBand`, Signal als Qualität 0–100 %), #12/#13 (Docker-Scan, Proxmox VE inkl. SDN), #16/#17 (Container-Ansicht rekursiv, Bridge-Fallback nur für vorhandene Bridges; mit #168 korrigiert). Offen: #14 IPv6, #15 Kubernetes.
+- `review.md`: Runden 2, 3, 4, 5, 6, 8 stehen auf `fixed_pending_rereview` — Fixes in #168, unabhängiges Re-Review durch Vibe offen.
+- foxhole-main: Test „updated_at ist aktuell“ rot (siehe §4.6), Testschwäche notiert; Änderung am Test nur auf Go von Kai.
+- Optional: gitleaks-Workflow auch für foxhole (mit fest hinterlegtem SHA-256 wie in fox_netmap), nur auf Go.
 - README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
 - Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`.
