@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-11-30, `main` 917a15f (#170 Bump gemerged); **Release v2.0.0 durch** (Versionssprung auf Wunsch von Kai): Tag v2.0.0 auf 917a15f, Run 46615456396 success, GHCR `2.0.0@sha256:030897d3…`, SBOM (CycloneDX+SPDX) + trivy-report am GitHub-Release; foxhole PR #63 (tipi_version 19, Digest-Pin) offen - Kai merged im UI
 - **Stand:** 2026-11-30, `main` a6bc215 (#168 Fix-Paket + #169 Doku gemerged); Release **2.0.0** in Arbeit (Versionssprung auf Wunsch von Kai): Bump-PR auf `vibe/release-2.0.0-2c98f8`, Tag folgt nach Merge; letzter Release v1.9.7 (33cf1be, Run 46516350757)
 - **Stand:** 2026-12-01, `main` a89639c (#168 Fix-Paket gemerged); Doku-Nachzug zu #168 (Handbuch 6 Sprachen, Env-Tabelle, CONTRIBUTING/README) auf `vibe/doku-fix-paket-dnf9` als Draft-PR; Release v1.9.8 auf Zuruf von Kai
 - **Stand:** 2026-12-01, `main` bc8a8f3 (#166 Reviews gemerged); Fix-Paket zu den Review-Runden 2, 3, 4, 5, 6, 8 und gitleaks-Härtung auf `vibe/fix-paket-review-dnf9` als Draft-PR - auf Anweisung von Kai; Kai merged im UI
