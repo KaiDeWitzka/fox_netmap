@@ -122,7 +122,7 @@ Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and
 - Virtual nodes: **Internet** (with WAN IP), **Gateway** (if the gateway itself is not in the device list)
   and **wlan:…** for WLAN devices without their own node.
 - **Internet ↔ router:** if TR-064 reads the WAN status (e.g. from the FRITZ!Box), the map connects the internet node to the router — via the gateway IP or the TR-064 endpoint (hostname/IP such as "fritz.box"), even if the gateway is not in the device list (`wan_endpoint` in `/api/meta`). WAN status ≠ "Connected" → internet node shows offline.
-- **Router details:** clicking the internet node shows TR-064 router details: manufacturer/model/serial/firmware (DeviceInfo), WAN status, downstream/upstream sync rates and port forwards (`router_detail` in `/api/meta`).
+- **Router details:** clicking the internet node shows TR-064 router details: manufacturer/model/serial/firmware (DeviceInfo), WAN status, downstream/upstream sync rates and port forwards (`router_detail` in `/api/meta`, only when logged in, not in embedded views).
 - **WLAN per device:** TR-064 provides WLAN details per device (standard/band, signal, data rate ↓/↑) — visible in the device detail (`wlan` in `/api/device/{mac}`).
 - **Table and print:** the category cell shows the same icon as the map plus text. Filters and the category
   select are native select lists and show text only.

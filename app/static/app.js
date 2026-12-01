@@ -892,8 +892,11 @@ async function showDetail(mac) {
       const w = typeof d.wlan === "string" ? (() => { try { return JSON.parse(d.wlan || "{}"); } catch { return {}; } })() : d.wlan || {};
       const extra = [];
       if (w.standard || w.band) extra.push([t("d.wlanStd"), esc([w.standard, w.band].filter(Boolean).join(" · "))]);
-      if (w.signal) extra.push([t("d.wlanSignal"), esc(String(w.signal) + " dBm")]);
+      // Review Runde 4: AVM X_AVM-DE_SignalStrength ist eine Qualitaet 0..100 (Kais Repeater: 91 bei -45 dBm
+      // in der FRITZ!Box-Oberflaeche) -> "%"; nur negative Werte (altes Format) sind dBm. X_AVM-DE_Speed in Mbit/s
+      if (w.signal) extra.push([t("d.wlanSignal"), esc(Number(w.signal) < 0 ? String(w.signal) + " dBm" : String(w.signal) + " %")]);
       if (w.rate_down || w.rate_up) extra.push([t("d.wlanRate"), esc(fmtRate(w.rate_down) + " ↓ / " + fmtRate(w.rate_up) + " ↑")]);
+      else if (w.speed) extra.push([t("d.wlanRate"), esc(String(w.speed) + " Mbit/s")]);
       return extra;
     })(),
     [t("d.firstSeen"), esc(fmtTs(d.first_seen))], [t("d.lastSeen"), esc(fmtTs(d.last_seen))],
@@ -1081,16 +1084,24 @@ function renderTable() {
       childMacs.add(d.mac);
     }
   }
+  // Review Runde 8: rekursiv einreihen (Docker im LXC-CT am PVE-Host = zwei Ebenen); depthOf fuer die
+  // Einrueckung. Was danach noch fehlt (z. B. gegenseitig verweisende Container), kommt flach ans Ende -
+  // keine Zeile darf verschwinden.
   const ordered = [];
   const placed = new Set();
-  for (const d of rows) {
-    if (placed.has(d.mac) || childMacs.has(d.mac)) continue;
+  const depthOf = new Map();
+  const place = (d, depth) => {
+    if (placed.has(d.mac)) return;
     ordered.push(d);
     placed.add(d.mac);
-    for (const k of (childrenOf.get(d.mac) || []).sort(cmpRows)) {
-      ordered.push(k);
-      placed.add(k.mac);
-    }
+    depthOf.set(d.mac, depth);
+    for (const k of (childrenOf.get(d.mac) || []).sort(cmpRows)) place(k, depth + 1);
+  };
+  for (const d of rows) {
+    if (!childMacs.has(d.mac)) place(d, 0);
+  }
+  for (const d of rows) {
+    if (!placed.has(d.mac)) place(d, 0);
   }
   // F-2: laufende Eingabe (Fokus + Wert + Cursor) merken, nach dem Neuaufbau wiederherstellen
   const active = document.activeElement;
@@ -1125,9 +1136,10 @@ function renderTable() {
     tr.tabIndex = 0;
     tr.dataset.mac = d.mac;
     tr.setAttribute("aria-label", t("row.aria", { v: d.hostname || d.ip || d.mac }));
-    if (d.category === "Container" && d.connected_to && byMac.has(d.connected_to)) {
+    if ((depthOf.get(d.mac) || 0) > 0) {
       const p = byMac.get(d.connected_to);
       tr.classList.add("sub-row");
+      tr.dataset.depth = String(depthOf.get(d.mac));
       tr.setAttribute("aria-label", t("row.subOf", { v: p.hostname || p.ip || p.mac }));
     }
     tr.addEventListener("click", (e) => { if (e.target.tagName !== "SELECT" && e.target.tagName !== "INPUT") showDetail(d.mac); });

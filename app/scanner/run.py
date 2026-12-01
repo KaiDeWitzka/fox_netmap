@@ -8,9 +8,10 @@ from typing import Any
 from .. import db
 from ..config import Settings, effective_settings, get_settings
 from ..exporters import auto_export, auto_export_due
-from ..logsetup import get_logger
+from ..logsetup import apply_log_level, get_logger
 from . import categorize, discover, docker, mdns, names, notify, oui, ports, pve, snmp, topology, tr064  # noqa: F401 - Anker fuer monkeypatch(run.<modul>) in Tests
 from .pipeline import (  # noqa: F401 - Re-Exporte: bestehende Imports/Patches auf app.scanner.run bleiben gueltig
+    ScanCancelled,
     add_source,
     collect_devices,
     effective_vpn_pool,
@@ -117,10 +118,6 @@ def apply_retention(conn: sqlite3.Connection, settings: Settings, now: str) -> i
     if rows:
         log.info("Retention: %s Geraete entfernt (offline seit > %s Tagen)", len(rows), days)
     return len(rows)
-
-
-class ScanCancelled(Exception):
-    """W15: laufender Scan wurde per POST /api/scan/cancel abgebrochen."""
 
 
 def _cancel_requested(conn: sqlite3.Connection) -> bool:
@@ -252,6 +249,9 @@ def main() -> None:
     signal.signal(signal.SIGINT, _on_sigterm)
     while not stop["flag"]:
         eff = effective_settings(conn, settings)
+        # Review Runde 5: Log-Level aus der Oberflaeche (DB) auch im Scanner-Prozess anwenden -
+        # apply_log_level im PATCH wirkt nur im Web-Container
+        apply_log_level(eff.log_level)
         if db.get_setting(conn, "scan_requested"):
             db.set_setting(conn, "scan_requested", "")
             conn.commit()

@@ -131,7 +131,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_DOCKER_HOSTS` | str | (leer) | - | - |  |
 | `NETZ_DOCKER_INSECURE_TLS` | bool | `false` | - | - |  |
 | `NETZ_DOCKER_TOKEN` | str | (leer) | - | Secret (GET nur `configured`) |  |
-| `NETZ_DOCKER_BRIDGE_SCAN` | bool | `false` | - | - | Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) Bridge-Netze des lokalen Hosts (172.17.0.0/24-172.31.0.0/24) per ARP/Ping scannen; Default aus |
+| `NETZ_DOCKER_BRIDGE_SCAN` | bool | `false` | - | - | Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) vorhandene Bridge-Netze des lokalen Hosts (docker0, br-<id>) per ARP/Ping scannen; Default aus |
 | `NETZ_PVE_ENABLED` | bool | `false` | - | - | Token read-only anlegen (Rolle fox_netmap, VM.Audit+Sys.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE' |
 | `NETZ_PVE_URLS` | str | (leer) | - | - |  |
 | `NETZ_PVE_USER` | str | (leer) | - | - |  |

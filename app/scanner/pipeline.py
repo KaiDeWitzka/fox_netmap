@@ -617,11 +617,26 @@ def finalize(devices: list[dict[str, Any]], ctx: Ctx) -> list[dict[str, Any]]:
     return devices
 
 
+class ScanCancelled(Exception):
+    """W15: Abbruch angefordert - kein Fehler; run_once setzt den Zustand zurueck."""
+
+
+def check_cancel(conn: sqlite3.Connection | None) -> None:
+    """Review Runde 6: zwischen den Pipeline-Stufen pruefen, ob "Abbrechen" geklickt wurde."""
+    if conn is not None and (db.get_scan_state(conn) or {}).get("cancel_requested"):
+        raise ScanCancelled()
+
+
 def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Pipeline: sammeln -> zusammenfuehren -> anreichern -> finalisieren (Q-3)."""
+    """Pipeline: sammeln -> zusammenfuehren -> anreichern -> finalisieren (Q-3).
+
+    Zwischen den Stufen greift ein angeforderter Abbruch (ScanCancelled), nicht erst am Ende.
+    """
     subnets, found, oui_table, v6_by_mac, gateway, gateway6 = gather_raw(settings, conn)
+    check_cancel(conn)
     endpoints = endpoints_for(settings, gateway)
     all_tr064, _wan_endpoints, wlan_by_mac = fetch_tr064_stage(settings, endpoints, conn)
+    check_cancel(conn)
     vpn_pool_eff = effective_vpn_pool(settings, endpoints)
     if vpn_pool_eff != (getattr(settings, "vpn_pool", "off") or "off"):
         log.info(
@@ -640,9 +655,13 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         subnets, {d.get("mac", "") for d in devices}, settings.scan_timeout, base=v6_by_mac
     )
     live = [d for d in devices if d.get("ip") and d.get("tr064_active", True)]
+    check_cancel(conn)
     scan_ports_stage(settings, live, port_plan_for(settings))
+    check_cancel(conn)
     hostnames, mdns_map = names_mdns_stage(settings, live)
+    check_cancel(conn)
     snmp_map = snmp_stage(settings, live, gateway)
+    check_cancel(conn)
     container_devs, docker_parent, docker_subnets, docker_api_ok = docker_stage(settings, live)
     if container_devs:
         existing_ips = {d.get("ip") for d in devices if d.get("ip")}
@@ -660,7 +679,9 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     if bridge_devs:
         devices.extend(bridge_devs)
         scan_ports_stage(settings, bridge_devs, port_plan_for(settings))
+    check_cancel(conn)
     pve_devs, pve_parent, pve_subnets = pve_stage(settings, live)
+    check_cancel(conn)
     if pve_devs:
         by_mac = {d.get("mac"): d for d in devices if d.get("mac")}
         existing_ips = {d.get("ip") for d in devices if d.get("ip")}
