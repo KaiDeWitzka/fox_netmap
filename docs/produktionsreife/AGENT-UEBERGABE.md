@@ -6,8 +6,8 @@
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `5f89d86` (v2.0.0, Versionssprung auf Wunsch von Kai, #170, Tag auf `917a15f`; enthält Fix-Paket #168 + Doku #169, Release-Notizen #172). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
-- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `400bc2a` (fox_netmap gepinnt auf `2.0.0@sha256:030897d3…`, tipi_version 19, #63).
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `07360f9` (v2.0.0, Versionssprung auf Wunsch von Kai, #170, Tag auf `917a15f`; danach nur Doku #172–#174). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `8b1aefe` (fox_netmap gepinnt auf `2.0.0@sha256:030897d3…`, tipi_version 19, #63; danach CI/Renovate #64–#67).
 - `fox_tmp` und `fox_datalyze` sind **gelöscht** (404) — Release-Flow ist repo → foxhole direkt. `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
 - Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
 
@@ -27,7 +27,8 @@
 - **Binaries:** `app/netutil.py::find_bin/resolve_bin` (PATH + `/usr/sbin` etc. — App-User-PATH hat oft kein sbin); `docker/entrypoint.sh` hängt sbin an PATH an (`export PATH="$PATH:…/sbin:/bin"`).
 - **Dockerfile-Falle (v1.9.2 gefixt):** `iproute2` hängt von `libcap2-bin` ab — `apt-get purge` entfernte iproute2 als Reverse-Dependency. Jetzt `dpkg --purge --force-depends libcap2-bin`, **kein autoremove**, plus Build-RUN-Check (bricht ab, wenn ip/ping/snmpwalk fehlen) und CI-Runtime-Check im `docker`-Job. Regressionstests in `tests/test_compose.py`.
 - **Gate:** `bash scripts/gate.sh` = ruff check/format, `mypy --strict app`, pytest+cov ≥ 84, UI-DOM (`node tests/ui_dom_check.mjs`), eslint, prettier (explicit MD-Liste), pip-audit. foxhole: `bun test` (30/30).
-- **Rulesets (Rollout erledigt, geprüft 2026-12-01):** fox_netmap 28378316 (main: Checks test 3.12/3.13, docker, scan, CodeQL python/javascript, code_scanning CodeQL errors/high; squash/rebase only) + 28378326 (Tags `~ALL`, deletion/update verboten). foxhole 28407214 „Protect main“ (deletion, non_fast_forward, linear history, PR squash/rebase, dismiss stale reviews, `require_extra_approval_for_unattributed_changes`, Check `test` strict) + 28379713 „Protect tags“ (`~ALL`, deletion/update verboten). foxhole hat kein gitleaks/CodeQL (nur `test.yml`, `renovate.yml`).
+- **Rulesets (Rollout erledigt, geprüft 2026-12-01):** fox_netmap 28378316 (main: Checks test 3.12/3.13, docker, scan, CodeQL python/javascript, code_scanning CodeQL errors/high; squash/rebase only) + 28378326 (Tags `~ALL`, deletion/update verboten). foxhole 28407214 „Protect main“ (deletion, non_fast_forward, linear history, PR squash/rebase, dismiss stale reviews, `require_extra_approval_for_unattributed_changes`, Checks `test` + `scan` (gitleaks) strict, code_scanning CodeQL errors/high) + 28379713 „Protect tags“ (`~ALL`, deletion/update verboten).
+- **foxhole-CI:** `test.yml` (`bun test`), `gitleaks.yml` (Job `scan`, v8.24.3 mit SHA-256), CodeQL Default Setup (Actions + JS/TS), `renovate.yml` (täglich). Alle Workflows `permissions: contents: read` und Actions per SHA gepinnt; `__tests__/workflows.test.ts` erzwingt beides.
 
 ## 4. Arbeitsablauf (Stand 2026-12-01)
 
@@ -36,7 +37,7 @@
 3. Commit (Deutsch, Conventional, Co-authored-by), push, **Draft-PR** mit ausgefülltem `.github/PULL_REQUEST_TEMPLATE.md` (Titel/Body via Datei + `--title "$(cat …)" --body-file …`).
 4. PR-URL an Kai melden, CI beobachten (`gh pr checks <nr>`); bei Fehlern Log lesen (`gh run view <id> --job <jobid> --log`), fixen, pushen.
 5. **Release** (nur auf explizite Anweisung): Bump-PR (`__version__`, CHANGELOG `[Unreleased]` → `[X.Y.Z] – <datum>`) → Kai merged → annotierten Tag `vX.Y.Z` auf dem Merge-Commit (`git tag -a … -F <msgfile>`, `git push origin vX.Y.Z`, `git ls-remote` deref prüfen) → Release-Workflow grün prüfen → GitHub-Release-Assets (sbom.cdx.json, sbom.spdx.json, trivy-report.txt) + GHCR-Digest (Registry-API, anonymous token) verifizieren; bei Image-Änderungen Layer-Check (tar-Liste auf `usr/sbin/ip` etc.).
-6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json per `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (bumped tipi_version+1 + updated_at — Runtipi-Update-Erkennung läuft über tipi_version, NICHT über version/updated_at), ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“. **Den foxhole-PR macht genau ein Agent** (bei v1.9.7 gab es doppelt #61/#62; der zweite Merge ließ den Test „updated_at ist aktuell“ auf foxhole-main rot werden; mit #63 wieder grün).
+6. foxhole nachziehen (Image-Pin `X.Y.Z@sha256:<index-digest>`, config.json per `bun scripts/update-config.ts apps/fox_netmap/config.json X.Y.Z` (bumped tipi_version+1 + updated_at — Runtipi-Update-Erkennung läuft über tipi_version, NICHT über version/updated_at), ggf. neue Formularfelder), `bun test`, PR. Runtipi: Kai macht „Update App Stores“. **Den foxhole-PR macht genau ein Agent** (bei v1.9.7 gab es doppelt #61/#62). Renovate ist für `ghcr.io/kaidewitzka/fox_netmap` abgeschaltet und kümmert sich nur um die Fremd-Apps (filezilla, jlesage-firefox, psitransfer, whoami).
 
 ## 5. Sandbox-Quirks (wichtig!)
 
@@ -56,13 +57,15 @@
 - OUI-Online: HTTP 429/5xx leert das Budget (`budget["left"]=0`) + `warn_once` ohne Traceback (v1.8.1).
 - Ruleset „Protect tags“ mit `refs/tags/V*` matcht nie lowercase `v*` (fnmatch case-sensitive) — korrekt: `refs/tags/*`.
 - App-geöffnete PRs brauchen 1 Human-Approval (Ruleset `require_extra_approval_for_unattributed_changes`).
+- Renovate (foxhole): schreibt mit Secret `RENOVATE_TOKEN` (Fine-grained PAT von Kai, nur foxhole; mit `GITHUB_TOKEN` erstellte PRs starten keine Workflows). `postUpgradeTasks` nutzt `{{newValue}}`, weil `{{newVersion}}` bei reinen Digest-Updates leer ist; `RENOVATE_ALLOWED_COMMANDS` lässt nur `update-config.ts` und `bun install && bun run test` zu. Test `tipiBumpedForImageChange` macht jeden PR rot, der ein Image ändert, ohne `tipi_version` zu bumpen.
+- PRs mit Merge-Konflikt starten keine `pull_request`-Workflows: fehlt ein Check, zuerst `mergeable_state` prüfen.
 - GHCR-Digest: anonymous token (`ghcr.io/token?scope=repository:…:pull`), dann HEAD/GET manifest mit Accept-Headern, `docker-content-digest` lesen.
 
 ## 7. Offenes / Backlog
 
 - Issue **#112** (Backlog-Tracking, offen): umgesetzt #1–3 (TR-064 Bulk-Hostliste, WLAN-Details, Geräteinfos; mit #168 korrigiert: Liste per GET von derselben Box, `<List><Item>`, Band aus `X_AVM-DE_FrequencyBand`, Signal als Qualität 0–100 %), #12/#13 (Docker-Scan, Proxmox VE inkl. SDN), #16/#17 (Container-Ansicht rekursiv, Bridge-Fallback nur für vorhandene Bridges; mit #168 korrigiert). Offen: #14 IPv6, #15 Kubernetes.
-- `review.md`: Runden 2, 3, 4, 5, 6, 8 stehen auf `fixed_pending_rereview` — Fixes in #168, unabhängiges Re-Review durch Vibe offen.
-- foxhole: Test „updated_at ist aktuell“ prüft die Frische von `updated_at` und wird rot, wenn nach einem Release-PR ein zweiter Merge folgt (siehe §4.6); Testschwäche notiert, Änderung nur auf Go von Kai.
-- Optional: gitleaks-Workflow auch für foxhole (mit fest hinterlegtem SHA-256 wie in fox_netmap), nur auf Go.
+- `review.md`: alle 9 Runden `approved` (Re-Review durch Vibe, #174).
+- **`RENOVATE_TOKEN` läuft am 2027-11-30 ab** — vorher erneuern (gleiche Rechte: Contents/Issues/Pull requests RW, Dependabot alerts R, nur foxhole). Sonst scheitert Renovate still.
+- Erster Renovate-Branch `renovate/linuxserver-filezilla-3.69.6` wurde vor #67 ohne `tipi_version`-Bump angelegt: im PR „rebase/retry“ anhaken, dann baut Renovate ihn neu.
 - README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
 - Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`.
