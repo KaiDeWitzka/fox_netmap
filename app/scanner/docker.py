@@ -5,13 +5,17 @@ Nur lesende Endpunkte: /version, /containers/json?all=1, /networks. Der Docker-S
 Der optionale Bearer-Token wird nur im Authorization-Header gesendet und nie geloggt.
 """
 
+import ipaddress
 import json
 import logging
+import re
 import ssl
+import subprocess
 import urllib.error
 import urllib.request
 from typing import Any
 
+from .. import netutil
 from ..logsetup import warn_once
 from ..types import Device
 from . import discover
@@ -22,9 +26,11 @@ HTTP_PORT = 2375
 HTTPS_PORT = 2376
 DEFAULT_TIMEOUT = 10.0
 
-# Backlog #112 #17: Docker-Default-Pool 172.17.0.0/16-172.31.0.0/16; je Bridge-Netz das erste /24
-# (der Sweep in discover.py ist pro Subnetz auf MAX_SWEEP_HOSTS begrenzt, ein /16 wuerde leer laufen).
-DEFAULT_BRIDGE_SUBNETS = tuple(f"172.{i}.0.0/24" for i in range(17, 32))
+# Backlog #112 #17 / Review Runde 8: nur Bridges, die es auf dem Host gibt (docker0, br-<id>). Der
+# Scanner laeuft im Host-Netz und sieht sie per `ip addr`; frueher 15 feste Netze 172.17-31.0.0/24,
+# deren Pings fuer nicht vorhandene Bridges ueber die Standardroute ins LAN gingen. Je Bridge das /24 um
+# die Bridge-Adresse (der Sweep in discover.py ist pro Subnetz auf MAX_SWEEP_HOSTS begrenzt).
+_BRIDGE_IFACE_RE = re.compile(r"^(docker0|br-[0-9a-f]{12})$")
 
 
 class DockerError(Exception):
@@ -207,13 +213,42 @@ def docker_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device
     return devices, parent, sorted(set(extra_subnets)), api_reachable
 
 
+def parse_bridge_subnets(text: str) -> list[str]:
+    """`ip -o -4 addr show` -> /24 je Docker-Bridge (docker0, br-<12 hex>), Reihenfolge wie ausgegeben."""
+    out: list[str] = []
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) < 4 or parts[2] != "inet" or not _BRIDGE_IFACE_RE.match(parts[1]):
+            continue
+        try:
+            iface = ipaddress.IPv4Interface(parts[3])
+        except ValueError:
+            continue
+        net = ipaddress.IPv4Network(f"{iface.ip}/24", strict=False) if iface.network.prefixlen < 24 else iface.network
+        if str(net) not in out:
+            out.append(str(net))
+    return out
+
+
+def local_bridge_subnets() -> list[str]:
+    """Docker-Bridges des lokalen Hosts; leer, wenn `ip` fehlt (dann kein Fallback-Sweep)."""
+    try:
+        text = subprocess.run(  # noqa: S603 - festes Systemprogramm, keine Nutzereingabe
+            [netutil.resolve_bin("ip"), "-o", "-4", "addr", "show"], capture_output=True, text=True, timeout=10
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        log.debug("Docker-Bridges nicht lesbar (%s) - kein Bridge-Fallback", type(exc).__name__)
+        return []
+    return parse_bridge_subnets(text)
+
+
 def bridge_fallback_subnets(settings: Any, api_reachable: bool) -> list[str]:
-    """Backlog #112 #17: bei geschlossener Docker-API (2375/2376) die bekannten lokalen Bridge-Netze."""
+    """Backlog #112 #17: bei geschlossener Docker-API (2375/2376) die vorhandenen lokalen Bridge-Netze."""
     if not getattr(settings, "docker_enabled", False) or not getattr(settings, "docker_bridge_scan", False):
         return []
     if api_reachable:
         return []
-    return list(DEFAULT_BRIDGE_SUBNETS)
+    return local_bridge_subnets()
 
 
 def bridge_fallback_stage(

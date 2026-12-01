@@ -209,17 +209,65 @@ def test_bridge_fallback_off_by_default() -> None:
     assert docker.bridge_fallback_stage(s, False, set(), set()) == ([], [])
 
 
-def test_bridge_fallback_only_when_api_unreachable() -> None:
+IP_ADDR_BRIDGES = (
+    "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n"
+    "2: eth0    inet 192.0.2.10/24 brd 192.0.2.255 scope global eth0\\       valid_lft forever preferred_lft forever\n"
+    "3: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\\       valid_lft forever preferred_lft forever\n"
+    "7: br-3f2a9c1d4e5b    inet 172.20.0.1/16 brd 172.20.255.255 scope global br-3f2a9c1d4e5b\\       valid_lft forever\n"
+    "8: br-77aa00bb11cc    inet 10.99.5.1/24 brd 10.99.5.255 scope global br-77aa00bb11cc\\       valid_lft forever\n"
+    "9: vmbr0    inet 198.51.100.2/24 scope global vmbr0\\       valid_lft forever\n"
+)
+
+
+def test_parse_bridge_subnets_only_docker_bridges() -> None:
+    # Review Runde 8: nur docker0/br-* (Docker-Bridges), je Bridge das /24 um die Bridge-Adresse
+    assert docker.parse_bridge_subnets(IP_ADDR_BRIDGES) == ["172.17.0.0/24", "172.20.0.0/24", "10.99.5.0/24"]
+
+
+def test_bridge_fallback_only_when_api_unreachable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(docker, "local_bridge_subnets", lambda: ["172.17.0.0/24", "172.20.0.0/24"])
     s = make_settings(docker_bridge_scan=True)
-    subs = docker.bridge_fallback_subnets(s, api_reachable=False)
-    assert subs == list(docker.DEFAULT_BRIDGE_SUBNETS)
-    assert "172.17.0.0/24" in subs and "172.31.0.0/24" in subs and len(subs) == 15
+    assert docker.bridge_fallback_subnets(s, api_reachable=False) == ["172.17.0.0/24", "172.20.0.0/24"]
     assert docker.bridge_fallback_subnets(s, api_reachable=True) == []  # API lief -> kein Fallback
     off = make_settings(docker_bridge_scan=True, docker_enabled=False)
     assert docker.bridge_fallback_subnets(off, api_reachable=False) == []
 
 
+def test_bridge_fallback_without_local_bridges_sends_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Review Runde 8: frueher 15 feste Netze 172.17-31.0.0/24 - Pings fuer nicht vorhandene Bridges
+    # gingen ueber die Standardroute ins LAN
+    monkeypatch.setattr(docker, "local_bridge_subnets", lambda: [])
+    called = []
+    monkeypatch.setattr(docker.discover, "discover", lambda subs, timeout: called.append(subs) or [])
+    s = make_settings(docker_bridge_scan=True)
+    assert docker.bridge_fallback_subnets(s, api_reachable=False) == []
+    assert docker.bridge_fallback_stage(s, False, set(), set()) == ([], [])
+    assert called == []
+    assert not hasattr(docker, "DEFAULT_BRIDGE_SUBNETS")
+
+
+def test_local_bridge_subnets_runs_ip_addr(monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout=IP_ADDR_BRIDGES, stderr="")
+
+    monkeypatch.setattr(docker.subprocess, "run", fake_run)
+    assert docker.local_bridge_subnets() == ["172.17.0.0/24", "172.20.0.0/24", "10.99.5.0/24"]
+    assert calls[0][1:] == ["-o", "-4", "addr", "show"]
+
+    def boom(cmd, **kw):
+        raise FileNotFoundError("ip")
+
+    monkeypatch.setattr(docker.subprocess, "run", boom)
+    assert docker.local_bridge_subnets() == []
+
+
 def test_bridge_fallback_stage_merges_only_new(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(docker, "local_bridge_subnets", lambda: ["172.17.0.0/24"])
     s = make_settings(docker_bridge_scan=True)
     fake = [
         {"ip": "172.17.0.2", "mac": "02:42:ac:11:00:02", "hostname": "", "ports": []},
@@ -228,7 +276,7 @@ def test_bridge_fallback_stage_merges_only_new(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(docker.discover, "discover", lambda subs, timeout: fake)
     devs, subs = docker.bridge_fallback_stage(s, False, known_ips={"172.17.0.2"}, known_macs=set())
     assert [d["ip"] for d in devs] == ["172.17.0.3"]  # Bekannte IP wird nicht dupliziert
-    assert subs == list(docker.DEFAULT_BRIDGE_SUBNETS)
+    assert subs == ["172.17.0.0/24"]
     assert docker.bridge_fallback_stage(s, True, set(), set()) == ([], [])  # API erreichbar -> nichts
 
 

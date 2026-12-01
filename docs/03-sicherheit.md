@@ -224,7 +224,7 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 
 ### 2.19 Proxmox VE API: read-only, API-Token statt Passwort, default aus (Backlog #112 #13, E-9)
 
-- `NETZ_DOCKER_BRIDGE_SCAN=1` (Backlog #112 #17, default **aus**): erreicht die Docker-API keinen Host (2375/2376 geschlossen), werden die Bridge-Netze des **lokalen** Hosts (172.17.0.0/24–172.31.0.0/24, Docker-Default-Pool) per ARP/Ping gescannt. Das bleibt lokal (kein Fremdnetz, keine externen Anfragen); fremde Docker-Hosts sind so nicht erreichbar.
+- `NETZ_DOCKER_BRIDGE_SCAN=1` (Backlog #112 #17, default **aus**): erreicht die Docker-API keinen Host (2375/2376 geschlossen), werden die Bridge-Netze des **lokalen** Hosts per ARP/Ping gescannt, und zwar nur die, die als Interface existieren (`docker0`, `br-<id>` aus `ip -o -4 addr show`, je Bridge das /24 um die Bridge-Adresse). Das bleibt lokal (kein Fremdnetz, keine externen Anfragen); fremde Docker-Hosts sind so nicht erreichbar. Bis v1.9.7 wurden 15 feste Netze 172.17–31.0.0/24 gepingt; für nicht vorhandene Bridges gingen diese Pings über die Standardroute ins LAN.
 - Die Proxmox-VE-Anbindung nutzt **nur lesende** API-Endpunkte (GET) auf Port 8006/HTTPS
   (`https://host:8006/api2/json`): `nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`,
   `nodes/{n}/{qemu|lxc}/{vmid}/config` (MAC/statische IP aus `net0`),
