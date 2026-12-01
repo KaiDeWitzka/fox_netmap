@@ -11,6 +11,7 @@ from ..exporters import auto_export, auto_export_due
 from ..logsetup import apply_log_level, get_logger
 from . import categorize, discover, docker, mdns, names, notify, oui, ports, pve, snmp, topology, tr064  # noqa: F401 - Anker fuer monkeypatch(run.<modul>) in Tests
 from .pipeline import (  # noqa: F401 - Re-Exporte: bestehende Imports/Patches auf app.scanner.run bleiben gueltig
+    ScanCancelled,
     add_source,
     collect_devices,
     effective_vpn_pool,
@@ -117,10 +118,6 @@ def apply_retention(conn: sqlite3.Connection, settings: Settings, now: str) -> i
     if rows:
         log.info("Retention: %s Geraete entfernt (offline seit > %s Tagen)", len(rows), days)
     return len(rows)
-
-
-class ScanCancelled(Exception):
-    """W15: laufender Scan wurde per POST /api/scan/cancel abgebrochen."""
 
 
 def _cancel_requested(conn: sqlite3.Connection) -> bool:
