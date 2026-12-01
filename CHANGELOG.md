@@ -12,7 +12,8 @@
 - TR-064 WLAN (Runde 4): `X_AVM-DE_GetWLANDeviceListPath` liefert einen Pfad zu einer Liste über alle
   Funkbänder (`List/Item`, AVM TR-064_WLAN_Configuration 2.23); Rückfall `GetTotalAssociations` +
   `GetGenericAssociatedDeviceInfo` je Instanz 1–4. Band aus `X_AVM-DE_FrequencyBand` (die Instanznummer legt
-  es laut AVM nicht fest). Anzeige der Geschwindigkeit in Mbit/s, positiver Signalwert ohne „dBm“.
+  es laut AVM nicht fest). Anzeige der Geschwindigkeit in Mbit/s und der Signalqualität in % (AVM liefert 0–100, kein dBm; an Kais
+  Repeater: 91 bei -45 dBm).
 - Log-Level (Runde 5): Ein in der Oberfläche gewähltes Log-Level wirkt jetzt auch im Scanner-Container.
 - Scan abbrechen (Runde 6): Der Abbruch greift zwischen den Pipeline-Stufen statt erst nach dem ganzen Scan.
 - Geräte-Tabelle (Runde 8): Container in mehreren Ebenen (Docker im LXC-CT am PVE-Host) und gegenseitig

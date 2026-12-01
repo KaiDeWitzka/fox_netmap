@@ -892,9 +892,9 @@ async function showDetail(mac) {
       const w = typeof d.wlan === "string" ? (() => { try { return JSON.parse(d.wlan || "{}"); } catch { return {}; } })() : d.wlan || {};
       const extra = [];
       if (w.standard || w.band) extra.push([t("d.wlanStd"), esc([w.standard, w.band].filter(Boolean).join(" · "))]);
-      // Review Runde 4: AVM liefert X_AVM-DE_SignalStrength als positiven Wert ohne belegte Einheit ->
-      // nur negative Werte (dBm) mit Einheit; X_AVM-DE_Speed in Mbit/s
-      if (w.signal) extra.push([t("d.wlanSignal"), esc(Number(w.signal) < 0 ? String(w.signal) + " dBm" : String(w.signal))]);
+      // Review Runde 4: AVM X_AVM-DE_SignalStrength ist eine Qualitaet 0..100 (Kais Repeater: 91 bei -45 dBm
+      // in der FRITZ!Box-Oberflaeche) -> "%"; nur negative Werte (altes Format) sind dBm. X_AVM-DE_Speed in Mbit/s
+      if (w.signal) extra.push([t("d.wlanSignal"), esc(Number(w.signal) < 0 ? String(w.signal) + " dBm" : String(w.signal) + " %")]);
       if (w.rate_down || w.rate_up) extra.push([t("d.wlanRate"), esc(fmtRate(w.rate_down) + " ↓ / " + fmtRate(w.rate_up) + " ↑")]);
       else if (w.speed) extra.push([t("d.wlanRate"), esc(String(w.speed) + " Mbit/s")]);
       return extra;
