@@ -120,7 +120,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_PORT_TOP` | int | 1000 | 0-65535 | - |  |
 | `NETZ_PORTS` | str | (leer) | - | - |  |
 | `NETZ_FRITZ_URL` | str | (leer) | - | - | TR-064-Hauptgeraet (UI-Feld „Hauptgerät“); wird vor `NETZ_FRITZ_URLS` abgefragt, gleicher Host nur einmal |
-| `NETZ_FRITZ_URLS` | str | (leer) | - | - |  |
+| `NETZ_FRITZ_URLS` | str | (leer) | - | - | weitere TR-064-Endpunkte, z. B. Repeater; WLAN-Daten werden je Endpunkt gelesen (Geraete am Repeater nur mit Repeater-Eintrag) |
 | `NETZ_FRITZ_USER` | str | (leer) | - | - |  |
 | `NETZ_FRITZ_MESH` | bool | `true` | - | - |  |
 | `NETZ_TR064_INSECURE_TLS` | bool | `false` | - | - |  |
@@ -132,7 +132,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_DOCKER_INSECURE_TLS` | bool | `false` | - | - |  |
 | `NETZ_DOCKER_TOKEN` | str | (leer) | - | Secret (GET nur `configured`) |  |
 | `NETZ_DOCKER_BRIDGE_SCAN` | bool | `false` | - | - | Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) vorhandene Bridge-Netze des lokalen Hosts (docker0, br-<id>) per ARP/Ping scannen; Default aus |
-| `NETZ_PVE_ENABLED` | bool | `false` | - | - | Token read-only anlegen (Rolle fox_netmap, VM.Audit+Sys.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE' |
+| `NETZ_PVE_ENABLED` | bool | `false` | - | - | Token read-only anlegen (Rolle fox_netmap: VM.Audit+Sys.Audit, ggf. SDN.Audit und VM.GuestAgent.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE' |
 | `NETZ_PVE_URLS` | str | (leer) | - | - |  |
 | `NETZ_PVE_USER` | str | (leer) | - | - |  |
 | `NETZ_PVE_TOKEN_ID` | str | (leer) | - | - |  |
@@ -147,7 +147,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_EVENT_RETENTION_DAYS` | int | 90 | 0-3650 | - |  |
 | `NETZ_THEME` | str | `dark` | - | - |  |
 | `NETZ_LANG` | str | `de` | - | - |  |
-| `NETZ_LOG_LEVEL` | str | `info` | - | - |  |
+| `NETZ_LOG_LEVEL` | str | `info` | - | - | `info`/`debug`; in der Oberflaeche aenderbar, wirkt in Web und Scanner ab dem naechsten Durchlauf (`debug` zeigt z. B. TR-064-Rueckfaelle) |
 | `NETZ_AUTO_EXPORT` | bool | `false` | - | - |  |
 | `NETZ_AUTO_EXPORT_DIR` | str | `exports` | - | - |  |
 | `NETZ_AUTO_EXPORT_INTERVAL_HOURS` | int | 24 | 0-720 | - |  |

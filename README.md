@@ -81,7 +81,7 @@ Herkunft prüfen: `docker buildx imagetools inspect ghcr.io/kaidewitzka/fox_netm
 - **Abhängigkeiten hash-gepinnt:** `pyproject.toml` enthält die zulässigen Versionsbereiche (`dependencies` + `dependency-groups`), `uv.lock` die exakt aufgelösten Versionen samt Hashes (`uv sync --frozen` installiert nur daraus, Dockerfile und CI arbeiten ebenfalls mit `uv.lock`). Aktualisieren: `uv lock --upgrade`.
 - **Basis-Image und GitHub Actions per Digest/SHA gepinnt**, Trivy läuft über `scripts/trivy.sh` aus einem gepinnten Image.
 - **Trivy-Gate:** CI und Release brechen bei Schwachstellen `CRITICAL`/`HIGH` ab, für die ein Fix existiert. Ausnahmen nur begründet in `.trivyignore`. Lokal: `scripts/trivy.sh image <image>` (Docker nötig).
-- **Dependabot** (`.github/dependabot.yml`) schlägt wöchentlich Updates für uv, npm, Docker-Basis-Image und Actions vor; `image-scan.yml` prüft `latest` jeden Montag erneut. Nicht sieht Dependabot: vendored Cytoscape (`app/static/vendor/`), gitleaks-Version in `gitleaks.yml`, Trivy-Pin in `scripts/trivy.sh` – siehe „Manuell zu pflegen“ in `CONTRIBUTING.md`.
+- **Dependabot** (`.github/dependabot.yml`) schlägt wöchentlich Updates für uv, npm, Docker-Basis-Image und Actions vor; `image-scan.yml` prüft `latest` jeden Montag erneut. Nicht sieht Dependabot: vendored Cytoscape (`app/static/vendor/`), gitleaks-Version und SHA-256 in `gitleaks.yml`, Trivy-Pin in `scripts/trivy.sh` – siehe „Manuell zu pflegen“ in `CONTRIBUTING.md`.
 - Details und Grundschutz-Bezug: [Sicherheitskonzept, Abschnitt Lieferkette](docs/03-sicherheit.md#29-lieferkette-supply-chain-seit-v151).
 
 ## Entwicklung
