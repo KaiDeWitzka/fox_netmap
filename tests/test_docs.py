@@ -98,3 +98,37 @@ def test_docs_url_disabled(tmp_path):
     with TestClient(app) as c:
         assert c.get("/docs").status_code == 404
         assert c.get("/openapi.json").status_code == 404
+
+
+def test_entscheidungen_nummern_eindeutig() -> None:
+    """UEBERGABE 9.7: parallele PRs duerfen keine Nummer doppelt vergeben."""
+    text = (REPO / "docs" / "entscheidungen.md").read_text(encoding="utf-8")
+    nummern = [int(n) for n in re.findall(r"^#+\s*D-(\d+)\b", text, flags=re.M)]
+    doppelt = sorted({n for n in nummern if nummern.count(n) > 1})
+    assert not doppelt, f"D-Nummern mehrfach vergeben: {doppelt}"
+
+
+# Dateien, die die Regel selbst beschreiben, duerfen den Platzhalter nennen
+_PLATZHALTER_ERLAUBT = {"CLAUDE.md", "docs/produktionsreife/UEBERGABE.md", "tests/test_docs.py"}
+
+
+def test_kein_nummern_platzhalter_vor_dem_push() -> None:
+    """UEBERGABE 9.7: waehrend der Arbeit steht D-NEU, vor dem Push die echte Nummer."""
+    treffer = []
+    muster = (
+        "*.md",
+        "docs/**/*.md",
+        "docs/**/*.html",
+        "app/**/*.py",
+        "app/static/*.js",
+        "tests/**/*.py",
+        "scripts/*.py",
+    )
+    for pattern in muster:
+        for path in REPO.glob(pattern):
+            rel = path.relative_to(REPO).as_posix()
+            if rel in _PLATZHALTER_ERLAUBT or "node_modules" in rel:
+                continue
+            if "D-NEU" in path.read_text(encoding="utf-8", errors="ignore"):
+                treffer.append(rel)
+    assert not treffer, f"Platzhalter D-NEU noch nicht ersetzt in: {treffer}"
