@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.2] – 2026-12-01
+
 ### Security
 
 - Entwicklungswerkzeuge: `cross-spawn` im npm-Lockfile von 7.0.6 auf 7.1.2 angehoben (Dependabot-Hinweis #1, kritisch: Command Injection beim Start von Batch-Dateien unter Windows, behoben ab 7.1.0). Betrifft nur eslint im Gate und in der CI, nicht das Container-Image. Regressionstest `tests/test_npm_lock.py` hält bekannte Lücken aus dem Lockfile
