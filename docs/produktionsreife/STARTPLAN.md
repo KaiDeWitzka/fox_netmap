@@ -66,4 +66,4 @@
 - PR-Template ausfüllen; Doku-Pflicht: sichtbare Änderungen in alle 6 Handbücher + README.md/README.en.md + `CHANGELOG.md [Unreleased]`.
 - CI-Gates bleiben grün: ruff, pytest, UI-DOM, eslint, docker build + Härtung, Trivy (CRITICAL/HIGH mit Fix = fail), gitleaks, CodeQL.
 - Release (nur Kai): Tag `vX.Y.Z` == `app.__version__`, dann SBOM (CycloneDX+SPDX) + Trivy-Bericht + Release Notes; Image multi-arch auf GHCR.
-- Repos bleiben privat; Runtipi-Logik: Repo → `fox_tmp` (Test) → `foxhole` (Release), erst nach Freigabe durch Kai.
+- Repos bleiben privat; Runtipi-Logik: Repo → `foxhole` (Release), erst nach Freigabe durch Kai.
