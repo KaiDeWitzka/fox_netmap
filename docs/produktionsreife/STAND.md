@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-01, `main` a1eab72 (#183 Bump gemerged); **Release v2.0.2 durch**: Tag v2.0.2 auf a1eab72, Run 46980533655 success, GHCR `2.0.2@sha256:e905d646…`, SBOM + trivy-report am GitHub-Release (Inhalt: cross-spawn 7.1.2 Security-Fix #181); foxhole PR #72 (tipi_version 21, Digest-Pin) offen - Kai merged im UI
 - **Stand:** 2026-12-01, `main` bbec90e (#180/#181/#182 gemerged); Release v2.0.2 in Arbeit: Bump-PR auf `vibe/release-2.0.2-2c98f8`, Tag nach Merge; letzter Release v2.0.1 (ab85e4b, Run 46706171668)
 - **Stand:** 2026-12-01, `main` ab85e4b + #174/#177; Release v2.0.1 durch (Tag ab85e4b, Run 46706171668); Doku in Arbeit: WikiJS-Embed-Beispiel in 6 Handbüchern auf `vibe/docs-wikijs-embed-2c98f8`
 - **Stand:** 2026-12-01, `main` ab85e4b (#177 Bump gemerged); **Release v2.0.1 durch**: Tag v2.0.1 auf ab85e4b, Run 46706171668 success, GHCR `2.0.1@sha256:618c0f05…`, SBOM + trivy-report am GitHub-Release; foxhole PR #69 (tipi_version 20, Digest-Pin) offen - Kai merged im UI
