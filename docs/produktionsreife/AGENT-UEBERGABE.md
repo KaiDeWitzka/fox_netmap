@@ -8,7 +8,7 @@
 
 - `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `07360f9` (v2.0.0, Versionssprung auf Wunsch von Kai, #170, Tag auf `917a15f`; danach nur Doku #172–#174). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
 - `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `8b1aefe` (fox_netmap gepinnt auf `2.0.0@sha256:030897d3…`, tipi_version 19, #63; danach CI/Renovate #64–#67).
-- `fox_tmp` und `fox_datalyze` sind **gelöscht** (404) — Release-Flow ist repo → foxhole direkt. `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
+- Release-Flow ist repo → foxhole direkt (kein Test-Store dazwischen). `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
 - Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
 
 ## 2. Grundregeln (stehend, von Kai)
