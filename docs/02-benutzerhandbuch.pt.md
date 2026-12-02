@@ -243,6 +243,22 @@ O token só é mostrado logo após a criação; apenas um hash é guardado (desd
 O embed é só de leitura (sem edição, sem definições), respeita os filtros do token e pode ser
 ajustado com `?theme=dark|light` e `?lang=…`.
 
+**Exemplo WikiJS:** na página do WikiJS, insira um bloco HTML ("embed"; se necessário,
+permita iframes/incorporação HTML na administração do WikiJS):
+
+```html
+<iframe
+  src="https://netmap.example.com/embed?token=ABC123&lang=pt"
+  width="100%"
+  height="600"
+  style="border:0"
+></iframe>
+```
+
+Para que o navegador não bloqueie o iframe via CSP, a origem do WikiJS tem de constar em
+`NETZ_EMBED_ANCESTORS` (p. ex. `NETZ_EMBED_ANCESTORS='https://wiki.example.com'` no `.env` —
+ver `05-betrieb.md`, secção de ambiente).
+
 ---
 
 ## 10. Exportações
