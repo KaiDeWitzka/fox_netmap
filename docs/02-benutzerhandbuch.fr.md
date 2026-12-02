@@ -246,6 +246,22 @@ Le jeton n'est affiché qu'une fois, juste après sa création ; seul un hachage
 L'embed est en lecture seule (pas d'édition, pas de paramètres), respecte les filtres du jeton
 et peut être ajusté avec `?theme=dark|light` et `?lang=…`.
 
+**Exemple WikiJS :** sur la page WikiJS, insérer un bloc HTML (« embed » ; si nécessaire,
+autoriser les iframes/l'intégration HTML dans l'administration WikiJS) :
+
+```html
+<iframe
+  src="https://netmap.example.com/embed?token=ABC123&lang=fr"
+  width="100%"
+  height="600"
+  style="border:0"
+></iframe>
+```
+
+Pour que le navigateur ne bloque pas l'iframe via CSP, l'origine WikiJS doit figurer dans
+`NETZ_EMBED_ANCESTORS` (p. ex. `NETZ_EMBED_ANCESTORS='https://wiki.example.com'` dans le `.env` —
+voir `05-betrieb.md`, section environnement).
+
 ---
 
 ## 10. Exports

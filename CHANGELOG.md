@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Doku: konkretes WikiJS-Beispiel für die Einbettung (iframe-HTML-Block + Hinweis auf `NETZ_EMBED_ANCESTORS` gegen CSP-Blockierung) in allen 6 Benutzerhandbüchern ergänzt
+
 ## [2.0.1] – 2026-12-01
 
 ### Fixed
