@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Entwicklungswerkzeuge: `cross-spawn` im npm-Lockfile von 7.0.6 auf 7.1.2 angehoben (Dependabot-Hinweis #1, kritisch: Command Injection beim Start von Batch-Dateien unter Windows, behoben ab 7.1.0). Betrifft nur eslint im Gate und in der CI, nicht das Container-Image. Regressionstest `tests/test_npm_lock.py` hält bekannte Lücken aus dem Lockfile
+
 ### Changed
 
 - Doku: konkretes WikiJS-Beispiel für die Einbettung (iframe-HTML-Block + Hinweis auf `NETZ_EMBED_ANCESTORS` gegen CSP-Blockierung) in allen 6 Benutzerhandbüchern ergänzt
