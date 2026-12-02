@@ -42,6 +42,8 @@ Session-Brief (`AGENT-UEBERGABE.md`).
   `Co-authored-by`-Trailer. Commit-Nachrichten per Heredoc-Datei, weil Backticks in Inline-Strings
   ausgeführt werden.
 - Jeder Fix bekommt einen Regressionstest, der vorher fehlschlägt und nachher besteht.
+- D-, W- und Review-Nummern erst direkt vor dem Push vergeben, bis dahin `D-NEU`
+  (`UEBERGABE.md` 9.7, Guard in `tests/test_docs.py`).
 - Bewegt sich `HEAD` unerwartet: anhalten und Kai fragen, nicht rebasen.
 - Selbstberichte von Unteragenten zählen erst, wenn das Gate sie bestätigt hat.
 

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Arbeitsprotokoll (`UEBERGABE.md` 9.7, `CLAUDE.md`): D-, W- und Review-Nummern erst direkt vor dem Push vergeben, bis dahin ein Platzhalter; bei Kollision nummeriert der spätere PR um. Guard in `tests/test_docs.py` (eindeutige Nummern in `docs/entscheidungen.md`, kein übrig gebliebener Platzhalter)
 - Doku: konkretes WikiJS-Beispiel für die Einbettung (iframe-HTML-Block + Hinweis auf `NETZ_EMBED_ANCESTORS` gegen CSP-Blockierung) in allen 6 Benutzerhandbüchern ergänzt
 
 ## [2.0.1] – 2026-12-01
