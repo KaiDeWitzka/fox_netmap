@@ -265,3 +265,19 @@ Schleife das volle Intervall; „Jetzt scannen“ startet sofort neu (über `sca
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 10
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/auth-one-session-2c98f8`, Draft-PR folgt, Diff `main..vibe/auth-one-session-2c98f8`
+- **Umfang:** E-11 — Port von fox_orgtool D-71/W27 (PR #89, "eine Kennung = eine aktive Sitzung"): `create_session` in `app/auth.py` beendet alle bisherigen Sessions derselben Kennung, bevor die neue eingetragen wird (neuere Anmeldung gewinnt); Sessions anderer Kennungen und Embed-Tokens unberührt. 2 Regressionstests in tests/test_login_race.py (vorher rot: alter Token blieb gültig). Doku: CHANGELOG [Unreleased], 03-sicherheit.md §2.4, entscheidungen.md E-11, STAND/checkliste.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest inkl. +2 Login-Tests, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

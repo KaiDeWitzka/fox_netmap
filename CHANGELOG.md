@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Auth (E-11, Port von fox_orgtool D-71/W27 via PR #89): **eine Kennung = eine aktive Sitzung** — jeder erfolgreiche Login beendet alle bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); Sessions anderer Kennungen und Embed-Tokens bleiben unberührt. 2 Regressionstests in `tests/test_login_race.py`
+
 ## [2.0.2] – 2026-12-01
 
 ### Security

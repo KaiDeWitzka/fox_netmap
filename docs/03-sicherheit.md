@@ -85,6 +85,10 @@ Einbettungen). Empfehlung: auf die eigenen Seiten einschränken, z. B.
 - Unbekannte Benutzer werden gegen einen Dummy-Hash geprüft: gleiche Antwortzeit, keine User-Enumeration.
 - Sessions: 12 h Laufzeit, abgelaufene Einträge werden bei jedem Login und spätestens minütlich entfernt,
   höchstens 200 gleichzeitig (älteste zuerst verdrängt). Logout entwertet die Session serverseitig.
+- **Eine Kennung = eine aktive Sitzung (E-11, Port fox_orgtool D-71/W27 via PR #89):** Jeder erfolgreiche
+  Login beendet alle bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); Sessions anderer
+  Kennungen bleiben unberührt. Sessions liegen im RAM (Neustart = alle Sessions ungültig). Embed-Tokens
+  sind davon unberührt und weiterhin parallel möglich.
 - Session-Cookie `fox_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` gemäß
   `NETZ_COOKIE_SECURE` – `auto` (Default) setzt `Secure`, sobald die Anfrage per HTTPS kommt oder ein
   Reverse Proxy `X-Forwarded-Proto: https` meldet; `true`/`false` erzwingen bzw. unterdrücken es.
