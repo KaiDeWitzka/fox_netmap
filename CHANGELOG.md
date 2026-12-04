@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.2] – 2026-12-04
+
 ### Changed
 
 - Einstellungen: Der Tab **Einstellungen** macht die Seitenleiste breit (bis 1000 px) und zeigt links eine **Navigation
