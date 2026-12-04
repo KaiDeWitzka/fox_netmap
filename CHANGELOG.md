@@ -6,6 +6,14 @@
 
 ### Changed
 
+- Einstellungen: Der Tab **Einstellungen** macht die Seitenleiste breit (bis 1000 px) und zeigt links eine **Navigation
+  zu den Gruppen** (aus den Gruppenüberschriften, folgt der Sprache); Klick springt zur Gruppe und setzt den Fokus auf ihr
+  erstes Feld, `aria-current` markiert die Gruppe. Details bleiben schmal. Schmale Anzeigen: Navigation als waagerechte
+  Leiste. Text in 6 Sprachen und in den 6 Handbüchern. Test `tests/ui/settings_nav.mjs`.
+- Tabelle: sinnvolle **Startbreiten je Spalte** (z. B. Hostname 200 px, Status 100 px), solange keine eigene Breite
+  gezogen wurde; ist die Tabelle breiter als das Fenster, scrollt sie waagerecht statt Inhalte stark zu kürzen.
+  Gezogene Breiten haben weiter Vorrang, Startwerte werden nicht gespeichert. Test `tests/ui/table_widths.mjs`
+  (UI-Harness: neue Option `storage` für `localStorage` vor dem Laden der Skripte).
 - Redesign Etappe 4 (Kai, 2026-12-04): **Tabelle** als Karte mit ruhigerem Kopf (sortierte Spalte hervorgehoben) und mehr
   Zeilenhöhe; IP, IPv6, MAC, Subnetz und Ports in JetBrains Mono; **Status als Badge** (Punkt + Text, offline gestrichelt)
   statt farbigem Punkt; ausgewählte Zeilen und die **Sammelaktionsleiste** werden bei Auswahl orange hervorgehoben.
@@ -35,6 +43,10 @@
 
 ### Fixed
 
+- Einstellungen: Passwortfelder (TR-064, SNMP-Community, API-Token-Secret) hatten keinen Formular-Stil und waren im
+  dunklen Theme weiß und schmal; jetzt wie Textfelder (inkl. lesbarer Platzhalter). Regressionstest in
+  `tests/ui/settings_nav.mjs`.
+- Portugiesisch: Bereich „Embed-Token“ hieß „Token de incorporation“, jetzt „Token de incorporação“.
 - Fehlerbanner (`#app-alert`) im dunklen Theme lesbar: weiße Schrift stand auf Hellrosa `#fca5a5` (ca. 1,9:1),
   jetzt auf `--danger-strong` `#b91c1c` (6,5:1). Regressionstest `test_fehlerbanner_lesbar`.
 

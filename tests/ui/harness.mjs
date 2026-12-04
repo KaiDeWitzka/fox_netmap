@@ -9,7 +9,7 @@ const repo = path.resolve(new URL("../..", import.meta.url).pathname);
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function makeHarness({ devices = [], meta = {}, scanStatus = {}, fetchImpl = null, url = "http://localhost/", editMode = false } = {}) {
+export function makeHarness({ devices = [], meta = {}, scanStatus = {}, fetchImpl = null, url = "http://localhost/", editMode = false, storage = {} } = {}) {
   const html = fs
     .readFileSync(path.join(repo, "app/static/index.html"), "utf8")
     .replace('<script src="/static/vendor/cytoscape.min.js"></script>', "")
@@ -26,6 +26,7 @@ export function makeHarness({ devices = [], meta = {}, scanStatus = {}, fetchImp
   style.textContent = css;
   doc.head.appendChild(style);
   if (editMode) w.localStorage.setItem("fox_editmode", "1");
+  for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v); // vor dem Laden der Skripte
 
   const calls = [];
   const DEVS = devices;

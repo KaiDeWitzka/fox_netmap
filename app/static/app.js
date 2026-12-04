@@ -132,6 +132,13 @@ function loadColWidths() {
 }
 
 let colWidths = loadColWidths();
+// Startbreiten (px) je Spalte, solange keine eigene Breite gezogen wurde (Kai 2026-12-04). Summe ist breiter als
+// ein schmales Fenster: dann scrollt #view-table waagerecht, statt Inhalte stark zu kuerzen. Nicht gespeichert.
+const DEFAULT_COL_WIDTHS = {
+  hostname: 200, ip: 120, ip6: 190, mac: 150, vendor: 140, source: 110, category: 160, status: 100,
+  subnet: 130, site: 110, room: 120, ports_str: 120, connected_to: 160, note: 180, last_seen: 150,
+};
+const colWidthOf = (k) => Number(colWidths[k]) || DEFAULT_COL_WIDTHS[k] || 0;
 let suppressSortClick = false;
 // Mehrfach-Zuordnung: ausgewählte Geräte (MAC) in der Tabelle
 const selectedMacs = new Set();
@@ -409,8 +416,39 @@ function hideSidebar() {
   sidebarOpener = null;
 }
 
+// Redesign-Rest (Kai, 2026-12-04): Seitennavigation der Einstellungen. Eintraege aus den Gruppenueberschriften
+// (legend bzw. h2 des Token-Bereichs) mit deren data-i18n-Schluessel, damit applyI18n sie mit uebersetzt.
+// Klick springt zur Gruppe und setzt den Fokus auf ihr erstes Eingabefeld; aria-current markiert die Gruppe.
+function setupSettingsNav() {
+  const nav = document.querySelector("#settings-content nav.st-nav");
+  if (!nav) return;
+  const heads = [
+    ...document.querySelectorAll("#settings-form fieldset.st-group > legend"),
+    ...document.querySelectorAll("#settings-content .st-body > .panel:not(:first-child) > h2"),
+  ];
+  nav.innerHTML = "";
+  heads.forEach((hd, i) => {
+    const sec = hd.closest("fieldset") || hd.closest(".panel");
+    if (!sec.id) sec.id = "st-sec-" + i;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (hd.dataset.i18n) btn.dataset.i18n = hd.dataset.i18n;
+    btn.textContent = hd.textContent.trim();
+    btn.setAttribute("aria-controls", sec.id);
+    btn.addEventListener("click", () => {
+      nav.querySelectorAll("button").forEach((b) => b.removeAttribute("aria-current"));
+      btn.setAttribute("aria-current", "true");
+      if (typeof sec.scrollIntoView === "function") sec.scrollIntoView({ block: "start" });
+      const first = sec.querySelector("input, select, textarea, button");
+      if (first) first.focus({ preventScroll: true });
+    });
+    nav.appendChild(btn);
+  });
+}
+
 function activateTab(tab) {
   const isDetail = tab === "detail";
+  document.getElementById("detail").classList.toggle("wide", !isDetail); // Einstellungen breit, Details schmal
   const tabDetail = document.getElementById("tab-detail");
   const tabSettings = document.getElementById("tab-settings");
   tabDetail.classList.toggle("active", isDetail);
@@ -1113,7 +1151,7 @@ function renderTable() {
   const cols = colOrder.map((k) => { const pair = TABLE_COLS.find(([key]) => key === k); return [k, t(pair[1])]; });
   const colgroup = document.querySelector("#device-table colgroup");
   if (colgroup) {
-    colgroup.innerHTML = (EMBED ? "" : '<col class="sel-col">') + colOrder.map((k) => `<col data-key="${esc(k)}"${colWidths[k] ? ` style="width:${Number(colWidths[k]) || 0}px"` : ""}>`).join("");
+    colgroup.innerHTML = (EMBED ? "" : '<col class="sel-col">') + colOrder.map((k) => `<col data-key="${esc(k)}"${colWidthOf(k) ? ` style="width:${colWidthOf(k)}px"` : ""}>`).join("");
   }
   for (const m of [...selectedMacs]) if (!devices.some((d) => d.mac === m)) selectedMacs.delete(m);
   const selHead = EMBED ? "" : `<th scope="col" class="sel-col"><input type="checkbox" id="sel-all" aria-label="${esc(t("bulk.all"))}"></th>`;
@@ -1496,7 +1534,7 @@ function bindTableDrag() {
     const key = th.dataset.key;
     th.draggable = false;
     const startX = e.clientX;
-    const startW = colWidths[key] || th.getBoundingClientRect().width || 120;
+    const startW = colWidthOf(key) || th.getBoundingClientRect().width || 120;
     let moved = false;
     const onMove = (ev) => {
       const w = Math.max(60, Math.round(startW + (ev.clientX - startX)));
@@ -2096,6 +2134,7 @@ async function setLang(l) {
 async function init() {
   applyTheme();
   fillLangSelects();
+  setupSettingsNav();
   applyI18n();
   document.getElementById("lang-select").addEventListener("change", (e) => setLang(e.target.value));
   if (!EMBED) {

@@ -82,7 +82,7 @@ zurück auf den Menüknopf. Darunter liegt die **Filterleiste** (Kategorie, Stat
 Karte, die Legende darüber.
 
 Rechts öffnet sich bei Klick auf ein Gerät (oder über ⚙) die Seitenleiste mit den Tabs
-**Details** und **Einstellungen**.
+**Details** und **Einstellungen**. Im Tab **Einstellungen** wird die Seitenleiste breit und zeigt links eine Navigation zu den Gruppen (Allgemein, Scan, TR-064, SNMP, Proxmox VE, Alarme, Exporte, OUI, Embed-Token); ein Klick springt zur Gruppe und setzt den Cursor in ihr erstes Feld.
 
 ---
 

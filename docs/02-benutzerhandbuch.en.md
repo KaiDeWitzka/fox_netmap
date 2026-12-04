@@ -79,7 +79,7 @@ language, logout). Menus open on click or Enter; **Esc** closes them and returns
 the **filter bar** (category, status, site, **Online only**) with a device counter on the right (e.g. “15 devices · 14 online · 1 offline”, for the currently filtered list). The **map tools** (**Group by subnet**, **Hide no-IP**,
 layout selection, ↺ Layout) float at the bottom left of the map, with the legend above them.
 
-Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and **Settings**.
+Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and **Settings**. In the **Settings** tab the sidebar widens and shows a navigation to the groups on the left (General, Scan, TR-064, SNMP, Proxmox VE, Alarms, Exports, OUI, Embed token); a click jumps to the group and puts the cursor in its first field.
 
 ---
 
