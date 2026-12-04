@@ -4,6 +4,10 @@
 
 ### Changed
 
+- Tabelle: sinnvolle **Startbreiten je Spalte** (z. B. Hostname 200 px, Status 100 px), solange keine eigene Breite
+  gezogen wurde; ist die Tabelle breiter als das Fenster, scrollt sie waagerecht statt Inhalte stark zu kürzen.
+  Gezogene Breiten haben weiter Vorrang, Startwerte werden nicht gespeichert. Test `tests/ui/table_widths.mjs`
+  (UI-Harness: neue Option `storage` für `localStorage` vor dem Laden der Skripte).
 - Redesign Etappe 4 (Kai, 2026-12-04): **Tabelle** als Karte mit ruhigerem Kopf (sortierte Spalte hervorgehoben) und mehr
   Zeilenhöhe; IP, IPv6, MAC, Subnetz und Ports in JetBrains Mono; **Status als Badge** (Punkt + Text, offline gestrichelt)
   statt farbigem Punkt; ausgewählte Zeilen und die **Sammelaktionsleiste** werden bei Auswahl orange hervorgehoben.
