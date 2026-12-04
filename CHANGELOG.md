@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.3] – 2026-12-04
+
 ### Security
 
 - Image: `openssl`, `libssl3t64`, `openssl-provider-legacy` per Version-Pin auf `3.5.10-1~deb13u1` gehoben (CVE-2026-107494 + CVE-2026-124709, HIGH, DoS via QUIC; gefixt in deb13u1, Basis-Image-Pin traegt noch 3.5.9). Trivy-Gate (CRITICAL/HIGH mit Fix) war dadurch rot.
