@@ -29,6 +29,9 @@
 
 ### Changed
 
+- Neues Logo „Netz-Fuchs“ (Logo B aus dem Designvorschlag vom 2026-12-04, Wahl von Kai): Fuchskopf als Netz,
+  die Ecken sind Netzknoten, die Augen hellblau. Ersetzt `app/static/favicon.svg` (Browser-Tab, Kopfzeile von App und
+  Login). Ohne Verlauf, Skript oder externe Verweise; UI-Check prüft Form, Knotenzahl und das Fehlen externer Verweise.
 - Auth (E-11, Port von fox_orgtool D-71/W27 via PR #89): **eine Kennung = eine aktive Sitzung** — jeder erfolgreiche Login beendet alle bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); Sessions anderer Kennungen und Embed-Tokens bleiben unberührt. 2 Regressionstests in `tests/test_login_race.py`
 
 ## [2.0.2] – 2026-12-01
