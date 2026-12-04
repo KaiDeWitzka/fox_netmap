@@ -4,6 +4,10 @@
 
 ### Changed
 
+- Einstellungen: Der Tab **Einstellungen** macht die Seitenleiste breit (bis 1000 px) und zeigt links eine **Navigation
+  zu den Gruppen** (aus den Gruppenüberschriften, folgt der Sprache); Klick springt zur Gruppe und setzt den Fokus auf ihr
+  erstes Feld, `aria-current` markiert die Gruppe. Details bleiben schmal. Schmale Anzeigen: Navigation als waagerechte
+  Leiste. Text in 6 Sprachen und in den 6 Handbüchern. Test `tests/ui/settings_nav.mjs`.
 - Tabelle: sinnvolle **Startbreiten je Spalte** (z. B. Hostname 200 px, Status 100 px), solange keine eigene Breite
   gezogen wurde; ist die Tabelle breiter als das Fenster, scrollt sie waagerecht statt Inhalte stark zu kürzen.
   Gezogene Breiten haben weiter Vorrang, Startwerte werden nicht gespeichert. Test `tests/ui/table_widths.mjs`
