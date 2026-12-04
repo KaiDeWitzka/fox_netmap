@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e293b"/>
-      <stop offset="1" stop-color="#0b1220"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
-  <!-- Fuchs-Kopf: Silhouette mit Ohren -->
-  <path d="M12 6 L24 22 Q32 19 40 22 L52 6 L50 30 Q46 46 32 56 Q18 46 14 30 Z" fill="#f97316"/>
-  <!-- Innenohren -->
-  <path d="M15.5 10.5 L23.5 20.5 L18 23.5 Z" fill="#c2410c"/>
-  <path d="M48.5 10.5 L40.5 20.5 L46 23.5 Z" fill="#c2410c"/>
-  <!-- weisse Schnauze -->
-  <path d="M32 56 Q26 50 24 43 Q32 48.5 40 43 Q38 50 32 56 Z" fill="#fff7ed"/>
-  <!-- Netzwerk: Kanten -->
-  <g stroke="#7dd3fc" stroke-width="1.5" opacity="0.95">
-    <path d="M22 33 L32 26 L42 33 M22 33 L32 40 L42 33 M32 26 L32 40 M22 33 L42 33" fill="none"/>
+  <title>fox_netmap</title>
+  <!-- Logo B "Netz-Fuchs" (Kai, 2026-12-04): Fuchskopf als Netz, die Ecken sind Netzknoten -->
+  <rect width="64" height="64" rx="16" fill="#111a2e"/>
+  <g fill="none" stroke="#f97316" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Umriss: Ohren, Wangen, Kinn -->
+    <path d="M14 10L26 22H38L50 10L54 34L32 54L10 34Z"/>
+    <!-- Innenkanten: Stirn zu den Augen, Schnauze -->
+    <path d="M26 22L24 36L32 46L40 36L38 22M10 34L24 36M54 34L40 36M32 46V54"/>
   </g>
-  <!-- Netzwerk: Knoten -->
-  <g fill="#38bdf8" stroke="#0b1220" stroke-width="1.2">
-    <circle cx="32" cy="26" r="2.6"/>
-    <circle cx="22" cy="33" r="2.6"/>
-    <circle cx="42" cy="33" r="2.6"/>
-    <circle cx="32" cy="40" r="2.6"/>
+  <!-- Knoten -->
+  <g fill="#f97316" stroke="#111a2e" stroke-width="1.5">
+    <circle cx="14" cy="10" r="3.6"/>
+    <circle cx="50" cy="10" r="3.6"/>
+    <circle cx="26" cy="22" r="3.2"/>
+    <circle cx="38" cy="22" r="3.2"/>
+    <circle cx="10" cy="34" r="3.2"/>
+    <circle cx="54" cy="34" r="3.2"/>
+    <circle cx="32" cy="46" r="3.2"/>
+    <circle cx="32" cy="54" r="3.6"/>
+  </g>
+  <!-- Augen -->
+  <g fill="#7dd3fc">
+    <circle cx="24" cy="36" r="3.8"/>
+    <circle cx="40" cy="36" r="3.8"/>
   </g>
 </svg>
