@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.2] – 2026-12-04
+
 ### Changed
 
 - Redesign Etappe 4 (Kai, 2026-12-04): **Tabelle** als Karte mit ruhigerem Kopf (sortierte Spalte hervorgehoben) und mehr

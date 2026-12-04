@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-04, `main` f556e5d (#187-#191 Redesign/Logo gemerged, #186 Bump v2.0.3 gemerged); Release **v2.2.2** in Arbeit (Versionssprung auf Wunsch von Kai): Bump-PR auf `vibe/release-2.2.2-2c98f8`, Tag nach Merge; letzter getaggter Release v2.0.2
 - **Stand:** 2026-12-04, `main` 8d7f36e (#185 E-11 + openssl-CVE-Pin gemerged); Release v2.0.3 in Arbeit: Bump-PR auf `vibe/release-2.0.3-2c98f8`, Tag nach Merge; letzter Release v2.0.2 (a1eab72, Run 46980533655)
 - **Stand:** 2026-12-04, `main` a00650f; Release v2.0.2 durch; in Arbeit: E-11 eine Kennung = eine aktive Sitzung (Port fox_orgtool D-71/PR #89) auf `vibe/auth-one-session-2c98f8` — neuer Login beendet alte Sessions derselben Kennung
 - **Stand:** 2026-12-01, `main` a1eab72 (#183 Bump gemerged); **Release v2.0.2 durch**: Tag v2.0.2 auf a1eab72, Run 46980533655 success, GHCR `2.0.2@sha256:e905d646…`, SBOM + trivy-report am GitHub-Release (Inhalt: cross-spawn 7.1.2 Security-Fix #181); foxhole PR #72 (tipi_version 21, Digest-Pin) offen - Kai merged im UI
