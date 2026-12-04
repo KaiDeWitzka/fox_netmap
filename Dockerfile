@@ -27,7 +27,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Systempakete: kein apt-get upgrade (der Digest-Pin des Basis-Images waere wertlos,
 # Aktualitaet kommt ueber Dependabot-Digest-Updates und den Trivy-Scan). Ausnahme: Pakete mit
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert
-# (z. B. libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1, Basis-Image traegt noch -1).
+# (z. B. libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1, Basis-Image traegt noch -1;
+# openssl/libssl3t64/openssl-provider-legacy: CVE-2026-107494 + CVE-2026-124709 HIGH,
+# Fix 3.5.10-1~deb13u1, Basis-Image traegt noch 3.5.9-1~deb13u1).
 # libcap2-bin nur fuer setcap waehrend des Builds; danach wieder entfernt.
 # ACHTUNG: iproute2 haengt von libcap2-bin ab - `apt-get purge libcap2-bin` wuerde iproute2
 # als Reverse-Dependency MIT entfernen (im Image v1.5.0-v1.9.1 fehlte deshalb /usr/sbin/ip,
@@ -39,6 +41,7 @@ RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
        iputils-ping iputils-arping iproute2 snmp libcap2-bin \
        libzstd1 \
+       openssl=3.5.10-1~deb13u1 libssl3t64=3.5.10-1~deb13u1 openssl-provider-legacy=3.5.10-1~deb13u1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
     && setcap cap_net_raw+ep "$(readlink -f "$(command -v arping)")" \
     && dpkg --purge --force-depends libcap2-bin \

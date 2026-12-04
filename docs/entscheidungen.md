@@ -102,3 +102,8 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   aus der Historie verliert; ARP `STALE`/`DELAY`/`PROBE` verliert gegen aktives TR-064; sonst ARP mit
   WARN. Antworten beide MACs → WARN „IP-Konflikt“. Tests: `tests/test_arp_konflikt.py`,
   `tests/test_compose.py::test_dockerfile_arping_with_net_raw_capability`.
+
+## E-11 – Eine Kennung = eine aktive Sitzung (Port fox_orgtool D-71/W27, PR #89; Kai, 2026-12-04)
+
+- **Fakt:** Bisher konnte dieselbe Kennung beliebig viele parallele Sessions haben (jede Anmeldung bekam ein eigenes Cookie) — geteilte Kennung = alle haben gleichzeitig vollen Zugriff.
+- **Entscheidung:** Wie fox_orgtool W27/D-71 (`create_session` beendet alle bisherigen Sessions derselben Kennung, neuere gewinnt). Sessions anderer Kennungen und Embed-Tokens bleiben unberührt. Nachweis: `tests/test_login_race.py` (+2: alte Session derselben Kennung → 401 nach Re-Login; andere Kennung bleibt gültig).

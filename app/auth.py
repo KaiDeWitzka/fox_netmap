@@ -111,6 +111,10 @@ def create_session(username: str, now: float | None = None) -> str:
     now = now or time.time()
     token = secrets.token_urlsafe(32)
     with _sessions_lock:
+        # E-11 (Port fox_orgtool D-71/W27, PR #89): eine Kennung = eine aktive Sitzung;
+        # die neue Anmeldung beendet alle bisherigen Sessions derselben Kennung
+        for old in [t for t, (u, _exp) in SESSIONS.items() if u == username]:
+            del SESSIONS[old]
         SESSIONS[token] = (username, now + SESSION_TTL)
     prune_sessions(now)
     return token

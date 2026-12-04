@@ -35,3 +35,29 @@ def test_login_throttle_parallel_threads():
     for th in threads:
         th.join()
     assert sum(results) == 5  # genau das Limit, nie mehr
+
+
+def test_neue_anmeldung_beendet_alte_session_derselben_kennung(client, app):
+    """E-11 (Port fox_orgtool D-71/W27, PR #89): eine Kennung = eine aktive Sitzung; der neuere Login gewinnt."""
+    t1 = client.post("/api/login", json={"username": "admin", "password": "secret"}).cookies.get("fox_session")
+    t2 = client.post("/api/login", json={"username": "admin", "password": "secret"}).cookies.get("fox_session")
+    assert t1 and t2 and t1 != t2
+    assert client.get("/api/meta", cookies={"fox_session": t1}).status_code == 401  # alte Session beendet
+    assert client.get("/api/meta", cookies={"fox_session": t2}).status_code == 200
+
+
+def test_andere_kennung_bleibt_von_neuer_anmeldung_unberuehrt(client, app):
+    """E-11: Sessions anderer Kennungen werden durch einen neuen Login nicht beendet."""
+    from app import auth as _auth
+    from app import db as _db
+
+    conn = _db.connect(app.state.db_path)
+    _db.ensure_user(conn, "gast", _auth.hash_password("gast-pass"), _db.utcnow())
+    conn.commit()
+    conn.close()
+    t_admin1 = client.post("/api/login", json={"username": "admin", "password": "secret"}).cookies.get("fox_session")
+    t_gast = client.post("/api/login", json={"username": "gast", "password": "gast-pass"}).cookies.get("fox_session")
+    t_admin2 = client.post("/api/login", json={"username": "admin", "password": "secret"}).cookies.get("fox_session")
+    assert client.get("/api/meta", cookies={"fox_session": t_admin1}).status_code == 401
+    assert client.get("/api/meta", cookies={"fox_session": t_gast}).status_code == 200
+    assert client.get("/api/meta", cookies={"fox_session": t_admin2}).status_code == 200
