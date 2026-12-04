@@ -219,10 +219,23 @@ check(
 );
 check("Icon: Favicon-Link in index.html + Logo im Header", html.includes('rel="icon"') && html.includes("/static/favicon.svg") && !!$("header h1 .hdr-logo"));
 check(
-  "Icon: favicon.svg existiert und enthaelt Fuchs-Kopf + Netzwerk",
+  "Icon: favicon.svg ist Logo B (Netz-Fuchs: Umriss + 10 Netzknoten, Fuchs-Orange)",
   (() => {
     const svg = fs.readFileSync(path.join(repo, "app/static/favicon.svg"), "utf8");
-    return svg.includes("<svg") && svg.includes("#f97316") && svg.includes("circle") && svg.includes("M12 6");
+    return (
+      svg.includes("<svg") &&
+      svg.includes("#f97316") &&
+      svg.includes("<title>fox_netmap</title>") &&
+      svg.includes("M14 10L26 22H38L50 10L54 34L32 54L10 34Z") &&
+      (svg.match(/<circle/g) || []).length === 10
+    );
+  })()
+);
+check(
+  "Icon: favicon.svg ohne Skript und ohne externe Verweise (CSP, keine Anfragen an Dritte)",
+  (() => {
+    const svg = fs.readFileSync(path.join(repo, "app/static/favicon.svg"), "utf8");
+    return !/<script|href=|url\(|@import|<foreignObject/i.test(svg);
   })()
 );
 

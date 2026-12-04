@@ -4,6 +4,9 @@
 
 ### Changed
 
+- Neues Logo „Netz-Fuchs“ (Logo B aus dem Designvorschlag vom 2026-12-04, Wahl von Kai): Fuchskopf als Netz,
+  die Ecken sind Netzknoten, die Augen hellblau. Ersetzt `app/static/favicon.svg` (Browser-Tab, Kopfzeile von App und
+  Login). Ohne Verlauf, Skript oder externe Verweise; UI-Check prüft Form, Knotenzahl und das Fehlen externer Verweise.
 - Redesign Etappe 2 (Kai, 2026-12-04): **Kopfzeile in einer Zeile** statt drei. Neu: Umschalter Karte/Tabelle/Log als
   Segmente, **Jetzt scannen** als orange Hauptaktion, Menü **Export** (JSON, CSV, PDF mit Ausrichtung, Drucken) und Menü
   **Konto** (Theme, Sprache, Logout) als Aufklappmenüs (Esc schließt, Fokus zurück, Klick außerhalb schließt), darunter
