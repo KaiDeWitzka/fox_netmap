@@ -56,7 +56,7 @@ docker compose up -d --build
   `./data/initial-admin-password.txt` (owner-readable only, not logged). Default login: `admin`.
   Then set `NETZ_AUTH_PASS` – the file is deleted automatically.
 - The first scan runs automatically after `NETZ_SCAN_INTERVAL` (default 900 s) or immediately
-  via **▶ Scan** in the header.
+  via **Scan now** in the header.
 - Data lives in the `./data` volume (SQLite `netmap.db`, log `netmap.log`, exports) and survives
   `docker compose up -d --build` (recreate). **`down -v` deletes the data!**
 
@@ -72,12 +72,12 @@ docker compose up -d --build
 
 Schematic overview with detail panel: [01-karte.svg](screenshots/01-karte.svg)
 
-The header is **grouped into two rows by topic** (each group with a small label):
-Row 1 **View**: logo with **version number** (from `/api/meta`, changes with every release),
-navigation **Map / Table / Log**, search, filters (category, status, site), **Only online**, scan status.
-Row 2: **Map** (group subnets, layout selector, ↺ Layout), **Actions** (**▶ Scan**, JSON/CSV exports,
-PDF + orientation, print) and **App** (theme 🌗/☀, language, **⚙ Settings** as a clearly visible
-button with icon + label, logout).
+The **header** is a single row (since the redesign of 2026-12): logo with **version number** (from `/api/meta`,
+changes with every release), **Map / Table / Log** switch, search, scan status, **Scan now** (orange, the main action),
+the **Export** menu (JSON, CSV, PDF with orientation, print), **⚙ Settings** and the **Account** menu (theme 🌗,
+language, logout). Menus open on click or Enter; **Esc** closes them and returns focus to the menu button. Below it is
+the **filter bar** (category, status, site, **Online only**). The **map tools** (**Group by subnet**, **Hide no-IP**,
+layout selection, ↺ Layout) float at the bottom left of the map, with the legend above them.
 
 Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and **Settings**.
 
@@ -260,7 +260,7 @@ see `05-betrieb.md`, environment section).
 
 ## 10. Exports
 
-- **JSON / CSV** in the header: full export of all devices incl. ports, history, connections,
+- **JSON / CSV** in the **Export** menu: full export of all devices incl. ports, history, connections,
   sites, port on the parent node (`link_port`, e.g. `LAN:2` / `AP:5G:0` from the FRITZ!Box mesh) and
   the VPN flag (`vpn`). CSV with selectable separator (`/api/export/csv?sep=;`).
 - **Print → PDF:** print-optimized view (browser "Save as PDF").

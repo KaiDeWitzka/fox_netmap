@@ -57,7 +57,7 @@ docker compose up -d --build
   `./data/initial-admin-password.txt` abgelegt (nur für den Besitzer lesbar, nicht im Log). Login default: `admin`.
   Danach `NETZ_AUTH_PASS` setzen – die Datei wird dann automatisch gelöscht.
 - Erster Scan läuft automatisch nach `NETZ_SCAN_INTERVAL` (Default 900 s) oder sofort über
-  **▶ Scan** im Header.
+  **Jetzt scannen** in der Kopfzeile.
 - Daten liegen im Volume `./data` (SQLite `netmap.db`, Log `netmap.log`, Exporte) und überleben
   `docker compose up -d --build` (Recreate). **`down -v` löscht die Daten!**
 
@@ -73,12 +73,13 @@ docker compose up -d --build
 
 Schematische Übersicht mit Detail-Panel: [01-karte.svg](screenshots/01-karte.svg)
 
-Der Header ist in **zwei Zeilen nach Themenschwerpunkten gruppiert** (jede Gruppe mit kleinem Label):
-Zeile 1 **Ansicht**: Logo mit **Versionsnummer** (kommt aus `/api/meta`, ändert sich mit jedem Release),
-Navigation **Karte / Tabelle / Log**, Suche, Filter (Kategorie, Status, Standort), **Nur online**, Scan-Status.
-Zeile 2: **Karte** (Subnetze gruppieren, Layout-Auswahl, ↺ Layout), **Aktionen** (**▶ Scan**, Exporte JSON/CSV,
-PDF + Ausrichtung, Drucken) und **App** (Theme 🌗/☀, Sprache, **⚙ Einstellungen** als deutlich sichtbarer
-Button mit Icon + Label, Logout).
+Die **Kopfzeile** ist eine Zeile (seit dem Redesign 2026-12): Logo mit **Versionsnummer** (kommt aus `/api/meta`,
+ändert sich mit jedem Release), Umschalter **Karte / Tabelle / Log**, Suche, Scan-Status, **Jetzt scannen** (orange,
+die Hauptaktion), das Menü **Export** (JSON, CSV, PDF mit Ausrichtung, Drucken), **⚙ Einstellungen** und das Menü
+**Konto** (Theme 🌗, Sprache, Logout). Die Menüs öffnen per Klick oder Enter; **Esc** schließt sie und setzt den Fokus
+zurück auf den Menüknopf. Darunter liegt die **Filterleiste** (Kategorie, Status, Standort, **Nur online**). Die
+**Kartenwerkzeuge** (Subnetze gruppieren, Ohne IP ausblenden, Layout-Auswahl, ↺ Layout) schweben unten links auf der
+Karte, die Legende darüber.
 
 Rechts öffnet sich bei Klick auf ein Gerät (oder über ⚙) die Seitenleiste mit den Tabs
 **Details** und **Einstellungen**.
@@ -268,7 +269,7 @@ in der `.env` — siehe `05-betrieb.md`, Abschnitt Umgebung).
 
 ## 10. Exporte
 
-- **JSON / CSV** im Header: kompletter Export aller Geräte inkl. Ports, Verlauf, Verbindungen,
+- **JSON / CSV** im Menü **Export**: kompletter Export aller Geräte inkl. Ports, Verlauf, Verbindungen,
   Standorte, Anschluss am Elternknoten (`link_port`, z. B. `LAN:2` / `AP:5G:0` aus dem FRITZ!Box-Mesh)
   und VPN-Kennzeichen (`vpn`). CSV mit wählbarem Trennzeichen (`/api/export/csv?sep=;`).
 - **Drucken → PDF:** druckoptimierte Ansicht (Browser „Als PDF speichern“).

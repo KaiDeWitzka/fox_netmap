@@ -57,7 +57,7 @@ docker compose up -d --build
   `./data/initial-admin-password.txt` (lisible par le propriétaire uniquement, pas dans les logs). Login par défaut : `admin`.
   Définir ensuite `NETZ_AUTH_PASS` – le fichier est alors supprimé automatiquement.
 - Le premier scan démarre automatiquement après `NETZ_SCAN_INTERVAL` (900 s par défaut) ou
-  immédiatement via **▶ Scan** dans l'en-tête.
+  immédiatement via **Scanner maintenant** dans l'en-tête.
 - Les données sont dans le volume `./data` (SQLite `netmap.db`, log `netmap.log`, exports) et
   survivent à `docker compose up -d --build` (recréation). **`down -v` supprime les données !**
 
@@ -73,12 +73,13 @@ docker compose up -d --build
 
 Vue schématique avec panneau de détails : [01-karte.svg](screenshots/01-karte.svg)
 
-L'en-tête est **organisé en deux lignes par thème** (chaque groupe avec une petite étiquette) :
-Ligne 1 **Vue** : logo avec **numéro de version** (depuis `/api/meta`, change à chaque release),
-navigation **Carte / Tableau / Journal**, recherche, filtres (catégorie, état, site), **En ligne uniquement**, état du scan.
-Ligne 2 : **Carte** (regrouper les sous-réseaux, choix de la disposition, ↺ disposition), **Actions**
-(**▶ Scan**, exports JSON/CSV, PDF + orientation, impression) et **App** (thème 🌗/☀, langue,
-**⚙ Paramètres** comme bouton bien visible avec icône + libellé, déconnexion).
+L'**en-tête** tient sur une seule ligne (depuis la refonte de 2026-12) : logo avec **numéro de version** (depuis
+`/api/meta`, change à chaque version), sélecteur **Carte / Tableau / Journal**, recherche, état du scan, **Scanner
+maintenant** (orange, l'action principale), le menu **Exporter** (JSON, CSV, PDF avec orientation, imprimer),
+**⚙ Paramètres** et le menu **Compte** (thème 🌗, langue, déconnexion). Les menus s'ouvrent par clic ou Entrée ;
+**Échap** les ferme et ramène le focus sur le bouton du menu. Dessous se trouve la **barre de filtres** (catégorie,
+statut, site, **En ligne uniquement**). Les **outils de la carte** (**Grouper par sous-réseau**, **Masquer sans
+IP**, choix de la disposition, ↺ Agencement) flottent en bas à gauche de la carte, la légende au-dessus.
 
 Un clic sur un appareil (ou ⚙) ouvre le panneau latéral à droite avec les onglets
 **Détails** et **Paramètres**.
@@ -266,7 +267,7 @@ voir `05-betrieb.md`, section environnement).
 
 ## 10. Exports
 
-- **JSON / CSV** dans l'en-tête : export complet de tous les appareils (ports, historique,
+- **JSON / CSV** dans le menu **Exporter** : export complet de tous les appareils (ports, historique,
   connexions, sites, port sur le nœud parent (`link_port`, p. ex. `LAN:2` / `AP:5G:0` issu du mesh
   FRITZ!Box) et indicateur VPN (`vpn`)). CSV avec séparateur au choix (`/api/export/csv?sep=;`).
 - **Imprimer → PDF :** vue optimisée pour l'impression (navigateur « Enregistrer en PDF »).

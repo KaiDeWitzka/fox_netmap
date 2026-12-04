@@ -100,8 +100,9 @@ body {
 /* F-16: schmale Anzeigen (Smartphone) - volle Breite fuer Seitenleiste und HeaderGruppen */
 @media (max-width: 760px) {
   aside#detail { width: 100%; }
-  #search { min-width: 140px; flex: 1; }
-  .hdr-row { gap: 6px; }
+  #search { min-width: 140px; flex: 1 1 100%; max-width: none; order: 9; }
+  .hdr-bar { gap: 6px; padding: 8px 10px; }
+  .filter-bar { padding: 0 10px 8px; }
 }
 #app-alert {
   background: var(--danger-strong); /* vorher --danger: weiss auf Hellrosa ~1,9:1 im dunklen Theme */
@@ -127,63 +128,74 @@ body {
 }
 header {
   display: block;
-  padding: 4px 12px 6px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
-/* Zweizeiliges Menü nach Themenschwerpunkten gruppiert */
-.hdr-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.hdr-row + .hdr-row { margin-top: 4px; }
-.hdr-group {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  padding: 3px 8px 3px 4px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+/* Redesign Etappe 2: eine Kopfzeile, darunter die Filter. Bricht auf schmalen Anzeigen um. */
+.hdr-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; }
+.filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 16px 10px; }
+header h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 6px 0 0; color: var(--fg); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+header h1 #hdr-version {
+  font: 500 11px var(--font-mono); color: var(--muted);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1px 6px;
 }
-.hdr-label {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--muted); padding: 0 4px 0 6px; white-space: nowrap;
-}
-header h1 { font-size: 16px; margin: 0; color: var(--accent); white-space: nowrap; display: flex; align-items: center; gap: 7px; }
-header h1 #hdr-version { font: 400 11px var(--font-mono); color: var(--muted); margin-left: 2px; }
+header h1 #hdr-version:empty { display: none; }
 .hdr-logo { width: 24px; height: 24px; border-radius: 6px; flex: none; }
 .login-page h1 { display: flex; align-items: center; gap: 8px; }
 .login-page .hdr-logo { width: 28px; height: 28px; }
 header .spacer { flex: 1; }
-/* Einstellungen-Button deutlich sichtbar: Icon + Label, Akzent-Rahmen */
-#btn-settings.hdr-settings {
+/* Knoepfe in Kopfzeile, Menues und Kartenwerkzeugen: mind. 36 px hoch (Zielgroesse, WCAG 2.5.8) */
+header button, header a.hdr-btn, header select, .map-tools button, .map-tools select {
+  font: inherit; font-size: 13px; color: var(--fg);
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  min-height: 36px; padding: 0 12px; cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; gap: 6px;
-  font-weight: 600; color: var(--accent);
-  background: var(--panel);
-  border: 1px solid var(--accent); border-radius: 6px;
 }
-#btn-settings.hdr-settings .gear { font-size: 16px; line-height: 1; }
-#btn-settings.hdr-settings:hover, #btn-settings.hdr-settings:focus-visible { background: var(--accent); color: #fff; }
-nav button, header button, header a.hdr-btn {
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 10px;
-  cursor: pointer;
-  text-decoration: none;
-  font-size: 13px;
-  display: inline-block;
+header button:hover, header a.hdr-btn:hover, .map-tools button:hover { background: color-mix(in srgb, var(--fg) 6%, var(--panel)); }
+/* Segment-Umschalter Karte / Tabelle / Log */
+nav.seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+nav.seg button { border: 0; background: transparent; color: var(--muted); min-height: 30px; border-radius: 7px; padding: 0 14px; }
+nav.seg button.active { background: var(--panel); color: var(--fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--border); }
+header input[type="search"] {
+  font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--radius); min-height: 36px; padding: 0 12px;
+  flex: 1 1 220px; min-width: 160px; max-width: 460px;
 }
-nav button.active { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
-header button.toggled { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
-header input[type="search"], header select {
-  background: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 8px;
+/* Hauptaktion: Fuchs-Orange, Text mit >= 4,5:1 (--primary-fg auf --primary, test_design_tokens) */
+header button.btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+header button.btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--fg)); }
+header button.toggled, header .chip.toggled { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
+/* Einstellungen als Symbolknopf; Name bleibt fuer Screenreader (visually-hidden) */
+#btn-settings.hdr-settings { width: 36px; padding: 0; justify-content: center; }
+#btn-settings.hdr-settings .gear { font-size: 17px; line-height: 1; }
+/* Filter als Chips */
+header .chip { border-radius: 999px; min-height: 32px; padding: 0 12px; }
+header select.chip { padding-right: 8px; }
+/* Aufklappmenues (Muster: Disclosure-Button mit aria-expanded, Esc schliesst, Fokus kehrt zurueck) */
+.menu { position: relative; }
+.menu-btn::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); margin-left: 2px; }
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px;
+  display: flex; flex-direction: column; gap: 6px; padding: 8px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  transform-origin: top right;
 }
-header select#layout-select { padding: 4px 6px; }
-header .hdr-chk { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-#search { min-width: 220px; }
-#scan-status { color: var(--muted); font-size: 12px; }
+.menu-panel[hidden] { display: none !important; }
+.menu-panel > button, .menu-panel > a.hdr-btn { justify-content: flex-start; border-color: transparent; background: transparent; }
+.menu-panel > button:hover, .menu-panel > a.hdr-btn:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.menu-row { display: flex; gap: 6px; }
+.menu-row > button { flex: 1; justify-content: flex-start; border-color: transparent; background: transparent; }
+.menu-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); padding: 2px 4px; }
+.menu-field select { width: 100%; }
+/* Kartenwerkzeuge schweben unten links auf der Karte; die Legende rueckt darueber */
+.map-tools {
+  position: absolute; left: 12px; bottom: 12px; z-index: 3; max-width: calc(100% - 24px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.map-tools .hdr-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fg); padding: 0 8px; min-height: 36px; white-space: nowrap; }
+#scan-status { color: var(--muted); font-size: 12px; white-space: nowrap; }
 #scan-status.running { color: var(--accent); font-weight: 600; }
 #scan-status.running::before {
   content: "";
@@ -202,12 +214,17 @@ header .hdr-chk { display: flex; align-items: center; gap: 4px; font-size: 13px;
 
 /* Druck-Feedback für Knöpfe (nur wenn Bewegung erwünscht ist) */
 @media (prefers-reduced-motion: no-preference) {
-  nav button, header button, header a.hdr-btn, .tabs button, #detail button, form button {
+  nav button, header button, header a.hdr-btn, .tabs button, #detail button, form button, .map-tools button {
     transition: transform 160ms var(--ease-out);
   }
   nav button:active, header button:active, header a.hdr-btn:active, .tabs button:active,
-  #detail button:active, form button:active {
+  #detail button:active, form button:active, .map-tools button:active {
     transform: scale(0.97);
+  }
+  /* Menue oeffnet in 150 ms aus 0,97 + transparent (gelegentliche Aktion; kein ease-in, kein scale(0)) */
+  .menu-panel { transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+  @starting-style {
+    .menu-panel { opacity: 0; transform: scale(0.97); }
   }
 }
 
@@ -225,7 +242,7 @@ main { flex: 1; min-height: 0; position: relative; }
 #view-map { height: 100%; position: relative; }
 /* Legende der Karte (seit v1.6.1): einklappbar, per Tastatur über <summary> erreichbar */
 .map-legend {
-  position: absolute; left: 12px; bottom: 12px; z-index: 2; max-height: calc(100% - 24px); overflow: auto;
+  position: absolute; left: 12px; bottom: 70px; z-index: 2; max-height: calc(100% - 82px); overflow: auto;
   background: var(--panel); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px;
 }
 .map-legend summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
@@ -357,8 +374,9 @@ aside#detail {
 body.embed header #btn-logout,
 body.embed header #btn-settings,
 body.embed header #btn-scan,
+body.embed header #menu-export, /* F-12: Exporte, PDF und Drucken sind im Embed wirkungslos (Etappe 2: ganzes Menue) */
 body.embed header #btn-print,
-body.embed header #btn-pdf, /* F-12: PDF-Knopf in der Embed-Ansicht wirkungslos ausblenden */
+body.embed header #btn-pdf,
 body.embed header #exp-json,
 body.embed header #exp-csv,
 body.embed #tab-settings,
@@ -432,6 +450,12 @@ html[data-theme="light"] #log-view .lv-ERROR, html[data-theme="light"] #log-view
 /* F-11: VPN-Badge ebenfalls >= 4,5:1 (Text) bzw. >= 3:1 (Rahmen) gegen den Panel-Hintergrund */
 .badge-vpn { color: #d97706; border-color: #f59e0b; }
 html[data-theme="light"] .badge-vpn { color: #b45309; border-color: #b45309; }
+/* Schmale Anzeigen (Redesign Etappe 2): steht am Dateiende, damit es die allgemeinen Regeln oben ueberschreibt */
+@media (max-width: 760px) {
+  #scan-status { white-space: normal; flex: 1 1 100%; order: 8; }
+  /* Werkzeugleiste bricht hier zweizeilig um: Legende oben links statt darueber */
+  .map-legend { top: 12px; bottom: auto; max-height: calc(100% - 140px); }
+}
 @media print {
   /* F-10: Druck erzwingt helle Variablen (dunkles Theme waere unlesbar) und bricht Zellen um */
   :root {

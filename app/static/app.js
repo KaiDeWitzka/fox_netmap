@@ -320,6 +320,48 @@ function fmtTs(s) {
   return new Intl.DateTimeFormat(LANG, { dateStyle: "medium", timeStyle: "short" }).format(d);
 }
 
+// Redesign Etappe 2: Aufklappmenues in der Kopfzeile (Export, Konto). Disclosure-Muster: Knopf mit aria-expanded
+// und aria-controls; Esc schliesst und gibt den Fokus an den Knopf zurueck, Klick ausserhalb schliesst, ein
+// geoeffnetes Menue schliesst die anderen. Auswahllisten im Menue (Sprache, PDF-Ausrichtung) schliessen es nicht.
+function setMenu(btn, open) {
+  const panel = document.getElementById(btn.getAttribute("aria-controls"));
+  if (!panel) return;
+  btn.setAttribute("aria-expanded", String(open));
+  panel.hidden = !open;
+}
+function closeMenus(except) {
+  for (const b of document.querySelectorAll(".menu-btn[aria-expanded='true']")) if (b !== except) setMenu(b, false);
+}
+function setupMenus() {
+  for (const btn of document.querySelectorAll(".menu-btn")) {
+    const menu = btn.closest(".menu");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      closeMenus(btn);
+      setMenu(btn, open);
+      if (open) {
+        const first = document.getElementById(btn.getAttribute("aria-controls")).querySelector("a, button, select");
+        if (first) first.focus();
+      }
+    });
+    menu.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+        e.stopPropagation();
+        setMenu(btn, false);
+        btn.focus();
+      }
+    });
+    // Aktion im Menue ausgeloest (Link oder Knopf, nicht der Menueknopf selbst): Menue schliessen
+    menu.addEventListener("click", (e) => {
+      const hit = e.target.closest("a, button");
+      if (hit && hit !== btn && menu.contains(hit)) setMenu(btn, false);
+    });
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".menu")) closeMenus(null);
+  });
+}
+
 function applyTheme(theme) {
   const t = theme || localStorage.getItem("fox_theme") || document.documentElement.dataset.theme || "dark";
   document.documentElement.dataset.theme = t;
@@ -1522,6 +1564,7 @@ function bindFilters() {
   });
   statusSel.addEventListener("change", () => { syncOnline(); loadDevices(); });
   syncOnline();
+  setupMenus();
   document.getElementById("btn-theme").addEventListener("click", () => {
     const cur = document.documentElement.dataset.theme;
     applyTheme(cur === "dark" ? "light" : "dark");
