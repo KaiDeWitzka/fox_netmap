@@ -1,15 +1,15 @@
 <!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-01, fox_netmap v2.0.0. -->
 
-# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-01)
+# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-04)
 
 **Neuer Chat, erste Nachricht an den Agenten:** `Lies docs/produktionsreife/AGENT-UEBERGABE.md und docs/produktionsreife/UEBERGABE.md (§9 Arbeitsprotokoll). Arbeite danach.`
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `07360f9` (v2.0.0, Versionssprung auf Wunsch von Kai, #170, Tag auf `917a15f`; danach nur Doku #172–#174). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
-- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `8b1aefe` (fox_netmap gepinnt auf `2.0.0@sha256:030897d3…`, tipi_version 19, #63; danach CI/Renovate #64–#67).
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `6b094ce` (`__version__` 2.0.3 seit Bump #186, **aber kein Tag/Release v2.0.3** – letztes Release v2.0.2; danach Redesign #187–#193 unter `[Unreleased]`). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `e7a86f3` (fox_netmap gepinnt auf `2.0.2@sha256:e905d646…`, tipi_version 21; Store-Logo „Netz-Fuchs“ #83).
 - Release-Flow ist repo → foxhole direkt (kein Test-Store dazwischen). `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
-- Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
+- Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` … `v2.0.2` (annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
 
 ## 2. Grundregeln (stehend, von Kai)
 
@@ -26,7 +26,8 @@
 - **Scanner:** `app/scanner/pipeline.py` (`collect_devices`, Stadien: discover → TR-064 → merge → ports → mDNS/DNS → SNMP → docker → **pve** → finalize; `Ctx` als TypedDict, `docker_parent`/`pve_parent` für „verbunden mit“). Module: `docker.py` (Engine API read-only), `pve.py` (PVE API read-only: nodes, qemu/lxc, config net0..net31, agent IPs, SDN vnets/subnets; Token-Auth `PVEAPIToken`-Header, Secret nie geloggt). `categorize.py` (`CATEGORIES`, `classify(..., is_container=, guest=)` → CT = `Container`/`pve:ct`, VM = `Server/NAS`/`pve:vm`). `run.py` hält den Import-Anker für monkeypatch in Tests.
 - **Binaries:** `app/netutil.py::find_bin/resolve_bin` (PATH + `/usr/sbin` etc. — App-User-PATH hat oft kein sbin); `docker/entrypoint.sh` hängt sbin an PATH an (`export PATH="$PATH:…/sbin:/bin"`).
 - **Dockerfile-Falle (v1.9.2 gefixt):** `iproute2` hängt von `libcap2-bin` ab — `apt-get purge` entfernte iproute2 als Reverse-Dependency. Jetzt `dpkg --purge --force-depends libcap2-bin`, **kein autoremove**, plus Build-RUN-Check (bricht ab, wenn ip/ping/snmpwalk fehlen) und CI-Runtime-Check im `docker`-Job. Regressionstests in `tests/test_compose.py`.
-- **Gate:** `bash scripts/gate.sh` = ruff check/format, `mypy --strict app`, pytest+cov ≥ 84, UI-DOM (`node tests/ui_dom_check.mjs`), eslint, prettier (explicit MD-Liste), pip-audit. foxhole: `bun test` (30/30).
+- **Gate:** `bash scripts/gate.sh` = ruff check/format, `mypy --strict app`, pytest+cov ≥ 84, UI-DOM (`node tests/ui_dom_check.mjs`, laedt alle `tests/ui/*.mjs`), eslint, prettier (explicit MD-Liste), pip-audit. foxhole: `bun test` (61).
+- **UI nach Redesign (2026-12-04, #187–#193):** Farben nur ueber Tokens in `styles.css` (`:root` dunkel, `html[data-theme="light"]` hell: `--bg --panel --fg --muted --border --line --accent --accent-strong --primary --primary-fg --danger --danger-strong --ok`, Radien, `--ease-out`, `--font-sans/--font-mono`); `tests/test_design_tokens.py` rechnet alle Kontrastpaare nach – neue Farbe = neues Token, nicht ins CSS streuen. Kartenfarben in `MAP_PALETTES` (app.js), `bg` muss `--bg` entsprechen. Schriften Inter + JetBrains Mono selbst gehostet unter `app/static/fonts/` (OFL, THIRD_PARTY.md). Kopfzeile: `.hdr-bar` + `.filter-bar`, Menues Export/Konto per `setupMenus()` (Disclosure, Esc), Kartenwerkzeuge `.map-tools` in `#view-map`; Einstellungen-Navigation `setupSettingsNav()` (aus legend/h2); Tabellen-Startbreiten `DEFAULT_COL_WIDTHS`. Element-IDs sind stabil (Tests). Animation nur nach emilkowalski-Guides (ease-out < 300 ms, `scale(0.97)`, aus bei reduced motion). UI-Harness: Option `storage` setzt `localStorage` vor dem Laden der Skripte.
 - **Rulesets (Rollout erledigt, geprüft 2026-12-01):** fox_netmap 28378316 (main: Checks test 3.12/3.13, docker, scan, CodeQL python/javascript, code_scanning CodeQL errors/high; squash/rebase only) + 28378326 (Tags `~ALL`, deletion/update verboten). foxhole 28407214 „Protect main“ (deletion, non_fast_forward, linear history, PR squash/rebase, dismiss stale reviews, `require_extra_approval_for_unattributed_changes`, Checks `test` + `scan` (gitleaks) strict, code_scanning CodeQL errors/high) + 28379713 „Protect tags“ (`~ALL`, deletion/update verboten).
 - **foxhole-CI:** `test.yml` (`bun test`), `gitleaks.yml` (Job `scan`, v8.24.3 mit SHA-256), CodeQL Default Setup (Actions + JS/TS), `renovate.yml` (täglich). Alle Workflows `permissions: contents: read` und Actions per SHA gepinnt; `__tests__/workflows.test.ts` erzwingt beides.
 
@@ -59,13 +60,18 @@
 - App-geöffnete PRs brauchen 1 Human-Approval (Ruleset `require_extra_approval_for_unattributed_changes`).
 - Renovate (foxhole): schreibt mit Secret `RENOVATE_TOKEN` (Fine-grained PAT von Kai, nur foxhole; mit `GITHUB_TOKEN` erstellte PRs starten keine Workflows). `postUpgradeTasks` nutzt `{{newValue}}`, weil `{{newVersion}}` bei reinen Digest-Updates leer ist; `RENOVATE_ALLOWED_COMMANDS` lässt nur `update-config.ts` und `bun install && bun run test` zu. Test `tipiBumpedForImageChange` macht jeden PR rot, der ein Image ändert, ohne `tipi_version` zu bumpen.
 - PRs mit Merge-Konflikt starten keine `pull_request`-Workflows: fehlt ein Check, zuerst `mergeable_state` prüfen.
+- **Squash-Merge + CHANGELOG:** Ein Branch, der vor einem Release abzweigt, landet mit seinem `[Unreleased]`-Eintrag nach dem Release-Merge unter der neuen Versionsnummer (passiert mit #187 → `[2.0.3]`, in #189 korrigiert). Nach jedem Merge pruefen, ob neue Eintraege unter `[Unreleased]` stehen.
+- **Gestapelte PRs** (Etappe N auf Branch N-1): nach Squash-Merge des Vorgaengers Konflikt in jeder geaenderten Datei; per Merge-Commit `origin/main` nachziehen, eigene Seite nur nach Hunk-Pruefung uebernehmen (main kann Neues mitbringen). „Update branch“ im GitHub-Web-Editor kann CHANGELOG-Eintraege ersetzen statt ergaenzen (#193) – danach Diff gegen den eigenen Commit pruefen. Besser: erst mergen, dann die naechste Etappe von `main`.
+- `ci.yml` hat `concurrency: ci-${{ github.ref }}` mit `cancel-in-progress`: ein „cancelled“-Lauf heisst meist, dass ein neuerer Lauf derselben Ref laeuft (z. B. nach „Update branch“); `gh run rerun` des alten Laufs wird ebenfalls abgebrochen – auf den neuen Kopf-Commit warten.
 - GHCR-Digest: anonymous token (`ghcr.io/token?scope=repository:…:pull`), dann HEAD/GET manifest mit Accept-Headern, `docker-content-digest` lesen.
 
 ## 7. Offenes / Backlog
 
+- **Release v2.0.3 unvollstaendig:** Bump #186 ist gemergt (`c9dc09d`, `__version__` 2.0.3, CHANGELOG `[2.0.3]`), Tag und GitHub-Release fehlen; foxhole steht auf 2.0.2. Entscheidung Kai: v2.0.3 nachtaggen (auf `c9dc09d`) oder direkt naechste Version mit Redesign. Tag-Push geht aus der Claude-Sandbox nicht (403).
+- **Redesign erledigt** (Go von Kai, 2026-12-04): Etappen 1–4 #188–#191, Logo #187 + foxhole #83, Startbreiten #192, Einstellungen-Navigation #193. Vorlage: Design-Leinwand „fox_netmap – Designvorschlag & Logo“ (claude.ai-Artefakt). Bewusste Abweichungen: Kanten gerade, Detail-Gruppen statt Tabs, Einstellungen als breite Seitenleiste statt Modal.
 - Issue **#112** (Backlog-Tracking, offen): umgesetzt #1–3 (TR-064 Bulk-Hostliste, WLAN-Details, Geräteinfos; mit #168 korrigiert: Liste per GET von derselben Box, `<List><Item>`, Band aus `X_AVM-DE_FrequencyBand`, Signal als Qualität 0–100 %), #12/#13 (Docker-Scan, Proxmox VE inkl. SDN), #16/#17 (Container-Ansicht rekursiv, Bridge-Fallback nur für vorhandene Bridges; mit #168 korrigiert). Offen: #14 IPv6, #15 Kubernetes.
 - `review.md`: alle 9 Runden `approved` (Re-Review durch Vibe, #174).
 - **`RENOVATE_TOKEN` läuft am 2027-11-30 ab** — vorher erneuern (gleiche Rechte: Contents/Issues/Pull requests RW, Dependabot alerts R, nur foxhole). Sonst scheitert Renovate still.
-- Erster Renovate-Branch `renovate/linuxserver-filezilla-3.69.6` wurde vor #67 ohne `tipi_version`-Bump angelegt: im PR „rebase/retry“ anhaken, dann baut Renovate ihn neu.
+- filezilla-Digest-Update 3.69.6 von Hand umgesetzt (foxhole #68); Renovate raeumt seinen alten Branch `renovate/linuxserver-filezilla-3.69.6` beim naechsten Lauf selbst ab.
 - README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
 - Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`.

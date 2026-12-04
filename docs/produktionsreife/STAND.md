@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-04, `main` 6b094ce; **Redesign durch** (Go von Kai): Logo „Netz-Fuchs“ #187 (+ Store-Logo foxhole #83), Etappe 1 Tokens + Schriften #188, Etappe 2 Kopfzeile/Menues/Filter #189, Etappe 3 Karte/Detail #190, Etappe 4 Tabelle/Zaehler #191, Startbreiten #192, Einstellungen-Navigation #193 – alles unter `[Unreleased]`, noch in keinem Image. **Achtung:** `__version__` steht seit #186 auf 2.0.3, Tag/Release v2.0.3 fehlen (letztes Release v2.0.2, foxhole auf 2.0.2) – Release nur auf Anweisung von Kai
 - **Stand:** 2026-12-04, `main` 8d7f36e (#185 E-11 + openssl-CVE-Pin gemerged); Release v2.0.3 in Arbeit: Bump-PR auf `vibe/release-2.0.3-2c98f8`, Tag nach Merge; letzter Release v2.0.2 (a1eab72, Run 46980533655)
 - **Stand:** 2026-12-04, `main` a00650f; Release v2.0.2 durch; in Arbeit: E-11 eine Kennung = eine aktive Sitzung (Port fox_orgtool D-71/PR #89) auf `vibe/auth-one-session-2c98f8` — neuer Login beendet alte Sessions derselben Kennung
 - **Stand:** 2026-12-01, `main` a1eab72 (#183 Bump gemerged); **Release v2.0.2 durch**: Tag v2.0.2 auf a1eab72, Run 46980533655 success, GHCR `2.0.2@sha256:e905d646…`, SBOM + trivy-report am GitHub-Release (Inhalt: cross-spawn 7.1.2 Security-Fix #181); foxhole PR #72 (tipi_version 21, Digest-Pin) offen - Kai merged im UI
