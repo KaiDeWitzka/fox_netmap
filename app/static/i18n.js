@@ -2126,3 +2126,44 @@ const I18N_EXTRA20 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA20[lang] || {});
+
+// Redesign Etappe 4 (Kai, 2026-12-04): Geraetezaehler in der Filterleiste (Pluralform per Intl.PluralRules)
+const I18N_EXTRA21 = {
+  "de": {
+    "count.dev.one": "{n} Gerät",
+    "count.dev.other": "{n} Geräte",
+    "count.on": "{n} online",
+    "count.off": "{n} offline"
+  },
+  "en": {
+    "count.dev.one": "{n} device",
+    "count.dev.other": "{n} devices",
+    "count.on": "{n} online",
+    "count.off": "{n} offline"
+  },
+  "fr": {
+    "count.dev.one": "{n} appareil",
+    "count.dev.other": "{n} appareils",
+    "count.on": "{n} en ligne",
+    "count.off": "{n} hors ligne"
+  },
+  "es": {
+    "count.dev.one": "{n} dispositivo",
+    "count.dev.other": "{n} dispositivos",
+    "count.on": "{n} en línea",
+    "count.off": "{n} sin conexión"
+  },
+  "it": {
+    "count.dev.one": "{n} dispositivo",
+    "count.dev.other": "{n} dispositivi",
+    "count.on": "{n} online",
+    "count.off": "{n} offline"
+  },
+  "pt": {
+    "count.dev.one": "{n} dispositivo",
+    "count.dev.other": "{n} dispositivos",
+    "count.on": "{n} online",
+    "count.off": "{n} offline"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA21[lang] || {});

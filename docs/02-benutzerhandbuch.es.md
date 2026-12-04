@@ -77,7 +77,7 @@ La **cabecera** ocupa una sola fila (desde el rediseño de 2026-12): logo con **
 cambia con cada versión), selector **Mapa / Tabla / Registro**, búsqueda, estado del escaneo, **Escanear ahora**
 (naranja, la acción principal), el menú **Exportar** (JSON, CSV, PDF con orientación, imprimir), **⚙ Configuración** y
 el menú **Cuenta** (tema 🌗, idioma, cerrar sesión). Los menús se abren con clic o Intro; **Esc** los cierra y devuelve el
-foco al botón del menú. Debajo está la **barra de filtros** (categoría, estado, ubicación, **Solo en línea**). Las
+foco al botón del menú. Debajo está la **barra de filtros** (categoría, estado, ubicación, **Solo en línea**) con un contador de dispositivos a la derecha (p. ej. «15 dispositivos · 14 en línea · 1 sin conexión», para la lista filtrada). Las
 **herramientas del mapa** (**Agrupar por subred**, **Ocultar sin IP**, selección de diseño, ↺ Diseño) flotan abajo a
 la izquierda del mapa, con la leyenda encima.
 

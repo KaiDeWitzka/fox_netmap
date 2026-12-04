@@ -1094,7 +1094,20 @@ function showRouterDetail() {
   showSidebar("detail");
 }
 
+// Redesign Etappe 4: Geraetezaehler in der Filterleiste ("15 Geraete · 14 online · 1 offline") fuer die geladene
+// (gefilterte) Liste. Pluralform per Intl.PluralRules der eingestellten Sprache (z. B. fr: 0 und 1 = "one").
+function updateDeviceCount() {
+  const el = document.getElementById("dev-count");
+  if (!el) return;
+  const n = devices.length;
+  const on = devices.filter((d) => d.status === "online").length;
+  let form = "other";
+  try { form = new Intl.PluralRules(LANG).select(n) === "one" ? "one" : "other"; } catch { /* unbekannte Sprache */ }
+  el.textContent = t("count.dev." + form, { n }) + " · " + t("count.on", { n: on }) + " · " + t("count.off", { n: n - on });
+}
+
 function renderTable() {
+  updateDeviceCount();
   const thead = document.querySelector("#device-table thead");
   const tbody = document.querySelector("#device-table tbody");
   const cols = colOrder.map((k) => { const pair = TABLE_COLS.find(([key]) => key === k); return [k, t(pair[1])]; });
@@ -1247,6 +1260,7 @@ function updateBulkBar() {
   if (!bar) return;
   if (EMBED) { bar.hidden = true; return; }
   const n = selectedMacs.size;
+  bar.classList.toggle("has-sel", n > 0); // Redesign Etappe 4: Leiste hervorheben, sobald etwas ausgewaehlt ist
   document.getElementById("bulk-count").textContent = t("bulk.count", { n });
   document.getElementById("bulk-apply").disabled = n === 0;
   document.getElementById("bulk-clear").disabled = n === 0;
@@ -1321,11 +1335,14 @@ function webLinks(d) {
 
 function buildCell(d, key) {
   const td = document.createElement("td");
+  // Redesign Etappe 4: Adressen und Ports in Monospace (gleich breite Ziffern, untereinander lesbar)
+  if (key === "ip" || key === "ip6" || key === "mac" || key === "subnet" || key === "ports_str") td.classList.add("mono");
   if (key === "status") {
-    const dot = document.createElement("span");
-    dot.className = "status-dot status-" + String(d.status || "").replace(/[^a-z]/gi, "");
-    td.appendChild(dot);
-    td.appendChild(document.createTextNode(d.status ?? ""));
+    // Badge mit Punkt + Text; offline zusaetzlich gestrichelt (nicht nur Farbe, WCAG 1.4.1)
+    const b = document.createElement("span");
+    b.className = "badge " + (d.status === "online" ? "badge-on" : "badge-off");
+    b.textContent = d.status ?? "";
+    td.appendChild(b);
   } else if (key === "hostname") {
     td.classList.add("cell-hostname");
     const label = d.hostname || d.ip || "";

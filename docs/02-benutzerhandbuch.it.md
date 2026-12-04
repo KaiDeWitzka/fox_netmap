@@ -77,7 +77,7 @@ L'**intestazione** occupa una sola riga (dal redesign di 2026-12): logo con **nu
 cambia a ogni release), selettore **Mappa / Tabella / Registro**, ricerca, stato della scansione, **Scansiona ora**
 (arancione, l'azione principale), il menu **Esporta** (JSON, CSV, PDF con orientamento, stampa), **⚙ Impostazioni** e
 il menu **Account** (tema 🌗, lingua, esci). I menu si aprono con clic o Invio; **Esc** li chiude e riporta il focus sul
-pulsante del menu. Sotto si trova la **barra dei filtri** (categoria, stato, sede, **Solo online**). Gli **strumenti della
+pulsante del menu. Sotto si trova la **barra dei filtri** (categoria, stato, sede, **Solo online**) con un contatore dei dispositivi a destra (ad es. «15 dispositivi · 14 online · 1 offline», per l’elenco filtrato). Gli **strumenti della
 mappa** (**Raggruppa per sottorete**, **Nascondi senza IP**, scelta del layout, ↺ Layout) fluttuano in basso a sinistra
 sulla mappa, con la legenda sopra.
 

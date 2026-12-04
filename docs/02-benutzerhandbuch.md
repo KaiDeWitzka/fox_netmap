@@ -77,7 +77,7 @@ Die **Kopfzeile** ist eine Zeile (seit dem Redesign 2026-12): Logo mit **Version
 ändert sich mit jedem Release), Umschalter **Karte / Tabelle / Log**, Suche, Scan-Status, **Jetzt scannen** (orange,
 die Hauptaktion), das Menü **Export** (JSON, CSV, PDF mit Ausrichtung, Drucken), **⚙ Einstellungen** und das Menü
 **Konto** (Theme 🌗, Sprache, Logout). Die Menüs öffnen per Klick oder Enter; **Esc** schließt sie und setzt den Fokus
-zurück auf den Menüknopf. Darunter liegt die **Filterleiste** (Kategorie, Status, Standort, **Nur online**). Die
+zurück auf den Menüknopf. Darunter liegt die **Filterleiste** (Kategorie, Status, Standort, **Nur online**) mit einem Gerätezähler rechts (z. B. „15 Geräte · 14 online · 1 offline“, bezogen auf die aktuell gefilterte Liste). Die
 **Kartenwerkzeuge** (Subnetze gruppieren, Ohne IP ausblenden, Layout-Auswahl, ↺ Layout) schweben unten links auf der
 Karte, die Legende darüber.
 

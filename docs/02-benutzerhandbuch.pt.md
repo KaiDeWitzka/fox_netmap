@@ -77,7 +77,7 @@ O **cabeçalho** ocupa uma só linha (desde o redesign de 2026-12): logótipo co
 muda a cada versão), seletor **Mapa / Tabela / Log**, pesquisa, estado da varredura, **Escanear agora** (laranja, a ação
 principal), o menu **Exportar** (JSON, CSV, PDF com orientação, imprimir), **⚙ Configurações** e o menu **Conta** (tema 🌗,
 idioma, sair). Os menus abrem com clique ou Enter; **Esc** fecha-os e devolve o foco ao botão do menu. Por baixo fica a
-**barra de filtros** (categoria, estado, local, **Apenas online**). As **ferramentas do mapa** (**Agrupar por sub-rede**, **Ocultar
+**barra de filtros** (categoria, estado, local, **Apenas online**) com um contador de dispositivos à direita (p. ex. «15 dispositivos · 14 online · 1 offline», para a lista filtrada). As **ferramentas do mapa** (**Agrupar por sub-rede**, **Ocultar
 sem IP**, escolha do layout, ↺ Layout) flutuam no canto inferior esquerdo do mapa, com a legenda por cima.
 
 Clicar num dispositivo (ou em ⚙) abre o painel direito com os separadores **Detalhes** e
