@@ -1,22 +1,76 @@
+/* Redesign Etappe 1 (Kai, 2026-12-04): Schriften selbst gehostet (keine Anfragen an Dritte, CSP font-src 'self').
+   Inter und JetBrains Mono, variabel, nur latin + latin-ext (deckt alle 6 UI-Sprachen). Lizenz: OFL-1.1, siehe
+   app/static/fonts/LICENSE-*.txt und THIRD_PARTY.md. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/static/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/static/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/static/fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/static/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Design-Tokens. Kontraste (WCAG 2.1 AA) werden in tests/test_design_tokens.py aus dieser Datei nachgerechnet:
+   Text >= 4,5:1 auf --bg und --panel, --border und --ok >= 3:1 (Bedienelement-Rahmen, Statuspunkt).
+   --line ist eine rein dekorative Trennlinie und darf dezenter sein. */
 :root {
-  --bg: #0f172a;
-  --fg: #e2e8f0;
-  --panel: #1e293b;
+  --bg: #0b1120;
+  --panel: #111a2e;
+  --fg: #e6eaf2;
+  --muted: #9aa6bd;
   --border: #64748b;
+  --line: #26324a;
   --accent: #38bdf8;
   --accent-strong: #075985;
-  --muted: #94a3b8;
+  --primary: #f97316;
+  --primary-fg: #1a0e05;
   --danger: #fca5a5;
+  --danger-strong: #b91c1c;
+  --ok: #34d399;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 html[data-theme="light"] {
-  --bg: #f8fafc;
-  --fg: #0f172a;
+  --bg: #f7f8fa;
   --panel: #ffffff;
-  --border: #64748b;
+  --fg: #0f172a;
+  --muted: #556079;
+  --border: #7c879c;
+  --line: #e2e6ee;
   --accent: #0369a1;
   --accent-strong: #075985;
-  --muted: #64748b;
+  --primary: #c2410c;
+  --primary-fg: #ffffff;
   --danger: #b91c1c;
+  --danger-strong: #b91c1c;
+  --ok: #047857;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -35,7 +89,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 14px/1.45 system-ui, sans-serif;
+  font: 14px/1.45 var(--font-sans);
+  font-feature-settings: "cv11", "ss01"; /* Inter: einstöckiges a, klare Ziffern */
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -49,12 +104,11 @@ body {
   .hdr-row { gap: 6px; }
 }
 #app-alert {
-  background: var(--danger);
+  background: var(--danger-strong); /* vorher --danger: weiss auf Hellrosa ~1,9:1 im dunklen Theme */
   color: #fff;
   padding: 6px 12px;
   font-size: 13px;
 }
-html[data-theme="light"] #app-alert { color: #fff; }
 #offline-banner {
   background: #b45309;
   color: #fff;
@@ -75,7 +129,7 @@ header {
   display: block;
   padding: 4px 12px 6px;
   background: var(--panel);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 /* Zweizeiliges Menü nach Themenschwerpunkten gruppiert */
 .hdr-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -92,7 +146,7 @@ header {
   color: var(--muted); padding: 0 4px 0 6px; white-space: nowrap;
 }
 header h1 { font-size: 16px; margin: 0; color: var(--accent); white-space: nowrap; display: flex; align-items: center; gap: 7px; }
-header h1 #hdr-version { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+header h1 #hdr-version { font: 400 11px var(--font-mono); color: var(--muted); margin-left: 2px; }
 .hdr-logo { width: 24px; height: 24px; border-radius: 6px; flex: none; }
 .login-page h1 { display: flex; align-items: center; gap: 8px; }
 .login-page .hdr-logo { width: 28px; height: 28px; }
@@ -149,7 +203,7 @@ header .hdr-chk { display: flex; align-items: center; gap: 4px; font-size: 13px;
 /* Druck-Feedback für Knöpfe (nur wenn Bewegung erwünscht ist) */
 @media (prefers-reduced-motion: no-preference) {
   nav button, header button, header a.hdr-btn, .tabs button, #detail button, form button {
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 160ms var(--ease-out);
   }
   nav button:active, header button:active, header a.hdr-btn:active, .tabs button:active,
   #detail button:active, form button:active {
@@ -190,7 +244,7 @@ aside#detail {
   width: min(370px, 100%);
   z-index: 5;
   overflow-y: auto;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--line);
   background: var(--panel);
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
 }
@@ -198,7 +252,7 @@ aside#detail {
   display: flex;
   gap: 6px;
   padding: 8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   background: var(--panel);
@@ -219,7 +273,7 @@ aside#detail {
 #detail-content h2 { font-size: 15px; margin: 4px 0 8px; }
 #detail-content h3 { font-size: 13px; margin: 14px 0 4px; color: var(--muted); }
 #detail-content table { width: 100%; border-collapse: collapse; font-size: 12px; }
-#detail-content td, #detail-content th[scope="row"] { border-bottom: 1px solid var(--border); padding: 3px 4px; vertical-align: top; word-break: break-all; }
+#detail-content td, #detail-content th[scope="row"] { border-bottom: 1px solid var(--line); padding: 3px 4px; vertical-align: top; word-break: break-all; }
 #detail-content th[scope="row"] { color: var(--muted); width: 40%; text-align: left; font-weight: normal; word-break: normal; }
 .ext-link { color: var(--accent); }
 .chips span {
@@ -247,7 +301,7 @@ aside#detail {
 #detail-content .edit-row button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
 #view-table { overflow: auto; }
 #device-table { border-collapse: collapse; width: 100%; font-size: 12px; table-layout: fixed; }
-#device-table th, #device-table td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#device-table th, #device-table td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #device-table th { position: sticky; top: 0; background: var(--panel); cursor: pointer; user-select: none; z-index: 1; }
 #device-table th[draggable="true"] { cursor: grab; }
 #device-table th.drag-over { outline: 2px dashed var(--accent); outline-offset: -2px; }
@@ -271,7 +325,7 @@ aside#detail {
 #device-table tr.sub-row[data-depth="2"] td.cell-hostname::before { left: 1.9em; }
 #device-table tr.sub-row[data-depth="3"] td.cell-hostname { padding-left: 4.5em; }
 #device-table tr.sub-row[data-depth="3"] td.cell-hostname::before { left: 3.2em; }
-.bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; font-size: 13px; border-bottom: 1px solid var(--line); }
 .bulk-bar select { background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; max-width: 260px; }
 .bulk-bar button { background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
 .bulk-bar #bulk-apply:not(:disabled) { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
@@ -282,7 +336,7 @@ aside#detail {
   background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px;
 }
 .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-.status-online { background: #34d399; }
+.status-online { background: var(--ok); }
 .status-offline { background: #64748b; }
 .badge-vpn { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; border: 1px solid; border-radius: 4px; padding: 0 4px; }
 .panel { margin: 0 0 12px; }
@@ -325,7 +379,7 @@ body.embed .table-tools { display: none; } /* F-12: Bearbeiten-Modus in der Embe
   gap: 8px;
   align-items: center;
   padding: 6px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   background: var(--panel);
   flex-wrap: wrap;
 }
@@ -359,7 +413,7 @@ body.embed .table-tools { display: none; } /* F-12: Bearbeiten-Modus in der Embe
   flex: 1;
   min-height: 0;
   overflow: auto;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 12px/1.5 var(--font-mono);
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -385,10 +439,15 @@ html[data-theme="light"] .badge-vpn { color: #b45309; border-color: #b45309; }
     --fg: #0f172a;
     --panel: #ffffff;
     --border: #94a3b8;
+    --line: #cbd5e1;
     --accent: #0369a1;
     --accent-strong: #075985;
+    --primary: #c2410c;
+    --primary-fg: #ffffff;
     --muted: #475569;
     --danger: #b91c1c;
+    --danger-strong: #b91c1c;
+    --ok: #047857;
   }
   body { height: auto; overflow: visible; background: #fff; color: #0f172a; }
   header, aside#detail, #app-alert, #offline-banner { display: none !important; }

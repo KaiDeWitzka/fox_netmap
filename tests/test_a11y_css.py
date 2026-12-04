@@ -63,19 +63,29 @@ def _color_of(sel_frag: str, extra_sel: str = ""):
     return None
 
 
+def _token(theme_sel: str, name: str) -> str:
+    start = CSS.index(theme_sel + " {")
+    m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})", CSS[start : CSS.index("}", start)])
+    assert m, (theme_sel, name)
+    return m.group(1).lower()
+
+
 def test_log_level_and_badge_contrast():
-    # F-11: Log-Stufen und VPN-Badge brauchen in beiden Themes >= 4,5:1 (WCAG 1.4.3)
+    # F-11: Log-Stufen und VPN-Badge brauchen in beiden Themes >= 4,5:1 (WCAG 1.4.3).
+    # Seit Redesign Etappe 1 gegen die Tokens --bg/--panel statt fester Werte.
+    bg_d, bg_l = _token(":root", "--bg"), _token('html[data-theme="light"]', "--bg")
+    pn_d, pn_l = _token(":root", "--panel"), _token('html[data-theme="light"]', "--panel")
     for level in ("DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"):
         dark = _color_of(f".lv-{level}")
         light = _color_of(f".lv-{level}", extra_sel='[data-theme="light"]')
         assert dark and light, level
-        assert _contrast(dark, "#0f172a") >= 4.5, (level, dark, _contrast(dark, "#0f172a"))
-        assert _contrast(light, "#f8fafc") >= 4.5, (level, light, _contrast(light, "#f8fafc"))
+        assert _contrast(dark, bg_d) >= 4.5, (level, dark, _contrast(dark, bg_d))
+        assert _contrast(light, bg_l) >= 4.5, (level, light, _contrast(light, bg_l))
     badge_dark = _color_of(".badge-vpn")
     badge_light = _color_of(".badge-vpn", extra_sel='[data-theme="light"]')
     assert badge_dark and badge_light
-    assert _contrast(badge_dark, "#1e293b") >= 4.5, (badge_dark, _contrast(badge_dark, "#1e293b"))
-    assert _contrast(badge_light, "#ffffff") >= 4.5, (badge_light, _contrast(badge_light, "#ffffff"))
+    assert _contrast(badge_dark, pn_d) >= 4.5, (badge_dark, _contrast(badge_dark, pn_d))
+    assert _contrast(badge_light, pn_l) >= 4.5, (badge_light, _contrast(badge_light, pn_l))
 
 
 def test_print_block_forces_light_theme():

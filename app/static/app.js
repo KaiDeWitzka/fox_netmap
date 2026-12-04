@@ -7,12 +7,12 @@ const TOKEN = new URLSearchParams(location.search).get("token") || "";
 // Kontrast gegen den Hintergrund: Text >= 4,5:1, Ränder/Symbole >= 3:1 (WCAG 1.4.3, 1.4.11). Geprüft in tests/ui_dom_check.mjs.
 const MAP_PALETTES = {
   dark: {
-    bg: "#0f172a", body: "#1e293b", border: "#64748b", root: "#38bdf8", repeater: "#cbd5e1", icon: "#e2e8f0",
+    bg: "#0b1120", body: "#111a2e", border: "#64748b", root: "#38bdf8", repeater: "#cbd5e1", icon: "#e2e8f0",
     text: "#e2e8f0", textOff: "#cbd5e1", edge: "#64748b", hl: "#facc15", sel: "#ffffff", frame: "#38bdf8", frameText: "#94a3b8",
     vpn: "#f59e0b",
   },
   light: {
-    bg: "#f8fafc", body: "#ffffff", border: "#64748b", root: "#0284c7", repeater: "#334155", icon: "#334155",
+    bg: "#f7f8fa", body: "#ffffff", border: "#64748b", root: "#0284c7", repeater: "#334155", icon: "#334155",
     text: "#0f172a", textOff: "#334155", edge: "#64748b", hl: "#b45309", sel: "#0f172a", frame: "#0284c7", frameText: "#475569",
     vpn: "#b45309",
   },
@@ -1539,7 +1539,7 @@ function bindFilters() {
     try {
       let image = null;
       if (cy && typeof cy.png === "function") {
-        const bg = document.documentElement.dataset.theme === "light" ? "#f8fafc" : "#0f172a";
+        const bg = mapPalette().bg; // gleicher Hintergrund wie Karte und Token --bg
         image = cy.png({ output: "datauri", full: true, scale: 2, bg });
       }
       const r = await api("/api/export/pdf", { method: "POST", body: JSON.stringify({ image, title: t("d.nic"), orientation: document.getElementById("pdf-orientation").value }) });
