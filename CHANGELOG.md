@@ -4,6 +4,12 @@
 
 ### Changed
 
+- Redesign Etappe 3 (Kai, 2026-12-04): **Karte** mit Geräten als abgerundete Kacheln statt Kreise, Beschriftung in Inter,
+  Gateway-Ring in Fuchs-Orange (gestrichelter Außenring bleibt), Auswahl mit Akzentrand und weicher Unterlage, dezentes
+  Punktraster im Hintergrund; Kanten bleiben gerade. **Detailbereich**: Kopf mit Name, Status-Badge, Kategorie und
+  Herkunft, Angaben in den Gruppen Netz / Gerät / Zeit, Adressen in JetBrains Mono, „Verbunden mit“ nennt den Namen des
+  Elterngeräts; Tabs mit oranger Unterstreichung, Seitenleiste 400 px. Neue Texte in 6 Sprachen. Tests
+  `tests/ui/detail_sections.mjs` und neue Kartenstil-Checks in `ui_dom_check.mjs`.
 - Neues Logo „Netz-Fuchs“ (Logo B aus dem Designvorschlag vom 2026-12-04, Wahl von Kai): Fuchskopf als Netz,
   die Ecken sind Netzknoten, die Augen hellblau. Ersetzt `app/static/favicon.svg` (Browser-Tab, Kopfzeile von App und
   Login). Ohne Verlauf, Skript oder externe Verweise; UI-Check prüft Form, Knotenzahl und das Fehlen externer Verweise.

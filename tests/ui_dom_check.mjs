@@ -473,6 +473,11 @@ const nodeStyle = cyInstance._style.find((x) => x.selector === "node");
 const edgeStyle = cyInstance._style.find((x) => x.selector === "edge");
 const offStyle = cyInstance._style.find((x) => x.selector === "node[status='offline']");
 check("Design: neutraler Koerper, gerade Kanten 1,5 px, Deckkraft 0,8", !!nodeStyle && nodeStyle.style["background-color"] === w.eval("mapPalette(\"dark\").body") && w.eval("mapPalette(\"dark\").body") === "#111a2e" && nodeStyle.style["border-width"] === 1.5 && !!edgeStyle && edgeStyle.style.width === 1.5 && edgeStyle.style.opacity === 0.8 && edgeStyle.style["curve-style"] === "straight");
+// Redesign Etappe 3 (Kai, 2026-12-04): Kacheln statt Kreise, Gateway in Fuchs-Orange, Auswahl mit Unterlage
+check("Design Etappe 3: Geraete als abgerundete Kacheln (round-rectangle, corner-radius)", nodeStyle.style.shape === "round-rectangle" && typeof nodeStyle.style["corner-radius"] === "number");
+check("Design Etappe 3: Gateway-Ring orange (wie --primary)", (() => { const r = cyInstance._style.find((x) => x.selector === "node[?root]"); return !!r && r.style["border-color"] === w.eval('mapPalette("dark").root') && w.eval('mapPalette("dark").root') === "#f97316" && w.eval('mapPalette("light").root') === "#c2410c"; })());
+check("Design Etappe 3: Auswahl mit Unterlage in Akzentfarbe", (() => { const r = cyInstance._style.find((x) => x.selector === "node:selected"); return !!r && r.style["underlay-color"] === w.eval('mapPalette("dark").sel') && r.style["underlay-opacity"] > 0 && r.style["underlay-padding"] > 0; })());
+check("Design Etappe 3: Beschriftung in Inter", typeof nodeStyle.style["font-family"] === "string" && nodeStyle.style["font-family"].startsWith("Inter"));
 check("Design: WLAN gestrichelt, Powerline gepunktet, Standort-Kanten schwach", cyInstance._style.some((x) => x.selector === "edge[conn='wlan']" && x.style["line-style"] === "dashed") && cyInstance._style.some((x) => x.selector === "edge[conn='plc']" && x.style["line-style"] === "dotted") && cyInstance._style.some((x) => x.selector === "edge[?cross]" && x.style.opacity === 0.35));
 check("A11y: Offline blendet nur den Koerper ab (keine Gesamt-Deckkraft), gestrichelt", !!offStyle && offStyle.style.opacity === undefined && offStyle.style["background-opacity"] === 0.45 && offStyle.style["border-style"] === "dashed");
 check("A11y: Labels ab Zoom 0,5 ausgeblendet (min-zoomed-font-size)", nodeStyle.style["min-zoomed-font-size"] === 6 && nodeStyle.style["font-size"] === 11);
@@ -939,7 +944,14 @@ check("A11y: Suche/Filter/Layout mit aria-label", ["#search", "#filter-category"
 check("A11y: scan-status role=status, settings-msg role=alert", $("#scan-status").getAttribute("role") === "status" && $("#settings-msg").getAttribute("role") === "alert");
 check("A11y: Tabs role=tablist/tab + aria-selected", doc.querySelector(".tabs").getAttribute("role") === "tablist" && $("#tab-detail").getAttribute("role") === "tab" && $("#tab-detail").getAttribute("aria-selected") === "true");
 check("A11y: th scope=col", [...doc.querySelectorAll("#device-table thead th")].every((t) => t.getAttribute("scope") === "col"));
-check("A11y: CSS :focus-visible + --accent-strong + active=accent-strong", css.includes(":focus-visible") && css.includes("--accent-strong") && /button\.active\s*\{[^}]*var\(--accent-strong\)/.test(css));
+// Redesign Etappe 2/3: aktive Segmente/Tabs = Text in --fg (Kontrast per test_design_tokens) + Fettschrift/Unterstrich
+// als farbunabhaengiges Merkmal (WCAG 1.4.1) statt weiss auf --accent-strong
+check(
+  "A11y: CSS :focus-visible; aktive Segmente/Tabs mit --fg und farbunabhaengigem Merkmal",
+  css.includes(":focus-visible") && css.includes("--accent-strong") &&
+    /nav\.seg button\.active\s*\{[^}]*color: var\(--fg\)[^}]*font-weight: 600/.test(css) &&
+    /\.tabs button\.active\s*\{[^}]*color: var\(--fg\)[^}]*font-weight: 600[^}]*border-bottom-color/.test(css)
+);
 check("A11y: Karte hat visuell versteckten Tastatur-Hinweis", !!doc.querySelector("#view-map .visually-hidden"));
 
 const row0 = doc.querySelector("#device-table tbody tr");
