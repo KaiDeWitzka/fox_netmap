@@ -7,13 +7,13 @@ const TOKEN = new URLSearchParams(location.search).get("token") || "";
 // Kontrast gegen den Hintergrund: Text >= 4,5:1, Ränder/Symbole >= 3:1 (WCAG 1.4.3, 1.4.11). Geprüft in tests/ui_dom_check.mjs.
 const MAP_PALETTES = {
   dark: {
-    bg: "#0b1120", body: "#111a2e", border: "#64748b", root: "#38bdf8", repeater: "#cbd5e1", icon: "#e2e8f0",
-    text: "#e2e8f0", textOff: "#cbd5e1", edge: "#64748b", hl: "#facc15", sel: "#ffffff", frame: "#38bdf8", frameText: "#94a3b8",
+    bg: "#0b1120", body: "#111a2e", border: "#64748b", root: "#f97316", repeater: "#cbd5e1", icon: "#e2e8f0",
+    text: "#e2e8f0", textOff: "#cbd5e1", edge: "#64748b", hl: "#facc15", sel: "#38bdf8", frame: "#38bdf8", frameText: "#94a3b8",
     vpn: "#f59e0b",
   },
   light: {
-    bg: "#f7f8fa", body: "#ffffff", border: "#64748b", root: "#0284c7", repeater: "#334155", icon: "#334155",
-    text: "#0f172a", textOff: "#334155", edge: "#64748b", hl: "#b45309", sel: "#0f172a", frame: "#0284c7", frameText: "#475569",
+    bg: "#f7f8fa", body: "#ffffff", border: "#64748b", root: "#c2410c", repeater: "#334155", icon: "#334155",
+    text: "#0f172a", textOff: "#334155", edge: "#64748b", hl: "#b45309", sel: "#0369a1", frame: "#0284c7", frameText: "#475569",
     vpn: "#b45309",
   },
 };
@@ -797,7 +797,9 @@ function mapStyle(theme) {
         label: "data(label)", "font-size": 11, "line-height": 1.35, "text-wrap": "wrap", "text-max-width": "160px",
         "text-valign": "bottom", "text-halign": "center", "text-margin-y": 5, color: P.text,
         "text-outline-color": P.bg, "text-outline-width": 2, "min-zoomed-font-size": 6,
-        width: "data(size)", height: "data(size)", shape: "ellipse",
+        // Redesign Etappe 3: Kacheln (abgerundete Rechtecke) statt Kreise, Beschriftung in Inter (selbst gehostet)
+        "font-family": "Inter, system-ui, sans-serif", "font-weight": 500,
+        width: "data(size)", height: "data(size)", shape: "round-rectangle", "corner-radius": 10,
         "background-color": P.body, "border-width": 1.5, "border-color": P.border,
         "background-image": (ele) => iconUri(ele.data("icon") || "unknown", P.icon),
         "background-width": "55%", "background-height": "55%", "background-clip": "none", "background-image-containment": "inside",
@@ -812,13 +814,15 @@ function mapStyle(theme) {
         "text-margin-y": -8, "font-size": 12, "font-weight": 600, color: P.frameText, "text-outline-width": 0, padding: 22,
       },
     },
+    // Gateway: Ring in Fuchs-Orange (wie --primary), gestrichelter Aussenring bleibt als zweites, farbunabhaengiges Merkmal
     { selector: "node[?root]", style: { "border-width": 3, "border-color": P.root, "outline-width": 1.5, "outline-style": "dashed", "outline-color": P.root, "outline-opacity": 0.8, "outline-offset": 4 } },
     { selector: "node[category='Repeater/AP']", style: { "border-color": P.repeater } },
     // Offline: nur der Körper wird abgeblendet und gestrichelt, die Beschriftung bleibt lesbar (>= 4,5:1) und nennt "offline"
     { selector: "node[status='offline']", style: { "background-opacity": 0.45, "background-image-opacity": 0.6, "border-style": "dashed", color: P.textOff } },
     // VPN-Client (z. B. FRITZ!Box IPSec/WireGuard): auffaelliger gestrichelter Rand
     { selector: "node[vpn = 1]", style: { "border-style": "dashed", "border-width": 2.5, "border-color": P.vpn } }, // F-11: >= 3:1 in beiden Themes
-    { selector: "node:selected", style: { "border-width": 3, "border-color": P.sel } },
+    // Auswahl: Akzentrand plus weiche Unterlage, damit das gewaehlte Geraet auch ohne Farbsehen am breiteren Rand erkennbar ist
+    { selector: "node:selected", style: { "border-width": 3, "border-color": P.sel, "underlay-color": P.sel, "underlay-opacity": 0.22, "underlay-padding": 6, "underlay-shape": "round-rectangle" } },
     { selector: "node.hl", style: { "border-width": 4, "border-color": P.hl } },
     { selector: "node.spot", style: { "border-width": 5, "border-color": P.hl } },
     { selector: "edge", style: { "line-color": P.edge, width: 1.5, opacity: 0.8, "curve-style": "straight", ...tr } },
@@ -890,6 +894,10 @@ function renderMap() {
       );
     });
     cy.on("zoom", updateZoomLabels);
+    // Redesign Etappe 3: Canvas-Text nutzt Inter erst, wenn die Schrift geladen ist -> einmal neu zeichnen
+    if (document.fonts && typeof document.fonts.load === "function") {
+      document.fonts.load('500 11px "Inter"').then(() => { if (cy) cy.style().update(); }).catch(() => {});
+    }
     // Voller Name als Tooltip (Beschriftung wird ab 20 Zeichen gekürzt)
     cy.on("mouseover", "node", (e) => { container.title = e.target.data("fullName") || ""; });
     cy.on("mouseout", "node", () => { container.title = ""; });
@@ -924,26 +932,46 @@ async function showDetail(mac) {
   }
   const el = document.getElementById("detail-content");
   const hostLinks = webLinks(d).map((l) => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer" class="ext-link">${esc(l.label)}</a>`).join(", ");
-  const rows = [
-    [t("d.hostname"), esc(d.hostname || d.ip || "") + (hostLinks ? ` (${hostLinks})` : "")], ["IP", esc(d.ip)], ["IPv6", esc(d.ip6 || "\u2013")], [t("d.mac"), (d.mac || "").startsWith("ip:") ? esc(t("d.macUnknown")) : esc(d.mac)], [t("d.vendor"), esc(d.vendor)],
-    [t("d.category"), esc(t("cat." + d.category))], [t("d.reason"), esc(reasonText(d))], [t("d.status"), esc(d.status)], [t("d.subnet"), esc(d.subnet)], [t("d.site"), esc(d.site || "–")], [t("d.room"), esc(d.room || "–")], [t("d.source"), esc(d.source)],
-    [t("d.vpn"), d.vpn ? t("d.yes") : "–"],
-    [t("d.connection"), esc(connectionText(d))], [t("d.connected"), esc(d.layout.connected_to || t("d.auto"))], [t("d.note"), esc(d.note)],
-    // W13/Backlog #112 #2: WLAN-Details vom TR-064 (Standard/Band, Signal, Rate)
-    ...(() => {
-      const w = typeof d.wlan === "string" ? (() => { try { return JSON.parse(d.wlan || "{}"); } catch { return {}; } })() : d.wlan || {};
-      const extra = [];
-      if (w.standard || w.band) extra.push([t("d.wlanStd"), esc([w.standard, w.band].filter(Boolean).join(" · "))]);
-      // Review Runde 4: AVM X_AVM-DE_SignalStrength ist eine Qualitaet 0..100 (Kais Repeater: 91 bei -45 dBm
-      // in der FRITZ!Box-Oberflaeche) -> "%"; nur negative Werte (altes Format) sind dBm. X_AVM-DE_Speed in Mbit/s
-      if (w.signal) extra.push([t("d.wlanSignal"), esc(Number(w.signal) < 0 ? String(w.signal) + " dBm" : String(w.signal) + " %")]);
-      if (w.rate_down || w.rate_up) extra.push([t("d.wlanRate"), esc(fmtRate(w.rate_down) + " ↓ / " + fmtRate(w.rate_up) + " ↑")]);
-      else if (w.speed) extra.push([t("d.wlanRate"), esc(String(w.speed) + " Mbit/s")]);
-      return extra;
-    })(),
-    [t("d.firstSeen"), esc(fmtTs(d.first_seen))], [t("d.lastSeen"), esc(fmtTs(d.last_seen))],
+  // Redesign Etappe 3 (Kai, 2026-12-04): Kopf mit Name, Status-Badge, Kategorie und Herkunft; Angaben in drei
+  // Gruppen (Netz, Geraet, Zeit). Adressen in Monospace. Alles weiter per esc() - kein HTML aus Netzdaten.
+  const mono = (v) => `<span class="mono">${esc(v)}</span>`;
+  const wlanRows = (() => {
+    const w = typeof d.wlan === "string" ? (() => { try { return JSON.parse(d.wlan || "{}"); } catch { return {}; } })() : d.wlan || {};
+    const extra = [];
+    if (w.standard || w.band) extra.push([t("d.wlanStd"), esc([w.standard, w.band].filter(Boolean).join(" · "))]);
+    // Review Runde 4: AVM X_AVM-DE_SignalStrength ist eine Qualitaet 0..100 (Kais Repeater: 91 bei -45 dBm
+    // in der FRITZ!Box-Oberflaeche) -> "%"; nur negative Werte (altes Format) sind dBm. X_AVM-DE_Speed in Mbit/s
+    if (w.signal) extra.push([t("d.wlanSignal"), esc(Number(w.signal) < 0 ? String(w.signal) + " dBm" : String(w.signal) + " %")]);
+    if (w.rate_down || w.rate_up) extra.push([t("d.wlanRate"), esc(fmtRate(w.rate_down) + " ↓ / " + fmtRate(w.rate_up) + " ↑")]);
+    else if (w.speed) extra.push([t("d.wlanRate"), esc(String(w.speed) + " Mbit/s")]);
+    return extra;
+  })();
+  const sections = [
+    [t("d.sec.net"), [
+      ["IP", mono(d.ip)], ["IPv6", d.ip6 ? mono(d.ip6) : "\u2013"],
+      [t("d.mac"), (d.mac || "").startsWith("ip:") ? esc(t("d.macUnknown")) : mono(d.mac)], [t("d.subnet"), mono(d.subnet)],
+      [t("d.connection"), esc(connectionText(d))], [t("d.connected"), (() => {
+        const to = d.layout.connected_to;
+        if (!to) return esc(t("d.auto"));
+        const par = devices.find((x) => x.mac === to);
+        return par && (par.hostname || par.ip) ? `${esc(par.hostname || par.ip)} (${mono(to)})` : mono(to);
+      })()],
+      ...wlanRows, [t("d.vpn"), d.vpn ? t("d.yes") : "–"],
+    ]],
+    [t("d.sec.device"), [
+      [t("d.hostname"), esc(d.hostname || d.ip || "") + (hostLinks ? ` (${hostLinks})` : "")], [t("d.vendor"), esc(d.vendor)],
+      [t("d.site"), esc(d.site || "–")], [t("d.room"), esc(d.room || "–")], [t("d.source"), esc(d.source)], [t("d.note"), esc(d.note)],
+    ]],
+    [t("d.sec.time"), [[t("d.firstSeen"), esc(fmtTs(d.first_seen))], [t("d.lastSeen"), esc(fmtTs(d.last_seen))]]],
   ];
-  let html = `<h2>${esc(d.hostname || d.ip)}</h2><table>` + rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v ?? ""}</td></tr>`).join("") + "</table>";
+  const online = d.status === "online";
+  let html = `<div class="det-head"><h2>${esc(d.hostname || d.ip)}</h2><p class="det-sub">` +
+    `<span class="badge ${online ? "badge-on" : "badge-off"}">${esc(t("d.status"))}: ${esc(d.status)}</span> ` +
+    `<span>${esc(t("cat." + d.category))}</span><span class="muted"> · ${esc(t("d.reason"))}: ${esc(reasonText(d))}</span></p></div>`;
+  for (const [title, rows] of sections) {
+    html += `<h3 class="det-sec">${esc(title)}</h3><table class="det-table">` +
+      rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v ?? ""}</td></tr>`).join("") + "</table>";
+  }
   html += `<h3>${t("d.ports", { n: d.ports.length })}</h3><div class="chips">` + (d.ports.map((p) => `<span>${esc(p.port)}${p.service ? " " + esc(p.service) : ""}</span>`).join("") || "–") + "</div>";
   if (children.length) {
     html += `<h3>${t("d.children", { n: children.length })}</h3><ul>` + children.map((c) => `<li><button type="button" class="dev-link" data-mac="${esc(c.mac)}">${esc(c.hostname || c.ip)}</button> (${esc(t("cat." + c.category))})</li>`).join("") + "</ul>";

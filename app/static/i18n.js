@@ -2091,3 +2091,38 @@ const I18N_EXTRA19 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA19[lang] || {});
+
+// Redesign Etappe 3 (Kai, 2026-12-04): Gruppen im Detailbereich
+const I18N_EXTRA20 = {
+  "de": {
+    "d.sec.net": "Netz",
+    "d.sec.device": "Gerät",
+    "d.sec.time": "Zeit"
+  },
+  "en": {
+    "d.sec.net": "Network",
+    "d.sec.device": "Device",
+    "d.sec.time": "Time"
+  },
+  "fr": {
+    "d.sec.net": "Réseau",
+    "d.sec.device": "Appareil",
+    "d.sec.time": "Temps"
+  },
+  "es": {
+    "d.sec.net": "Red",
+    "d.sec.device": "Dispositivo",
+    "d.sec.time": "Tiempo"
+  },
+  "it": {
+    "d.sec.net": "Rete",
+    "d.sec.device": "Dispositivo",
+    "d.sec.time": "Tempo"
+  },
+  "pt": {
+    "d.sec.net": "Rede",
+    "d.sec.device": "Dispositivo",
+    "d.sec.time": "Tempo"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA20[lang] || {});

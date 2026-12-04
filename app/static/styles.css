@@ -252,23 +252,30 @@ main { flex: 1; min-height: 0; position: relative; }
 .map-legend li svg[width="28"] { width: 28px; }
 body.embed .map-legend { font-size: 11px; }
 #device-table .cat-icon { width: 16px; height: 16px; vertical-align: middle; margin-right: 6px; }
-#map { width: 100%; height: 100%; }
+/* Redesign Etappe 3: dezentes Punktraster hinter der Karte (rein dekorativ, --line). Cytoscape zeichnet transparent darueber;
+   PDF-Export setzt seinen Hintergrund selbst (mapPalette().bg). */
+#map {
+  width: 100%; height: 100%;
+  background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
+  background-size: 24px 24px;
+}
 aside#detail {
   position: absolute;
   right: 0;
   top: 0;
   bottom: 0;
-  width: min(370px, 100%);
+  width: min(400px, 100%);
   z-index: 5;
   overflow-y: auto;
   border-left: 1px solid var(--line);
   background: var(--panel);
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.28);
 }
 .tabs {
   display: flex;
   gap: 6px;
-  padding: 8px;
+  padding: 4px 12px 0;
+  align-items: center;
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -276,31 +283,47 @@ aside#detail {
   z-index: 2;
 }
 .tabs button {
+  font: inherit;
   background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 3px 10px;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  min-height: 36px;
+  padding: 0 10px;
   cursor: pointer;
   font-size: 13px;
 }
-.tabs button.active { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
+/* Redesign Etappe 3: aktiver Tab mit oranger Unterstreichung (zusaetzlich fett, nicht nur Farbe) */
+.tabs button.active { color: var(--fg); font-weight: 600; border-bottom-color: var(--primary); }
+#btn-close-detail { border: 1px solid var(--border); border-radius: var(--radius-sm); min-width: 32px; }
 #btn-close-detail { margin-left: auto; }
-#detail-content, #settings-content { padding: 10px; }
-#detail-content h2 { font-size: 15px; margin: 4px 0 8px; }
+#detail-content, #settings-content { padding: 14px 16px 18px; }
+/* Redesign Etappe 3: Kopf mit Status-Badge, Angaben in Gruppen (Netz, Geraet, Zeit) als Karten */
+#detail-content .det-head { margin: 0 0 6px; }
+#detail-content h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 6px; word-break: break-word; }
+#detail-content .det-sub { margin: 0; font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge-on { color: var(--ok); border: 1px solid var(--ok); }
+.badge-off { color: var(--muted); border: 1px dashed var(--border); }
 #detail-content h3 { font-size: 13px; margin: 14px 0 4px; color: var(--muted); }
-#detail-content table { width: 100%; border-collapse: collapse; font-size: 12px; }
-#detail-content td, #detail-content th[scope="row"] { border-bottom: 1px solid var(--line); padding: 3px 4px; vertical-align: top; word-break: break-all; }
-#detail-content th[scope="row"] { color: var(--muted); width: 40%; text-align: left; font-weight: normal; word-break: normal; }
+#detail-content h3.det-sec { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 16px 0 6px; }
+#detail-content table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#detail-content table.det-table { border: 1px solid var(--line); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; overflow: hidden; background: var(--bg); }
+#detail-content td, #detail-content th[scope="row"] { border-bottom: 1px solid var(--line); padding: 5px 10px; vertical-align: top; word-break: break-all; }
+#detail-content tr:last-child td, #detail-content tr:last-child th[scope="row"] { border-bottom: 0; }
+#detail-content th[scope="row"] { color: var(--muted); width: 38%; text-align: left; font-weight: normal; word-break: normal; }
+.mono { font-family: var(--font-mono); font-size: 0.95em; }
 .ext-link { color: var(--accent); }
 .chips span {
   display: inline-block;
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1px 8px;
-  margin: 2px 3px 2px 0;
-  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  margin: 2px 4px 2px 0;
+  font: 500 12px var(--font-mono);
 }
 #detail-content ul { padding-left: 18px; font-size: 12px; margin: 4px 0; }
 #detail-content .dev-link {
@@ -308,11 +331,13 @@ aside#detail {
   color: var(--accent); cursor: pointer; text-decoration: underline;
 }
 #detail-content select, #detail-content input[type="text"] {
-  background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px;
+  font: inherit; font-size: 13px; background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); min-height: 34px; padding: 0 8px;
 }
 #detail-content .edit-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 #detail-content .edit-row button {
-  background: var(--accent-strong); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; background: var(--accent-strong); color: #fff; border: none;
+  border-radius: var(--radius-sm); min-height: 34px; padding: 0 12px; cursor: pointer;
 }
 #detail-content p.muted { font-size: 12px; margin: 0 0 6px; }
 #detail-content .edit-row button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
