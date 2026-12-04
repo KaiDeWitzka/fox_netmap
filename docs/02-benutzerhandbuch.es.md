@@ -82,7 +82,7 @@ foco al botón del menú. Debajo está la **barra de filtros** (categoría, esta
 la izquierda del mapa, con la leyenda encima.
 
 Al hacer clic en un dispositivo (o en ⚙) se abre el panel derecho con las pestañas
-**Detalles** y **Configuración**.
+**Detalles** y **Configuración**. En la pestaña **Configuración** el panel se ensancha y muestra a la izquierda una navegación a los grupos (General, Escaneo, TR-064, SNMP, Proxmox VE, Alarmas, Exportaciones, OUI, token de incrustación); un clic salta al grupo y pone el cursor en su primer campo.
 
 ---
 

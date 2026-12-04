@@ -82,7 +82,7 @@ mappa** (**Raggruppa per sottorete**, **Nascondi senza IP**, scelta del layout, 
 sulla mappa, con la legenda sopra.
 
 Cliccando su un dispositivo (o su ⚙) si apre il pannello laterale a destra con le schede
-**Dettagli** e **Impostazioni**.
+**Dettagli** e **Impostazioni**. Nella scheda **Impostazioni** il pannello si allarga e mostra a sinistra una navigazione verso i gruppi (Generale, Scansione, TR-064, SNMP, Proxmox VE, Allarmi, Esportazioni, OUI, token di incorporamento); un clic porta al gruppo e mette il cursore nel suo primo campo.
 
 ---
 

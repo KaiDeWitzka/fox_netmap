@@ -96,6 +96,9 @@
       </div>
       <div id="detail-content" role="tabpanel" aria-labelledby="tab-detail"><p class="muted" data-i18n="detail.hint">Gerät anklicken für Details.</p></div>
       <div id="settings-content" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <!-- Redesign-Rest (Kai, 2026-12-04): Seitennavigation zu den Gruppen, wird aus den Ueberschriften befuellt -->
+        <nav class="st-nav" data-i18n-aria="st.navAria" aria-label="Bereiche der Einstellungen"></nav>
+        <div class="st-body">
         <div class="panel">
           <h2 data-i18n="tab.settings">Einstellungen</h2>
           <form id="settings-form">
@@ -178,6 +181,7 @@
           </form>
           <p id="token-result" class="muted" role="status"></p>
           <ul id="token-list"></ul>
+        </div>
         </div>
       </div>
   </aside>

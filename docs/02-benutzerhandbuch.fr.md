@@ -82,7 +82,7 @@ statut, site, **En ligne uniquement**) avec un compteur d’appareils à droite 
 IP**, choix de la disposition, ↺ Agencement) flottent en bas à gauche de la carte, la légende au-dessus.
 
 Un clic sur un appareil (ou ⚙) ouvre le panneau latéral à droite avec les onglets
-**Détails** et **Paramètres**.
+**Détails** et **Paramètres**. Dans l'onglet **Paramètres**, le panneau s'élargit et affiche à gauche une navigation vers les groupes (Général, Scan, TR-064, SNMP, Proxmox VE, Alarmes, Exports, OUI, jeton d'intégration) ; un clic mène au groupe et place le curseur dans son premier champ.
 
 ---
 
