@@ -466,7 +466,7 @@ check("Design: Wurzelring nur am Gateway", (() => {
 const nodeStyle = cyInstance._style.find((x) => x.selector === "node");
 const edgeStyle = cyInstance._style.find((x) => x.selector === "edge");
 const offStyle = cyInstance._style.find((x) => x.selector === "node[status='offline']");
-check("Design: neutraler Koerper, gerade Kanten 1,5 px, Deckkraft 0,8", !!nodeStyle && nodeStyle.style["background-color"] === "#1e293b" && nodeStyle.style["border-width"] === 1.5 && !!edgeStyle && edgeStyle.style.width === 1.5 && edgeStyle.style.opacity === 0.8 && edgeStyle.style["curve-style"] === "straight");
+check("Design: neutraler Koerper, gerade Kanten 1,5 px, Deckkraft 0,8", !!nodeStyle && nodeStyle.style["background-color"] === w.eval("mapPalette(\"dark\").body") && w.eval("mapPalette(\"dark\").body") === "#111a2e" && nodeStyle.style["border-width"] === 1.5 && !!edgeStyle && edgeStyle.style.width === 1.5 && edgeStyle.style.opacity === 0.8 && edgeStyle.style["curve-style"] === "straight");
 check("Design: WLAN gestrichelt, Powerline gepunktet, Standort-Kanten schwach", cyInstance._style.some((x) => x.selector === "edge[conn='wlan']" && x.style["line-style"] === "dashed") && cyInstance._style.some((x) => x.selector === "edge[conn='plc']" && x.style["line-style"] === "dotted") && cyInstance._style.some((x) => x.selector === "edge[?cross]" && x.style.opacity === 0.35));
 check("A11y: Offline blendet nur den Koerper ab (keine Gesamt-Deckkraft), gestrichelt", !!offStyle && offStyle.style.opacity === undefined && offStyle.style["background-opacity"] === 0.45 && offStyle.style["border-style"] === "dashed");
 check("A11y: Labels ab Zoom 0,5 ausgeblendet (min-zoomed-font-size)", nodeStyle.style["min-zoomed-font-size"] === 6 && nodeStyle.style["font-size"] === 11);

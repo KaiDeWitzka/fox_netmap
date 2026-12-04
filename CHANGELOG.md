@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Redesign Etappe 1 (Kai, 2026-12-04): neue Design-Tokens in `styles.css` für beide Themes (`--bg`, `--panel`, `--fg`,
+  `--muted`, `--border`, `--line`, `--accent`, `--primary`, `--danger-strong`, `--ok`, Radien, `--ease-out`) und
+  selbst gehostete Schriften Inter und JetBrains Mono (variabel, latin + latin-ext, OFL-1.1, ca. 190 KB, keine
+  Anfragen an Dritte). Dunkler Grund `#0b1120`, Trennlinien dezenter; Karte und PDF nutzen denselben Hintergrund.
+  `tests/test_design_tokens.py` rechnet alle Kontrastpaare beider Themes aus dem Stylesheet nach (WCAG 2.1 AA).
+
+### Fixed
+
+- Fehlerbanner (`#app-alert`) im dunklen Theme lesbar: weiße Schrift stand auf Hellrosa `#fca5a5` (ca. 1,9:1),
+  jetzt auf `--danger-strong` `#b91c1c` (6,5:1). Regressionstest `test_fehlerbanner_lesbar`.
+
 ## [2.0.3] – 2026-12-04
 
 ### Security
