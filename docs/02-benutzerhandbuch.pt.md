@@ -81,7 +81,7 @@ idioma, sair). Os menus abrem com clique ou Enter; **Esc** fecha-os e devolve o 
 sem IP**, escolha do layout, ↺ Layout) flutuam no canto inferior esquerdo do mapa, com a legenda por cima.
 
 Clicar num dispositivo (ou em ⚙) abre o painel direito com os separadores **Detalhes** e
-**Definições**.
+**Definições**. No separador **Configurações** o painel alarga-se e mostra à esquerda uma navegação para os grupos (Geral, Varredura, TR-064, SNMP, Proxmox VE, Alarmes, Exportações, OUI, token de incorporação); um clique leva ao grupo e coloca o cursor no seu primeiro campo.
 
 ---
 

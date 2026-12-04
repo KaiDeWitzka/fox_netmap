@@ -300,6 +300,24 @@ aside#detail {
 .tabs button.active { color: var(--fg); font-weight: 600; border-bottom-color: var(--primary); }
 #btn-close-detail { border: 1px solid var(--border); border-radius: var(--radius-sm); min-width: 32px; }
 #btn-close-detail { margin-left: auto; }
+/* Redesign-Rest (Kai, 2026-12-04): Einstellungen als breite Ansicht mit Seitennavigation; Details bleiben schmal */
+aside#detail.wide { width: min(1000px, 100%); }
+aside#detail.wide #settings-content:not([hidden]) {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start;
+}
+.st-nav { display: none; }
+aside#detail.wide .st-nav {
+  display: flex; flex-direction: column; gap: 2px; position: sticky; top: 56px;
+  padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
+}
+.st-nav button {
+  font: inherit; font-size: 13px; text-align: left; color: var(--muted); background: transparent;
+  border: 0; border-left: 2px solid transparent; border-radius: var(--radius-sm); min-height: 34px; padding: 0 10px; cursor: pointer;
+}
+.st-nav button:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, var(--bg)); }
+/* gewaehlte Gruppe: fett + oranger Strich (nicht nur Farbe) */
+.st-nav button[aria-current="true"] { color: var(--fg); font-weight: 600; border-left-color: var(--primary); }
+aside#detail.wide .st-group { scroll-margin-top: 56px; }
 #detail-content, #settings-content { padding: 14px 16px 18px; }
 /* Redesign Etappe 3: Kopf mit Status-Badge, Angaben in Gruppen (Netz, Geraet, Zeit) als Karten */
 #detail-content .det-head { margin: 0 0 6px; }
@@ -403,9 +421,12 @@ aside#detail {
 /* Settings-Formular nach Schwerpunkten gruppiert */
 .st-group { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; padding: 4px 10px 10px; }
 .st-group legend { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding: 0 6px; }
-.panel input[type="text"], .panel input[type="number"], .panel select {
-  background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; width: 100%;
+.panel input[type="text"], .panel input[type="number"], .panel input[type="password"], .panel input[type="url"], .panel select {
+  font: inherit; font-size: 13px; background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); min-height: 34px; padding: 0 10px; width: 100%;
 }
+.panel input::placeholder { color: var(--muted); opacity: 1; }
+.panel button[type="submit"] { min-height: 36px; }
 .panel button[type="submit"] {
   background: var(--accent-strong); color: #fff; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer;
 }
@@ -496,6 +517,10 @@ html[data-theme="light"] .badge-vpn { color: #b45309; border-color: #b45309; }
   #scan-status { white-space: normal; flex: 1 1 100%; order: 8; }
   /* Werkzeugleiste bricht hier zweizeilig um: Legende oben links statt darueber */
   .map-legend { top: 12px; bottom: auto; max-height: calc(100% - 140px); }
+  aside#detail.wide #settings-content:not([hidden]) { display: block; }
+  aside#detail.wide .st-nav { flex-direction: row; overflow-x: auto; position: static; margin-bottom: 10px; }
+  .st-nav button { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; }
+  .st-nav button[aria-current="true"] { border-bottom-color: var(--primary); }
 }
 @media print {
   /* F-10: Druck erzwingt helle Variablen (dunkles Theme waere unlesbar) und bricht Zellen um */

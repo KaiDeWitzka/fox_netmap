@@ -1007,7 +1007,7 @@ const I18N = {
     "st.whitelist": "Lista branca (MAC/IP, separados por vírgula; sem alarme)",
     "st.sites": "Locais (Nome:sub-rede; Nome2:sub-rede2)",
     "st.save": "Salvar",
-    "tk.title": "Token de incorporation",
+    "tk.title": "Token de incorporação",
     "tk.hours": "Expiração (horas, vazio = nunca)",
     "tk.subnets": "Sub-redes (vazio = todas)",
     "tk.categories": "Categorias (vazio = todas)",
@@ -2167,3 +2167,26 @@ const I18N_EXTRA21 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA21[lang] || {});
+
+// Redesign-Rest (Kai, 2026-12-04): Seitennavigation der Einstellungen
+const I18N_EXTRA22 = {
+  "de": {
+    "st.navAria": "Bereiche der Einstellungen"
+  },
+  "en": {
+    "st.navAria": "Settings sections"
+  },
+  "fr": {
+    "st.navAria": "Sections des paramètres"
+  },
+  "es": {
+    "st.navAria": "Secciones de la configuración"
+  },
+  "it": {
+    "st.navAria": "Sezioni delle impostazioni"
+  },
+  "pt": {
+    "st.navAria": "Secções das configurações"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA22[lang] || {});

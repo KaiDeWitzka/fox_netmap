@@ -416,8 +416,39 @@ function hideSidebar() {
   sidebarOpener = null;
 }
 
+// Redesign-Rest (Kai, 2026-12-04): Seitennavigation der Einstellungen. Eintraege aus den Gruppenueberschriften
+// (legend bzw. h2 des Token-Bereichs) mit deren data-i18n-Schluessel, damit applyI18n sie mit uebersetzt.
+// Klick springt zur Gruppe und setzt den Fokus auf ihr erstes Eingabefeld; aria-current markiert die Gruppe.
+function setupSettingsNav() {
+  const nav = document.querySelector("#settings-content nav.st-nav");
+  if (!nav) return;
+  const heads = [
+    ...document.querySelectorAll("#settings-form fieldset.st-group > legend"),
+    ...document.querySelectorAll("#settings-content .st-body > .panel:not(:first-child) > h2"),
+  ];
+  nav.innerHTML = "";
+  heads.forEach((hd, i) => {
+    const sec = hd.closest("fieldset") || hd.closest(".panel");
+    if (!sec.id) sec.id = "st-sec-" + i;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (hd.dataset.i18n) btn.dataset.i18n = hd.dataset.i18n;
+    btn.textContent = hd.textContent.trim();
+    btn.setAttribute("aria-controls", sec.id);
+    btn.addEventListener("click", () => {
+      nav.querySelectorAll("button").forEach((b) => b.removeAttribute("aria-current"));
+      btn.setAttribute("aria-current", "true");
+      if (typeof sec.scrollIntoView === "function") sec.scrollIntoView({ block: "start" });
+      const first = sec.querySelector("input, select, textarea, button");
+      if (first) first.focus({ preventScroll: true });
+    });
+    nav.appendChild(btn);
+  });
+}
+
 function activateTab(tab) {
   const isDetail = tab === "detail";
+  document.getElementById("detail").classList.toggle("wide", !isDetail); // Einstellungen breit, Details schmal
   const tabDetail = document.getElementById("tab-detail");
   const tabSettings = document.getElementById("tab-settings");
   tabDetail.classList.toggle("active", isDetail);
@@ -2103,6 +2134,7 @@ async function setLang(l) {
 async function init() {
   applyTheme();
   fillLangSelects();
+  setupSettingsNav();
   applyI18n();
   document.getElementById("lang-select").addEventListener("change", (e) => setLang(e.target.value));
   if (!EMBED) {
