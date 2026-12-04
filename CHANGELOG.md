@@ -4,6 +4,12 @@
 
 ### Changed
 
+- Redesign Etappe 4 (Kai, 2026-12-04): **Tabelle** als Karte mit ruhigerem Kopf (sortierte Spalte hervorgehoben) und mehr
+  Zeilenhöhe; IP, IPv6, MAC, Subnetz und Ports in JetBrains Mono; **Status als Badge** (Punkt + Text, offline gestrichelt)
+  statt farbigem Punkt; ausgewählte Zeilen und die **Sammelaktionsleiste** werden bei Auswahl orange hervorgehoben.
+  Neuer **Gerätezähler** rechts in der Filterleiste („15 Geräte · 14 online · 1 offline“, gefilterte Liste, Pluralform per
+  `Intl.PluralRules`) in 6 Sprachen und in den 6 Handbüchern. Spalten, Sortierung, Verschieben und Breiten unverändert.
+  Test `tests/ui/table_design.mjs`.
 - Redesign Etappe 3 (Kai, 2026-12-04): **Karte** mit Geräten als abgerundete Kacheln statt Kreise, Beschriftung in Inter,
   Gateway-Ring in Fuchs-Orange (gestrichelter Außenring bleibt), Auswahl mit Akzentrand und weicher Unterlage, dezentes
   Punktraster im Hintergrund; Kanten bleiben gerade. **Detailbereich**: Kopf mit Name, Status-Badge, Kategorie und

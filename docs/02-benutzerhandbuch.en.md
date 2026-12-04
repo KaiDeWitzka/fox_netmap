@@ -76,7 +76,7 @@ The **header** is a single row (since the redesign of 2026-12): logo with **vers
 changes with every release), **Map / Table / Log** switch, search, scan status, **Scan now** (orange, the main action),
 the **Export** menu (JSON, CSV, PDF with orientation, print), **⚙ Settings** and the **Account** menu (theme 🌗,
 language, logout). Menus open on click or Enter; **Esc** closes them and returns focus to the menu button. Below it is
-the **filter bar** (category, status, site, **Online only**). The **map tools** (**Group by subnet**, **Hide no-IP**,
+the **filter bar** (category, status, site, **Online only**) with a device counter on the right (e.g. “15 devices · 14 online · 1 offline”, for the currently filtered list). The **map tools** (**Group by subnet**, **Hide no-IP**,
 layout selection, ↺ Layout) float at the bottom left of the map, with the legend above them.
 
 Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and **Settings**.

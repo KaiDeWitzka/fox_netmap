@@ -78,7 +78,7 @@ L'**en-tête** tient sur une seule ligne (depuis la refonte de 2026-12) : logo a
 maintenant** (orange, l'action principale), le menu **Exporter** (JSON, CSV, PDF avec orientation, imprimer),
 **⚙ Paramètres** et le menu **Compte** (thème 🌗, langue, déconnexion). Les menus s'ouvrent par clic ou Entrée ;
 **Échap** les ferme et ramène le focus sur le bouton du menu. Dessous se trouve la **barre de filtres** (catégorie,
-statut, site, **En ligne uniquement**). Les **outils de la carte** (**Grouper par sous-réseau**, **Masquer sans
+statut, site, **En ligne uniquement**) avec un compteur d’appareils à droite (p. ex. « 15 appareils · 14 en ligne · 1 hors ligne », pour la liste filtrée). Les **outils de la carte** (**Grouper par sous-réseau**, **Masquer sans
 IP**, choix de la disposition, ↺ Agencement) flottent en bas à gauche de la carte, la légende au-dessus.
 
 Un clic sur un appareil (ou ⚙) ouvre le panneau latéral à droite avec les onglets
