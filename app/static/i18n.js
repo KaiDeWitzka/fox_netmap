@@ -2044,3 +2044,50 @@ const I18N_EXTRA18 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA18[lang] || {});
+
+// Redesign Etappe 2 (Kai, 2026-12-04): Kopfzeile mit Export- und Kontomenue, Filterleiste
+const I18N_EXTRA19 = {
+  "de": {
+    "btn.export": "Export",
+    "btn.account": "Konto",
+    "menu.exportAria": "Export: JSON, CSV, PDF, Drucken",
+    "menu.accountAria": "Konto: Theme, Sprache, Logout",
+    "filter.aria": "Filter"
+  },
+  "en": {
+    "btn.export": "Export",
+    "btn.account": "Account",
+    "menu.exportAria": "Export: JSON, CSV, PDF, print",
+    "menu.accountAria": "Account: theme, language, logout",
+    "filter.aria": "Filters"
+  },
+  "fr": {
+    "btn.export": "Exporter",
+    "btn.account": "Compte",
+    "menu.exportAria": "Exporter : JSON, CSV, PDF, imprimer",
+    "menu.accountAria": "Compte : thème, langue, déconnexion",
+    "filter.aria": "Filtres"
+  },
+  "es": {
+    "btn.export": "Exportar",
+    "btn.account": "Cuenta",
+    "menu.exportAria": "Exportar: JSON, CSV, PDF, imprimir",
+    "menu.accountAria": "Cuenta: tema, idioma, cerrar sesión",
+    "filter.aria": "Filtros"
+  },
+  "it": {
+    "btn.export": "Esporta",
+    "btn.account": "Account",
+    "menu.exportAria": "Esporta: JSON, CSV, PDF, stampa",
+    "menu.accountAria": "Account: tema, lingua, esci",
+    "filter.aria": "Filtri"
+  },
+  "pt": {
+    "btn.export": "Exportar",
+    "btn.account": "Conta",
+    "menu.exportAria": "Exportar: JSON, CSV, PDF, imprimir",
+    "menu.accountAria": "Conta: tema, idioma, sair",
+    "filter.aria": "Filtros"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA19[lang] || {});

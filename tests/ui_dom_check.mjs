@@ -191,21 +191,27 @@ check("init: Karte sichtbar", vis($("#view-map")));
 check("init: Tabelle versteckt", !vis($("#view-table")));
 check("init: Sidebar zu", !vis($("#detail")));
 
-// Header zweizeilig nach Themenschwerpunkten gruppiert (vNext)
-check("Header: zwei Zeilen (.hdr-row)", doc.querySelectorAll("header .hdr-row").length === 2);
+// Redesign Etappe 2 (Kai, 2026-12-04): eine Kopfzeile; Themen bleiben gruppiert und benannt -
+// Filterleiste, Export- und Kontomenue in der Kopfzeile, Kartenwerkzeuge auf der Karte.
+check("Header: eine Zeile (.hdr-bar) plus Filterleiste", doc.querySelectorAll("header .hdr-bar").length === 1 && !!$("header .filter-bar") && doc.querySelectorAll("header .hdr-row").length === 0);
 check(
-  "Header: 4 Themengruppen mit sichtbarem Label",
-  doc.querySelectorAll("header .hdr-group").length === 4 &&
-    [...doc.querySelectorAll("header .hdr-label")].every((l) => l.textContent.trim().length > 0)
+  "Header: Filter in der Filterleiste (Kategorie, Status, Standort, Nur online)",
+  ["filter-category", "filter-status", "filter-site", "btn-online"].every((id) => $("#" + id).closest(".filter-bar") !== null) &&
+    !!$("header .filter-bar").getAttribute("aria-label")
 );
 check(
-  "Header: Gruppen in den Zeilen (Ansicht | Karte, Aktionen, App)",
-  doc.querySelectorAll("header .hdr-row")[0].querySelectorAll(".hdr-group").length === 1 &&
-    doc.querySelectorAll("header .hdr-row")[1].querySelectorAll(".hdr-group").length === 3
+  "Header: Exporte im Export-Menue, Theme/Sprache/Logout im Kontomenue",
+  ["exp-json", "exp-csv", "btn-pdf", "pdf-orientation", "btn-print"].every((id) => $("#" + id).closest("#menu-export-panel") !== null) &&
+    ["btn-theme", "lang-select", "btn-logout"].every((id) => $("#" + id).closest("#menu-account-panel") !== null)
 );
 check(
-  "Header: Einstellungen-Button mit Gear-Icon + Label deutlich sichtbar",
-  !!$("#btn-settings .gear") && !!$("#btn-settings [data-i18n='tab.settings']") && $("#btn-settings").classList.contains("hdr-settings")
+  "Karte: Werkzeuge (Gruppieren, Ohne IP, Layout, Reset) schweben in der Kartenansicht",
+  ["chk-groups", "chk-noip", "layout-select", "btn-layout-reset"].every((id) => $("#" + id).closest("#view-map .map-tools") !== null)
+);
+check("Header: Scan ist die Hauptaktion (.btn-primary)", $("#btn-scan").classList.contains("btn-primary"));
+check(
+  "Header: Einstellungen-Button mit Gear-Icon, Name fuer Screenreader",
+  !!$("#btn-settings .gear") && !!$("#btn-settings .visually-hidden[data-i18n='tab.settings']") && $("#btn-settings").classList.contains("hdr-settings")
 );
 check(
   "Header: alle IDs stabil geblieben",

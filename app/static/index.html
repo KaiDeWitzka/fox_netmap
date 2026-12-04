@@ -10,30 +10,65 @@
 <body>
 <a class="skip-link" href="#main" data-i18n="skip">Zum Inhalt springen</a>
 <header>
-  <div class="hdr-row">
+  <!-- Redesign Etappe 2 (Kai, 2026-12-04): eine Zeile; Export und Konto als Aufklappmenues, Filter darunter,
+       Kartenwerkzeuge schweben auf der Karte. IDs unveraendert (app.js, Tests). -->
+  <div class="hdr-bar">
     <h1><img class="hdr-logo" src="/static/favicon.svg" alt="" width="24" height="24">fox_netmap <span id="hdr-version"></span></h1>
-    <div class="hdr-group" role="group" data-i18n-aria="hdr.g.viewAria">
-      <span class="hdr-label" data-i18n="hdr.g.view">Ansicht</span>
-      <nav id="nav" aria-label="Ansicht" data-i18n-aria="nav.aria">
-        <button data-view="map" class="active" aria-pressed="true" data-i18n="nav.map">Karte</button>
-        <button data-view="table" aria-pressed="false" data-i18n="nav.table">Tabelle</button>
-        <button data-view="log" aria-pressed="false" data-i18n="nav.log">Log</button>
-      </nav>
-      <input id="search" type="search" data-i18n-aria="search.aria" data-i18n-ph="search.ph" placeholder="Suche…">
-      <select id="filter-category" data-i18n-aria="filter.catAria" aria-label="Kategorie filtern"><option value="" data-i18n="filter.allCategories">Alle Kategorien</option></select>
-      <select id="filter-status" data-i18n-aria="filter.statusAria" aria-label="Status filtern">
-        <option value="" data-i18n="filter.allStatus">alle</option>
-        <option value="online">online</option>
-        <option value="offline">offline</option>
-      </select>
-      <select id="filter-site" data-i18n-aria="filter.siteAria" aria-label="Standort filtern"><option value="" data-i18n="filter.allSites">Alle Standorte</option></select>
-      <button id="btn-online" aria-pressed="false" data-i18n="btn.onlyOnline" data-i18n-title="btn.onlyOnlineTitle" title="Nur online-Geräte anzeigen (Karte + Tabelle)">Nur online</button>
-      <span id="scan-status" role="status" aria-live="polite" data-i18n-title="scan.title" title="Scan-Status"></span>
+    <nav id="nav" class="seg" aria-label="Ansicht" data-i18n-aria="nav.aria">
+      <button data-view="map" class="active" aria-pressed="true" data-i18n="nav.map">Karte</button>
+      <button data-view="table" aria-pressed="false" data-i18n="nav.table">Tabelle</button>
+      <button data-view="log" aria-pressed="false" data-i18n="nav.log">Log</button>
+    </nav>
+    <input id="search" type="search" data-i18n-aria="search.aria" data-i18n-ph="search.ph" placeholder="Suche…">
+    <span class="spacer"></span>
+    <span id="scan-status" role="status" aria-live="polite" data-i18n-title="scan.title" title="Scan-Status"></span>
+    <button id="btn-scan" class="btn-primary" data-i18n="btn.scan" data-i18n-title="btn.scanTitle" title="Scan jetzt auslösen">Jetzt scannen</button>
+    <button id="btn-scan-cancel" hidden data-i18n="btn.scanCancel" data-i18n-title="btn.scanCancelTitle" title="laufenden Scan abbrechen">Scan abbrechen</button>
+    <div class="menu" id="menu-export">
+      <button id="btn-export" class="menu-btn" aria-expanded="false" aria-controls="menu-export-panel" data-i18n="btn.export">Export</button>
+      <div id="menu-export-panel" class="menu-panel" role="group" data-i18n-aria="menu.exportAria" aria-label="Export" hidden>
+        <a class="hdr-btn" id="exp-json" href="/api/export/json" download>JSON</a>
+        <a class="hdr-btn" id="exp-csv" href="/api/export/csv?sep=semicolon" download>CSV</a>
+        <div class="menu-row">
+          <button id="btn-pdf" data-i18n="btn.pdf" data-i18n-title="btn.pdfTitle" title="Karte + Tabelle als PDF exportieren">PDF</button>
+          <select id="pdf-orientation" data-i18n-title="pdf.orientTitle" data-i18n-aria="pdf.orientTitle" title="PDF-Ausrichtung" aria-label="PDF-Ausrichtung">
+            <option value="portrait" data-i18n="pdf.portrait">hoch</option>
+            <option value="landscape" data-i18n="pdf.landscape">quer</option>
+          </select>
+        </div>
+        <button id="btn-print" data-i18n="btn.print" data-i18n-title="btn.printTitle" title="Druckansicht (PDF)">Drucken</button>
+      </div>
+    </div>
+    <button id="btn-settings" class="hdr-settings icon-btn" data-i18n-title="title.settings" title="Einstellungen öffnen"><span class="gear" aria-hidden="true">⚙</span><span class="visually-hidden" data-i18n="tab.settings">Einstellungen</span></button>
+    <div class="menu" id="menu-account">
+      <button id="btn-account" class="menu-btn" aria-expanded="false" aria-controls="menu-account-panel" data-i18n="btn.account">Konto</button>
+      <div id="menu-account-panel" class="menu-panel" role="group" data-i18n-aria="menu.accountAria" aria-label="Konto" hidden>
+        <button id="btn-theme" data-i18n-title="title.theme" title="Theme wechseln"><span aria-hidden="true">🌗</span> <span data-i18n="st.theme">Theme</span></button>
+        <label class="menu-field"><span data-i18n="st.lang">Sprache</span>
+          <select id="lang-select" data-i18n-aria="lang.aria" aria-label="Sprache / Language"></select>
+        </label>
+        <button id="btn-logout" data-i18n="btn.logout">Logout</button>
+      </div>
     </div>
   </div>
-  <div class="hdr-row">
-    <div class="hdr-group" role="group" data-i18n-aria="hdr.g.mapAria">
-      <span class="hdr-label" data-i18n="hdr.g.map">Karte</span>
+  <div class="filter-bar" role="group" data-i18n-aria="filter.aria" aria-label="Filter">
+    <select id="filter-category" class="chip" data-i18n-aria="filter.catAria" aria-label="Kategorie filtern"><option value="" data-i18n="filter.allCategories">Alle Kategorien</option></select>
+    <select id="filter-status" class="chip" data-i18n-aria="filter.statusAria" aria-label="Status filtern">
+      <option value="" data-i18n="filter.allStatus">alle</option>
+      <option value="online">online</option>
+      <option value="offline">offline</option>
+    </select>
+    <select id="filter-site" class="chip" data-i18n-aria="filter.siteAria" aria-label="Standort filtern"><option value="" data-i18n="filter.allSites">Alle Standorte</option></select>
+    <button id="btn-online" class="chip" aria-pressed="false" data-i18n="btn.onlyOnline" data-i18n-title="btn.onlyOnlineTitle" title="Nur online-Geräte anzeigen (Karte + Tabelle)">Nur online</button>
+  </div>
+</header>
+<div id="app-alert" role="alert" hidden></div>
+<div id="offline-banner" role="status" hidden data-i18n="msg.offline">Offline – Verbindung zum Server verloren. Die Anzeige kann veraltet sein.</div>
+<main id="main" tabindex="-1">
+  <section id="view-map" class="view" data-i18n-aria="map.aria" aria-label="Netzwerkkarte">
+    <p class="visually-hidden" data-i18n="map.hint">Interaktive Netzwerkkarte. Alle Geräte und Details sind in der Tabellenansicht auch per Tastatur erreichbar (Zeile fokussieren, dann Enter drücken).</p>
+    <div id="map"></div>
+    <div class="map-tools" role="toolbar" data-i18n-aria="hdr.g.mapAria" aria-label="Karte">
       <label class="hdr-chk"><input type="checkbox" id="chk-groups" data-i18n-title="chk.groupsTitle" title="Geräte pro Subnetz als Gruppe zusammenfassen"> <span data-i18n="chk.groups">Subnetze gruppieren</span></label>
       <label class="hdr-chk"><input type="checkbox" id="chk-noip" data-i18n-title="chk.noipTitle" title="Geräte ohne IP-Adresse erst auf der Karte zeigen, wenn angehakt (Default: ausblenden)"> <span data-i18n="chk.noip">Ohne IP ausblenden</span></label>
       <select id="layout-select" data-i18n-aria="layout.aria" aria-label="Karten-Layout" title="Karten-Layout">
@@ -46,35 +81,6 @@
       </select>
       <button id="btn-layout-reset" data-i18n="btn.layoutReset" data-i18n-title="btn.layoutResetTitle" title="Gespeicherte Positionen löschen (Auto-Layout)">↺ Layout</button>
     </div>
-    <div class="hdr-group" role="group" data-i18n-aria="hdr.g.actionsAria">
-      <span class="hdr-label" data-i18n="hdr.g.actions">Aktionen</span>
-      <button id="btn-scan" data-i18n="btn.scan" data-i18n-title="btn.scanTitle" title="Scan jetzt auslösen">Jetzt scannen</button>
-      <button id="btn-scan-cancel" hidden data-i18n="btn.scanCancel" data-i18n-title="btn.scanCancelTitle" title="laufenden Scan abbrechen">Scan abbrechen</button>
-      <a class="hdr-btn" id="exp-json" href="/api/export/json" download>JSON</a>
-      <a class="hdr-btn" id="exp-csv" href="/api/export/csv?sep=semicolon" download>CSV</a>
-      <button id="btn-pdf" data-i18n="btn.pdf" data-i18n-title="btn.pdfTitle" title="Karte + Tabelle als PDF exportieren">PDF</button>
-      <select id="pdf-orientation" data-i18n-title="pdf.orientTitle" title="PDF-Ausrichtung">
-        <option value="portrait" data-i18n="pdf.portrait">hoch</option>
-        <option value="landscape" data-i18n="pdf.landscape">quer</option>
-      </select>
-      <button id="btn-print" data-i18n="btn.print" data-i18n-title="btn.printTitle" title="Druckansicht (PDF)">Drucken</button>
-    </div>
-    <span class="spacer"></span>
-    <div class="hdr-group" role="group" data-i18n-aria="hdr.g.appAria">
-      <span class="hdr-label" data-i18n="hdr.g.app">App</span>
-      <button id="btn-theme" data-i18n-title="title.theme" title="Theme wechseln">🌗</button>
-      <select id="lang-select" data-i18n-aria="lang.aria" aria-label="Sprache / Language"></select>
-      <button id="btn-settings" class="hdr-settings" data-i18n-title="title.settings" title="Einstellungen öffnen"><span class="gear" aria-hidden="true">⚙</span><span data-i18n="tab.settings">Einstellungen</span></button>
-      <button id="btn-logout" data-i18n="btn.logout">Logout</button>
-    </div>
-  </div>
-</header>
-<div id="app-alert" role="alert" hidden></div>
-<div id="offline-banner" role="status" hidden data-i18n="msg.offline">Offline – Verbindung zum Server verloren. Die Anzeige kann veraltet sein.</div>
-<main id="main" tabindex="-1">
-  <section id="view-map" class="view" data-i18n-aria="map.aria" aria-label="Netzwerkkarte">
-    <p class="visually-hidden" data-i18n="map.hint">Interaktive Netzwerkkarte. Alle Geräte und Details sind in der Tabellenansicht auch per Tastatur erreichbar (Zeile fokussieren, dann Enter drücken).</p>
-    <div id="map"></div>
     <details id="map-legend" class="map-legend">
       <summary data-i18n="legend.title">Legende</summary>
       <ul id="legend-list"></ul>

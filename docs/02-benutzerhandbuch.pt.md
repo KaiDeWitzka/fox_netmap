@@ -57,7 +57,7 @@ docker compose up -d --build
   `./data/initial-admin-password.txt` (legível só pelo proprietário, não nos logs). Login predefinido: `admin`.
   Depois, defina `NETZ_AUTH_PASS` – o ficheiro é apagado automaticamente.
 - A primeira scan corre automaticamente após `NETZ_SCAN_INTERVAL` (900 s por defeito) ou de
-  imediato via **▶ Scan** no cabeçalho.
+  imediato via **Escanear agora** no cabeçalho.
 - Os dados ficam no volume `./data` (SQLite `netmap.db`, log `netmap.log`, exportações) e
   sobrevivem a `docker compose up -d --build` (recriação). **`down -v` apaga os dados!**
 
@@ -73,12 +73,12 @@ docker compose up -d --build
 
 Vista esquemática com painel de detalhes: [01-karte.svg](screenshots/01-karte.svg)
 
-O cabeçalho está **organizado em duas linhas por tema** (cada grupo com uma pequena etiqueta):
-Linha 1 **Vista**: logótipo com **número de versão** (de `/api/meta`, muda a cada release), navegação
-**Mapa / Tabela / Registo**, pesquisa, filtros (categoria, estado, local), **Apenas online**, estado da varredura.
-Linha 2: **Mapa** (agrupar sub-redes, seletor de esquema, ↺ esquema), **Ações** (**▶ Scan**, exportações
-JSON/CSV, PDF + orientação, imprimir) e **App** (tema 🌗/☀, idioma, **⚙ Definições** como botão bem visível
-com ícone + rótulo, terminar sessão).
+O **cabeçalho** ocupa uma só linha (desde o redesign de 2026-12): logótipo com **número de versão** (de `/api/meta`,
+muda a cada versão), seletor **Mapa / Tabela / Log**, pesquisa, estado da varredura, **Escanear agora** (laranja, a ação
+principal), o menu **Exportar** (JSON, CSV, PDF com orientação, imprimir), **⚙ Configurações** e o menu **Conta** (tema 🌗,
+idioma, sair). Os menus abrem com clique ou Enter; **Esc** fecha-os e devolve o foco ao botão do menu. Por baixo fica a
+**barra de filtros** (categoria, estado, local, **Apenas online**). As **ferramentas do mapa** (**Agrupar por sub-rede**, **Ocultar
+sem IP**, escolha do layout, ↺ Layout) flutuam no canto inferior esquerdo do mapa, com a legenda por cima.
 
 Clicar num dispositivo (ou em ⚙) abre o painel direito com os separadores **Detalhes** e
 **Definições**.
@@ -263,7 +263,7 @@ ver `05-betrieb.md`, secção de ambiente).
 
 ## 10. Exportações
 
-- **JSON / CSV** no cabeçalho: exportação completa de todos os dispositivos (portas, histórico,
+- **JSON / CSV** no menu **Exportar**: exportação completa de todos os dispositivos (portas, histórico,
   ligações, locais, porta no nó pai (`link_port`, ex.: `LAN:2` / `AP:5G:0` da mesh FRITZ!Box) e
   indicador VPN (`vpn`)). CSV com separador à escolha (`/api/export/csv?sep=;`).
 - **Imprimir → PDF:** vista otimizada para impressão (navegador «Guardar como PDF»).

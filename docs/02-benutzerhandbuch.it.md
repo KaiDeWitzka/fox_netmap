@@ -57,7 +57,7 @@ docker compose up -d --build
   `./data/initial-admin-password.txt` (leggibile solo dal proprietario, non nei log). Login predefinito: `admin`.
   Poi impostare `NETZ_AUTH_PASS`: il file viene eliminato automaticamente.
 - La prima scansione parte automaticamente dopo `NETZ_SCAN_INTERVAL` (900 s predefiniti) oppure
-  subito tramite **▶ Scan** nell'intestazione.
+  subito tramite **Scansiona ora** nell'intestazione.
 - I dati sono nel volume `./data` (SQLite `netmap.db`, log `netmap.log`, esportazioni) e
   sopravvivono a `docker compose up -d --build` (ricreazione). **`down -v` elimina i dati!**
 
@@ -73,12 +73,13 @@ docker compose up -d --build
 
 Vista schematica con pannello dettagli: [01-karte.svg](screenshots/01-karte.svg)
 
-L'intestazione è **organizzata in due righe per tema** (ogni gruppo con una piccola etichetta):
-Riga 1 **Vista**: logo con **numero di versione** (da `/api/meta`, cambia a ogni release), navigazione
-**Mappa / Tabella / Log**, ricerca, filtri (categoria, stato, sito), **Solo online**, stato della scansione.
-Riga 2: **Mappa** (raggruppa sottoreti, selettore del layout, ↺ layout), **Azioni** (**▶ Scan**, esportazioni
-JSON/CSV, PDF + orientamento, stampa) e **App** (tema 🌗/☀, lingua, **⚙ Impostazioni** come pulsante ben
-visibile con icona + etichetta, logout).
+L'**intestazione** occupa una sola riga (dal redesign di 2026-12): logo con **numero di versione** (da `/api/meta`,
+cambia a ogni release), selettore **Mappa / Tabella / Registro**, ricerca, stato della scansione, **Scansiona ora**
+(arancione, l'azione principale), il menu **Esporta** (JSON, CSV, PDF con orientamento, stampa), **⚙ Impostazioni** e
+il menu **Account** (tema 🌗, lingua, esci). I menu si aprono con clic o Invio; **Esc** li chiude e riporta il focus sul
+pulsante del menu. Sotto si trova la **barra dei filtri** (categoria, stato, sede, **Solo online**). Gli **strumenti della
+mappa** (**Raggruppa per sottorete**, **Nascondi senza IP**, scelta del layout, ↺ Layout) fluttuano in basso a sinistra
+sulla mappa, con la legenda sopra.
 
 Cliccando su un dispositivo (o su ⚙) si apre il pannello laterale a destra con le schede
 **Dettagli** e **Impostazioni**.
@@ -266,7 +267,7 @@ vedi `05-betrieb.md`, sezione ambiente).
 
 ## 10. Esportazioni
 
-- **JSON / CSV** nell'intestazione: esportazione completa di tutti i dispositivi (porte, cronologia,
+- **JSON / CSV** nel menu **Esporta**: esportazione completa di tutti i dispositivi (porte, cronologia,
   collegamenti, siti, porta sul nodo padre (`link_port`, es. `LAN:2` / `AP:5G:0` dal mesh FRITZ!Box)
   e flag VPN (`vpn`)). CSV con separatore a scelta (`/api/export/csv?sep=;`).
 - **Stampa → PDF:** vista ottimizzata per la stampa (browser «Salva come PDF»).
