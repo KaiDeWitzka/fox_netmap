@@ -132,6 +132,13 @@ function loadColWidths() {
 }
 
 let colWidths = loadColWidths();
+// Startbreiten (px) je Spalte, solange keine eigene Breite gezogen wurde (Kai 2026-12-04). Summe ist breiter als
+// ein schmales Fenster: dann scrollt #view-table waagerecht, statt Inhalte stark zu kuerzen. Nicht gespeichert.
+const DEFAULT_COL_WIDTHS = {
+  hostname: 200, ip: 120, ip6: 190, mac: 150, vendor: 140, source: 110, category: 160, status: 100,
+  subnet: 130, site: 110, room: 120, ports_str: 120, connected_to: 160, note: 180, last_seen: 150,
+};
+const colWidthOf = (k) => Number(colWidths[k]) || DEFAULT_COL_WIDTHS[k] || 0;
 let suppressSortClick = false;
 // Mehrfach-Zuordnung: ausgewählte Geräte (MAC) in der Tabelle
 const selectedMacs = new Set();
@@ -1113,7 +1120,7 @@ function renderTable() {
   const cols = colOrder.map((k) => { const pair = TABLE_COLS.find(([key]) => key === k); return [k, t(pair[1])]; });
   const colgroup = document.querySelector("#device-table colgroup");
   if (colgroup) {
-    colgroup.innerHTML = (EMBED ? "" : '<col class="sel-col">') + colOrder.map((k) => `<col data-key="${esc(k)}"${colWidths[k] ? ` style="width:${Number(colWidths[k]) || 0}px"` : ""}>`).join("");
+    colgroup.innerHTML = (EMBED ? "" : '<col class="sel-col">') + colOrder.map((k) => `<col data-key="${esc(k)}"${colWidthOf(k) ? ` style="width:${colWidthOf(k)}px"` : ""}>`).join("");
   }
   for (const m of [...selectedMacs]) if (!devices.some((d) => d.mac === m)) selectedMacs.delete(m);
   const selHead = EMBED ? "" : `<th scope="col" class="sel-col"><input type="checkbox" id="sel-all" aria-label="${esc(t("bulk.all"))}"></th>`;
@@ -1496,7 +1503,7 @@ function bindTableDrag() {
     const key = th.dataset.key;
     th.draggable = false;
     const startX = e.clientX;
-    const startW = colWidths[key] || th.getBoundingClientRect().width || 120;
+    const startW = colWidthOf(key) || th.getBoundingClientRect().width || 120;
     let moved = false;
     const onMove = (ev) => {
       const w = Math.max(60, Math.round(startW + (ev.clientX - startX)));
