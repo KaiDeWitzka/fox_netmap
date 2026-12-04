@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Image: `openssl`, `libssl3t64`, `openssl-provider-legacy` per Version-Pin auf `3.5.10-1~deb13u1` gehoben (CVE-2026-107494 + CVE-2026-124709, HIGH, DoS via QUIC; gefixt in deb13u1, Basis-Image-Pin traegt noch 3.5.9). Trivy-Gate (CRITICAL/HIGH mit Fix) war dadurch rot.
+
 ### Changed
 
 - Auth (E-11, Port von fox_orgtool D-71/W27 via PR #89): **eine Kennung = eine aktive Sitzung** — jeder erfolgreiche Login beendet alle bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); Sessions anderer Kennungen und Embed-Tokens bleiben unberührt. 2 Regressionstests in `tests/test_login_race.py`
