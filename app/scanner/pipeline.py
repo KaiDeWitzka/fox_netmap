@@ -511,6 +511,30 @@ def _attach_wlan(d: dict[str, Any], ctx: Ctx) -> None:
         d["wlan"] = json.dumps(ctx["wlan_by_mac"][d["mac"]], ensure_ascii=False)
 
 
+def _reachable_now(d: dict[str, Any]) -> bool:
+    """W19: im aktuellen Scan per ping/TCP erreicht (unabhaengig vom TR-064-Active-Flag)."""
+    src = str(d.get("source", ""))
+    return "ping" in src or "tcp" in src
+
+
+def _is_default_hostname(name: str, ip: str) -> bool:
+    """W19: AVM/Windows-Defaultname wie PC-192-168-178-100 (IP steckt im Namen) -> PTR/mDNS bevorzugen."""
+    return bool(ip) and name.upper().startswith("PC-") and ip.replace(".", "-") in name.upper()
+
+
+def _resolve_name_and_status(d: dict[str, Any], ctx: Ctx) -> None:
+    """W19: Hostname (PTR/mDNS schlaegt Default-Namen PC-<IP>) und Online-Status
+    (lokaler ping/TCP-Treffer schlaegt veraltetes TR-064 Active=0)."""
+    if d.get("ip"):
+        resolved = ctx["hostnames"].get(d["ip"], "")
+        if not d.get("hostname") or (resolved and _is_default_hostname(d["hostname"], d["ip"])):
+            d["hostname"] = resolved
+    if "tr064_active" in d:
+        d["status"] = "online" if (d["tr064_active"] or _reachable_now(d)) else "offline"
+    else:
+        d["status"] = "online"
+
+
 def _finalize_device(
     d: dict[str, Any],
     ctx: Ctx,
@@ -538,12 +562,7 @@ def _finalize_device(
     if not d["vendor"]:
         d["vendor"] = oui.lookup_online(d["mac"], ctx["settings"], ctx["conn"], ctx["oui_budget"])
     _attach_wlan(d, ctx)  # W13: WLAN-Details (TR-064) als JSON an das Geraet haengen
-    if not d.get("hostname") and d.get("ip"):
-        d["hostname"] = ctx["hostnames"].get(d["ip"], "")
-    if "tr064_active" in d:
-        d["status"] = "online" if d["tr064_active"] else "offline"
-    else:
-        d["status"] = "online"
+    _resolve_name_and_status(d, ctx)
     if d.get("pve"):
         # E-9: Status kommt aus der PVE-API (running/stopped), nicht aus dem lokalen Scan
         d["status"] = "online" if d["pve"].get("status") == "running" else "offline"
@@ -654,11 +673,13 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     v6_by_mac = discover.v6_slaac_probe(
         subnets, {d.get("mac", "") for d in devices}, settings.scan_timeout, base=v6_by_mac
     )
-    live = [d for d in devices if d.get("ip") and d.get("tr064_active", True)]
+    # W19: per ping/TCP erreichbare Geraete bleiben live, auch wenn TR-064 Active=0 sagt
+    live = [d for d in devices if d.get("ip") and (d.get("tr064_active", True) or _reachable_now(d))]
     check_cancel(conn)
     scan_ports_stage(settings, live, port_plan_for(settings))
     check_cancel(conn)
-    hostnames, mdns_map = names_mdns_stage(settings, live)
+    # W19: PTR/mDNS auch fuer TR-064-inaktive Geraete mit IP (Default-Namen ersetzen)
+    hostnames, mdns_map = names_mdns_stage(settings, [d for d in devices if d.get("ip")])
     check_cancel(conn)
     snmp_map = snmp_stage(settings, live, gateway)
     check_cancel(conn)

@@ -107,3 +107,11 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
 
 - **Fakt:** Bisher konnte dieselbe Kennung beliebig viele parallele Sessions haben (jede Anmeldung bekam ein eigenes Cookie) — geteilte Kennung = alle haben gleichzeitig vollen Zugriff.
 - **Entscheidung:** Wie fox_orgtool W27/D-71 (`create_session` beendet alle bisherigen Sessions derselben Kennung, neuere gewinnt). Sessions anderer Kennungen und Embed-Tokens bleiben unberührt. Nachweis: `tests/test_login_race.py` (+2: alte Session derselben Kennung → 401 nach Re-Login; andere Kennung bleibt gültig).
+
+## E-12 – Ping/TCP schlägt TR-064 Active=0; Default-Namen verlieren gegen PTR/mDNS (W19; Kai, 2026-12-05)
+
+- **Fakt:** In der FRITZ!Box hieß das NAS „PupsNAS“ (192.168.178.100), netmap zeigte `PC-192-168-178-100` und
+  offline — TR-064-Hostliste liefert den gemeldeten Namen (`PC-<IP>`) und `Active=0` (Standby), obwohl das
+  Gerät auf Ping antwortete.
+- **Entscheidung:** Lokaler Ping/TCP-Treffer → online (Active=0 nur bei reinen TR-064-/ARP-Einrägen ohne Ping);
+  Default-Namen `PC-<IP>` werden durch PTR/mDNS ersetzt. Nachweis: `tests/test_w19_names_status.py` (7 Tests).

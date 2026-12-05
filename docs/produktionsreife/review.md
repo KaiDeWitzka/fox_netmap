@@ -281,3 +281,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 11
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/w19-names-status-2c98f8`, Draft-PR folgt, Diff `main..vibe/w19-names-status-2c98f8`
+- **Umfang:** W19 (Kai: PupsNAS wird als `PC-192-168-178-100` offline angezeigt, obwohl die Box es „PupsNAS“ nennt). (1) Default-Namen `PC-<IP>` aus der TR-064-Hostliste verlieren gegen PTR/mDNS (`_is_default_hostname`, PTR-Abfrage jetzt für alle Geräte mit IP); (2) lokaler ping/TCP-Treffer → `online`, auch bei TR-064 `Active=0` (`_reachable_now`, Status in `_finalize_device` + live-Filter für den Port-Scan). 7 Regressionstests in `tests/test_w19_names_status.py` (vorher rot: 3 failed). Doku: CHANGELOG, 05-betrieb.md §8, entscheidungen.md E-12, STAND/checkliste.
+- **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest inkl. +7, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
