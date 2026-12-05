@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.3] – 2026-12-05
+
 ### Fixed
 
 - Scanner (W19, Kai 2026-12-05): Default-Namen aus der TR-064-Hostliste (`PC-<IP>`, z. B. `PC-192-168-178-100`)
