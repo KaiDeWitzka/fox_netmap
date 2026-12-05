@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-05, `main` 47303f6 (#198 Bump gemerged); **Release v2.2.3 durch**: Tag v2.2.3 auf 47303f6, Run 47513954511 success, GHCR `2.2.3@sha256:00858055…`, SBOM + trivy-report am GitHub-Release; foxhole PR #85 (tipi_version 23, Digest-Pin) offen - Kai merged im UI
 - **Stand:** 2026-12-05, `main` 98d690c (#197 W19 gemerged); Release v2.2.3 in Arbeit: Bump-PR auf `vibe/release-2.2.3-2c98f8`, Tag nach Merge; letzter Release v2.2.2 (4b37cc4, Run 47406277399)
 - **Stand:** 2026-12-05, Release v2.2.2 durch (Tag 4b37cc4, Run 47406277399); W19 in Arbeit auf `vibe/w19-names-status-2c98f8`: PC-<IP>-Defaultnamen verlieren gegen PTR/mDNS, ping/TCP schlägt TR-064 Active=0 (Kai: PupsNAS wird offline angezeigt)
 - **Stand:** 2026-12-04, `main` nach #195; **Release v2.2.2 durch** (Versionssprung auf Wunsch von Kai, v2.0.3 nie getaggt): Tag v2.2.2 auf 4b37cc4, Run 47406277399 success, GHCR `2.2.2@sha256:65a2aad8…`, SBOM + trivy-report am GitHub-Release; foxhole PR #84 (tipi_version 22, Digest-Pin) offen - Kai merged im UI
