@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Scanner (W19, Kai 2026-12-05): Default-Namen aus der TR-064-Hostliste (`PC-<IP>`, z. B. `PC-192-168-178-100`)
+  werden durch DNS/mDNS-Namen ersetzt, sofern bekannt (z. B. `pupsnas` aus `pupsnas.fritz.box`). Und ein lokaler
+  Ping/TCP-Treffer im aktuellen Scan markiert ein Gerät als **online**, auch wenn TR-064 `Active=0` meldet
+  (z. B. NAS im Standby); `Active=0` wirkt nur noch bei reinen TR-064-/ARP-Einträgen ohne Ping. PTR/mDNS wird
+  jetzt für alle Geräte mit IP abgefragt, nicht nur für „live“. 7 Regressionstests in `tests/test_w19_names_status.py`
+
 ## [2.2.2] – 2026-12-04
 
 ### Changed

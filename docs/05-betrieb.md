@@ -158,3 +158,12 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_SQLITE_JOURNAL` | str | `auto` | - | env-only (kein GET/PATCH/Scanner) | SQLite-Journal-Modus (`app/db.py`): `auto` = WAL per Schreibprobe, Fallback `delete` bei `disk I/O error` |
 
 <!-- GEN:ENV-TABLE:END -->
+
+## 8. Status- und Namensregeln beim Scan (W19)
+
+- **online** ist ein Gerät, wenn es im aktuellen Scan per Ping oder TCP-Port erreicht wurde **oder** die
+  FRITZ!Box es per TR-064 als aktiv (`Active=1`) meldet. Ein veraltetes `Active=0` der Box (z. B. NAS im
+  Standby, antwortet aber auf Ping) schaltet nicht mehr auf offline, solange der Ping/TCP-Treffer da ist.
+- **Hostname:** TR-064-Name gewinnt — außer er ist ein Default-Name im Muster `PC-<IP>` (enthält die IP);
+  dann wird der DNS/mDNS-Name (PTR, z. B. `pupsnas` aus `pupsnas.fritz.box`) bevorzugt. In der FRITZ!Box
+  vergebene Gerätenamen erscheinen so auch in netmap.
