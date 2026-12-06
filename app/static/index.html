@@ -189,6 +189,10 @@
     <div class="bulk-bar table-tools">
       <button id="btn-edit-mode" type="button" aria-pressed="false" data-i18n="btn.editMode" data-i18n-title="btn.editModeTitle" title="Bearbeiten">Bearbeiten</button>
       <span class="muted" data-i18n="edit.hint">Bearbeiten-Modus: Kategorie, Notiz und Raum direkt in der Tabelle ändern (sofort gespeichert)</span>
+      <div class="menu" id="menu-cols">
+        <button id="btn-cols" class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-cols-panel" data-i18n="btn.cols">Spalten</button>
+        <div id="menu-cols-panel" class="menu-panel cols-panel" role="group" data-i18n-aria="cols.menuAria" aria-label="Sichtbare Spalten" hidden></div>
+      </div>
     </div>
     <div id="bulk-bar" class="bulk-bar" role="group" aria-labelledby="bulk-count">
       <span id="bulk-count" data-i18n="sel.count">0 ausgewählt</span>

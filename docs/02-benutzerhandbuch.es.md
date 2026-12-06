@@ -139,6 +139,7 @@ Al hacer clic en un dispositivo (o en ⚙) se abre el panel derecho con las pest
 
 ![Tabla](screenshots/02-tabelle.svg)
 
+- **Mostrar y ocultar columnas:** menú **Columnas** sobre la tabla. Visibles por defecto: nombre de host (con icono y fabricante debajo), IP, MAC, categoría, estado, conectado a (nombre del dispositivo padre, MAC como información emergente), origen y visto por última vez. IPv6, fabricante, subred, ubicación, sala, puertos y nota se pueden activar; la selección se guarda (localStorage), **Restablecer valores predeterminados** la reinicia. En el **modo edición**, nota y sala se muestran siempre.
 - **Reordenar columnas:** arrastrar una celda de cabecera — el orden se guarda (localStorage).
 - **Ancho de columna:** arrastrar el separador de la cabecera — el ancho se guarda.
 - **Ordenar:** clic en una cabecera de columna.

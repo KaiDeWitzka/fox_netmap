@@ -26,6 +26,8 @@ export function makeHarness({ devices = [], meta = {}, scanStatus = {}, fetchImp
   style.textContent = css;
   doc.head.appendChild(style);
   if (editMode) w.localStorage.setItem("fox_editmode", "1");
+  // Bestehende Tests erwarten alle Tabellenspalten; table_columns.mjs prueft den Standard (8 Spalten) selbst
+  if (!("fox_table_hidden" in storage)) w.localStorage.setItem("fox_table_hidden", "[]");
   for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v); // vor dem Laden der Skripte
 
   const calls = [];

@@ -140,6 +140,7 @@ Rechts öffnet sich bei Klick auf ein Gerät (oder über ⚙) die Seitenleiste m
 
 ![Tabelle](screenshots/02-tabelle.svg)
 
+- **Spalten ein- und ausblenden:** Menü **Spalten** über der Tabelle. Standardmäßig sichtbar: Hostname (mit Symbol und Hersteller darunter), IP, MAC, Kategorie, Status, Verbunden mit (Name des Elterngeräts, MAC als Tooltip), Quelle und Zuletzt gesehen. IPv6, Hersteller, Subnetz, Standort, Raum, Ports und Notiz lassen sich zuschalten; die Auswahl wird gespeichert (localStorage), **Standard wiederherstellen** setzt sie zurück. Im **Bearbeiten-Modus** sind Notiz und Raum immer eingeblendet.
 - **Spalten verschieben:** Header-Zelle ziehen — Reihenfolge wird gespeichert (localStorage).
 - **Spaltenbreite:** Trennlinie im Header ziehen — Breite wird gespeichert.
 - **Sortieren:** Klick auf Spaltenkopf.
