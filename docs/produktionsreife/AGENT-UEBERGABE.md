@@ -6,7 +6,7 @@
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `2eab728` (Version **2.2.3**; Releases v2.2.2 am 04.12. mit dem UI-Redesign (Etappen 1–5), Tag auf `4b37cc4`, und v2.2.3 am 05.12. mit W19 #197, Tag auf `47303f6`, GHCR `2.2.3@sha256:00858055…`; danach Doku #199/#200 und Kanten-Routing #201). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `81b2078` (Version **2.2.3**; Releases v2.2.2 am 04.12. mit dem UI-Redesign (Etappen 1–5), Tag auf `4b37cc4`, und v2.2.3 am 05.12. mit W19 #197, Tag auf `47303f6`, GHCR `2.2.3@sha256:00858055…`; danach Doku #199/#200/#203, Kanten-Routing #201, Tabelle #202, SVG-Symbole #204; unter `[Unreleased]`). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
 - `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `541a0ae` (fox_netmap gepinnt auf `2.2.3@sha256:00858055…`, tipi_version 23, #85; danach Doku #89 und Renovate #86/#87).
 - Release-Flow ist repo → foxhole direkt (kein Test-Store dazwischen). `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
 - Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` … `v2.0.2`, `v2.2.2`, `v2.2.3` (`v2.0.3` wurde nie getaggt; annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
@@ -73,5 +73,5 @@
 - **`RENOVATE_TOKEN` läuft am 2027-11-30 ab** — vorher erneuern (gleiche Rechte: Contents/Issues/Pull requests RW, Dependabot alerts R, nur foxhole). Sonst scheitert Renovate still.
 - Renovate läuft: erste Fremd-App-Updates #86 (filezilla-Digest) und #87 (whoami v1.12.0) am 06.12. gemerged.
 - README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
-- Design-Feinschliff nach impeccable (nur auf Go von Kai): Seitenleiste der Einstellungen nutzt einen farbigen Balken an einer abgerundeten Box (`.st-nav button[aria-current]`), und Einstellungen-Knopf (⚙), Theme im Konto-Menü (🌗) sowie Layout-Reset (↺) nutzen Glyphen/Emoji statt SVG-Symbolen.
+- Design-Feinschliff nach impeccable erledigt (#204): SVG-Symbole statt ⚙/🌗/↺, Einstellungs-Navigation ohne Seitenbalken; Guard `tests/ui/craft_icons.mjs`.
 - Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`.
