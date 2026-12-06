@@ -148,6 +148,11 @@ const LAYOUTS = { force: "cose", tree: "breadthfirst", circle: "circle", concent
 function currentLayout() {
   return localStorage.getItem("fox_layout") || "auto";
 }
+// Kai 2026-12-06: In den hierarchischen Layouts (Eltern oben, Kinder unten) laufen Kanten gestuft mit runden Ecken
+// statt als lange Diagonalen quer ueber die Karte (Stil edge[?flow] = round-taxi). Organische Layouts bleiben gerade.
+function isFlowLayout(choice) {
+  return choice === "auto" || choice === "tree";
+}
 
 let lastLayoutChoice = "";
 let mapFitted = false;
@@ -185,6 +190,8 @@ function applyLayout(forceFit = false) {
   } else {
     opts = { name: LAYOUTS[choice], animate: false };
   }
+  const flow = isFlowLayout(choice);
+  if (typeof cy.edges().data === "function") cy.edges().data("flow", flow);
   cy.layout(opts).run();
   // F-6: Zoom/Ausschnitt nur beim ersten Rendern oder bei Layoutwechsel zuruecksetzen, nicht bei jedem Refresh
   if (forceFit || !mapFitted || choice !== lastLayoutChoice) {
@@ -246,6 +253,9 @@ function computeTreePositions(els) {
   for (const n of nodes) if (!seen.has(n.id) && (kids[n.id] || []).length) { roots.push(n.id); build(n.id); }
 
   const leafCols = (n) => (n <= 2 ? Math.max(1, n) : Math.min(8, Math.ceil(Math.sqrt(n * 1.5))));
+  // Kai 2026-12-06: mehrreihige Endgeraete versetzt (jede 2. Reihe um eine halbe Spalte), damit die Kante zur
+  // unteren Reihe durch die Luecke laeuft statt durch ein Geraet darueber -> Raster eine halbe Spalte breiter
+  const leafGridW = (n) => (n ? leafCols(n) * T.col + (n > leafCols(n) ? T.col / 2 : 0) : 0);
   const split = (id) => {
     const ch = tree[id] || [];
     return { branches: ch.filter((c) => tree[c].length), leaves: ch.filter((c) => !tree[c].length) };
@@ -254,7 +264,7 @@ function computeTreePositions(els) {
   const width = (id) => {
     if (wMemo[id] !== undefined) return wMemo[id];
     const { branches, leaves } = split(id);
-    const leafW = leaves.length ? leafCols(leaves.length) * T.col : 0;
+    const leafW = leafGridW(leaves.length);
     const sum = branches.reduce((a, b) => a + width(b), 0) + leafW;
     return (wMemo[id] = Math.max(T.col, sum));
   };
@@ -266,15 +276,16 @@ function computeTreePositions(els) {
     pos[id] = { x: left + w / 2, y };
     maxY = Math.max(maxY, y);
     const { branches, leaves } = split(id);
-    const leafW = leaves.length ? leafCols(leaves.length) * T.col : 0;
+    const leafW = leafGridW(leaves.length);
     let cur = left + (w - (branches.reduce((a, b) => a + width(b), 0) + leafW)) / 2;
     const half = Math.ceil(branches.length / 2);
     // Verzweigungen links und rechts, Endgeraete-Raster in der Mitte direkt unter dem Knoten
     for (const b of branches.slice(0, half)) { place(b, cur, depth + 1); cur += width(b); }
     const cols = leafCols(leaves.length);
     leaves.forEach((l, i) => {
-      const ly = (depth + 1) * T.level + Math.floor(i / cols) * T.row;
-      pos[l] = { x: cur + (i % cols) * T.col + T.col / 2, y: ly };
+      const rowIdx = Math.floor(i / cols);
+      const ly = (depth + 1) * T.level + rowIdx * T.row;
+      pos[l] = { x: cur + (i % cols) * T.col + T.col / 2 + (rowIdx % 2 ? T.col / 2 : 0), y: ly };
       maxY = Math.max(maxY, ly);
     });
     cur += leafW;
@@ -864,6 +875,9 @@ function mapStyle(theme) {
     { selector: "node.hl", style: { "border-width": 4, "border-color": P.hl } },
     { selector: "node.spot", style: { "border-width": 5, "border-color": P.hl } },
     { selector: "edge", style: { "line-color": P.edge, width: 1.5, opacity: 0.8, "curve-style": "straight", ...tr } },
+    // Gestufte Fuehrung (hierarchische Layouts): senkrecht aus dem Elterngeraet, 60 px darunter (unter der Beschriftung)
+    // gebuendelt waagerecht, dann mit runder Ecke senkrecht ins Kind
+    { selector: "edge[?flow]", style: { "curve-style": "round-taxi", "taxi-direction": "vertical", "taxi-turn": 60, "taxi-turn-min-distance": 8, "taxi-radius": 14 } },
     { selector: "edge[conn='wlan']", style: { "line-style": "dashed", "line-dash-pattern": [5, 4] } },
     { selector: "edge[conn='plc']", style: { "line-style": "dotted" } },
     { selector: "edge[?cross]", style: { opacity: 0.35 } },
@@ -943,6 +957,8 @@ function renderMap() {
   }
   cy.elements().remove();
   lastElements = buildElements();
+  const flow = isFlowLayout(currentLayout());
+  for (const el of lastElements) if (el.data && el.data.source) el.data.flow = flow;
   cy.add(lastElements);
   applyLayout(); // F-6: fit nur beim ersten Rendern/bei Layoutwechsel (innen in applyLayout)
 }
