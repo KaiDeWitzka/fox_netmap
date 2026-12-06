@@ -20,6 +20,10 @@
 
 - Tabelle: Der Kopf klebte beim Scrollen 12 px zu tief, Zeilen liefen sichtbar über ihm durch (Abstand oben lag als
   `padding-top` im Scrollbereich). Regressionstest in `tests/ui/table_columns.mjs`
+- Design-Feinschliff nach impeccable (Kai 2026-12-06): Einstellungen, Theme und Layout zurücksetzen zeigen
+  SVG-Symbole im Stil der Gerätesymbole statt Schriftzeichen/Emoji (⚙, 🌗, ↺; je nach System unterschiedlich
+  dargestellt). Die gewählte Gruppe in der Einstellungs-Navigation ist fett auf getöntem Grund statt mit farbigem
+  Seitenbalken. Test `tests/ui/craft_icons.mjs`
 
 ## [2.2.3] – 2026-12-05
 
