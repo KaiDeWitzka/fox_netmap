@@ -120,3 +120,17 @@ def test_python_version_consistent_across_image_ci_and_tools():
     assert f'requires-python = ">={image}"' in pyproject
     assert f'target-version = "py{major}{minor}"' in pyproject
     assert f'python_version = "{image}"' in pyproject
+
+
+def test_runtime_image_has_no_system_pip():
+    """Regression 2026-12-06 (Python 3.14): pip im Basis-Image bringt eigene Kopien von urllib3, msgpack und
+    setuptools mit (pip/_vendor) - Trivy meldet sie als HIGH, obwohl die App sie nie nutzt. Die App laeuft aus
+    dem fertigen venv der Build-Stage; zur Laufzeit wird kein pip gebraucht -> in der Runtime-Stage entfernen
+    (samt ensurepip-Bundle) und im Build sowie in CI pruefen, dass es weg ist."""
+    text = DOCKERFILE.read_text(encoding="utf-8")
+    runtime = text.split(" AS runtime", 1)[1]
+    assert "pip uninstall -y" in runtime, "System-pip wird in der Runtime-Stage nicht entfernt"
+    assert "ensurepip" in runtime, "ensurepip-Bundle (pip-Wheel) bleibt im Runtime-Image"
+    assert '! /usr/local/bin/python3 -c "import pip"' in runtime, "Build prueft nicht, dass pip entfernt ist"
+    ci = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert '/usr/local/bin/python3 -c "import pip"' in ci, "CI-Runtime-Check prueft nicht auf entferntes pip"

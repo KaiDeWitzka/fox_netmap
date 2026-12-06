@@ -55,6 +55,14 @@ RUN for b in ip ping snmpwalk arping; do \
       command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: Binary '$b' fehlt im Runtime-Image" >&2; ls -la /usr/sbin /sbin 2>/dev/null >&2; exit 1; }; \
     done && echo "Scanner-Binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk) $(command -v arping)"
 
+# Kein System-pip im Runtime-Image (Kai 2026-12-06, Python 3.14): pip bringt eigene Kopien von urllib3,
+# msgpack und setuptools mit (pip/_vendor, Trivy HIGH), die App nutzt sie nie - sie laeuft aus dem fertigen
+# venv der Build-Stage. Also pip samt ensurepip-Bundle entfernen (weniger Angriffsflaeche) und pruefen.
+RUN /usr/local/bin/python3 -m pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python3*/ensurepip /usr/local/bin/pip /usr/local/bin/pip3* \
+    && ! /usr/local/bin/python3 -c "import pip" 2>/dev/null \
+    && echo "System-pip entfernt"
+
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10001 netmap \
     && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /tmp --shell /usr/sbin/nologin netmap

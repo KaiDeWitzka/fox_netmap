@@ -11,6 +11,10 @@
   ruff formatiert `except`-Tupel jetzt ohne Klammern (PEP 758), zwei IPv6-Prüfungen in `discover.py` nutzen
   `isinstance` statt `.version == 6` (typeshed 3.14). Guard `test_python_version_consistent_across_image_ci_and_tools`
   in `tests/test_compose.py`
+- Image-Härtung: Das Runtime-Image enthält kein System-pip mehr (samt `ensurepip`-Bundle). pip brachte eigene
+  Kopien von urllib3, msgpack und setuptools mit (`pip/_vendor`), die Trivy im 3.14-Image als HIGH meldete; die App
+  nutzt sie nie, sie läuft aus dem fertigen venv. Build-Prüfung im Dockerfile, CI-Runtime-Check und Regressionstest
+  `test_runtime_image_has_no_system_pip`
 - Karte (Kai 2026-12-06): In den Layouts **Automatisch** und **Hierarchisch** laufen Verbindungen jetzt gestuft
   statt als lange Diagonalen: senkrecht aus dem Elterngerät, unter dessen Beschriftung gebündelt waagerecht und mit
   runder Ecke senkrecht ins Kind. Mehrreihige Endgeräte stehen versetzt, damit die Kante zur unteren Reihe durch die

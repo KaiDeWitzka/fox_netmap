@@ -49,7 +49,7 @@ jobs:
       - name: Runtime-Binaries pruefen (ip/ping/snmpwalk/arping duerfen nie fehlen - sonst WARN "ip route nicht ausfuehrbar")
         run: |
           docker run --rm --entrypoint /bin/sh "$IMAGE" -c \
-            'for b in ip ping snmpwalk arping; do command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: $b fehlt im Image"; exit 1; }; done; echo "binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk) $(command -v arping)"'
+            'for b in ip ping snmpwalk arping; do command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: $b fehlt im Image"; exit 1; }; done; echo "binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk) $(command -v arping)"; if /usr/local/bin/python3 -c "import pip" 2>/dev/null; then echo "FEHLER: System-pip im Image"; exit 1; fi; echo "kein System-pip"'
       - name: Trivy-Cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
