@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Karte (Kai 2026-12-06): In den Layouts **Automatisch** und **Hierarchisch** laufen Verbindungen jetzt gestuft
+  statt als lange Diagonalen: senkrecht aus dem Elterngerät, unter dessen Beschriftung gebündelt waagerecht und mit
+  runder Ecke senkrecht ins Kind. Mehrreihige Endgeräte stehen versetzt, damit die Kante zur unteren Reihe durch die
+  Lücke läuft statt durch ein Gerät darüber. Organische Layouts (Kräfte, Kreis, Ringe, Raster) bleiben gerade; der
+  Wechsel greift sofort. Test `tests/ui/edge_routing.mjs`
+
 ## [2.2.3] – 2026-12-05
 
 ### Fixed

@@ -106,7 +106,10 @@ export function makeHarness({ devices = [], meta = {}, scanStatus = {}, fetchImp
       fit() { this._fitCalls = (this._fitCalls || 0) + 1; },
       resize() {},
       nodes() { return { removeClass() {} }; },
-      edges() { return { removeClass() {}, filter: () => ({ addClass() {} }) }; },
+      edges() {
+        const self = this;
+        return { removeClass() {}, filter: () => ({ addClass() {} }), data(k, v) { self._edgeData = { ...(self._edgeData || {}), [k]: v }; } };
+      },
       getElementById: () => ({ addClass() {}, removeClass() {} }),
       png: () => "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
     };
