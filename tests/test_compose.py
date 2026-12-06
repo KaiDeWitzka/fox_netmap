@@ -95,3 +95,42 @@ def test_dockerfile_arping_with_net_raw_capability():
     assert "operation not permitted" in ci
     compose = (REPO / "docker-compose.yml").read_text(encoding="utf-8")
     assert "NET_ADMIN" not in compose.split("cap_add:", 1)[1].split("environment:", 1)[0], "kein NET_ADMIN noetig"
+
+
+def test_python_version_consistent_across_image_ci_and_tools():
+    """Kai 2026-12-06: Ausgeliefert wird genau eine Python-Version (Basis-Image). CI testet diese Version
+    plus die naechste als Vorwarnung; Release-Workflow, ruff/mypy-Ziel und requires-python folgen dem Image.
+    Sonst laeuft z. B. die Matrix einer Version hinterher, die gar nicht mehr ausgeliefert wird."""
+    text = DOCKERFILE.read_text(encoding="utf-8")
+    pys = re.findall(r"^FROM\s+python:(\d+)\.(\d+)-slim@sha256:[0-9a-f]{64}\b", text, re.M)
+    assert pys, "kein gepinntes python:<x.y>-slim im Dockerfile"
+    assert len(set(pys)) == 1, f"Build- und Runtime-Stage nutzen verschiedene Python-Versionen: {pys}"
+    major, minor = (int(x) for x in pys[0])
+    image = f"{major}.{minor}"
+    nxt = f"{major}.{minor + 1}"
+
+    ci = yaml.safe_load((REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    matrix = ci["jobs"]["test"]["strategy"]["matrix"]["python-version"]
+    assert matrix == [image, nxt], f"CI-Matrix {matrix} != [Image-Version {image}, naechste {nxt}]"
+
+    rel = (REPO / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    assert re.findall(r'python-version:\s*"([\d.]+)"', rel) == [image], "release.yml testet nicht die Image-Version"
+
+    pyproject = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+    assert f'requires-python = ">={image}"' in pyproject
+    assert f'target-version = "py{major}{minor}"' in pyproject
+    assert f'python_version = "{image}"' in pyproject
+
+
+def test_runtime_image_has_no_system_pip():
+    """Regression 2026-12-06 (Python 3.14): pip im Basis-Image bringt eigene Kopien von urllib3, msgpack und
+    setuptools mit (pip/_vendor) - Trivy meldet sie als HIGH, obwohl die App sie nie nutzt. Die App laeuft aus
+    dem fertigen venv der Build-Stage; zur Laufzeit wird kein pip gebraucht -> in der Runtime-Stage entfernen
+    (samt ensurepip-Bundle) und im Build sowie in CI pruefen, dass es weg ist."""
+    text = DOCKERFILE.read_text(encoding="utf-8")
+    runtime = text.split(" AS runtime", 1)[1]
+    assert "pip uninstall -y" in runtime, "System-pip wird in der Runtime-Stage nicht entfernt"
+    assert "ensurepip" in runtime, "ensurepip-Bundle (pip-Wheel) bleibt im Runtime-Image"
+    assert '! /usr/local/bin/python3 -c "import pip"' in runtime, "Build prueft nicht, dass pip entfernt ist"
+    ci = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert '/usr/local/bin/python3 -c "import pip"' in ci, "CI-Runtime-Check prueft nicht auf entferntes pip"

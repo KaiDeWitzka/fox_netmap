@@ -1,7 +1,7 @@
 # Zweistufiger Build auf uv-Basis (W0): Build-Stage installiert die gepinnten Pakete aus uv.lock,
 # Runtime-Stage uebernimmt nur das venv + den App-Code. Basis-Images per Digest gepinnt.
 FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
-FROM python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 AS build
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS build
 
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 # --frozen: nur exakt die in uv.lock festgelegten Pakete (Version + Hash) werden installiert.
 RUN uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 AS runtime
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="fox_netmap" \
@@ -54,6 +54,14 @@ RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
 RUN for b in ip ping snmpwalk arping; do \
       command -v "$b" >/dev/null 2>&1 || { echo "FEHLER: Binary '$b' fehlt im Runtime-Image" >&2; ls -la /usr/sbin /sbin 2>/dev/null >&2; exit 1; }; \
     done && echo "Scanner-Binaries ok: $(command -v ip) $(command -v ping) $(command -v snmpwalk) $(command -v arping)"
+
+# Kein System-pip im Runtime-Image (Kai 2026-12-06, Python 3.14): pip bringt eigene Kopien von urllib3,
+# msgpack und setuptools mit (pip/_vendor, Trivy HIGH), die App nutzt sie nie - sie laeuft aus dem fertigen
+# venv der Build-Stage. Also pip samt ensurepip-Bundle entfernen (weniger Angriffsflaeche) und pruefen.
+RUN /usr/local/bin/python3 -m pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python3*/ensurepip /usr/local/bin/pip /usr/local/bin/pip3* \
+    && ! /usr/local/bin/python3 -c "import pip" 2>/dev/null \
+    && echo "System-pip entfernt"
 
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10001 netmap \

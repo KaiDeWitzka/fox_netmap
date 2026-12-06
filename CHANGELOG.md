@@ -4,6 +4,17 @@
 
 ### Changed
 
+- Laufzeit (Kai 2026-12-06): Basis-Image von `python:3.12-slim` auf **`python:3.14-slim`** (Python 3.14.10,
+  Debian trixie, per Index-Digest `f57c4c23…` gepinnt). 3.12 bekommt nur noch Sicherheitsfixes. CI testet jetzt die
+  ausgelieferte Version 3.14 plus die nächste (3.15) als Vorwarnung statt 3.12/3.13; `release.yml`, ruff-/mypy-Ziel
+  und `requires-python = ">=3.14"` ziehen nach (`uv.lock` ohne cp312/cp313-Wheels, keine Paketversion geändert).
+  ruff formatiert `except`-Tupel jetzt ohne Klammern (PEP 758), zwei IPv6-Prüfungen in `discover.py` nutzen
+  `isinstance` statt `.version == 6` (typeshed 3.14). Guard `test_python_version_consistent_across_image_ci_and_tools`
+  in `tests/test_compose.py`
+- Image-Härtung: Das Runtime-Image enthält kein System-pip mehr (samt `ensurepip`-Bundle). pip brachte eigene
+  Kopien von urllib3, msgpack und setuptools mit (`pip/_vendor`), die Trivy im 3.14-Image als HIGH meldete; die App
+  nutzt sie nie, sie läuft aus dem fertigen venv. Build-Prüfung im Dockerfile, CI-Runtime-Check und Regressionstest
+  `test_runtime_image_has_no_system_pip`
 - Karte (Kai 2026-12-06): In den Layouts **Automatisch** und **Hierarchisch** laufen Verbindungen jetzt gestuft
   statt als lange Diagonalen: senkrecht aus dem Elterngerät, unter dessen Beschriftung gebündelt waagerecht und mit
   runder Ecke senkrecht ins Kind. Mehrreihige Endgeräte stehen versetzt, damit die Kante zur unteren Reihe durch die

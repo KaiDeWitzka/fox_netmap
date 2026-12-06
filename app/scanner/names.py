@@ -16,7 +16,7 @@ def resolve_hostname(ip: str) -> str:
     try:
         name, _, _ = socket.gethostbyaddr(ip)
         return name.split(".")[0]
-    except (socket.herror, socket.gaierror, OSError, TimeoutError):
+    except socket.herror, socket.gaierror, OSError, TimeoutError:
         log.debug("Reverse-DNS fuer %s ohne Treffer", ip)  # SF-8: erwartbar, nur DEBUG
         return ""
 
@@ -27,7 +27,7 @@ def resolve_aaaa(hostname: str) -> str:
         return ""
     try:
         infos = socket.getaddrinfo(hostname, None, socket.AF_INET6)
-    except (socket.herror, socket.gaierror, OSError, TimeoutError):
+    except socket.herror, socket.gaierror, OSError, TimeoutError:
         log.debug("AAAA fuer %s ohne Treffer", hostname)  # SF-8: erwartbar, nur DEBUG
         return ""
     for info in infos:
@@ -139,7 +139,7 @@ def resolve_hostname_mdns(ip: str, timeout: float = 1.0) -> str:
         while time.time() < deadline:
             try:
                 data, src = sock.recvfrom(9000)
-            except (TimeoutError, OSError):
+            except TimeoutError, OSError:
                 break
             # S-11: nur Antworten, deren Eigentuemer zur PTR-Frage passt; bei IPv4 muss die Quelle das Ziel sein
             if addr.version == 4 and src[0] != ip:

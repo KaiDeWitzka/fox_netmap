@@ -15,7 +15,7 @@ bash scripts/gate.sh   # ruff + format + mypy + pytest+cov + UI-DOM + eslint + p
 
 - Branch vom aktuellen `main`: `vibe/<kurz-slug>` (z. B. `vibe/neues-feature`)
 - Ein PR = ein Thema; kleine, fokussierte Commits
-- Vor dem PR lokal: `bash scripts/gate.sh` muss grün sein (ruff + format + mypy + pytest+cov + UI-DOM + eslint + pip-audit; CI prüft dasselbe auf Python 3.12 und 3.13)
+- Vor dem PR lokal: `bash scripts/gate.sh` muss grün sein (ruff + format + mypy + pytest+cov + UI-DOM + eslint + pip-audit; CI prüft dasselbe auf Python 3.14 (Image) und 3.15 (nächste Version))
 - **Doku mitpflegen:** User-Änderungen gehören in `docs/02-benutzerhandbuch.*` (6 Sprachen: de/en/fr/es/it/pt), README (`README.md` de + `README.en.md` en) und `CHANGELOG.md` (`[Unreleased]`)
 - **Version:** wird zentral vom Maintainer gebumpt (PR + Tag `vX.Y.Z`); bitte nicht selbst erhöhen
 - PR-Template ausfüllen (siehe `.github/PULL_REQUEST_TEMPLATE.md`)
@@ -38,7 +38,7 @@ Mit dem PR stimmst du zu, dass dein Beitrag unter der [MIT-Lizenz](LICENSE) steh
 
 ## Release-Checkliste (D-10, beim Taggen von `vX.Y.Z`)
 
-1. `bash scripts/gate.sh` lokal grün (inkl. `prettier --check` auf Markdown und `tests/test_docs.py`); CI auf Python 3.12/3.13 sowie der docker/Trivy-Job grün
+1. `bash scripts/gate.sh` lokal grün (inkl. `prettier --check` auf Markdown und `tests/test_docs.py`); CI auf Python 3.14/3.15 sowie der docker/Trivy-Job grün
 2. Version nur in `app/__init__.py` bumped; Tag `vX.Y.Z` pushen — `release.yml` bricht ab, wenn Tag ≠ `app.__version__`
 3. `CHANGELOG.md`: Abschnitt `## [Unreleased]` in `## [X.Y.Z] – YYYY-MM-DD` umbenennen und neuen leeren `## [Unreleased]` anlegen (Test: `tests/test_docs.py::test_changelog_has_unreleased_section`)
 4. Keine veralteten Versionen in README/README.en (Test: `tests/test_docs.py::test_readme_has_no_stale_version`)

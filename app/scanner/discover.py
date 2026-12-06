@@ -258,7 +258,7 @@ def v6_slaac_probe(
             n = ipaddress.ip_network(sn, strict=False)
         except ValueError:
             continue
-        if n.version == 6 and n.num_addresses > SWEEP_NET_LIMIT:
+        if isinstance(n, ipaddress.IPv6Network) and n.num_addresses > SWEEP_NET_LIMIT:
             nets6.append(n)
     if not nets6:
         return out
@@ -453,7 +453,7 @@ def discover(subnets: list[str], timeout: float = 1.0) -> list[dict[str, Any]]:
         except ValueError:
             log.warning("Subnetz %s ungueltig, uebersprungen", subnet)
             continue
-        if net.version == 6:
+        if isinstance(net, ipaddress.IPv6Network):
             neigh6 = _probe_subnet_v6(net, subnet, timeout, neigh6, live)
         else:
             _probe_subnet_v4(subnet, timeout, live)
