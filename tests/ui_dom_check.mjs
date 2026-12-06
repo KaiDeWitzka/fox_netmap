@@ -159,6 +159,8 @@ w.cytoscape = (opts) => {
 w.print = () => calls.push({ url: "window.print", method: "CALL" });
 w.URL.createObjectURL = () => "blob:mock-pdf";
 w.URL.revokeObjectURL = () => {};
+// Diese Pruefungen erwarten alle Tabellenspalten; der Standard (8 Spalten) steht in tests/ui/table_columns.mjs
+w.localStorage.setItem("fox_table_hidden", "[]");
 
 w.eval(
   fs.readFileSync(path.join(repo, "app/static/i18n.js"), "utf8") +

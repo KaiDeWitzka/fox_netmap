@@ -133,6 +133,7 @@ Clicking a device (or ⚙) opens the right sidebar with the tabs **Details** and
 
 ![Table](screenshots/02-tabelle.svg)
 
+- **Show and hide columns:** **Columns** menu above the table. Visible by default: hostname (with icon and vendor below), IP, MAC, category, status, connected to (name of the parent device, MAC as tooltip), source and last seen. IPv6, vendor, subnet, site, room, ports and note can be switched on; the choice is saved (localStorage), **Restore default** resets it. In **edit mode** note and room are always shown.
 - **Reorder columns:** drag a header cell — order is saved (localStorage).
 - **Column width:** drag the divider in the header — width is saved.
 - **Sort:** click a column header.

@@ -362,7 +362,10 @@ aside#detail.wide .st-group { scroll-margin-top: 56px; }
 #detail-content p.muted { font-size: 12px; margin: 0 0 6px; }
 #detail-content .edit-row button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
 /* Redesign Etappe 4: Tabelle als Karte auf dem Grund, ruhiger Kopf, mehr Zeilenhoehe, Adressen in Monospace */
-#view-table { overflow: auto; padding: 12px 16px 16px; }
+/* Kai 2026-12-06: kein padding-top im Scrollbereich - sonst klebt der Tabellenkopf 12 px tiefer und Zeilen laufen
+   ueber ihm durch; den Abstand oben traegt jetzt die Werkzeugleiste */
+#view-table { overflow: auto; padding: 0 16px 16px; }
+#view-table > .table-tools { margin-top: 12px; }
 #device-table {
   border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; table-layout: fixed;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -374,6 +377,31 @@ aside#detail.wide .st-group { scroll-margin-top: 56px; }
 #device-table thead tr:first-child th:first-child { border-top-left-radius: var(--radius-lg); }
 #device-table thead tr:first-child th:last-child { border-top-right-radius: var(--radius-lg); }
 #device-table td.mono { font-family: var(--font-mono); font-size: 12px; }
+/* Designvorschlag Tabelle: Geraetezelle mit Symbol-Kachel, Name fett, Hersteller gedaempft darunter */
+#device-table td.cell-hostname { padding-top: 6px; padding-bottom: 6px; }
+#device-table .dev-cell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#device-table .dev-tile {
+  width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center;
+  border-radius: var(--radius-sm); background: color-mix(in srgb, var(--fg) 7%, var(--panel));
+}
+#device-table .dev-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+#device-table .dev-name, #device-table .dev-vendor { overflow: hidden; text-overflow: ellipsis; }
+#device-table .dev-name b { font-weight: 600; }
+#device-table .dev-vendor { font-size: 11px; color: var(--muted); }
+#device-table .cat-pill {
+  display: inline-block; border-radius: var(--radius-sm); padding: 1px 8px; font-size: 12px;
+  background: color-mix(in srgb, var(--fg) 7%, var(--panel));
+}
+#device-table td.quiet { color: var(--muted); }
+#device-table td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.table-tools { align-items: center; }
+.table-tools .menu { margin-left: auto; }
+.table-tools .menu-btn { display: inline-flex; align-items: center; gap: 8px; }
+.cols-panel { right: 0; left: auto; min-width: 220px; }
+.menu-check { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 13px; cursor: pointer; border-radius: var(--radius-sm); }
+.menu-check:hover { background: color-mix(in srgb, var(--fg) 8%, var(--panel)); }
+.menu-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent-strong); }
+.cols-panel #cols-reset { margin-top: 4px; justify-content: flex-start; }
 #device-table .badge { font-size: 11.5px; padding: 0 8px; }
 #device-table th[draggable="true"] { cursor: grab; }
 #device-table th.drag-over { outline: 2px dashed var(--accent); outline-offset: -2px; }

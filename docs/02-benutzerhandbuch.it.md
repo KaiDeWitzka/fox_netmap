@@ -139,6 +139,7 @@ Cliccando su un dispositivo (o su ⚙) si apre il pannello laterale a destra con
 
 ![Tabella](screenshots/02-tabella.svg)
 
+- **Mostra e nascondi colonne:** menu **Colonne** sopra la tabella. Visibili di default: hostname (con icona e produttore sotto), IP, MAC, categoria, stato, connesso a (nome del dispositivo padre, MAC come suggerimento), sorgente e visto l'ultima volta. IPv6, produttore, sottorete, sede, stanza, porte e nota si possono attivare; la scelta è salvata (localStorage), **Ripristina predefinite** la reimposta. In **modalità modifica** nota e stanza sono sempre visibili.
 - **Riordina colonne:** trascina una cella di intestazione — l'ordine è salvato (localStorage).
 - **Larghezza colonne:** trascina il divisore nell'intestazione — la larghezza è salvata.
 - **Ordinamento:** clic su un'intestazione di colonna.

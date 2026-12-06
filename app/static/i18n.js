@@ -2190,3 +2190,38 @@ const I18N_EXTRA22 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA22[lang] || {});
+
+// Tabelle wie im Designvorschlag (Kai, 2026-12-06): Menue zum Ein-/Ausblenden der Spalten
+const I18N_EXTRA23 = {
+  "de": {
+    "btn.cols": "Spalten",
+    "cols.menuAria": "Sichtbare Spalten",
+    "cols.reset": "Standard wiederherstellen"
+  },
+  "en": {
+    "btn.cols": "Columns",
+    "cols.menuAria": "Visible columns",
+    "cols.reset": "Restore default"
+  },
+  "fr": {
+    "btn.cols": "Colonnes",
+    "cols.menuAria": "Colonnes visibles",
+    "cols.reset": "Rétablir par défaut"
+  },
+  "es": {
+    "btn.cols": "Columnas",
+    "cols.menuAria": "Columnas visibles",
+    "cols.reset": "Restablecer valores predeterminados"
+  },
+  "it": {
+    "btn.cols": "Colonne",
+    "cols.menuAria": "Colonne visibili",
+    "cols.reset": "Ripristina predefinite"
+  },
+  "pt": {
+    "btn.cols": "Colunas",
+    "cols.menuAria": "Colunas visíveis",
+    "cols.reset": "Repor predefinição"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA23[lang] || {});
