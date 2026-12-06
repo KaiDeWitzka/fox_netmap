@@ -16,7 +16,7 @@
 - **ÜBERGABE §9.1:** Agent pusht/mergt/taggt **nie** auf main — außer Kai weist es explizit an („merge ist durch", „bitte auf X.Y.Z taggen", „Kannst du den Release durchziehen?"). Normale Arbeit: Branch + Draft-PR; Kai approved und merged im UI und löscht den Arbeits-Branch danach (App-Token kann nicht mergen; Ruleset verlangt 1 Human-Approval bei App-PRs). Der Agent löscht nie Branches selbst.
 - Sprache **Deutsch**, Commit-Messages Conventional Commits; in Code-Identifikatoren ae/oe/ue, in Strings echte Umlaute; Trailer `Co-authored-by: KaiDeWitzka <KaiDeWitzka@users.noreply.github.com>`.
 - **Keine echten Netzwerkdaten** committen — nur Platzhalter (`<pve-ip>`) und TEST-NET (192.0.2.0/24, 2001:db8::/64, 10.0.0.0/24 in Fixtures).
-- Design-Guides (emilkowalski/skills) nur für UI/Animation; BSI Grundschutz + DSGVO + WCAG 2.1 AA bedenken; alles in GitHub dokumentieren; bei jedem Merge Doku + CHANGELOG aktualisieren; gehärtetes Image aktuell halten.
+- Design-Guides (emilkowalski/skills, pbakaus/impeccable) nur für UI/Animation; BSI Grundschutz + DSGVO + WCAG 2.1 AA bedenken; alles in GitHub dokumentieren; bei jedem Merge Doku + CHANGELOG aktualisieren; gehärtetes Image aktuell halten.
 - Repos bleiben privat, bis Kai freigibt (fox_netmap + foxhole sind public).
 
 ## 3. Architektur-Kurzmap (wo eine Änderung hingehört)
