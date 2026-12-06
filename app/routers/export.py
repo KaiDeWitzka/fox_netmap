@@ -98,7 +98,7 @@ def export_pdf(
         raise
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
-    except (UnidentifiedImageError, OSError):
+    except UnidentifiedImageError, OSError:
         # N-4: nur echte Bild-Lesefehler werden als 422 gemeldet
         if image_bytes:
             raise HTTPException(422, "image konnte nicht gelesen werden (PNG/JPEG erwartet)") from None

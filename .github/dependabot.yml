@@ -44,7 +44,7 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # Python-Minor-Wechsel (3.13 …) bewusst manuell
+      # Python-Minor-Wechsel (3.15 …) bewusst manuell; Image, CI-Matrix, release.yml und pyproject gemeinsam (Guard in tests/test_compose.py)
       - dependency-name: python
         update-types: [version-update:semver-minor, version-update:semver-major]
     commit-message:

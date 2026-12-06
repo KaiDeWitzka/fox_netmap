@@ -62,7 +62,7 @@ Finalisieren → transaktional in die DB (`apply_scan`) → Verlauf/Ereignisse/A
 
 ## 6. Teststrategie
 
-- `scripts/gate.sh` (lokal und in CI, Python 3.12 + 3.13): ruff + format, mypy + `mypy --strict
+- `scripts/gate.sh` (lokal und in CI, Python 3.14 + 3.15): ruff + format, mypy + `mypy --strict
 app`, pytest mit Coverage, UI-DOM-Check (jsdom, `tests/ui/*`), eslint, pip-audit, prettier
   (Markdown)
 - Charakterisierungstests pinnen das Verhalten vor Umbauten (W7), Mutationstests killen

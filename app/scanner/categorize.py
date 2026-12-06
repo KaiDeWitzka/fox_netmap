@@ -370,7 +370,7 @@ def _port_set(ports: Any) -> set[int]:
     for p in ports or ():
         try:
             out.add(int(p["port"] if isinstance(p, dict) else p))
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             continue
     return out
 
@@ -379,7 +379,7 @@ def is_random_mac(mac: str) -> bool:
     """Lokal verwaltete MAC (zweites Bit im ersten Byte), z. B. private WLAN-Adresse von iOS/Android."""
     try:
         return bool(int(mac.split(":")[0], 16) & 0x02)
-    except (ValueError, IndexError):
+    except ValueError, IndexError:
         return False
 
 

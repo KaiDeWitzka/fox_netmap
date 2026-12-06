@@ -154,7 +154,7 @@ def effective_settings(conn: sqlite3.Connection, base: Settings) -> Settings:
             continue
         try:
             value = field.cast(stored)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             log.warning("ungueltiger gespeicherter Wert fuer %s: %r - Umgebungswert bleibt", key, stored)
             continue
         if (field.minimum is not None and value < field.minimum) or (

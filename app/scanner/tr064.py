@@ -34,7 +34,7 @@ LIST_MAX_BYTES = 5 * 1024 * 1024
 def _to_int(v: Any) -> int:
     try:
         return int(str(v).strip())
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0  # S-15: kaputte Zahl -> 0, Scan laeuft weiter
 
 

@@ -9,7 +9,7 @@ from .. import db
 from ..auth import is_valid_session
 
 
-def get_conn(request: Request) -> Generator[sqlite3.Connection, None, None]:
+def get_conn(request: Request) -> Generator[sqlite3.Connection]:
     conn = db.connect(request.app.state.db_path)
     try:
         yield conn

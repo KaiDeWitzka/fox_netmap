@@ -44,7 +44,7 @@ Interaktive, bearbeitbare Karte des eigenen Heimnetzes (mehrere Subnetze/VLANs, 
 
 ### 3.1 Stack & Deployment (standalone, primär)
 
-- **Image:** ein Python-Image (z. B. `python:3.12-alpine` bzw. slim), gleiche Codebasis für beide Rollen.
+- **Image:** ein Python-Image (z. B. `python:3.14-slim`), gleiche Codebasis für beide Rollen.
 - **docker-compose (standalone):** zwei Services
   - `netmap` — Web + REST-API (FastAPI), Port z. B. 8399, Bridge-Netz.
   - `netmap-scanner` — Scan-Loop, `network_mode: host`, `cap_add: NET_RAW` (seit v1.5.0 ohne `NET_ADMIN`), schreibt in dasselbe Daten-Volume.
