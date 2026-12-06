@@ -136,6 +136,7 @@ Clicar num dispositivo (ou em ⚙) abre o painel direito com os separadores **De
 
 ![Tabela](screenshots/02-tabelle.svg)
 
+- **Mostrar e ocultar colunas:** menu **Colunas** acima da tabela. Visíveis por predefinição: nome do host (com ícone e fabricante por baixo), IP, MAC, categoria, estado, ligado a (nome do dispositivo pai, MAC como dica), origem e visto pela última vez. IPv6, fabricante, sub-rede, local, sala, portas e nota podem ser ativados; a escolha é guardada (localStorage), **Repor predefinição** repõe-na. No **modo de edição**, nota e sala são sempre mostradas.
 - **Reordenar colunas:** arrastar uma célula de cabeçalho — a ordem é guardada (localStorage).
 - **Largura das colunas:** arrastar o divisor no cabeçalho — a largura é guardada.
 - **Ordenar:** clicar num cabeçalho de coluna.

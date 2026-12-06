@@ -103,10 +103,12 @@ let cy = null;
 let sortKey = "hostname";
 let sortDir = 1;
 
+// Standard-Reihenfolge wie im Designvorschlag (Kai 2026-12-06); eine gespeicherte Reihenfolge hat Vorrang
 const TABLE_COLS = [
-  ["hostname", "cols.hostname"], ["ip", "cols.ip"], ["ip6", "cols.ip6"], ["mac", "cols.mac"], ["vendor", "cols.vendor"], ["source", "cols.source"],
-  ["category", "cols.category"], ["status", "cols.status"], ["subnet", "cols.subnet"], ["site", "cols.site"], ["room", "cols.room"],
-  ["ports_str", "cols.ports"], ["connected_to", "cols.connected"], ["note", "cols.note"], ["last_seen", "cols.lastSeen"],
+  ["hostname", "cols.hostname"], ["ip", "cols.ip"], ["ip6", "cols.ip6"], ["mac", "cols.mac"], ["vendor", "cols.vendor"],
+  ["category", "cols.category"], ["status", "cols.status"], ["connected_to", "cols.connected"], ["source", "cols.source"],
+  ["subnet", "cols.subnet"], ["site", "cols.site"], ["room", "cols.room"], ["ports_str", "cols.ports"], ["note", "cols.note"],
+  ["last_seen", "cols.lastSeen"],
 ];
 
 function loadColOrder() {
@@ -121,6 +123,79 @@ function loadColOrder() {
 }
 
 let colOrder = loadColOrder();
+
+// Kai 2026-12-06 (Designvorschlag Tabelle): standardmaessig 8 Spalten; der Rest ueber das Menue "Spalten".
+// "Geraet" (hostname) bleibt immer sichtbar. Gespeichert als Liste der ausgeblendeten Spalten.
+const DEFAULT_HIDDEN_COLS = ["ip6", "vendor", "subnet", "site", "room", "ports_str", "note"];
+function loadHiddenCols() {
+  try {
+    const s = JSON.parse(localStorage.getItem("fox_table_hidden") || "null");
+    if (Array.isArray(s)) return new Set(s.filter((k) => k !== "hostname" && TABLE_COLS.some(([key]) => key === k)));
+  } catch {
+    // ungueltiger Stand -> Default
+  }
+  return new Set(DEFAULT_HIDDEN_COLS);
+}
+let hiddenCols = loadHiddenCols();
+function saveHiddenCols() {
+  localStorage.setItem("fox_table_hidden", JSON.stringify([...hiddenCols]));
+}
+// Bearbeiten blendet Notiz und Raum ein, damit sie direkt in der Tabelle geaendert werden koennen
+function visibleCols() {
+  const editing = editMode && !EMBED;
+  return colOrder.filter((k) => k === "hostname" || !hiddenCols.has(k) || (editing && (k === "note" || k === "room")));
+}
+// Index fuer "Verbunden mit" (MAC -> Geraet), je renderTable neu
+let devByMac = new Map();
+
+function renderColsMenu() {
+  const panel = document.getElementById("menu-cols-panel");
+  if (!panel) return;
+  panel.innerHTML = "";
+  for (const k of colOrder) {
+    if (k === "hostname") continue;
+    const pair = TABLE_COLS.find(([key]) => key === k);
+    const lab = document.createElement("label");
+    lab.className = "menu-check";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.dataset.col = k;
+    cb.checked = !hiddenCols.has(k);
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode(" " + t(pair[1])));
+    panel.appendChild(lab);
+  }
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.id = "cols-reset";
+  reset.textContent = t("cols.reset");
+  panel.appendChild(reset);
+}
+
+function setupColsMenu() {
+  const panel = document.getElementById("menu-cols-panel");
+  const btn = document.getElementById("btn-cols");
+  if (!panel || !btn) return;
+  if (EMBED) { document.getElementById("menu-cols").hidden = true; return; }
+  renderColsMenu();
+  // beim Oeffnen neu aufbauen (Sprache, Reihenfolge); Haken lassen das Menue offen
+  btn.addEventListener("click", () => { if (btn.getAttribute("aria-expanded") === "true") { renderColsMenu(); panel.querySelector("input")?.focus(); } });
+  panel.addEventListener("change", (e) => {
+    const k = e.target.dataset && e.target.dataset.col;
+    if (!k) return;
+    if (e.target.checked) hiddenCols.delete(k); else hiddenCols.add(k);
+    saveHiddenCols();
+    renderTable();
+  });
+  panel.addEventListener("click", (e) => {
+    if (e.target.id !== "cols-reset") return;
+    hiddenCols = new Set(DEFAULT_HIDDEN_COLS);
+    saveHiddenCols();
+    renderTable();
+    renderColsMenu();
+    btn.focus();
+  });
+}
 
 function loadColWidths() {
   try {
@@ -1148,10 +1223,12 @@ function renderTable() {
   updateDeviceCount();
   const thead = document.querySelector("#device-table thead");
   const tbody = document.querySelector("#device-table tbody");
-  const cols = colOrder.map((k) => { const pair = TABLE_COLS.find(([key]) => key === k); return [k, t(pair[1])]; });
+  const vis = visibleCols();
+  devByMac = new Map(devices.map((x) => [x.mac, x]));
+  const cols = vis.map((k) => { const pair = TABLE_COLS.find(([key]) => key === k); return [k, t(pair[1])]; });
   const colgroup = document.querySelector("#device-table colgroup");
   if (colgroup) {
-    colgroup.innerHTML = (EMBED ? "" : '<col class="sel-col">') + colOrder.map((k) => `<col data-key="${esc(k)}"${colWidthOf(k) ? ` style="width:${colWidthOf(k)}px"` : ""}>`).join("");
+    colgroup.innerHTML = (EMBED ? "" : '<col class="sel-col">') + vis.map((k) => `<col data-key="${esc(k)}"${colWidthOf(k) ? ` style="width:${colWidthOf(k)}px"` : ""}>`).join("");
   }
   for (const m of [...selectedMacs]) if (!devices.some((d) => d.mac === m)) selectedMacs.delete(m);
   const selHead = EMBED ? "" : `<th scope="col" class="sel-col"><input type="checkbox" id="sel-all" aria-label="${esc(t("bulk.all"))}"></th>`;
@@ -1178,10 +1255,11 @@ function renderTable() {
       if (!dir) return;
       e.preventDefault();
       const k = th.dataset.key;
-      const idx = colOrder.indexOf(k);
-      const ni = idx + dir;
-      if (ni < 0 || ni >= colOrder.length) return;
-      colOrder.splice(ni, 0, colOrder.splice(idx, 1)[0]);
+      // nur zwischen sichtbaren Spalten verschieben (ausgeblendete behalten ihren Platz)
+      const nb = vis[vis.indexOf(k) + dir];
+      if (!nb) return;
+      colOrder.splice(colOrder.indexOf(k), 1);
+      colOrder.splice(colOrder.indexOf(nb) + (dir > 0 ? 1 : 0), 0, k);
       localStorage.setItem("fox_table_cols", JSON.stringify(colOrder));
       renderTable();
     });
@@ -1251,7 +1329,7 @@ function renderTable() {
       td.appendChild(cb);
       tr.appendChild(td);
     }
-    for (const key of colOrder) {
+    for (const key of vis) {
       tr.appendChild(buildCell(d, key));
     }
     tr.tabIndex = 0;
@@ -1375,6 +1453,7 @@ function buildCell(d, key) {
   const td = document.createElement("td");
   // Redesign Etappe 4: Adressen und Ports in Monospace (gleich breite Ziffern, untereinander lesbar)
   if (key === "ip" || key === "ip6" || key === "mac" || key === "subnet" || key === "ports_str") td.classList.add("mono");
+  if (key === "mac" || key === "source") td.classList.add("quiet");
   if (key === "status") {
     // Badge mit Punkt + Text; offline zusaetzlich gestrichelt (nicht nur Farbe, WCAG 1.4.1)
     const b = document.createElement("span");
@@ -1384,13 +1463,42 @@ function buildCell(d, key) {
   } else if (key === "hostname") {
     td.classList.add("cell-hostname");
     const label = d.hostname || d.ip || "";
-    td.textContent = label;
     td.title = label;
+    // Designvorschlag: Symbol-Kachel, Name fett, Hersteller als zweite Zeile (solange die Spalte ausgeblendet ist)
+    const wrap = document.createElement("span");
+    wrap.className = "dev-cell";
+    const tile = document.createElement("span");
+    tile.className = "dev-tile";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.width = 16;
+    img.height = 16;
+    img.src = iconUri(iconKeyFor(d.category, d.category_reason, d.hostname), mapPalette().icon);
+    tile.appendChild(img);
+    const txt = document.createElement("span");
+    txt.className = "dev-text";
+    const name = document.createElement("span");
+    name.className = "dev-name";
+    const strong = document.createElement("b");
+    strong.textContent = label;
+    name.appendChild(strong);
+    txt.appendChild(name);
+    if (d.vendor && !visibleCols().includes("vendor")) {
+      const v = document.createElement("span");
+      v.className = "dev-vendor";
+      v.textContent = d.vendor;
+      txt.appendChild(v);
+      td.title = label + " · " + d.vendor;
+    }
+    wrap.appendChild(tile);
+    wrap.appendChild(txt);
+    td.appendChild(wrap);
+    const host = name; // Links und VPN-Kennzeichen hinter den Namen
     const links = webLinks(d);
     if (links.length) {
-      td.appendChild(document.createTextNode(" ("));
+      host.appendChild(document.createTextNode(" ("));
       links.forEach((l, i) => {
-        if (i > 0) td.appendChild(document.createTextNode(", "));
+        if (i > 0) host.appendChild(document.createTextNode(", "));
         const a = document.createElement("a");
         a.href = l.url;
         a.target = "_blank";
@@ -1398,17 +1506,17 @@ function buildCell(d, key) {
         a.textContent = l.label;
         a.title = l.url;
         a.className = "ext-link";
-        td.appendChild(a);
+        host.appendChild(a);
       });
-      td.appendChild(document.createTextNode(")"));
+      host.appendChild(document.createTextNode(")"));
     }
     if (d.vpn) {
-      td.appendChild(document.createTextNode(" "));
+      host.appendChild(document.createTextNode(" "));
       const b = document.createElement("span");
       b.className = "badge-vpn";
       b.textContent = t("vpn.badge");
       b.title = t("vpn.badgeTitle");
-      td.appendChild(b);
+      host.appendChild(b);
     }
   } else if (key === "ip6") {
     const v6 = d.ip6 || "";
@@ -1419,16 +1527,12 @@ function buildCell(d, key) {
     td.textContent = m.startsWith("ip:") ? "–" : m;
     td.title = m.startsWith("ip:") ? t("d.native_ip_only", { ip: m.slice(3) }) : m; // F-13: kein fester deutscher Text
   } else if (key === "category") {
-    // Gleiches Symbol wie in Karte und Legende; der Kategoriename steht daneben als Text
-    const img = document.createElement("img");
-    img.className = "cat-icon";
-    img.alt = "";
-    img.width = 16;
-    img.height = 16;
-    img.src = iconUri(iconKeyFor(d.category, d.category_reason, d.hostname), mapPalette().icon);
-    td.appendChild(img);
+    // Designvorschlag: Kategorie als Pille; das Symbol steht jetzt in der Geraetezelle
     if (EMBED || !editMode) {
-      td.appendChild(document.createTextNode(t("cat." + d.category)));
+      const pill = document.createElement("span");
+      pill.className = "cat-pill";
+      pill.textContent = t("cat." + d.category);
+      td.appendChild(pill);
       td.title = t("cat." + d.category);
       return td;
     }
@@ -1479,6 +1583,16 @@ function buildCell(d, key) {
       }
     });
     td.appendChild(inp);
+  } else if (key === "connected_to") {
+    // Name des Elterngeraets statt MAC (MAC im Tooltip); unbekannte MAC bleibt sichtbar
+    const m = d.connected_to || "";
+    const p = m ? devByMac.get(m) : null;
+    td.textContent = p ? p.hostname || p.ip || m : m;
+    td.title = m;
+  } else if (key === "last_seen") {
+    td.classList.add("num");
+    td.textContent = fmtTs(d.last_seen);
+    td.title = String(d.last_seen ?? "");
   } else {
     td.textContent = d[key] ?? "";
     td.title = String(d[key] ?? "");
@@ -1648,6 +1762,7 @@ function bindFilters() {
   statusSel.addEventListener("change", () => { syncOnline(); loadDevices(); });
   syncOnline();
   setupMenus();
+  setupColsMenu();
   document.getElementById("btn-theme").addEventListener("click", () => {
     const cur = document.documentElement.dataset.theme;
     applyTheme(cur === "dark" ? "light" : "dark");

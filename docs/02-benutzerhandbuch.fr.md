@@ -138,6 +138,7 @@ Un clic sur un appareil (ou ⚙) ouvre le panneau latéral à droite avec les on
 
 ![Tableau](screenshots/02-tabelle.svg)
 
+- **Afficher et masquer des colonnes :** menu **Colonnes** au-dessus du tableau. Visibles par défaut : nom d'hôte (avec icône et fabricant en dessous), IP, MAC, catégorie, état, connecté à (nom de l'appareil parent, MAC en info-bulle), source et vu pour la dernière fois. IPv6, fabricant, sous-réseau, site, pièce, ports et note peuvent être activés ; le choix est enregistré (localStorage), **Rétablir par défaut** le réinitialise. En **mode édition**, note et pièce sont toujours affichées.
 - **Réordonner les colonnes :** glisser une cellule d'en-tête — l'ordre est enregistré (localStorage).
 - **Largeur des colonnes :** glisser le séparateur dans l'en-tête — la largeur est enregistrée.
 - **Tri :** clic sur un en-tête de colonne.

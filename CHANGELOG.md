@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Tabelle wie im Designvorschlag (Kai 2026-12-06): standardmäßig 8 Spalten (Hostname, IP, MAC, Kategorie, Status,
+  Verbunden mit, Quelle, Zuletzt gesehen); IPv6, Hersteller, Subnetz, Standort, Raum, Ports und Notiz über das neue
+  Menü **Spalten** zuschaltbar (gespeichert, „Standard wiederherstellen“; im Bearbeiten-Modus sind Notiz und Raum
+  immer sichtbar). Hostname-Zelle mit Symbol-Kachel, fettem Namen und Hersteller darunter; Kategorie als Pille;
+  „Verbunden mit“ zeigt den Namen des Elterngeräts (MAC im Tooltip); „Zuletzt gesehen“ formatiert und rechtsbündig;
+  MAC und Quelle gedämpft. Texte in 6 Sprachen und in den 6 Handbüchern. Test `tests/ui/table_columns.mjs`
+
+### Fixed
+
+- Tabelle: Der Kopf klebte beim Scrollen 12 px zu tief, Zeilen liefen sichtbar über ihm durch (Abstand oben lag als
+  `padding-top` im Scrollbereich). Regressionstest in `tests/ui/table_columns.mjs`
+
 ## [2.2.3] – 2026-12-05
 
 ### Fixed
