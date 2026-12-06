@@ -167,7 +167,10 @@ header button.btn-primary:hover { background: color-mix(in srgb, var(--primary) 
 header button.toggled, header .chip.toggled { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
 /* Einstellungen als Symbolknopf; Name bleibt fuer Screenreader (visually-hidden) */
 #btn-settings.hdr-settings { width: 36px; padding: 0; justify-content: center; }
-#btn-settings.hdr-settings .gear { font-size: 17px; line-height: 1; }
+#btn-settings.hdr-settings .gear { display: grid; place-items: center; }
+/* SVG-Symbole in Knoepfen (Lucide-Stil wie die Geraetesymbole); Farbe folgt dem Text */
+.ico { flex-shrink: 0; vertical-align: -3px; }
+#btn-theme, #btn-layout-reset { display: inline-flex; align-items: center; gap: 8px; }
 /* Filter als Chips */
 header .chip { border-radius: 999px; min-height: 32px; padding: 0 12px; }
 .dev-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -312,11 +315,11 @@ aside#detail.wide .st-nav {
 }
 .st-nav button {
   font: inherit; font-size: 13px; text-align: left; color: var(--muted); background: transparent;
-  border: 0; border-left: 2px solid transparent; border-radius: var(--radius-sm); min-height: 34px; padding: 0 10px; cursor: pointer;
+  border: 0; border-radius: var(--radius-sm); min-height: 34px; padding: 0 10px; cursor: pointer;
 }
 .st-nav button:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, var(--bg)); }
-/* gewaehlte Gruppe: fett + oranger Strich (nicht nur Farbe) */
-.st-nav button[aria-current="true"] { color: var(--fg); font-weight: 600; border-left-color: var(--primary); }
+/* gewaehlte Gruppe: fett + getoenter Grund (nicht nur Farbe); kein Seitenbalken an der runden Box (impeccable) */
+.st-nav button[aria-current="true"] { color: var(--fg); font-weight: 600; background: color-mix(in srgb, var(--primary) 14%, var(--bg)); }
 aside#detail.wide .st-group { scroll-margin-top: 56px; }
 #detail-content, #settings-content { padding: 14px 16px 18px; }
 /* Redesign Etappe 3: Kopf mit Status-Badge, Angaben in Gruppen (Netz, Geraet, Zeit) als Karten */
@@ -547,8 +550,7 @@ html[data-theme="light"] .badge-vpn { color: #b45309; border-color: #b45309; }
   .map-legend { top: 12px; bottom: auto; max-height: calc(100% - 140px); }
   aside#detail.wide #settings-content:not([hidden]) { display: block; }
   aside#detail.wide .st-nav { flex-direction: row; overflow-x: auto; position: static; margin-bottom: 10px; }
-  .st-nav button { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; }
-  .st-nav button[aria-current="true"] { border-bottom-color: var(--primary); }
+  .st-nav button { white-space: nowrap; }
 }
 @media print {
   /* F-10: Druck erzwingt helle Variablen (dunkles Theme waere unlesbar) und bricht Zellen um */
