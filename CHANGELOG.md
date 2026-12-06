@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.0] – 2026-12-06
+
 ### Changed
 
 - Laufzeit (Kai 2026-12-06): Basis-Image von `python:3.12-slim` auf **`python:3.14-slim`** (Python 3.14.10,
