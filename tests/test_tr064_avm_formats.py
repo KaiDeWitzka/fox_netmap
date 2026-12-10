@@ -286,3 +286,57 @@ def test_wlan_caps_total_associations(monkeypatch):
     tr064.fetch_wlan_devices("http://192.0.2.1:49000", "u", "p")
     n = sum("GetGenericAssociatedDeviceInfo" in b for _u, b in calls)
     assert n == tr064.WLAN_CAP
+
+
+# --- W20: FRITZ!Box-Dienste (MyFRITZ!-Freigabe, HTTPS-Fernzugriff) als box_services in router_detail ---
+
+MYFRITZ_INFO_RESP = ENV % (
+    '<u:GetInfoResponse xmlns:u="urn:dslforum-org:service:X_AVM-DE_MyFritz:1">'
+    "<NewEnabled>1</NewEnabled><NewDynDNSName>demo123abc456.myfritz.net</NewDynDNSName>"
+    "<NewPort>41453</NewPort><NewState>registered</NewState></u:GetInfoResponse>"
+)
+MYFRITZ_COUNT_RESP = ENV % (
+    '<u:GetNumberOfServicesResponse xmlns:u="urn:dslforum-org:service:X_AVM-DE_MyFritz:1">'
+    "<NewNumberOfServices>1</NewNumberOfServices></u:GetNumberOfServicesResponse>"
+)
+MYFRITZ_SERVICE_RESP = ENV % (
+    '<u:GetServiceByIndexResponse xmlns:u="urn:dslforum-org:service:X_AVM-DE_MyFritz:1">'
+    "<NewEnabled>1</NewEnabled><NewName>HTTPS-Fernzugriff</NewName><NewScheme>https</NewScheme>"
+    "<NewPort>443</NewPort><NewURLPath>/</NewURLPath><NewType>all</NewType></u:GetServiceByIndexResponse>"
+)
+REMOTEACCESS_INFO_RESP = ENV % (
+    '<u:GetInfoResponse xmlns:u="urn:dslforum-org:service:X_AVM-DE_RemoteAccess:1">'
+    "<NewEnabled>1</NewEnabled><NewPort>443</NewPort></u:GetInfoResponse>"
+)
+WAN_COUNT_ZERO = ENV % (
+    '<u:GetPortMappingNumberOfEntriesResponse xmlns:u="urn:dslforum-org:service:WANIPConnection:1">'
+    "<NewPortMappingNumberOfEntries>0</NewPortMappingNumberOfEntries></u:GetPortMappingNumberOfEntriesResponse>"
+)
+
+
+def test_router_detail_reads_box_services_myfritz_and_remoteaccess(monkeypatch):
+    routes = {
+        "x_myfritz|<u:GetInfo ": MYFRITZ_INFO_RESP,
+        "x_myfritz|GetNumberOfServices": MYFRITZ_COUNT_RESP,
+        "x_myfritz|GetServiceByIndex": MYFRITZ_SERVICE_RESP,
+        "x_remote|<u:GetInfo ": REMOTEACCESS_INFO_RESP,
+        "GetPortMappingNumberOfEntries": WAN_COUNT_ZERO,
+    }
+    calls, _ = _patch(monkeypatch, routes)
+    d = tr064.fetch_router_detail("http://192.0.2.1:49000", "u", "p")
+    bs = {s["name"]: s for s in d["box_services"]}
+    assert bs["MyFRITZ!"]["port"] == "41453"  # externer MyFRITZ!-Port aus der FRITZ!Box-UI
+    assert bs["MyFRITZ!"]["host"] == "demo123abc456.myfritz.net"
+    assert bs["MyFRITZ!"]["enabled"] is True
+    assert bs["HTTPS-Fernzugriff"]["port"] == "443"
+    assert bs["HTTPS-Fernzugriff"]["enabled"] is True
+    urls = " ".join(u for u, _b in calls)
+    assert "/upnp/control/x_myfritz" in urls and "/upnp/control/x_remote" in urls
+
+
+def test_router_detail_box_services_tolerate_missing_services(monkeypatch):
+    # Box ohne MyFRITZ!/RemoteAccess (oder 401): box_services bleibt leer, Werfen nicht
+    routes = {"GetPortMappingNumberOfEntries": WAN_COUNT_ZERO}
+    _patch(monkeypatch, routes)
+    d = tr064.fetch_router_detail("http://192.0.2.1:49000", "u", "p")
+    assert d["box_services"] == []

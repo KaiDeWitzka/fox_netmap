@@ -1,7 +1,7 @@
 # Zweistufiger Build auf uv-Basis (W0): Build-Stage installiert die gepinnten Pakete aus uv.lock,
 # Runtime-Stage uebernimmt nur das venv + den App-Code. Basis-Images per Digest gepinnt.
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
-FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS build
+FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 AS build
 
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 # --frozen: nur exakt die in uv.lock festgelegten Pakete (Version + Hash) werden installiert.
 RUN uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS runtime
+FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="fox_netmap" \
@@ -26,10 +26,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Systempakete: kein apt-get upgrade (der Digest-Pin des Basis-Images waere wertlos,
 # Aktualitaet kommt ueber Dependabot-Digest-Updates und den Trivy-Scan). Ausnahme: Pakete mit
-# gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert
-# (z. B. libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1, Basis-Image traegt noch -1;
-# openssl/libssl3t64/openssl-provider-legacy: CVE-2026-107494 + CVE-2026-124709 HIGH,
-# Fix 3.5.10-1~deb13u1, Basis-Image traegt noch 3.5.9-1~deb13u1).
+# gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert.
+# Basis-Image 2026-12-10 erneuert (Digest 38252129...): bringt libc-bin/libc6 2.41-12+deb13u6
+# (CVE-2026-136270 HIGH, DSA-6693-1) und libzstd1 1.5.7+dfsg-1+deb13u1 (CVE-2026-124851) mit;
+# openssl/libssl3t64/openssl-provider-legacy bleiben auf 3.5.10-1~deb13u1 gepinnt
+# (CVE-2026-107494 + CVE-2026-124709 HIGH - Version im neuen Basis-Image identisch, Pin schadet nicht).
 # libcap2-bin nur fuer setcap waehrend des Builds; danach wieder entfernt.
 # ACHTUNG: iproute2 haengt von libcap2-bin ab - `apt-get purge libcap2-bin` wuerde iproute2
 # als Reverse-Dependency MIT entfernen (im Image v1.5.0-v1.9.1 fehlte deshalb /usr/sbin/ip,

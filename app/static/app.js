@@ -1101,7 +1101,14 @@ async function showDetail(mac) {
     html += `<h3 class="det-sec">${esc(title)}</h3><table class="det-table">` +
       rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v ?? ""}</td></tr>`).join("") + "</table>";
   }
+  // W20: Scan-Ports heissen "Offene Ports (lokal)"; beim Router-Geraet kommen die TR-064-Port-Forwards
+  // als "Offene Ports (Internet)" dazu (aus router_detail, nur mit Sitzung verfuegbar)
   html += `<h3>${t("d.ports", { n: d.ports.length })}</h3><div class="chips">` + (d.ports.map((p) => `<span>${esc(p.port)}${p.service ? " " + esc(p.service) : ""}</span>`).join("") || "–") + "</div>";
+  const pf = META.router_detail && Array.isArray(META.router_detail.port_forwards) ? META.router_detail.port_forwards.filter((p) => p.enabled) : [];
+  if (d.ip && d.ip === META.gateway && pf.length) {
+    html += `<h3>${t("d.portsInternet", { n: pf.length })}</h3><div class="chips">` +
+      pf.map((p) => `<span>${esc(p.ext_port)}${p.proto ? " " + esc(p.proto) : ""}${p.desc ? " " + esc(p.desc) : ""}</span>`).join("") + "</div>";
+  }
   if (children.length) {
     html += `<h3>${t("d.children", { n: children.length })}</h3><ul>` + children.map((c) => `<li><button type="button" class="dev-link" data-mac="${esc(c.mac)}">${esc(c.hostname || c.ip)}</button> (${esc(t("cat." + c.category))})</li>`).join("") + "</ul>";
   }
@@ -1215,6 +1222,23 @@ function showRouterDetail() {
           (p) =>
             `<tr><td>${esc(p.desc)}</td><td>${esc(p.ext_port)}</td><td>${esc(p.proto)}</td>` +
             `<td>${esc(p.int_client)}:${esc(p.int_port)}</td><td>${p.enabled ? "✓" : "—"}</td></tr>`
+        )
+        .join("") +
+      `</tbody></table>`;
+  }
+  // W20: FRITZ!Box-Dienste mit externem Port (MyFRITZ!, HTTPS-Fernzugriff) - in der FRITZ!Box-UI unter
+  // "FRITZ!Box-Dienste", nicht in der Portfreigaben-Tabelle
+  const bs = Array.isArray(rd.box_services) ? rd.box_services : [];
+  if (bs.length) {
+    html +=
+      `<h3>${esc(t("router.boxservices"))}</h3><table><thead><tr><th scope="col">${esc(t("router.bs.name"))}</th>` +
+      `<th scope="col">${esc(t("router.bs.host"))}</th><th scope="col">${esc(t("router.pf.ext"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
+      bs
+        .map(
+          (s) =>
+            `<tr><td>${esc(s.name)}</td><td>${esc(s.host || "")}</td><td>${esc(s.port)}</td>` +
+            `<td>${s.enabled ? "✓" : "—"}</td></tr>`
         )
         .join("") +
       `</tbody></table>`;
