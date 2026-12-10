@@ -22,6 +22,14 @@ DEVICE_INFO_PATH = "/upnp/control/deviceinfo"
 WAN_COMMON_SERVICE = "urn:dslforum-org:service:WANCommonInterfaceConfig:1"
 WAN_COMMON_PATH = "/upnp/control/wancommonifconfig1"
 PORT_FORWARD_CAP = 256
+# W20: FRITZ!Box-Dienste mit externem Port (MyFRITZ!-Freigabe, HTTPS-Fernzugriff). Die stehen in der
+# FRITZ!Box-Oberflaeche unter "FRITZ!Box-Dienste", NICHT in der Portfreigaben-Tabelle (WANIP/PPPConnection).
+# controlURLs laut tr64desc.xml: /upnp/control/x_myfritz und /upnp/control/x_remote.
+MYFRITZ_SERVICE = "urn:dslforum-org:service:X_AVM-DE_MyFritz:1"
+MYFRITZ_PATH = "/upnp/control/x_myfritz"
+REMOTEACCESS_SERVICE = "urn:dslforum-org:service:X_AVM-DE_RemoteAccess:1"
+REMOTEACCESS_PATH = "/upnp/control/x_remote"
+BOX_SERVICE_CAP = 64
 # Review Runde 4 (AVM TR-064_WLAN_Configuration): bis zu vier WLANConfiguration-Instanzen; welche welches
 # Band (oder den Gast-AP) bedient, ist hardwareabhaengig -> Band aus X_AVM-DE_FrequencyBand (GetInfo).
 WLAN_INSTANCES = (1, 2, 3, 4)
@@ -332,7 +340,7 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
     (WANCommonInterfaceConfig GetCommonLinkProperties), Port-Forwards (WANIP/PPPConnection).
     Einzelne Calls duerfen fehlschlagen (N-5) - das jeweilige Feld bleibt dann leer."""
     base_url = _normalize_base(base_url)
-    detail: dict[str, Any] = {"device": {}, "link": {}, "wan": {}, "port_forwards": []}
+    detail: dict[str, Any] = {"device": {}, "link": {}, "wan": {}, "port_forwards": [], "box_services": []}
 
     with suppress(TR064Error):
         info = _soap_call(base_url, DEVICE_INFO_PATH, DEVICE_INFO_SERVICE, "GetInfo", {}, user, password, verify=verify)
@@ -356,8 +364,11 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
                 base_url, path, service, "GetPortMappingNumberOfEntries", {}, user, password, verify=verify
             )
             n = _to_int(raw.get("NewPortMappingNumberOfEntries"))
-        except TR064Error:
+        except TR064Error as exc:
+            # W20: Debug-Log, damit ein leeres Internet-Panel gegen die Box nachvollziehbar ist
+            log.debug("TR-064 Port-Forwards %s: %s", service, exc)
             continue
+        log.debug("TR-064 Port-Forwards %s: %s Eintraege", service, n)
         if n > PORT_FORWARD_CAP:
             log.warning("TR-064 meldet %s Port-Forwards - auf %s begrenzt", n, PORT_FORWARD_CAP)
             n = PORT_FORWARD_CAP
@@ -385,7 +396,62 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
                 )
         if detail["port_forwards"]:
             break  # erster WAN-Service mit Eintraegen genuegt
+    detail["box_services"] = _fetch_box_services(base_url, user, password, verify=verify)
     return detail
+
+
+def _fetch_box_services(base_url: str, user: str, password: str, verify: bool = True) -> list[dict[str, Any]]:
+    """W20: FRITZ!Box-Dienste mit externem Port - MyFRITZ! (X_AVM-DE_MyFritz GetInfo/GetServiceByIndex,
+    NewPort = externer MyFRITZ!-Port, NewDynDNSName = myfritz.net-Adresse) und HTTPS-Fernzugriff
+    (X_AVM-DE_RemoteAccess GetInfo, NewPort). Einzelne Calls duerfen fehlschlagen."""
+    services: list[dict[str, Any]] = []
+    with suppress(TR064Error):
+        info = _soap_call(base_url, MYFRITZ_PATH, MYFRITZ_SERVICE, "GetInfo", {}, user, password, verify=verify)
+        services.append(
+            {
+                "name": "MyFRITZ!",
+                "host": str(info.get("NewDynDNSName", ""))[:128],
+                "port": str(info.get("NewPort", ""))[:8],
+                "enabled": info.get("NewEnabled", "0") == "1",
+            }
+        )
+        try:
+            raw = _soap_call(
+                base_url, MYFRITZ_PATH, MYFRITZ_SERVICE, "GetNumberOfServices", {}, user, password, verify=verify
+            )
+            n = _to_int(raw.get("NewNumberOfServices"))
+        except TR064Error as exc:
+            log.debug("TR-064 MyFRITZ! GetNumberOfServices: %s", exc)
+            n = 0
+        for i in range(min(n, BOX_SERVICE_CAP)):
+            with suppress(TR064Error):
+                e = _soap_call(
+                    base_url,
+                    MYFRITZ_PATH,
+                    MYFRITZ_SERVICE,
+                    "GetServiceByIndex",
+                    {"NewIndex": str(i)},
+                    user,
+                    password,
+                    verify=verify,
+                )
+                services.append(
+                    {
+                        "name": str(e.get("NewName", ""))[:64],
+                        "port": str(e.get("NewPort", ""))[:8],
+                        "enabled": e.get("NewEnabled", "0") == "1",
+                    }
+                )
+    with suppress(TR064Error):
+        ra = _soap_call(base_url, REMOTEACCESS_PATH, REMOTEACCESS_SERVICE, "GetInfo", {}, user, password, verify=verify)
+        services.append(
+            {
+                "name": "HTTPS-Fernzugriff",
+                "port": str(ra.get("NewPort", ""))[:8],
+                "enabled": ra.get("NewEnabled", "0") == "1",
+            }
+        )
+    return services
 
 
 def fetch_router_detail_with_fallback(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, Any]:

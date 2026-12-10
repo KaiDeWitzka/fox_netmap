@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- TR-064 Router-Detail Pack 2 (W20): FRITZ!Box-Dienste mit externem Port als `box_services` in `router_detail` – MyFRITZ!-Freigabe (`X_AVM-DE_MyFritz` `GetInfo`/`GetServiceByIndex`: myfritz.net-Adresse + externer Port, z. B. 41453) und HTTPS-Fernzugriff (`X_AVM-DE_RemoteAccess` `GetInfo`). UI: Port-Forwards heissen jetzt „Offene Ports (Internet)“ (Internet-Knoten und Router-Gerät), Scan-Ports „Offene Ports (lokal)“; i18n 6 Sprachen. IPv6-Portfreigaben bleiben dokumentierter Ausschluss (kein TR-064-Service dafür). Debug-Log der Port-Forward-Antworten je WAN-Service.
+
 ## [2.3.0] – 2026-12-06
 
 ### Changed
