@@ -148,7 +148,16 @@ jobs:
           NOTES
           pre=""
           case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" --title "fox_netmap $GITHUB_REF_NAME" --notes-file notes.md $pre \
+          # W21: idempotent - existiert das Release bereits (im UI vor dem Workflow erstellt,
+          # v2.4.0: "a release with the same tag name already exists"), dann editieren statt create;
+          # Assets danach immer per upload --clobber anhaengen/aktualisieren.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME existiert bereits - aktualisiere Titel/Notizen"
+            gh release edit "$GITHUB_REF_NAME" --title "fox_netmap $GITHUB_REF_NAME" --notes-file notes.md $pre
+          else
+            gh release create "$GITHUB_REF_NAME" --title "fox_netmap $GITHUB_REF_NAME" --notes-file notes.md $pre
+          fi
+          gh release upload "$GITHUB_REF_NAME" --clobber \
             "reports/sbom.cdx.json#SBOM (CycloneDX)" \
             "reports/sbom.spdx.json#SBOM (SPDX)" \
             "reports/trivy-report.txt#Trivy-Bericht"
