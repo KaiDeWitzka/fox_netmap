@@ -292,7 +292,7 @@ def test_wlan_caps_total_associations(monkeypatch):
 
 MYFRITZ_INFO_RESP = ENV % (
     '<u:GetInfoResponse xmlns:u="urn:dslforum-org:service:X_AVM-DE_MyFritz:1">'
-    "<NewEnabled>1</NewEnabled><NewDynDNSName>yb5oo47967j96wk8.myfritz.net</NewDynDNSName>"
+    "<NewEnabled>1</NewEnabled><NewDynDNSName>demo123abc456.myfritz.net</NewDynDNSName>"
     "<NewPort>41453</NewPort><NewState>registered</NewState></u:GetInfoResponse>"
 )
 MYFRITZ_COUNT_RESP = ENV % (
@@ -326,7 +326,7 @@ def test_router_detail_reads_box_services_myfritz_and_remoteaccess(monkeypatch):
     d = tr064.fetch_router_detail("http://192.0.2.1:49000", "u", "p")
     bs = {s["name"]: s for s in d["box_services"]}
     assert bs["MyFRITZ!"]["port"] == "41453"  # externer MyFRITZ!-Port aus der FRITZ!Box-UI
-    assert bs["MyFRITZ!"]["host"] == "yb5oo47967j96wk8.myfritz.net"
+    assert bs["MyFRITZ!"]["host"] == "demo123abc456.myfritz.net"
     assert bs["MyFRITZ!"]["enabled"] is True
     assert bs["HTTPS-Fernzugriff"]["port"] == "443"
     assert bs["HTTPS-Fernzugriff"]["enabled"] is True

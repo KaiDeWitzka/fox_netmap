@@ -6,7 +6,7 @@ const ROUTER_DETAIL = {
   wan: { wan_ip: "203.0.113.10", status: "Connected" },
   port_forwards: [{ enabled: true, desc: "Web", ext_port: "443", proto: "TCP", int_port: "443", int_client: "192.168.178.30" }],
   box_services: [
-    { name: "MyFRITZ!", host: "yb5oo47967j96wk8.myfritz.net", port: "41453", enabled: true },
+    { name: "MyFRITZ!", host: "demo123abc456.myfritz.net", port: "41453", enabled: true },
     { name: "HTTPS-Fernzugriff", host: "", port: "443", enabled: true },
   ],
 };
@@ -24,7 +24,7 @@ export async function run() {
   h.check("router_detail: Port-Forward gerendert", html.includes("192.168.178.30:443"));
   // W20: Port-Forwards heissen "Offene Ports (Internet)", FRITZ!Box-Dienste inkl. MyFRITZ!-Port
   h.check("router_detail: Ueberschrift Offene Ports (Internet)", html.includes("Offene Ports (Internet)"));
-  h.check("router_detail: MyFRITZ!-Port 41453 gerendert", html.includes("41453") && html.includes("yb5oo47967j96wk8.myfritz.net"));
+  h.check("router_detail: MyFRITZ!-Port 41453 gerendert", html.includes("41453") && h.doc.getElementById("detail-content").textContent.includes("demo123abc456.myfritz.net"));
   h.check("router_detail: FRITZ!Box-Dienste gerendert", html.includes("FRITZ!Box-Dienste"));
 
   // W20: Router-Geraet im Detail-Panel zeigt Scan-Ports als lokal und Forwards als Internet
