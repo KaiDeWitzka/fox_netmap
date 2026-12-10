@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Basis-Image `python:3.14-slim` auf neuen Digest-Pin `sha256:38252129…` erneuert (Kai 2026-12-10): neues Image enthaelt `libc-bin`/`libc6 2.41-12+deb13u6` (CVE-2026-136270 HIGH, DSA-6693-1) und `libzstd1 1.5.7+dfsg-1+deb13u1` (CVE-2026-124851) – Trivy-Gate im CI-Docker-Job war deshalb rot. openssl-Pin 3.5.10-1~deb13u1 bleibt (im neuen Image identisch).
+
 ### Added
 
 - TR-064 Router-Detail Pack 2 (W20): FRITZ!Box-Dienste mit externem Port als `box_services` in `router_detail` – MyFRITZ!-Freigabe (`X_AVM-DE_MyFritz` `GetInfo`/`GetServiceByIndex`: myfritz.net-Adresse + externer Port, z. B. 41453) und HTTPS-Fernzugriff (`X_AVM-DE_RemoteAccess` `GetInfo`). UI: Port-Forwards heissen jetzt „Offene Ports (Internet)“ (Internet-Knoten und Router-Gerät), Scan-Ports „Offene Ports (lokal)“; i18n 6 Sprachen. IPv6-Portfreigaben bleiben dokumentierter Ausschluss (kein TR-064-Service dafür). Debug-Log der Port-Forward-Antworten je WAN-Service.

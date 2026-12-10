@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-10, `main` 6e8b4f7 (#207); **W20 in Arbeit** auf `vibe/w20-router-internet-ports-6202b3` (CI: CodeQL-Fix fuer echten MyFRITZ-Host im Fixture gepusht; docker/Trivy rot wegen CVE-2026-136270 in libc-bin deb13u5 -> Basis-Image-Digest auf `38252129…` (deb13u6) erneuert, selbe PR); Kai merged im UI
 - **Stand:** 2026-12-10, `main` 6e8b4f7 (#207); **W20 in Arbeit** auf `vibe/w20-router-internet-ports-6202b3` (Kai-Go im Chat): TR-064 `box_services` (MyFRITZ!-Port 41453, HTTPS-Fernzugriff) in `router_detail`, Ports als „Offene Ports (lokal)“/„Offene Ports (Internet)“ markiert (Internet-Knoten + Router-Gerät), Debug-Log je WAN-Service; gate.sh lokal gruen; Review-Runde 12 in review.md offen (Claude); Kai merged im UI
 - **Stand:** 2026-12-06, `main` f6cf593 (#206 Basis-Image python:3.14-slim + CI-Matrix 3.14/3.15 gemerged, Ruleset auf test 3.14/3.15 umgestellt); **Release v2.3.0 in Arbeit**: Bump-PR auf `vibe/release-2.3.0-0da5c5` (Version 2.3.0, CHANGELOG, ZK-1-Doku auf 3.14/3.15), Tag v2.3.0 nach Merge durch Kai; letzter Release v2.2.3 (47303f6)
 - **Stand:** 2026-12-06, `main` 81b2078 (#201 Kanten round-taxi, #202 Tabelle mit Spaltenmenü + Kopf-Fix, #203 AGENT-UEBERGABE, #204 SVG-Symbole + Einstellungs-Navigation gemerged); unter `[Unreleased]`, noch kein Release; letzter Release v2.2.3 (47303f6)
