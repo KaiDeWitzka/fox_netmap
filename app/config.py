@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     fritz_pass: str = ""
     # Mesh-Topologie der FRITZ!Box (TR-064 X_AVM-DE_GetMeshListPath) fuer die Karte nutzen
     fritz_mesh: bool = True
+    # Experimentell (Kai 2026-12-10): Portfreigaben aus der FRITZ!Box-Weboberflaeche lesen (data.lua,
+    # page=portoverview). TR-064 liefert nur selbststaendige (UPnP-)Freigaben und keine IPv6-Freigaben.
+    # Keine offizielle AVM-Schnittstelle, nur lesend, nur gegen den Internet-Router; Default aus.
+    fritz_web_portforwards: bool = False
     # TR-064 ueber HTTPS (z. B. NETZ_FRITZ_URL=https://192.168.178.1:49443): TLS-Zertifikatspruefung
     # abschalten, damit das selbstsignierte FRITZ!Box-Zertifikat akzeptiert wird. Default aus (sicher).
     # Risiko bei "an": nur im eigenen LAN aktivieren - dort kann die Verbindung mitgeschnitten bzw.

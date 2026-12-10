@@ -61,6 +61,8 @@ FIELDS: dict[str, SettingField] = {
     "fritz_urls": SettingField(*_STR),
     "fritz_user": SettingField(*_STR),
     "fritz_mesh": SettingField(*_BOOL),
+    # Experimentell (Kai 2026-12-10): Portfreigaben aus der FRITZ!Box-Weboberflaeche (data.lua), Default aus
+    "fritz_web_portforwards": SettingField(*_BOOL),
     "tr064_insecure_tls": SettingField(*_BOOL),
     "vpn_pool": SettingField(*_STR),
     # SNMP

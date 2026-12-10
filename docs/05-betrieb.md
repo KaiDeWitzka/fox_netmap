@@ -123,6 +123,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_FRITZ_URLS` | str | (leer) | - | - | weitere TR-064-Endpunkte, z. B. Repeater; WLAN-Daten werden je Endpunkt gelesen (Geraete am Repeater nur mit Repeater-Eintrag) |
 | `NETZ_FRITZ_USER` | str | (leer) | - | - |  |
 | `NETZ_FRITZ_MESH` | bool | `true` | - | - |  |
+| `NETZ_FRITZ_WEB_PORTFORWARDS` | bool | `false` | - | - |  |
 | `NETZ_TR064_INSECURE_TLS` | bool | `false` | - | - |  |
 | `NETZ_VPN_POOL` | str | `off` | - | - |  |
 | `NETZ_SNMP_ENABLED` | bool | `true` | - | - |  |
