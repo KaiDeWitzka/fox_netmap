@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.4.0] – 2026-12-10
+
 ### Fixed
 
 - Basis-Image `python:3.14-slim` auf neuen Digest-Pin `sha256:38252129…` erneuert (Kai 2026-12-10): neues Image enthaelt `libc-bin`/`libc6 2.41-12+deb13u6` (CVE-2026-136270 HIGH, DSA-6693-1) und `libzstd1 1.5.7+dfsg-1+deb13u1` (CVE-2026-124851) – Trivy-Gate im CI-Docker-Job war deshalb rot. openssl-Pin 3.5.10-1~deb13u1 bleibt (im neuen Image identisch).
