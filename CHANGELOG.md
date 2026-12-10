@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.5.0] – 2026-12-10
+
 ### Fixed
 
 - Release-Workflow idempotent (W21): Existiert das GitHub-Release zum Tag bereits (im UI erstellt), wird es jetzt per `gh release edit` aktualisiert und die Assets (SBOM CycloneDX/SPDX, Trivy-Bericht) per `gh release upload --clobber` angehängt, statt mit „a release with the same tag name already exists" zu failen (beobachtet bei v2.4.0).
