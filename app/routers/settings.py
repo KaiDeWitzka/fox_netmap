@@ -52,6 +52,7 @@ class SettingsPatch(BaseModel):
     fritz_user: str | None = None
     fritz_pass: str | None = None
     fritz_mesh: bool | None = None
+    fritz_web_portforwards: bool | None = None
     tr064_insecure_tls: bool | None = None
     vpn_pool: str | None = None
     snmp_enabled: bool | None = None

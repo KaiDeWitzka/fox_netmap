@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 from .. import db, netutil
 from ..config import Settings
 from ..types import Device
-from . import categorize, discover, docker, mdns, names, oui, ports, pve, snmp, topology, tr064
+from . import categorize, discover, docker, fritz_web, mdns, names, oui, ports, pve, snmp, topology, tr064
 
 SEED_OUI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "oui_seed.txt")
 
@@ -365,6 +365,26 @@ def endpoints_for(settings: Settings, gateway: str) -> list[str]:
     return endpoints
 
 
+def fetch_web_portforwards(endpoint: str, settings: Settings, verify: bool) -> dict[str, Any]:
+    """Experimentell (Kai 2026-12-10): Portfreigaben aus der FRITZ!Box-Weboberflaeche. Darf den Scan nie
+    abbrechen - jeder Fehler wird eine einzelne Warnung (ohne Sitzungskennung), die Felder bleiben leer."""
+    try:
+        res = fritz_web.fetch_portforwards(endpoint, settings.fritz_user, settings.fritz_pass, verify=verify)
+    except fritz_web.FritzWebError as exc:
+        log.warning("FRITZ!Box-Weboberfläche (experimentell): Portfreigaben nicht gelesen - %s", exc)
+        return {}
+    except Exception as exc:  # noqa: BLE001 - experimentelle Quelle, Format nicht garantiert
+        log.warning("FRITZ!Box-Weboberfläche (experimentell): unerwartetes Antwortformat (%s)", type(exc).__name__)
+        return {}
+    fw = res.get("web_forwards", [])
+    log.info(
+        "FRITZ!Box-Weboberfläche (experimentell): %s Portfreigaben von %s Geräten gelesen",
+        len(fw),
+        len({f["mac"] or f["device"] for f in fw}),
+    )
+    return res
+
+
 def fetch_tr064_stage(
     settings: Settings, endpoints: list[str], conn: sqlite3.Connection
 ) -> tuple[list[dict[str, Any]], set[str], dict[str, dict[str, Any]]]:
@@ -372,6 +392,7 @@ def fetch_tr064_stage(
     all_tr064: list[dict[str, Any]] = []
     wan_endpoints: set[str] = set()
     wlan_by_mac: dict[str, dict[str, Any]] = {}
+    web_done = False
     configured = bool(settings.fritz_url or settings.fritz_urls.strip() or settings.fritz_user or settings.fritz_pass)
     if endpoints and configured and not (settings.fritz_user and settings.fritz_pass):
         missing = " und ".join(
@@ -420,6 +441,10 @@ def fetch_tr064_stage(
                     rd = tr064.fetch_router_detail_with_fallback(
                         ep, settings.fritz_user, settings.fritz_pass, verify=tr064_verify
                     )
+                    # Experimentell: Freigaben aus der Weboberflaeche - nur beim Internet-Router, einmal pro Scan
+                    if getattr(settings, "fritz_web_portforwards", False) and not web_done:
+                        web_done = True
+                        rd.update(fetch_web_portforwards(ep, settings, tr064_verify))
                     if any(rd.values()):
                         db.set_setting(conn, "router_detail", json.dumps(rd, ensure_ascii=False))
                     # Router-Endpunkt merken: darueber wird der Internet-Knoten mit dem Router verbunden

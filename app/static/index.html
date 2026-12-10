@@ -167,6 +167,10 @@
               <label><span data-i18n="st.ouiMax">OUI-Online: max. Lookups pro Scan</span> <input id="st-ouimax" type="number" min="0" max="200"></label>
               <label><span data-i18n="st.ouiUrl">OUI-Online-API-URL</span> <input id="st-ouiurl" type="url" placeholder="https://api.macvendors.com"></label>
             </fieldset>
+            <fieldset class="st-group"><legend data-i18n="st.g.experimental">Experimentell</legend>
+              <label><input id="st-fritzwebpf" type="checkbox" aria-describedby="st-fritzwebpf-hint"> <span data-i18n="st.fritzWebPf">Portfreigaben aus der FRITZ!Box-Oberfläche lesen</span></label>
+              <p id="st-fritzwebpf-hint" class="muted" data-i18n="st.fritzWebPfHint">TR-064 meldet nur selbstständige (UPnP-)Freigaben. Diese Option meldet sich mit dem TR-064-Benutzer an der Oberfläche des Internet-Routers an, liest „Internet → Freigaben → Portfreigaben“ (IPv4 und IPv6) und meldet sich sofort wieder ab. Keine offizielle AVM-Schnittstelle – kann nach einem FRITZ!OS-Update ausfallen. Der Benutzer braucht das Recht „FRITZ!Box Einstellungen“. Verschlüsselt nur, wenn die TR-064-URL https://…:49443 lautet. Nur lesend; Default: aus.</p>
+            </fieldset>
             <button type="submit" data-i18n="st.save">Speichern</button>
           </form>
           <p id="settings-msg" class="muted" role="alert"></p>

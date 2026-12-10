@@ -250,6 +250,31 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 - Anleitung zum Anlegen eines read-only-Tokens (Rolle `fox_netmap` mit `VM.Audit` + `Sys.Audit`, Token mit
   Privilege Separation): `docs/02-benutzerhandbuch.md` Abschnitt 8 (Proxmox VE), in allen 6 Sprachen.
 
+### 2.20 FRITZ!Box-Weboberfläche: Portfreigaben lesen (experimentell, default aus)
+
+- `NETZ_FRITZ_WEB_PORTFORWARDS` (default **aus**, Abschnitt „Experimentell“): TR-064 liefert nur selbstständige
+  (UPnP-)Portfreigaben. Mit dem Schalter liest netmap zusätzlich die Seite _Internet → Freigaben → Portfreigaben_
+  der Weboberfläche (`data.lua`, `page=portoverview`). Das ist **keine offizielle AVM-Schnittstelle**; das Format kann
+  sich mit FRITZ!OS ändern. Jeder Fehler wird eine einzelne WARN je Scan, der übrige Scan läuft weiter.
+- Ziel: **nur** der Internet-Router (WAN-Endpunkt), einmal je Scan, gleicher Host wie TR-064, Standardport der
+  Oberfläche (443 bei `https://…:49443`, sonst 80). Keine Repeater, keine fremden Hosts, keine Weiterleitungen
+  (`follow_redirects=False`).
+- Anmeldung mit den TR-064-Zugangsdaten nach AVMs dokumentiertem Verfahren `login_sid.lua?version=2`
+  (PBKDF2-SHA256; das Passwort geht nicht über die Leitung). Das **MD5-Verfahren** älterer FRITZ!OS-Versionen
+  wird **nicht** genutzt. Iterationszahlen der Challenge sind nach oben begrenzt. Bei aktiver Sperre der Box
+  (`BlockTime` nach Fehlversuchen) wird kein Anmeldeversuch gemacht, damit sich die Sperre nicht verlängert.
+- Die Sitzung wird nach dem Lesen **immer** abgemeldet (auch bei Fehlern). Die Sitzungskennung (SID) steht nie in
+  Logs, Fehlermeldungen oder der Datenbank. Antwortgrößen (64 KiB Anmeldung, 2 MiB Daten), Geräte (256) und Regeln
+  (1024) sind begrenzt; Zeitlimit 10 s je Anfrage.
+- Bei `http://`-Endpunkt ist die Sitzung im LAN unverschlüsselt: WARN je Scan mit Hinweis auf `https://…:49443`.
+  Die TLS-Prüfung folgt `NETZ_TR064_INSECURE_TLS`.
+- Datensparsamkeit (DSGVO Art. 5 Abs. 1 lit. c): gespeichert werden nur Gerätename, MAC, lokale IPv4, Freigabename,
+  Protokoll, Ports, IP-Version und an/aus sowie die Warnmerkmale _Exposed Host_ und _IPv6-Präfix offen_. Externe
+  Adressen (WAN-IP, globale IPv6-Adressen) und interne Kennungen der Box werden verworfen. Ausgabe wie die übrigen
+  Router-Details nur mit Sitzung (`router_detail` in `/api/meta`, nicht über Embed-Tokens).
+- Rechte: Der Benutzer braucht in der FRITZ!Box das Recht „FRITZ!Box Einstellungen“ – dasselbe, das TR-064 für
+  Portfreigaben ohnehin verlangt. netmap sendet nur lesende Anfragen.
+
 ### 2.15 Löschfrist für Ereignisse (seit v1.6.0)
 
 - Ereignisse (neu, online, offline, Ports geändert) werden nach `NETZ_EVENT_RETENTION_DAYS` Tagen gelöscht,
@@ -310,6 +335,7 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 | Scanner ohne `no-new-privileges`                     | Nötig für ping; Bounding-Set auf `NET_RAW` begrenzt                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `style-src 'unsafe-inline'` in der CSP               | Nötig für Cytoscape; Styles können kein JavaScript ausführen                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Paket in GHCR privat                                 | Solange das Repository privat ist; Pull nur mit Token (`read:packages`). Für eine Runtipi-App müsste das Paket öffentlich werden                                                                                                                                                                                                                                                                                                                                                                                      |
+| FRITZ!Box-Weboberfläche (experimentell, 2.20)        | Inoffizielle Schnittstelle mit Admin-nahem Recht; nur auf ausdrücklichen Schalter, nur lesend, Sitzung sofort abgemeldet. Über `http://` geht die SID im LAN im Klartext – Empfehlung: TR-064 per `https://…:49443`                                                                                                                                                                                                                                                                                                   |
 | Fixlose Schwachstellen im Basis-Image                | Werden gemeldet, aber nicht als Gate gewertet (`--ignore-unfixed`); Abhilfe über Dependabot-Digest-Updates                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## 5. Sicherheitslücken melden
