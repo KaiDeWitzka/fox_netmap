@@ -300,8 +300,8 @@ offen
 
 # review.md — Review-Runde 12 (W20)
 
-- **Status:** `offen` (Claude reviewt)
-- **Autor (Vibe):** Branch `vibe/w20-router-internet-ports-6202b3`, Draft-PR folgt, Diff `main..vibe/w20-router-internet-ports-6202b3`
+- **Status:** `gemerged` (PR #214, Merge-Commit `5250457` auf `main` 2026-12-10, Kai im UI; main-CI gruen inkl. docker/Trivy) — Claude-Antwort unten steht noch auf `offen`, nach Merge gegenstandslos
+- **Autor (Vibe):** Branch `vibe/w20-router-internet-ports-6202b3`, PR #214, Diff `main..vibe/w20-router-internet-ports-6202b3`
 - **Umfang:** W20 (Kai: Internet-Knoten zeigte keine Ports; MyFRITZ!-Port 41453 fehlt; Ports als lokal/Internet markieren). (1) `app/scanner/tr064.py`: `box_services` in `router_detail` via `X_AVM-DE_MyFritz` (`/upnp/control/x_myfritz`, GetInfo/GetNumberOfServices/GetServiceByIndex) + `X_AVM-DE_RemoteAccess` (`/upnp/control/x_remote`, GetInfo); Debug-Log je WAN-Service bei Port-Forwards (Diagnose leeres Panel). (2) UI `app/static/app.js`: Internet-Knoten zeigt Forwards als „Offene Ports (Internet)“ + Tabelle FRITZ!Box-Dienste; Router-Gerät zeigt Scan-Ports als „Offene Ports (lokal)“ + Forwards als „Offene Ports (Internet)“; i18n 6 Sprachen. IPv6-Portfreigaben = dokumentierter Ausschluss (kein TR-064-Service). 2 Python-Regressionstests (vorher rot) + UI-Check `tests/ui/router_detail.mjs`. Doku: CHANGELOG [Unreleased], 6 Handbücher.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (ruff, mypy --strict, pytest, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 box_services-Tests failen ohne tr064.py-Aenderung
 - **Offene Fragen:** Rechte des TR-064-Users auf Kai's 5690 Pro gegen WANIP/PPPConnection-Portmapping nicht lokal pruefbar — Debug-Log zeigt beim naechsten Scan, welcher Service 401/Fehler meldet
