@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.5.0] – 2026-12-10
+
 ### Added
 
 - **Experimentell (W21, Kai 2026-12-10): Portfreigaben aus der FRITZ!Box-Oberfläche.** TR-064 liefert nur selbstständige
