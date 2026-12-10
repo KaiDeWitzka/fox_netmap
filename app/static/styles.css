@@ -363,6 +363,9 @@ aside#detail.wide .st-group { scroll-margin-top: 56px; }
   border-radius: var(--radius-sm); min-height: 34px; padding: 0 12px; cursor: pointer;
 }
 #detail-content p.muted { font-size: 12px; margin: 0 0 6px; }
+/* Experimentell: Exposed Host / offenes IPv6-Praefix - mehr als einzelne Ports offen, deshalb deutlich (nicht nur Farbe: fett + Text) */
+#detail-content h4.fw-dev { margin: 10px 0 4px; font-size: 13px; font-weight: 600; }
+.fw-warn { color: var(--danger); border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 6px 8px; margin: 4px 0; }
 #detail-content .edit-row button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
 /* Redesign Etappe 4: Tabelle als Karte auf dem Grund, ruhiger Kopf, mehr Zeilenhoehe, Adressen in Monospace */
 /* Kai 2026-12-06: kein padding-top im Scrollbereich - sonst klebt der Tabellenkopf 12 px tiefer und Zeilen laufen

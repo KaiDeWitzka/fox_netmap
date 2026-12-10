@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Experimentell (W21, Kai 2026-12-10): Portfreigaben aus der FRITZ!Box-Oberfläche.** TR-064 liefert nur selbstständige
+  (UPnP-)Portfreigaben, in der Oberfläche angelegte und alle IPv6-Freigaben fehlten deshalb. Neuer Schalter
+  **Einstellungen → Experimentell** (`NETZ_FRITZ_WEB_PORTFORWARDS`, Default aus): netmap meldet sich mit dem
+  TR-064-Benutzer an der Oberfläche des Internet-Routers an (`login_sid.lua`, PBKDF2; kein MD5), liest
+  _Internet → Freigaben → Portfreigaben_ (`data.lua`, `page=portoverview`, getestet mit FRITZ!OS 8.51) und meldet sich
+  sofort wieder ab. Anzeige: Liste je Gerät am Internet-Knoten (IPv4 + IPv6 zusammengefasst, extern → intern bei
+  abweichenden Ports und Bereichen), **Offene Ports (Internet)** am Router-Gerät und **Freigaben im Router** an jedem
+  betroffenen Gerät; Warnung bei Exposed Host und offenem IPv6-Präfix. Nur lesend, SID nie im Log, externe Adressen
+  werden nicht gespeichert, Fehler sind eine WARN je Scan. Texte in 6 Sprachen, 6 Handbücher, `docs/03-sicherheit.md`
+  2.20. Tests `tests/test_fritz_web.py` (anonymisierte Antwort als Fixture) und `tests/ui/web_forwards.mjs`
+
 ## [2.4.0] – 2026-12-10
 
 ### Fixed

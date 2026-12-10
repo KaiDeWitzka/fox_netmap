@@ -2249,3 +2249,92 @@ const I18N_EXTRA23 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA23[lang] || {});
+
+// Experimentell (Kai, 2026-12-10): Portfreigaben aus der FRITZ!Box-Oberflaeche
+const I18N_EXTRA24 = {
+  "de": {
+    "st.g.experimental": "Experimentell",
+    "st.fritzWebPf": "Portfreigaben aus der FRITZ!Box-Oberfläche lesen",
+    "st.fritzWebPfHint": "TR-064 meldet nur selbstständige (UPnP-)Freigaben. Diese Option meldet sich mit dem TR-064-Benutzer an der Oberfläche des Internet-Routers an, liest „Internet → Freigaben → Portfreigaben“ (IPv4 und IPv6) und meldet sich sofort wieder ab. Keine offizielle AVM-Schnittstelle – kann nach einem FRITZ!OS-Update ausfallen. Der Benutzer braucht das Recht „FRITZ!Box Einstellungen“. Verschlüsselt nur, wenn die TR-064-URL https://…:49443 lautet. Nur lesend; Default: aus.",
+    "router.webforwards": "Portfreigaben (FRITZ!Box-Oberfläche, experimentell)",
+    "router.wf.device": "Gerät",
+    "router.wf.int": "Interner Port",
+    "router.wf.family": "IP-Version",
+    "d.routerForwards": "Freigaben im Router ({n})",
+    "fw.off": "aus",
+    "fw.exposed4": "Exposed Host (IPv4): alle Ports dieses Geräts sind aus dem Internet erreichbar",
+    "fw.exposed6": "Exposed Host (IPv6): alle Ports dieses Geräts sind aus dem Internet erreichbar",
+    "fw.prefix": "IPv6-Firewall für das ganze Präfix dieses Geräts geöffnet"
+  },
+  "en": {
+    "st.g.experimental": "Experimental",
+    "st.fritzWebPf": "Read port forwardings from the FRITZ!Box web interface",
+    "st.fritzWebPfHint": "TR-064 only reports self-created (UPnP) forwardings. This option logs in to the web interface of the internet router with the TR-064 user, reads “Internet → Permit Access → Port Sharing” (IPv4 and IPv6) and logs out right away. Not an official AVM interface – may stop working after a FRITZ!OS update. The user needs the “FRITZ!Box Settings” permission. Encrypted only if the TR-064 URL is https://…:49443. Read-only; default: off.",
+    "router.webforwards": "Port forwardings (FRITZ!Box web interface, experimental)",
+    "router.wf.device": "Device",
+    "router.wf.int": "Internal port",
+    "router.wf.family": "IP version",
+    "d.routerForwards": "Forwardings in the router ({n})",
+    "fw.off": "off",
+    "fw.exposed4": "Exposed host (IPv4): all ports of this device are reachable from the internet",
+    "fw.exposed6": "Exposed host (IPv6): all ports of this device are reachable from the internet",
+    "fw.prefix": "IPv6 firewall opened for this device's entire prefix"
+  },
+  "fr": {
+    "st.g.experimental": "Expérimental",
+    "st.fritzWebPf": "Lire les redirections de ports depuis l'interface web de la FRITZ!Box",
+    "st.fritzWebPfHint": "TR-064 ne signale que les redirections créées automatiquement (UPnP). Cette option se connecte à l'interface web du routeur Internet avec l'utilisateur TR-064, lit « Internet → Autorisations → Redirections de ports » (IPv4 et IPv6) puis se déconnecte aussitôt. Interface non officielle d'AVM – peut cesser de fonctionner après une mise à jour de FRITZ!OS. L'utilisateur a besoin du droit « Paramètres de la FRITZ!Box ». Chiffré uniquement si l'URL TR-064 est https://…:49443. Lecture seule ; par défaut : désactivé.",
+    "router.webforwards": "Redirections de ports (interface FRITZ!Box, expérimental)",
+    "router.wf.device": "Appareil",
+    "router.wf.int": "Port interne",
+    "router.wf.family": "Version IP",
+    "d.routerForwards": "Redirections dans le routeur ({n})",
+    "fw.off": "désactivé",
+    "fw.exposed4": "Hôte exposé (IPv4) : tous les ports de cet appareil sont accessibles depuis Internet",
+    "fw.exposed6": "Hôte exposé (IPv6) : tous les ports de cet appareil sont accessibles depuis Internet",
+    "fw.prefix": "Pare-feu IPv6 ouvert pour tout le préfixe de cet appareil"
+  },
+  "es": {
+    "st.g.experimental": "Experimental",
+    "st.fritzWebPf": "Leer las redirecciones de puertos desde la interfaz web de la FRITZ!Box",
+    "st.fritzWebPfHint": "TR-064 solo informa de las redirecciones creadas automáticamente (UPnP). Esta opción inicia sesión en la interfaz web del router de Internet con el usuario TR-064, lee «Internet → Habilitaciones → Habilitación de puertos» (IPv4 e IPv6) y cierra la sesión de inmediato. No es una interfaz oficial de AVM: puede dejar de funcionar tras una actualización de FRITZ!OS. El usuario necesita el permiso «Configuración de la FRITZ!Box». Cifrado solo si la URL de TR-064 es https://…:49443. Solo lectura; predeterminado: desactivado.",
+    "router.webforwards": "Redirecciones de puertos (interfaz FRITZ!Box, experimental)",
+    "router.wf.device": "Dispositivo",
+    "router.wf.int": "Puerto interno",
+    "router.wf.family": "Versión IP",
+    "d.routerForwards": "Redirecciones en el router ({n})",
+    "fw.off": "desactivada",
+    "fw.exposed4": "Host expuesto (IPv4): todos los puertos de este dispositivo son accesibles desde Internet",
+    "fw.exposed6": "Host expuesto (IPv6): todos los puertos de este dispositivo son accesibles desde Internet",
+    "fw.prefix": "Cortafuegos IPv6 abierto para todo el prefijo de este dispositivo"
+  },
+  "it": {
+    "st.g.experimental": "Sperimentale",
+    "st.fritzWebPf": "Leggi gli inoltri di porta dall'interfaccia web del FRITZ!Box",
+    "st.fritzWebPfHint": "TR-064 segnala solo gli inoltri creati automaticamente (UPnP). Questa opzione accede all'interfaccia web del router Internet con l'utente TR-064, legge «Internet → Abilitazioni → Abilitazioni porte» (IPv4 e IPv6) ed esce subito. Non è un'interfaccia ufficiale AVM: può smettere di funzionare dopo un aggiornamento di FRITZ!OS. L'utente ha bisogno del diritto «Impostazioni FRITZ!Box». Cifrato solo se l'URL TR-064 è https://…:49443. Sola lettura; predefinito: disattivato.",
+    "router.webforwards": "Inoltri di porta (interfaccia FRITZ!Box, sperimentale)",
+    "router.wf.device": "Dispositivo",
+    "router.wf.int": "Porta interna",
+    "router.wf.family": "Versione IP",
+    "d.routerForwards": "Inoltri nel router ({n})",
+    "fw.off": "disattivato",
+    "fw.exposed4": "Host esposto (IPv4): tutte le porte di questo dispositivo sono raggiungibili da Internet",
+    "fw.exposed6": "Host esposto (IPv6): tutte le porte di questo dispositivo sono raggiungibili da Internet",
+    "fw.prefix": "Firewall IPv6 aperto per l'intero prefisso di questo dispositivo"
+  },
+  "pt": {
+    "st.g.experimental": "Experimental",
+    "st.fritzWebPf": "Ler os reencaminhamentos de portas da interface web da FRITZ!Box",
+    "st.fritzWebPfHint": "O TR-064 só comunica reencaminhamentos criados automaticamente (UPnP). Esta opção inicia sessão na interface web do router de Internet com o utilizador TR-064, lê «Internet → Permissões → Reencaminhamento de portas» (IPv4 e IPv6) e termina a sessão de imediato. Não é uma interface oficial da AVM – pode deixar de funcionar após uma atualização do FRITZ!OS. O utilizador precisa da permissão «Definições da FRITZ!Box». Encriptado apenas se o URL TR-064 for https://…:49443. Só leitura; predefinição: desligado.",
+    "router.webforwards": "Reencaminhamentos de portas (interface FRITZ!Box, experimental)",
+    "router.wf.device": "Dispositivo",
+    "router.wf.int": "Porta interna",
+    "router.wf.family": "Versão IP",
+    "d.routerForwards": "Reencaminhamentos no router ({n})",
+    "fw.off": "desligado",
+    "fw.exposed4": "Anfitrião exposto (IPv4): todas as portas deste dispositivo estão acessíveis a partir da Internet",
+    "fw.exposed6": "Anfitrião exposto (IPv6): todas as portas deste dispositivo estão acessíveis a partir da Internet",
+    "fw.prefix": "Firewall IPv6 aberta para todo o prefixo deste dispositivo"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA24[lang] || {});

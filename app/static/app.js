@@ -1105,9 +1105,19 @@ async function showDetail(mac) {
   // als "Offene Ports (Internet)" dazu (aus router_detail, nur mit Sitzung verfuegbar)
   html += `<h3>${t("d.ports", { n: d.ports.length })}</h3><div class="chips">` + (d.ports.map((p) => `<span>${esc(p.port)}${p.service ? " " + esc(p.service) : ""}</span>`).join("") || "–") + "</div>";
   const pf = META.router_detail && Array.isArray(META.router_detail.port_forwards) ? META.router_detail.port_forwards.filter((p) => p.enabled) : [];
-  if (d.ip && d.ip === META.gateway && pf.length) {
-    html += `<h3>${t("d.portsInternet", { n: pf.length })}</h3><div class="chips">` +
-      pf.map((p) => `<span>${esc(p.ext_port)}${p.proto ? " " + esc(p.proto) : ""}${p.desc ? " " + esc(p.desc) : ""}</span>`).join("") + "</div>";
+  const webOn = groupForwards(webForwards().filter((f) => f.enabled));
+  if (d.ip && d.ip === META.gateway && (pf.length || webOn.length)) {
+    html += `<h3>${t("d.portsInternet", { n: pf.length + webOn.length })}</h3><div class="chips">` +
+      pf.map((p) => `<span>${esc(p.ext_port)}${p.proto ? " " + esc(p.proto) : ""}${p.desc ? " " + esc(p.desc) : ""}</span>`).join("") +
+      webOn.map((g) => fwdChip(g, true)).join("") + "</div>";
+  }
+  // Experimentell: Freigaben, die im Router auf dieses Geraet zeigen (Zuordnung ueber MAC, sonst IPv4)
+  const own = (f) => (f.mac && d.mac ? f.mac === String(d.mac).toLowerCase() : !!f.ip && f.ip === d.ip);
+  const mine = groupForwards(webForwards().filter(own));
+  const myFlags = webDeviceFlags().filter(own);
+  if (mine.length || myFlags.length) {
+    html += `<h3>${t("d.routerForwards", { n: mine.filter((g) => g.enabled).length })}</h3>` + fwdFlagNotes(myFlags) +
+      `<div class="chips">` + (mine.map((g) => fwdChip(g, false)).join("") || "–") + "</div>";
   }
   if (children.length) {
     html += `<h3>${t("d.children", { n: children.length })}</h3><ul>` + children.map((c) => `<li><button type="button" class="dev-link" data-mac="${esc(c.mac)}">${esc(c.hostname || c.ip)}</button> (${esc(t("cat." + c.category))})</li>`).join("") + "</ul>";
@@ -1189,6 +1199,41 @@ function fmtRate(bps) {
   return v + " bit/s";
 }
 
+// Experimentell (Kai 2026-12-10): Portfreigaben aus der FRITZ!Box-Oberflaeche (router_detail.web_forwards,
+// nur mit Sitzung). Gleiche Freigabe fuer IPv4 und IPv6 wird zu einem Eintrag "IPv4 + IPv6" zusammengefasst.
+function webForwards() {
+  const rd = META.router_detail || {};
+  return Array.isArray(rd.web_forwards) ? rd.web_forwards : [];
+}
+function webDeviceFlags() {
+  const rd = META.router_detail || {};
+  return Array.isArray(rd.web_devices) ? rd.web_devices : [];
+}
+function fwdPorts(f) {
+  return f.ext + (f.int && f.int !== f.ext ? " → " + f.int : "") + (f.proto ? "/" + f.proto.toLowerCase() : "");
+}
+function groupForwards(list) {
+  const groups = new Map();
+  for (const f of list) {
+    const key = [f.mac || f.device, f.app, f.proto, f.ext, f.int, f.enabled, f.source].join("|");
+    if (!groups.has(key)) groups.set(key, { ...f, families: new Set() });
+    if (f.family) groups.get(key).families.add(f.family);
+  }
+  return [...groups.values()].map((g) => ({ ...g, fam: ["ipv4", "ipv6"].filter((x) => g.families.has(x)).map((x) => (x === "ipv4" ? "IPv4" : "IPv6")).join(" + ") }));
+}
+function fwdChip(g, withDevice) {
+  const parts = [fwdPorts(g), g.fam, g.app, withDevice ? "→ " + (g.device || g.ip) : "", g.source === "upnp" ? "UPnP" : "", g.enabled ? "" : t("fw.off")];
+  return `<span>${esc(parts.filter(Boolean).join(" · "))}</span>`;
+}
+function fwdFlagNotes(flags) {
+  return flags
+    .map((f) => {
+      const notes = [f.exposed_ipv4 ? t("fw.exposed4") : "", f.exposed_ipv6 ? t("fw.exposed6") : "", f.fw_open_for_prefix ? t("fw.prefix") : ""].filter(Boolean);
+      return notes.length ? `<p class="fw-warn" role="note"><strong>${esc(f.device || f.ip)}:</strong> ${esc(notes.join(" · "))}</p>` : "";
+    })
+    .join("");
+}
+
 function showRouterDetail() {
   // W12/Backlog #112 #1: Router-Detail Pack 1 (TR-064) im Detail-Panel des Internet-Knotens
   const el = document.getElementById("detail-content");
@@ -1225,6 +1270,21 @@ function showRouterDetail() {
         )
         .join("") +
       `</tbody></table>`;
+  }
+  const web = webForwards();
+  if (web.length || webDeviceFlags().length) {
+    // Pro Geraet eine Zeile mit Chips (schmales Panel: eine 7-Spalten-Tabelle bricht Ports buchstabenweise um)
+    const byDev = new Map();
+    for (const g of groupForwards(web)) {
+      const k = g.mac || g.device || g.ip;
+      if (!byDev.has(k)) byDev.set(k, { name: g.device || g.ip, ip: g.ip, items: [] });
+      byDev.get(k).items.push(g);
+    }
+    html +=
+      `<h3>${esc(t("router.webforwards"))}</h3>` + fwdFlagNotes(webDeviceFlags()) +
+      [...byDev.values()]
+        .map((v) => `<h4 class="fw-dev">${esc(v.name)}${v.ip && v.ip !== v.name ? ` <span class="muted">${esc(v.ip)}</span>` : ""}</h4><div class="chips">` + v.items.map((g) => fwdChip(g, false)).join("") + "</div>")
+        .join("");
   }
   // W20: FRITZ!Box-Dienste mit externem Port (MyFRITZ!, HTTPS-Fernzugriff) - in der FRITZ!Box-UI unter
   // "FRITZ!Box-Dienste", nicht in der Portfreigaben-Tabelle
@@ -1875,6 +1935,7 @@ function bindSidebar() {
       fritz_urls: document.getElementById("st-fritzurls").value,
       fritz_user: document.getElementById("st-fritzuser").value,
       tr064_insecure_tls: document.getElementById("st-tr064insecuretls").checked,
+      fritz_web_portforwards: document.getElementById("st-fritzwebpf").checked,
       notify_webhook: document.getElementById("st-notifywebhook").value,
       notify_gotify: document.getElementById("st-notifygotify").value,
       notify_ntfy: document.getElementById("st-notifyntfy").value,
@@ -2199,6 +2260,7 @@ async function loadSettings() {
     passConfigured: !!(s.fritz_pass && typeof s.fritz_pass === "object" && s.fritz_pass.configured),
   };
   document.getElementById("st-tr064insecuretls").checked = String(s.tr064_insecure_tls) === "true" || s.tr064_insecure_tls === true;
+  document.getElementById("st-fritzwebpf").checked = String(s.fritz_web_portforwards) === "true" || s.fritz_web_portforwards === true;
   document.getElementById("st-notifywebhook").value = s.notify_webhook || "";
   document.getElementById("st-notifygotify").value = s.notify_gotify || "";
   document.getElementById("st-notifyntfy").value = s.notify_ntfy || "";

@@ -250,8 +250,8 @@ await sleep(50);
 check("Tabelle + ⚙: Sidebar sichtbar", vis($("#detail")));
 check("Tabelle + ⚙: Settings-Tab aktiv", $("#settings-content").hidden === false && $("#detail-content").hidden === true);
 check(
-  "Settings: Formular in 8 Themenschwerpunkten gruppiert (fieldset+legend)",
-  doc.querySelectorAll("#settings-form fieldset.st-group").length === 8 &&
+  "Settings: Formular in 9 Themenschwerpunkten gruppiert (fieldset+legend; 9. = Experimentell, 2026-12-10)",
+  doc.querySelectorAll("#settings-form fieldset.st-group").length === 9 &&
     [...doc.querySelectorAll("#settings-form fieldset.st-group legend")].every((l) => l.textContent.trim().length > 0)
 );
 check(
