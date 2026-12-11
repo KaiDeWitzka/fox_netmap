@@ -337,6 +337,8 @@ Der `edit`-Pfad funktioniert also mit einem im UI angelegten Release.
    scheitert erneut mit „already exists“. Stand 2026-12-11: `GET releases/tags/v2.4.0` → keine Assets. Abhilfe ohne
    Code: Artefakt `release-reports` aus Run 48584799520 (vorhanden bis 2027-03-10) herunterladen und die drei Dateien
    im UI an das Release v2.4.0 hängen; danach in STAND/ARCHIV vermerken.
+   **Erledigt (Kai 2026-12-11, im UI):** `sbom.cdx.json`, `sbom.spdx.json`, `trivy-report.txt` hängen an v2.4.0;
+   per API geprüft, CycloneDX-Zeitstempel 2026-12-10T15:58Z = v2.4.0-Lauf (nicht die Dateien von v2.5.0).
 2. **Soll – kein Regressionstest** (Grenze „Jeder Fix bekommt einen Regressionstest“). `tests/test_compose.py` liest
    Workflows schon (Python-Versions-Guard); Vorschlag: Test, der im Release-Step `gh release view` vor `create`/`edit`,
    `gh release upload --clobber` mit allen drei Dateien und **keine** Asset-Argumente mehr an `gh release create`
