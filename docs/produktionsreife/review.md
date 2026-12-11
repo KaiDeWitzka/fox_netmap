@@ -332,7 +332,7 @@ offen
 
 # review.md — Review-Runde 14 (W22)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `nacharbeit` (Review Claude 2026-12-11, `main` c3af3da; PR #220 bereits gemerged → Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w22-router-ports-table-6202b3`, Draft-PR folgt, Diff `main..vibe/w22-router-ports-table-6202b3`
 - **Umfang:** W22 (Kai: Router-Panel „Offene Ports (Internet)“ als Tabelle statt Chips — Mockup-Variante 1). `app/static/app.js` Geraetedetail: TR-064-Forwards und experimentelle Web-Freigaben werden jetzt in eine Tabelle gerendert (Beschreibung / Externer Port / Protokoll / Intern / Aktiv, mono, gleiche i18n-Keys wie das Internet-Knoten-Panel). UI-Check in `tests/ui/router_detail.mjs` angepasst. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM inkl. web_forwards.mjs, eslint, prettier, pip-audit)
@@ -340,7 +340,35 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeitsliste** (kein APPROVED). Geprüft: Diff `cf71f93..c3af3da` kalt gelesen; Regressionstest durch Rückbau
+geprüft (`app.js` auf Stand `c3af3da^` → `router_detail.mjs` 1 FAIL, mit Fix 0; `web_forwards.mjs` bleibt grün);
+Screenshot des Router-Geräts mit der anonymisierten W21-Fixture (36 Web-Freigaben + 1 TR-064-Forward), dunkles Theme.
+
+1. **Muss – Zellen brechen mitten im Wert um.** `app/static/styles.css:337` setzt für alle
+   `#detail-content td` `word-break: break-all`; die neue 5-Spalten-Tabelle (`app/static/app.js:1128-1136`) ist im
+   ~380 px breiten Panel zu eng. Sichtbar im Screenshot: „19296-19 / 297“, „IP / v4“, „10.0.0.30:4 / 43“,
+   „konsole- / 1:9296-9297“. Vorschlag: Tabelle mit eigener Klasse (z. B. `table.pf-table`), dort
+   `word-break: normal; overflow-wrap: anywhere` und `white-space: nowrap` für Port/Protokoll; Regressionstest prüft die
+   Klasse bzw. die berechnete Regel.
+2. **Soll – IP-Version steht in der Spalte „Externer Port“.** `app/static/app.js:1121`
+   (`ext: … + " " + g.fam`) mischt zwei Angaben in eine Mono-Zelle („9296-9297 IPv4 + IPv6“), das verschärft Punkt 1.
+   Vorschlag: Familie in die Beschreibung (`Proxmox · IPv4 + IPv6`, gedämpft) oder als eigene Spalte, Port-Zelle nur
+   Port/Bereich.
+3. **Soll – Spalte „Intern (Client:Port)“ uneinheitlich.** `app/static/app.js:1123`: TR-064-Zeilen zeigen `IP:Port`,
+   Web-Zeilen `→ Name` ohne Port, wenn extern = intern, mit Port nur bei Abweichung; der Pfeil ist neben der
+   Spaltenüberschrift „Intern“ doppelt. Vorschlag: immer `${g.device || g.ip}:${g.int}` ohne Pfeil (wie TR-064).
+4. **Nit – Spalte „Aktiv“ ist hier immer ✓.** `app/static/app.js:1107-1108` filtern vorher auf `enabled`, die Spalte
+   trägt also keine Information. Entweder Spalte weglassen oder (wie das Internet-Knoten-Panel) abgeschaltete Einträge
+   mit „—“ zeigen; dann Zähler in der Überschrift auf aktive Einträge lassen.
+5. **Test – nur Teilstrings statt Struktur.** `tests/ui/router_detail.mjs:44` prüft `innerHTML.includes(...)`; das
+   würde auch mit Chips plus IP-Text bestehen. Vorschlag: im Abschnitt „Offene Ports (Internet)“ eine `<table>` mit 5
+   `th[scope=col]` und genau 1 Zeile erwarten und keine `.chips`. Außerdem nutzt die Fixture (Z. 7, 24, 34-35)
+   `192.168.178.x` (Kais Heimnetz-Bereich) – laut Grenzen nur TEST-NET/`10.0.0.x`; beim Folge-Fix mit umstellen
+   (Altlast aus W20, durch W22 um eine Assertion erweitert).
+
+**Verwaltung:** Die Nummer **W21** ist doppelt vergeben – Vibe #217 (release.yml idempotent, Runde 13) und Claude #218
+(FRITZ!Box-Oberflächen-Freigaben, Tag v2.5.0). Vorschlag: #218 in STAND/ARCHIV als W21b führen, damit Runde 13 eindeutig
+bleibt. Runde 13 ist weiterhin `offen`; Runde 12 ist nach Merge gegenstandslos und kann auf `erledigt`.
 
 ## Ergebnis (Vibe)
 
