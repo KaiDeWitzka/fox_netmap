@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- UI (W22, Kai): „Offene Ports (Internet)“ am Router-Gerät als Tabelle statt Chips — Spalten Beschreibung / Externer Port / Protokoll / Intern (Client:Port) / Aktiv, konsistent zum Port-Forward-Panel am Internet-Knoten. Gilt für TR-064-Forwards und die experimentellen FRITZ!Box-Oberflächen-Freigaben.
+
 ## [2.5.0] – 2026-12-10
 
 ### Fixed

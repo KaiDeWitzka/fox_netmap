@@ -329,3 +329,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 14 (W22)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w22-router-ports-table-6202b3`, Draft-PR folgt, Diff `main..vibe/w22-router-ports-table-6202b3`
+- **Umfang:** W22 (Kai: Router-Panel „Offene Ports (Internet)“ als Tabelle statt Chips — Mockup-Variante 1). `app/static/app.js` Geraetedetail: TR-064-Forwards und experimentelle Web-Freigaben werden jetzt in eine Tabelle gerendert (Beschreibung / Externer Port / Protokoll / Intern / Aktiv, mono, gleiche i18n-Keys wie das Internet-Knoten-Panel). UI-Check in `tests/ui/router_detail.mjs` angepasst. CHANGELOG [Unreleased].
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM inkl. web_forwards.mjs, eslint, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

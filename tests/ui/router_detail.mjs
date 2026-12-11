@@ -40,6 +40,7 @@ export async function run() {
   await sleep(60);
   const dhtml = h2.doc.getElementById("detail-content").innerHTML;
   h2.check("router_detail: Geraet zeigt Offene Ports (lokal)", dhtml.includes("Offene Ports (lokal) (2)"));
-  h2.check("router_detail: Geraet zeigt Offene Ports (Internet) mit 443 TCP", dhtml.includes("Offene Ports (Internet) (1)") && dhtml.includes("443 TCP"));
+  // W22: Internet-Ports als Tabelle (nicht Chips) - Beschreibung, Port, Protokoll, internes Ziel als Zellen
+  h2.check("router_detail: Geraet zeigt Offene Ports (Internet) als Tabelle", dhtml.includes("Offene Ports (Internet) (1)") && dhtml.includes("Web") && dhtml.includes("443") && dhtml.includes("192.168.178.30:443"));
   return h.failures + h2.failures;
 }
