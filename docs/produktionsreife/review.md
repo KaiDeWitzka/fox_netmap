@@ -345,6 +345,8 @@ Der `edit`-Pfad funktioniert also mit einem im UI angelegten Release.
    Text durch den generierten Standardtext (v2.5.0 zeigt jetzt genau diesen). Schreibt Kai beim Anlegen im UI eigene
    Notizen, sind sie nach dem Workflow weg. Gewollt? Alternative: bei bestehendem Release nur Titel setzen und den
    Image-/Digest-Block an den vorhandenen Text anhängen (`gh release view --json body`).
+   **Entschieden (Kai 2026-12-11): gewollt** – im Release sollen die automatisch erzeugten Angaben stehen, Kai schreibt
+   dort nichts Eigenes. Keine Nacharbeit; gern als Kommentar an `release.yml:156` festhalten.
 4. **Nit – Fehler von `gh release view` werden verschluckt.** `release.yml:154` wertet jeden Fehler (auch Auth/Netz)
    als „gibt es nicht“ → `create` scheitert dann mit irreführendem „already exists“. Unkritisch, weil der Job rot wird;
    sauberer: nur bei „release not found“ anlegen, sonst abbrechen.
