@@ -316,7 +316,7 @@ offen
 
 # review.md — Review-Runde 13 (W21)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `nacharbeit -> W24` (Claude-Antwort via PR #221 2026-12-11: Kern-Fix im Echtlauf v2.5.0 bestaetigt; W24 legt den fehlenden Regressionstest nach)
 - **Autor (Vibe):** Branch `vibe/w21-release-idempotent-6202b3`, Draft-PR folgt, Diff `main..vibe/w21-release-idempotent-6202b3`
 - **Umfang:** W21 (Kai: Release-Workflow-Fix als Welle). `.github/workflows/release.yml` Release-Step idempotent: `gh release view` prueft, ob das Release existiert (im UI vor Workflow erstellt — v2.4.0 failte mit "a release with the same tag name already exists"); bei Bestand Release editieren (Titel/Notizen), sonst anlegen; Assets danach immer per Upload mit --clobber anhaengen (SBOM CycloneDX/SPDX + Trivy-Bericht). YAML parses. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen; YAML-Parse geprueft. Nach Merge: Re-Run des v2.4.0-Release-Workflows (Run 48584799520) haengt die Assets an das bestehende Release
@@ -345,3 +345,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 16 (W24, Folge-Fix zu Runde 13)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w24-release-workflow-test-6202b3`, Draft-PR folgt, Diff `main..vibe/w24-release-workflow-test-6202b3`
+- **Umfang:** W24 — Runde 13 (W21, #217 release.yml idempotent) offen punkter: (a) Regressionstest fehlt -> `tests/test_workflows.py::test_release_step_is_idempotent` prueft `gh release view`-Guard, `gh release edit`, `upload --clobber` und alle 3 Assets (vorher rot gegen release.yml vor #217, nachher gruen). (b) v2.4.0-Assets: Re-Run des alten Runs kann das nicht beheben (Workflow am Tag v2.4.0 ist der alte Stand) — Assets muessen manuell oder per Re-Run von main-Workflow angehaengt werden (Kai). (c) Frage UI-Notizen: `gh release edit --notes-file` ueberschreibt im UI eingetragene Notizen — bewusst so entschieden (CHANGELOG ist Quelle, Workflow-Notizen gewinnen); in review.md dokumentiert.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen; neuer Workflow-Test gruen, gegen Pre-#217-Workflow rot
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Punkte (a)-(c) aus der Runde-13-Antwort abgearbeitet; 2 Nits waren im PR-Body nicht ausfuehrlich — bei Bedarf nachziehen.
