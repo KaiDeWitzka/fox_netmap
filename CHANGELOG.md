@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
+## [2.6.0] – 2026-12-11
+
 ### Fixed
+
+- W25 (Review Runde 15, Folge-Fix zu #222): Port-Tabelle läuft nicht mehr seitlich aus dem Detail-Panel — `nowrap` nur noch für Port/Protokoll (Klasse `td.nw`), „Intern“ bricht per `<wbr>` nach dem Doppelpunkt sauber um; CSS-Regeln per Regex im UI-Test abgesichert.
 
 - W23 (Review Runde 14, Folge-Fix zu #220): Port-Tabelle im Router-Detail mit eigener Klasse `pf-table` — Werte brechen nicht mehr mitten im Wort um (`word-break: normal`, Port/Protokoll/Ziel `nowrap`); IP-Familie steht in der Beschreibung statt in der Port-Zelle; „Intern“ immer `Client:Port` ohne Pfeil; Spalte „Aktiv“ entfällt (Überschrift zählt aktive Einträge). UI-Tests strukturell (Tabelle + Spalten + Zeilen statt Teilstrings), Fixture auf TEST-NET umgestellt.
 
