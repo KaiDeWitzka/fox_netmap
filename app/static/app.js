@@ -1107,9 +1107,34 @@ async function showDetail(mac) {
   const pf = META.router_detail && Array.isArray(META.router_detail.port_forwards) ? META.router_detail.port_forwards.filter((p) => p.enabled) : [];
   const webOn = groupForwards(webForwards().filter((f) => f.enabled));
   if (d.ip && d.ip === META.gateway && (pf.length || webOn.length)) {
-    html += `<h3>${t("d.portsInternet", { n: pf.length + webOn.length })}</h3><div class="chips">` +
-      pf.map((p) => `<span>${esc(p.ext_port)}${p.proto ? " " + esc(p.proto) : ""}${p.desc ? " " + esc(p.desc) : ""}</span>`).join("") +
-      webOn.map((g) => fwdChip(g, true)).join("") + "</div>";
+    // W22 (Kai): Tabelle statt Chips - konsistent zum Port-Forward-Panel am Internet-Knoten
+    const rows = pf.map((p) => ({
+      desc: p.desc || "",
+      ext: String(p.ext_port || ""),
+      proto: String(p.proto || ""),
+      int: [p.int_client, p.int_port].filter(Boolean).join(":"),
+      on: p.enabled,
+    }));
+    for (const g of webOn) {
+      rows.push({
+        desc: g.app + (g.source === "upnp" ? " (UPnP)" : ""),
+        ext: String(g.ext || "") + (g.fam ? " " + g.fam : ""),
+        proto: String(g.proto || ""),
+        int: "→ " + (g.device || g.ip || "") + (g.int && g.int !== g.ext ? ":" + g.int : ""),
+        on: g.enabled,
+      });
+    }
+    html += `<h3>${t("d.portsInternet", { n: rows.length })}</h3><table><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.int"))}</th><th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
+      rows
+        .map(
+          (r) =>
+            `<tr><td>${esc(r.desc)}</td><td class="mono">${esc(r.ext)}</td><td class="mono">${esc(r.proto)}</td>` +
+            `<td class="mono">${esc(r.int)}</td><td>${r.on ? "✓" : "—"}</td></tr>`
+        )
+        .join("") +
+      `</tbody></table>`;
   }
   // Experimentell: Freigaben, die im Router auf dieses Geraet zeigen (Zuordnung ueber MAC, sonst IPv4)
   const own = (f) => (f.mac && d.mac ? f.mac === String(d.mac).toLowerCase() : !!f.ip && f.ip === d.ip);
