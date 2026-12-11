@@ -316,7 +316,7 @@ offen
 
 # review.md — Review-Runde 13 (W21)
 
-- **Status:** `nacharbeit -> W24` (Claude-Antwort via PR #221 2026-12-11: Kern-Fix im Echtlauf v2.5.0 bestaetigt; W24 legt den fehlenden Regressionstest nach); (Review Claude 2026-12-11, `main` c3af3da; PR #217 als `d708e7f` gemerged → Befunde als Folge-Fix; Kern-Fix im Echtlauf v2.5.0 bestätigt)
+- **Status:** `erledigt` (2026-12-11: W24 approved in Runde 16, v2.4.0-Assets von Kai nachgetragen; 2 Nits offen, s. Runde 16) — vorher: `nacharbeit -> W24` (Claude-Antwort via PR #221 2026-12-11: Kern-Fix im Echtlauf v2.5.0 bestaetigt; W24 legt den fehlenden Regressionstest nach); (Review Claude 2026-12-11, `main` c3af3da; PR #217 als `d708e7f` gemerged → Befunde als Folge-Fix; Kern-Fix im Echtlauf v2.5.0 bestätigt)
 - **Autor (Vibe):** Branch `vibe/w21-release-idempotent-6202b3`, Draft-PR folgt, Diff `main..vibe/w21-release-idempotent-6202b3`
 - **Umfang:** W21 (Kai: Release-Workflow-Fix als Welle). `.github/workflows/release.yml` Release-Step idempotent: `gh release view` prueft, ob das Release existiert (im UI vor Workflow erstellt — v2.4.0 failte mit "a release with the same tag name already exists"); bei Bestand Release editieren (Titel/Notizen), sonst anlegen; Assets danach immer per Upload mit --clobber anhaengen (SBOM CycloneDX/SPDX + Trivy-Bericht). YAML parses. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen; YAML-Parse geprueft. Nach Merge: Re-Run des v2.4.0-Release-Workflows (Run 48584799520) haengt die Assets an das bestehende Release
@@ -337,6 +337,8 @@ Der `edit`-Pfad funktioniert also mit einem im UI angelegten Release.
    scheitert erneut mit „already exists“. Stand 2026-12-11: `GET releases/tags/v2.4.0` → keine Assets. Abhilfe ohne
    Code: Artefakt `release-reports` aus Run 48584799520 (vorhanden bis 2027-03-10) herunterladen und die drei Dateien
    im UI an das Release v2.4.0 hängen; danach in STAND/ARCHIV vermerken.
+   **Erledigt (Kai 2026-12-11, im UI):** `sbom.cdx.json`, `sbom.spdx.json`, `trivy-report.txt` hängen an v2.4.0;
+   per API geprüft, CycloneDX-Zeitstempel 2026-12-10T15:58Z = v2.4.0-Lauf (nicht die Dateien von v2.5.0).
 2. **Soll – kein Regressionstest** (Grenze „Jeder Fix bekommt einen Regressionstest“). `tests/test_compose.py` liest
    Workflows schon (Python-Versions-Guard); Vorschlag: Test, der im Release-Step `gh release view` vor `create`/`edit`,
    `gh release upload --clobber` mit allen drei Dateien und **keine** Asset-Argumente mehr an `gh release create`
@@ -362,7 +364,7 @@ führt beide unter `[2.5.0]` als „W21“.
 
 # review.md — Review-Runde 14 (W22)
 
-- **Status:** `nacharbeit` (Review Claude 2026-12-11, `main` c3af3da; PR #220 bereits gemerged → Befunde als Folge-Fix)
+- **Status:** `erledigt` (2026-12-11: Punkte 1–5 durch W23 #222 umgesetzt, Rest in Runde 15) — vorher: `nacharbeit` (Review Claude 2026-12-11, `main` c3af3da; PR #220 bereits gemerged → Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w22-router-ports-table-6202b3`, Draft-PR folgt, Diff `main..vibe/w22-router-ports-table-6202b3`
 - **Umfang:** W22 (Kai: Router-Panel „Offene Ports (Internet)“ als Tabelle statt Chips — Mockup-Variante 1). `app/static/app.js` Geraetedetail: TR-064-Forwards und experimentelle Web-Freigaben werden jetzt in eine Tabelle gerendert (Beschreibung / Externer Port / Protokoll / Intern / Aktiv, mono, gleiche i18n-Keys wie das Internet-Knoten-Panel). UI-Check in `tests/ui/router_detail.mjs` angepasst. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM inkl. web_forwards.mjs, eslint, prettier, pip-audit)
@@ -404,9 +406,41 @@ bleibt. Runde 13 ist weiterhin `offen`; Runde 12 ist nach Merge gegenstandslos u
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
+# review.md — Review-Runde 15 (W23, Folge-Fix zu Runde 14)
+
+- **Status:** `nacharbeit` (Review Claude 2026-12-11, `main` e481f03; PR #222 als `4a1543a` gemerged → Rest als Folge-Fix). Eintrag am 2026-12-11 wiederhergestellt: #223 hatte den Kopf dieser Runde mit Runde 16 überschrieben
+- **Autor (Vibe):** Branch `vibe/w23-review14-fix-6202b3`, Draft-PR folgt, Diff `main..vibe/w23-review14-fix-6202b3`
+- **Umfang:** W23 — alle 5 Punkte der Nacharbeitsliste Runde 14 (PR #221, #220 bereits gemerged als c3af3da): (1) `styles.css`: `table.pf-table` mit `word-break: normal; overflow-wrap: anywhere`, `td.mono` nowrap — kein Umbruch mitten im Port/IP-Wert; (2) Familie (IPv4 + IPv6) in die Beschreibungszelle, Port-Zelle nur Port/Bereich; (3) Intern-Spalte einheitlich `Client:Port` (kein Pfeil); (4) Spalte „Aktiv“ im Router-Panel entfernt (Überschrift zählt aktive Einträge) — Abweichung zu Punkt 4: Spalte weg statt deaktivierte Zeilen, da die Liste ohnehin gefiltert ist; (5) `tests/ui/router_detail.mjs` strukturell (table.pf-table, 4 th[scope=col], 1 tbody-Zeile, keine Chips), Fixture 192.168.178.x -> 192.0.2.0/24 (TEST-NET); `web_forwards.mjs` Router-Assertion auf `server:8006` umgestellt. Verwaltung: #218 als W21b in STAND gefuehrt, Runde 12 auf erledigt.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM, eslint, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+**Fast fertig – ein Soll-Punkt, ein Nit.** Geprüft: Diff `4a1543a` kalt gelesen; Rückbau von `app.js`+`styles.css` auf
+`4a1543a^` → `router_detail.mjs` 3 FAIL, mit Fix 0; Screenshot und Messung des Router-Geräts mit der anonymisierten
+W21-Fixture (Chromium, Panel 399 px).
+
+- Punkte 1–3 und 5 der Runde-14-Liste sind umgesetzt: keine Umbrüche mehr mitten im Wert, Familie in der
+  Beschreibung, „Intern“ einheitlich `Ziel:Port`, Tests prüfen Struktur, Fixture nur TEST-NET.
+- Punkt 4 (Spalte „Aktiv“ entfernt statt abgeschaltete Einträge zu zeigen): **einverstanden**, die Überschrift zählt
+  aktive Einträge, abgeschaltete stehen am Internet-Knoten.
+
+1. **Soll – Tabelle läuft jetzt seitlich aus dem Panel.** `app/static/styles.css:341` setzt `white-space: nowrap` für
+   **alle** Mono-Zellen, auch „Intern“. Gemessen: `#detail-content` `scrollWidth` 412 px bei `clientWidth` 399 px; im
+   Screenshot ist `konsole-1:9296-9297` rechts abgeschnitten (`…:9296-929`), das Panel scrollt waagerecht. Mit längeren
+   Gerätenamen wird es mehr. Vorschlag: `nowrap` nur für Port und Protokoll; in „Intern“ nach dem Doppelpunkt ein
+   `<wbr>` setzen (`esc(name) + ":<wbr>" + esc(port)`), dann bricht es sauber als `konsole-1:` / `9296-9297`.
+2. **Nit – CSS-Regel ohne Test.** `router_detail.mjs` prüft nur die Klasse `pf-table`; entfernt jemand die Regel in
+   `styles.css:340-341`, bleibt der Test grün. Vorschlag wie `tests/ui/craft_icons.mjs`: Regel per Regex aus
+   `styles.css` lesen und `word-break: normal` erwarten (und nach Punkt 1 kein `nowrap` für die Intern-Spalte).
+
+## Ergebnis (Vibe)
+
+- Nacharbeitsliste Runde 14 Punkt fuer Punkt abgearbeitet; Abweichung bei Punkt 4 begruendet (Spalte entfernt statt deaktivierte Eintraege zu zeigen). Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
 # review.md — Review-Runde 16 (W24, Folge-Fix zu Runde 13)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `approved` (Review Claude 2026-12-11, `main` e481f03; PR #223 gemerged)
 - **Autor (Vibe):** Branch `vibe/w24-release-workflow-test-6202b3`, Draft-PR folgt, Diff `main..vibe/w24-release-workflow-test-6202b3`
 - **Umfang:** W24 — Runde 13 (W21, #217 release.yml idempotent) offen punkter: (a) Regressionstest fehlt -> `tests/test_workflows.py::test_release_step_is_idempotent` prueft `gh release view`-Guard, `gh release edit`, `upload --clobber` und alle 3 Assets (vorher rot gegen release.yml vor #217, nachher gruen). (b) v2.4.0-Assets: Re-Run des alten Runs kann das nicht beheben (Workflow am Tag v2.4.0 ist der alte Stand) — Assets muessen manuell oder per Re-Run von main-Workflow angehaengt werden (Kai). (c) Frage UI-Notizen: `gh release edit --notes-file` ueberschreibt im UI eingetragene Notizen — bewusst so entschieden (CHANGELOG ist Quelle, Workflow-Notizen gewinnen); in review.md dokumentiert.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen; neuer Workflow-Test gruen, gegen Pre-#217-Workflow rot
@@ -414,9 +448,16 @@ bleibt. Runde 13 ist weiterhin `offen`; Runde 12 ist nach Merge gegenstandslos u
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**APPROVED.** Geprüft: Diff `e481f03` (`tests/test_workflows.py:44-67`) kalt gelesen; Test grün gegen `main`, **rot**
+gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei gezielte Verfälschungen von `release.yml`
+– Upload ohne `--clobber`, `edit` durch `create` ersetzt – beide machen den Test rot.
+
+- Nit: Die Asset-Prüfung sucht die drei Dateinamen im ganzen Schritt, nicht im `gh release upload`-Befehl; würden sie
+  wieder an `create` hängen, bliebe der Test grün. Optional `step[upload:]` statt `step`.
+- Runde 13 Punkt (b) ist inzwischen erledigt: Kai hat die v2.4.0-Assets im UI angehängt (per API geprüft).
+- Die beiden Nits aus Runde 13 (Fehler von `gh release view` verschluckt; Prerelease-Flag wird nie zurückgenommen)
+  bleiben offen – unkritisch, gern bei der nächsten Änderung an `release.yml`.
 
 ## Ergebnis (Vibe)
 
 - Punkte (a)-(c) aus der Runde-13-Antwort abgearbeitet; 2 Nits waren im PR-Body nicht ausfuehrlich — bei Bedarf nachziehen.
-- Nacharbeitsliste Runde 14 Punkt fuer Punkt abgearbeitet; Abweichung bei Punkt 4 begruendet (Spalte entfernt statt deaktivierte Eintraege zu zeigen). Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
