@@ -1,4 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
 import { makeHarness, sleep } from "./harness.mjs";
+
+const repo = path.resolve(new URL("../..", import.meta.url).pathname);
 
 // W23 (Review Runde 14, Punkt 5): Fixture nur TEST-NET (192.0.2.0/24), kein echtes Heimnetz
 // W22: box_services + port_forwards; W23: Router-Geraet rendert Internet-Ports als table.pf-table
@@ -47,5 +51,12 @@ export async function run() {
   h2.check("router_detail: Internet-Ports als table.pf-table (Chips nur fuer lokale Ports)", !!tbl && h2.doc.querySelectorAll("#detail-content table.pf-table").length === 1);
   h2.check("router_detail: Tabelle hat 4 Spalten (ohne Aktiv)", tbl && tbl.querySelectorAll("th[scope=col]").length === 4);
   h2.check("router_detail: Tabelle hat genau 1 Zeile mit Ziel 192.0.2.30:443", tbl && tbl.querySelectorAll("tbody tr").length === 1 && tbl.textContent.includes("192.0.2.30:443") && tbl.textContent.includes("Web"));
+  // W25 (Review Runde 15, Punkt 2): CSS-Regeln der pf-table per Regex pruefen - sonst bleibt das
+  // Entfernen der Regeln in styles.css unentdeckt (wie craft_icons.mjs)
+  const css = fs.readFileSync(path.join(repo, "app/static/styles.css"), "utf8");
+  const pfRules = [...css.matchAll(/#detail-content table\.pf-table[^{]*\{[^}]*\}/g)].map((m) => m[0]).join("\n");
+  h2.check("router_detail: pf-table word-break normal (kein Umbruch mitten im Wert)", /word-break:\s*normal/.test(pfRules));
+  h2.check("router_detail: nowrap nur via td.nw (Port/Protokoll), nicht fuer alle mono-Zellen", /td\.nw\s*\{[^}]*white-space:\s*nowrap/.test(pfRules) && !/td\.mono\s*\{[^}]*nowrap/.test(pfRules));
+  h2.check("router_detail: Intern-Zelle mit <wbr> nach dem Doppelpunkt", tbl && tbl.querySelector("tbody td.mono wbr") !== null);
   return h.failures + h2.failures;
 }

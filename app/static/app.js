@@ -1129,11 +1129,13 @@ async function showDetail(mac) {
       `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
       `<th scope="col">${esc(t("router.pf.int"))}</th></tr></thead><tbody>` +
       rows
-        .map(
-          (r) =>
-            `<tr><td>${esc(r.desc)}</td><td class="mono">${esc(r.ext)}</td><td class="mono">${esc(r.proto)}</td>` +
-            `<td class="mono">${esc(r.int)}</td></tr>`
-        )
+        .map((r) => {
+          // W25 (Review Runde 15): Intern bricht sauber nach dem Doppelpunkt um (<wbr>), Port/Protokoll bleiben nowrap
+          const ci = String(r.int).lastIndexOf(":");
+          const intCell = ci > 0 ? esc(String(r.int).slice(0, ci)) + ":<wbr>" + esc(String(r.int).slice(ci + 1)) : esc(r.int);
+          return `<tr><td>${esc(r.desc)}</td><td class="mono nw">${esc(r.ext)}</td><td class="mono nw">${esc(r.proto)}</td>` +
+            `<td class="mono">${intCell}</td></tr>`;
+        })
         .join("") +
       `</tbody></table>`;
   }

@@ -420,3 +420,19 @@ offen
 
 - Punkte (a)-(c) aus der Runde-13-Antwort abgearbeitet; 2 Nits waren im PR-Body nicht ausfuehrlich — bei Bedarf nachziehen.
 - Nacharbeitsliste Runde 14 Punkt fuer Punkt abgearbeitet; Abweichung bei Punkt 4 begruendet (Spalte entfernt statt deaktivierte Eintraege zu zeigen). Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
+# review.md — Review-Runde 17 (W25, Folge-Fix zu Runde 15)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w25-review15-fix-6202b3`, Diff `main..vibe/w25-review15-fix-6202b3`
+- **Umfang:** W25 — Punkte aus Claudes Runde-15-Antwort (PR #224): (1) Soll: `nowrap` jetzt nur noch via Klasse `td.nw` auf Port/Protokoll; Intern-Spalte bricht mit `<wbr>` nach dem Doppelpunkt sauber um (Tabelle laeuft nicht mehr aus dem 399px-Panel). (2) Nit: `router_detail.mjs` liest `styles.css` per Regex und prueft `word-break: normal` in der pf-table-Regel sowie nowrap nur fuer `td.nw` (nicht alle mono-Zellen) + `<wbr>` in der Intern-Zelle.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (UI-DOM inkl. neuer CSS-Regressionstests)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Beide Punkte der Runde 15 abgearbeitet. Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
