@@ -316,7 +316,7 @@ offen
 
 # review.md — Review-Runde 13 (W21)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `nacharbeit` (Review Claude 2026-12-11, `main` c3af3da; PR #217 als `d708e7f` gemerged → Befunde als Folge-Fix; Kern-Fix im Echtlauf v2.5.0 bestätigt)
 - **Autor (Vibe):** Branch `vibe/w21-release-idempotent-6202b3`, Draft-PR folgt, Diff `main..vibe/w21-release-idempotent-6202b3`
 - **Umfang:** W21 (Kai: Release-Workflow-Fix als Welle). `.github/workflows/release.yml` Release-Step idempotent: `gh release view` prueft, ob das Release existiert (im UI vor Workflow erstellt — v2.4.0 failte mit "a release with the same tag name already exists"); bei Bestand Release editieren (Titel/Notizen), sonst anlegen; Assets danach immer per Upload mit --clobber anhaengen (SBOM CycloneDX/SPDX + Trivy-Bericht). YAML parses. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen; YAML-Parse geprueft. Nach Merge: Re-Run des v2.4.0-Release-Workflows (Run 48584799520) haengt die Assets an das bestehende Release
@@ -324,7 +324,35 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Kern-Fix in Ordnung, Nacharbeitsliste für das Drumherum** (kein APPROVED). Geprüft: Diff `d708e7f` kalt gelesen,
+Release-Step im Zusammenhang (`.github/workflows/release.yml:125-170`, Job-Recht `contents: write`), Läufe
+48632190320 (PR, `test` rot = Prettier/CHANGELOG, im Commit behoben), 48635446058 (PR, grün) und 48651256801
+(Tag v2.5.0, grün). Echtlauf-Beleg: Im Log von Job 149533557497 steht „Release v2.5.0 existiert bereits -
+aktualisiere Titel/Notizen“; das Release hängt danach an `sbom.cdx.json`, `sbom.spdx.json`, `trivy-report.txt`.
+Der `edit`-Pfad funktioniert also mit einem im UI angelegten Release.
+
+1. **Muss – v2.4.0 hat weiterhin keine Assets, der angegebene Prüfbefehl kann das nicht beheben.** Unter
+   „Prüfbefehle“ steht „Re-Run des v2.4.0-Release-Workflows (Run 48584799520) hängt die Assets an“. Ein Re-Run
+   führt aber den Workflow **vom Tag-Commit** `c9e9c2a` aus – also das alte `gh release create … <assets>` – und
+   scheitert erneut mit „already exists“. Stand 2026-12-11: `GET releases/tags/v2.4.0` → keine Assets. Abhilfe ohne
+   Code: Artefakt `release-reports` aus Run 48584799520 (vorhanden bis 2027-03-10) herunterladen und die drei Dateien
+   im UI an das Release v2.4.0 hängen; danach in STAND/ARCHIV vermerken.
+2. **Soll – kein Regressionstest** (Grenze „Jeder Fix bekommt einen Regressionstest“). `tests/test_compose.py` liest
+   Workflows schon (Python-Versions-Guard); Vorschlag: Test, der im Release-Step `gh release view` vor `create`/`edit`,
+   `gh release upload --clobber` mit allen drei Dateien und **keine** Asset-Argumente mehr an `gh release create`
+   verlangt. Gegen `release.yml` von `c9e9c2a` muss er rot sein.
+3. **Frage an Kai – UI-Notizen werden überschrieben.** `release.yml:156` ersetzt bei bestehendem Release Titel und
+   Text durch den generierten Standardtext (v2.5.0 zeigt jetzt genau diesen). Schreibt Kai beim Anlegen im UI eigene
+   Notizen, sind sie nach dem Workflow weg. Gewollt? Alternative: bei bestehendem Release nur Titel setzen und den
+   Image-/Digest-Block an den vorhandenen Text anhängen (`gh release view --json body`).
+4. **Nit – Fehler von `gh release view` werden verschluckt.** `release.yml:154` wertet jeden Fehler (auch Auth/Netz)
+   als „gibt es nicht“ → `create` scheitert dann mit irreführendem „already exists“. Unkritisch, weil der Job rot wird;
+   sauberer: nur bei „release not found“ anlegen, sonst abbrechen.
+5. **Nit – Prerelease-Flag wird beim Bearbeiten nur gesetzt, nie zurückgenommen.** `$pre` ist leer für stabile Tags;
+   hat Kai im UI versehentlich „Pre-release“ angehakt, bleibt es so. Vorschlag: `--prerelease=true|false` explizit.
+
+**Verwaltung:** wie in Runde 14 – W21 ist doppelt vergeben (#217 hier, #218 FRITZ!Box-Oberfläche). Der CHANGELOG
+führt beide unter `[2.5.0]` als „W21“.
 
 ## Ergebnis (Vibe)
 
