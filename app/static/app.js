@@ -1107,31 +1107,32 @@ async function showDetail(mac) {
   const pf = META.router_detail && Array.isArray(META.router_detail.port_forwards) ? META.router_detail.port_forwards.filter((p) => p.enabled) : [];
   const webOn = groupForwards(webForwards().filter((f) => f.enabled));
   if (d.ip && d.ip === META.gateway && (pf.length || webOn.length)) {
-    // W22 (Kai): Tabelle statt Chips - konsistent zum Port-Forward-Panel am Internet-Knoten
+    // W22 (Kai): Tabelle statt Chips - konsistent zum Port-Forward-Panel am Internet-Knoten.
+    // W23 (Review Runde 14): eigene Klasse pf-table (kein word-break mitten im Wert), Familie in die
+    // Beschreibung (nicht in die Port-Zelle), Intern immer "Client:Port" ohne Pfeil, Spalte "Aktiv"
+    // weg (Ueberschrift zaehlt nur aktive Eintraege).
     const rows = pf.map((p) => ({
       desc: p.desc || "",
       ext: String(p.ext_port || ""),
       proto: String(p.proto || ""),
       int: [p.int_client, p.int_port].filter(Boolean).join(":"),
-      on: p.enabled,
     }));
     for (const g of webOn) {
       rows.push({
-        desc: g.app + (g.source === "upnp" ? " (UPnP)" : ""),
-        ext: String(g.ext || "") + (g.fam ? " " + g.fam : ""),
+        desc: [g.app || "", g.source === "upnp" ? "UPnP" : "", g.fam || ""].filter(Boolean).join(" · "),
+        ext: String(g.ext || ""),
         proto: String(g.proto || ""),
-        int: "→ " + (g.device || g.ip || "") + (g.int && g.int !== g.ext ? ":" + g.int : ""),
-        on: g.enabled,
+        int: (g.device || g.ip || "") + (g.int ? ":" + g.int : ""),
       });
     }
-    html += `<h3>${t("d.portsInternet", { n: rows.length })}</h3><table><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
+    html += `<h3>${t("d.portsInternet", { n: rows.length })}</h3><table class="pf-table"><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
       `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
-      `<th scope="col">${esc(t("router.pf.int"))}</th><th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
+      `<th scope="col">${esc(t("router.pf.int"))}</th></tr></thead><tbody>` +
       rows
         .map(
           (r) =>
             `<tr><td>${esc(r.desc)}</td><td class="mono">${esc(r.ext)}</td><td class="mono">${esc(r.proto)}</td>` +
-            `<td class="mono">${esc(r.int)}</td><td>${r.on ? "✓" : "—"}</td></tr>`
+            `<td class="mono">${esc(r.int)}</td></tr>`
         )
         .join("") +
       `</tbody></table>`;

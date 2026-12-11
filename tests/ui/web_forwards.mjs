@@ -78,7 +78,7 @@ export async function run() {
     await h.w.eval("showDetail('aa:00:00:00:00:01')");
     await sleep(60);
     const rtext = h.doc.getElementById("detail-content").textContent;
-    h.check("web_forwards: Router-Geraet Offene Ports (Internet) (2)", rtext.includes("Offene Ports (Internet) (2)") && rtext.includes("→ server") && !rtext.includes("2222"));
+    h.check("web_forwards: Router-Geraet Offene Ports (Internet) (2)", rtext.includes("Offene Ports (Internet) (2)") && rtext.includes("server:8006") && rtext.includes("IPv4 + IPv6") && !rtext.includes("2222"));
     failures += h.failures;
   }
   {

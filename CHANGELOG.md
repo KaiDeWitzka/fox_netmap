@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- W23 (Review Runde 14, Folge-Fix zu #220): Port-Tabelle im Router-Detail mit eigener Klasse `pf-table` — Werte brechen nicht mehr mitten im Wort um (`word-break: normal`, Port/Protokoll/Ziel `nowrap`); IP-Familie steht in der Beschreibung statt in der Port-Zelle; „Intern“ immer `Client:Port` ohne Pfeil; Spalte „Aktiv“ entfällt (Überschrift zählt aktive Einträge). UI-Tests strukturell (Tabelle + Spalten + Zeilen statt Teilstrings), Fixture auf TEST-NET umgestellt.
+
 ### Changed
 
 - UI (W22, Kai): „Offene Ports (Internet)“ am Router-Gerät als Tabelle statt Chips — Spalten Beschreibung / Externer Port / Protokoll / Intern (Client:Port) / Aktiv, konsistent zum Port-Forward-Panel am Internet-Knoten. Gilt für TR-064-Forwards und die experimentellen FRITZ!Box-Oberflächen-Freigaben.

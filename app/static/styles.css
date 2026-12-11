@@ -335,6 +335,10 @@ aside#detail.wide .st-group { scroll-margin-top: 56px; }
 #detail-content table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 #detail-content table.det-table { border: 1px solid var(--line); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; overflow: hidden; background: var(--bg); }
 #detail-content td, #detail-content th[scope="row"] { border-bottom: 1px solid var(--line); padding: 5px 10px; vertical-align: top; word-break: break-all; }
+/* W23 (Review Runde 14, Punkt 1): Port-Tabelle im engen Detail-Panel - Werte duerfen nicht mitten im
+   Wort umbrechen; Port/Protokoll/Ziel bleiben in einer Zeile (nowrap), lange Beschreibungen brechen um */
+#detail-content table.pf-table td { word-break: normal; overflow-wrap: anywhere; }
+#detail-content table.pf-table td.mono { white-space: nowrap; }
 #detail-content tr:last-child td, #detail-content tr:last-child th[scope="row"] { border-bottom: 0; }
 #detail-content th[scope="row"] { color: var(--muted); width: 38%; text-align: left; font-weight: normal; word-break: normal; }
 .mono { font-family: var(--font-mono); font-size: 0.95em; }
