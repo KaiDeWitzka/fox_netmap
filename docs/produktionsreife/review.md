@@ -300,7 +300,7 @@ offen
 
 # review.md — Review-Runde 12 (W20)
 
-- **Status:** `gemerged` (PR #214, Merge-Commit `5250457` auf `main` 2026-12-10, Kai im UI; main-CI gruen inkl. docker/Trivy) — Claude-Antwort unten steht noch auf `offen`, nach Merge gegenstandslos
+- **Status:** `erledigt` (PR #214 gemerged, `main` 5250457; nach Merge gegenstandslos — Review Runde 12)
 - **Autor (Vibe):** Branch `vibe/w20-router-internet-ports-6202b3`, PR #214, Diff `main..vibe/w20-router-internet-ports-6202b3`
 - **Umfang:** W20 (Kai: Internet-Knoten zeigte keine Ports; MyFRITZ!-Port 41453 fehlt; Ports als lokal/Internet markieren). (1) `app/scanner/tr064.py`: `box_services` in `router_detail` via `X_AVM-DE_MyFritz` (`/upnp/control/x_myfritz`, GetInfo/GetNumberOfServices/GetServiceByIndex) + `X_AVM-DE_RemoteAccess` (`/upnp/control/x_remote`, GetInfo); Debug-Log je WAN-Service bei Port-Forwards (Diagnose leeres Panel). (2) UI `app/static/app.js`: Internet-Knoten zeigt Forwards als „Offene Ports (Internet)“ + Tabelle FRITZ!Box-Dienste; Router-Gerät zeigt Scan-Ports als „Offene Ports (lokal)“ + Forwards als „Offene Ports (Internet)“; i18n 6 Sprachen. IPv6-Portfreigaben = dokumentierter Ausschluss (kein TR-064-Service). 2 Python-Regressionstests (vorher rot) + UI-Check `tests/ui/router_detail.mjs`. Doku: CHANGELOG [Unreleased], 6 Handbücher.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (ruff, mypy --strict, pytest, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 box_services-Tests failen ohne tr064.py-Aenderung
@@ -403,3 +403,19 @@ bleibt. Runde 13 ist weiterhin `offen`; Runde 12 ist nach Merge gegenstandslos u
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 15 (W23, Folge-Fix zu Runde 14)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w23-review14-fix-6202b3`, Draft-PR folgt, Diff `main..vibe/w23-review14-fix-6202b3`
+- **Umfang:** W23 — alle 5 Punkte der Nacharbeitsliste Runde 14 (PR #221, #220 bereits gemerged als c3af3da): (1) `styles.css`: `table.pf-table` mit `word-break: normal; overflow-wrap: anywhere`, `td.mono` nowrap — kein Umbruch mitten im Port/IP-Wert; (2) Familie (IPv4 + IPv6) in die Beschreibungszelle, Port-Zelle nur Port/Bereich; (3) Intern-Spalte einheitlich `Client:Port` (kein Pfeil); (4) Spalte „Aktiv“ im Router-Panel entfernt (Überschrift zählt aktive Einträge) — Abweichung zu Punkt 4: Spalte weg statt deaktivierte Zeilen, da die Liste ohnehin gefiltert ist; (5) `tests/ui/router_detail.mjs` strukturell (table.pf-table, 4 th[scope=col], 1 tbody-Zeile, keine Chips), Fixture 192.168.178.x -> 192.0.2.0/24 (TEST-NET); `web_forwards.mjs` Router-Assertion auf `server:8006` umgestellt. Verwaltung: #218 als W21b in STAND gefuehrt, Runde 12 auf erledigt.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM, eslint, prettier, pip-audit)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Nacharbeitsliste Runde 14 Punkt fuer Punkt abgearbeitet; Abweichung bei Punkt 4 begruendet (Spalte entfernt statt deaktivierte Eintraege zu zeigen). Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
