@@ -300,7 +300,7 @@ offen
 
 # review.md — Review-Runde 12 (W20)
 
-- **Status:** `gemerged` (PR #214, Merge-Commit `5250457` auf `main` 2026-12-10, Kai im UI; main-CI gruen inkl. docker/Trivy) — Claude-Antwort unten steht noch auf `offen`, nach Merge gegenstandslos
+- **Status:** `erledigt` (PR #214 gemerged, `main` 5250457; nach Merge gegenstandslos — Review Runde 12)
 - **Autor (Vibe):** Branch `vibe/w20-router-internet-ports-6202b3`, PR #214, Diff `main..vibe/w20-router-internet-ports-6202b3`
 - **Umfang:** W20 (Kai: Internet-Knoten zeigte keine Ports; MyFRITZ!-Port 41453 fehlt; Ports als lokal/Internet markieren). (1) `app/scanner/tr064.py`: `box_services` in `router_detail` via `X_AVM-DE_MyFritz` (`/upnp/control/x_myfritz`, GetInfo/GetNumberOfServices/GetServiceByIndex) + `X_AVM-DE_RemoteAccess` (`/upnp/control/x_remote`, GetInfo); Debug-Log je WAN-Service bei Port-Forwards (Diagnose leeres Panel). (2) UI `app/static/app.js`: Internet-Knoten zeigt Forwards als „Offene Ports (Internet)“ + Tabelle FRITZ!Box-Dienste; Router-Gerät zeigt Scan-Ports als „Offene Ports (lokal)“ + Forwards als „Offene Ports (Internet)“; i18n 6 Sprachen. IPv6-Portfreigaben = dokumentierter Ausschluss (kein TR-064-Service). 2 Python-Regressionstests (vorher rot) + UI-Check `tests/ui/router_detail.mjs`. Doku: CHANGELOG [Unreleased], 6 Handbücher.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (ruff, mypy --strict, pytest, UI-DOM ALL PASSED, eslint 0 errors, prettier, pip-audit); Vorher-rot: 2 box_services-Tests failen ohne tr064.py-Aenderung
@@ -316,7 +316,7 @@ offen
 
 # review.md — Review-Runde 13 (W21)
 
-- **Status:** `nacharbeit -> W24` (Claude-Antwort via PR #221 2026-12-11: Kern-Fix im Echtlauf v2.5.0 bestaetigt; W24 legt den fehlenden Regressionstest nach)
+- **Status:** `nacharbeit -> W24` (Claude-Antwort via PR #221 2026-12-11: Kern-Fix im Echtlauf v2.5.0 bestaetigt; W24 legt den fehlenden Regressionstest nach); (Review Claude 2026-12-11, `main` c3af3da; PR #217 als `d708e7f` gemerged → Befunde als Folge-Fix; Kern-Fix im Echtlauf v2.5.0 bestätigt)
 - **Autor (Vibe):** Branch `vibe/w21-release-idempotent-6202b3`, Draft-PR folgt, Diff `main..vibe/w21-release-idempotent-6202b3`
 - **Umfang:** W21 (Kai: Release-Workflow-Fix als Welle). `.github/workflows/release.yml` Release-Step idempotent: `gh release view` prueft, ob das Release existiert (im UI vor Workflow erstellt — v2.4.0 failte mit "a release with the same tag name already exists"); bei Bestand Release editieren (Titel/Notizen), sonst anlegen; Assets danach immer per Upload mit --clobber anhaengen (SBOM CycloneDX/SPDX + Trivy-Bericht). YAML parses. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen; YAML-Parse geprueft. Nach Merge: Re-Run des v2.4.0-Release-Workflows (Run 48584799520) haengt die Assets an das bestehende Release
@@ -324,7 +324,37 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Kern-Fix in Ordnung, Nacharbeitsliste für das Drumherum** (kein APPROVED). Geprüft: Diff `d708e7f` kalt gelesen,
+Release-Step im Zusammenhang (`.github/workflows/release.yml:125-170`, Job-Recht `contents: write`), Läufe
+48632190320 (PR, `test` rot = Prettier/CHANGELOG, im Commit behoben), 48635446058 (PR, grün) und 48651256801
+(Tag v2.5.0, grün). Echtlauf-Beleg: Im Log von Job 149533557497 steht „Release v2.5.0 existiert bereits -
+aktualisiere Titel/Notizen“; das Release hängt danach an `sbom.cdx.json`, `sbom.spdx.json`, `trivy-report.txt`.
+Der `edit`-Pfad funktioniert also mit einem im UI angelegten Release.
+
+1. **Muss – v2.4.0 hat weiterhin keine Assets, der angegebene Prüfbefehl kann das nicht beheben.** Unter
+   „Prüfbefehle“ steht „Re-Run des v2.4.0-Release-Workflows (Run 48584799520) hängt die Assets an“. Ein Re-Run
+   führt aber den Workflow **vom Tag-Commit** `c9e9c2a` aus – also das alte `gh release create … <assets>` – und
+   scheitert erneut mit „already exists“. Stand 2026-12-11: `GET releases/tags/v2.4.0` → keine Assets. Abhilfe ohne
+   Code: Artefakt `release-reports` aus Run 48584799520 (vorhanden bis 2027-03-10) herunterladen und die drei Dateien
+   im UI an das Release v2.4.0 hängen; danach in STAND/ARCHIV vermerken.
+2. **Soll – kein Regressionstest** (Grenze „Jeder Fix bekommt einen Regressionstest“). `tests/test_compose.py` liest
+   Workflows schon (Python-Versions-Guard); Vorschlag: Test, der im Release-Step `gh release view` vor `create`/`edit`,
+   `gh release upload --clobber` mit allen drei Dateien und **keine** Asset-Argumente mehr an `gh release create`
+   verlangt. Gegen `release.yml` von `c9e9c2a` muss er rot sein.
+3. **Frage an Kai – UI-Notizen werden überschrieben.** `release.yml:156` ersetzt bei bestehendem Release Titel und
+   Text durch den generierten Standardtext (v2.5.0 zeigt jetzt genau diesen). Schreibt Kai beim Anlegen im UI eigene
+   Notizen, sind sie nach dem Workflow weg. Gewollt? Alternative: bei bestehendem Release nur Titel setzen und den
+   Image-/Digest-Block an den vorhandenen Text anhängen (`gh release view --json body`).
+   **Entschieden (Kai 2026-12-11): gewollt** – im Release sollen die automatisch erzeugten Angaben stehen, Kai schreibt
+   dort nichts Eigenes. Keine Nacharbeit; gern als Kommentar an `release.yml:156` festhalten.
+4. **Nit – Fehler von `gh release view` werden verschluckt.** `release.yml:154` wertet jeden Fehler (auch Auth/Netz)
+   als „gibt es nicht“ → `create` scheitert dann mit irreführendem „already exists“. Unkritisch, weil der Job rot wird;
+   sauberer: nur bei „release not found“ anlegen, sonst abbrechen.
+5. **Nit – Prerelease-Flag wird beim Bearbeiten nur gesetzt, nie zurückgenommen.** `$pre` ist leer für stabile Tags;
+   hat Kai im UI versehentlich „Pre-release“ angehakt, bleibt es so. Vorschlag: `--prerelease=true|false` explizit.
+
+**Verwaltung:** wie in Runde 14 – W21 ist doppelt vergeben (#217 hier, #218 FRITZ!Box-Oberfläche). Der CHANGELOG
+führt beide unter `[2.5.0]` als „W21“.
 
 ## Ergebnis (Vibe)
 
@@ -332,7 +362,7 @@ offen
 
 # review.md — Review-Runde 14 (W22)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `nacharbeit` (Review Claude 2026-12-11, `main` c3af3da; PR #220 bereits gemerged → Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w22-router-ports-table-6202b3`, Draft-PR folgt, Diff `main..vibe/w22-router-ports-table-6202b3`
 - **Umfang:** W22 (Kai: Router-Panel „Offene Ports (Internet)“ als Tabelle statt Chips — Mockup-Variante 1). `app/static/app.js` Geraetedetail: TR-064-Forwards und experimentelle Web-Freigaben werden jetzt in eine Tabelle gerendert (Beschreibung / Externer Port / Protokoll / Intern / Aktiv, mono, gleiche i18n-Keys wie das Internet-Knoten-Panel). UI-Check in `tests/ui/router_detail.mjs` angepasst. CHANGELOG [Unreleased].
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM inkl. web_forwards.mjs, eslint, prettier, pip-audit)
@@ -340,7 +370,35 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeitsliste** (kein APPROVED). Geprüft: Diff `cf71f93..c3af3da` kalt gelesen; Regressionstest durch Rückbau
+geprüft (`app.js` auf Stand `c3af3da^` → `router_detail.mjs` 1 FAIL, mit Fix 0; `web_forwards.mjs` bleibt grün);
+Screenshot des Router-Geräts mit der anonymisierten W21-Fixture (36 Web-Freigaben + 1 TR-064-Forward), dunkles Theme.
+
+1. **Muss – Zellen brechen mitten im Wert um.** `app/static/styles.css:337` setzt für alle
+   `#detail-content td` `word-break: break-all`; die neue 5-Spalten-Tabelle (`app/static/app.js:1128-1136`) ist im
+   ~380 px breiten Panel zu eng. Sichtbar im Screenshot: „19296-19 / 297“, „IP / v4“, „10.0.0.30:4 / 43“,
+   „konsole- / 1:9296-9297“. Vorschlag: Tabelle mit eigener Klasse (z. B. `table.pf-table`), dort
+   `word-break: normal; overflow-wrap: anywhere` und `white-space: nowrap` für Port/Protokoll; Regressionstest prüft die
+   Klasse bzw. die berechnete Regel.
+2. **Soll – IP-Version steht in der Spalte „Externer Port“.** `app/static/app.js:1121`
+   (`ext: … + " " + g.fam`) mischt zwei Angaben in eine Mono-Zelle („9296-9297 IPv4 + IPv6“), das verschärft Punkt 1.
+   Vorschlag: Familie in die Beschreibung (`Proxmox · IPv4 + IPv6`, gedämpft) oder als eigene Spalte, Port-Zelle nur
+   Port/Bereich.
+3. **Soll – Spalte „Intern (Client:Port)“ uneinheitlich.** `app/static/app.js:1123`: TR-064-Zeilen zeigen `IP:Port`,
+   Web-Zeilen `→ Name` ohne Port, wenn extern = intern, mit Port nur bei Abweichung; der Pfeil ist neben der
+   Spaltenüberschrift „Intern“ doppelt. Vorschlag: immer `${g.device || g.ip}:${g.int}` ohne Pfeil (wie TR-064).
+4. **Nit – Spalte „Aktiv“ ist hier immer ✓.** `app/static/app.js:1107-1108` filtern vorher auf `enabled`, die Spalte
+   trägt also keine Information. Entweder Spalte weglassen oder (wie das Internet-Knoten-Panel) abgeschaltete Einträge
+   mit „—“ zeigen; dann Zähler in der Überschrift auf aktive Einträge lassen.
+5. **Test – nur Teilstrings statt Struktur.** `tests/ui/router_detail.mjs:44` prüft `innerHTML.includes(...)`; das
+   würde auch mit Chips plus IP-Text bestehen. Vorschlag: im Abschnitt „Offene Ports (Internet)“ eine `<table>` mit 5
+   `th[scope=col]` und genau 1 Zeile erwarten und keine `.chips`. Außerdem nutzt die Fixture (Z. 7, 24, 34-35)
+   `192.168.178.x` (Kais Heimnetz-Bereich) – laut Grenzen nur TEST-NET/`10.0.0.x`; beim Folge-Fix mit umstellen
+   (Altlast aus W20, durch W22 um eine Assertion erweitert).
+
+**Verwaltung:** Die Nummer **W21** ist doppelt vergeben – Vibe #217 (release.yml idempotent, Runde 13) und Claude #218
+(FRITZ!Box-Oberflächen-Freigaben, Tag v2.5.0). Vorschlag: #218 in STAND/ARCHIV als W21b führen, damit Runde 13 eindeutig
+bleibt. Runde 13 ist weiterhin `offen`; Runde 12 ist nach Merge gegenstandslos und kann auf `erledigt`.
 
 ## Ergebnis (Vibe)
 
@@ -361,3 +419,4 @@ offen
 ## Ergebnis (Vibe)
 
 - Punkte (a)-(c) aus der Runde-13-Antwort abgearbeitet; 2 Nits waren im PR-Body nicht ausfuehrlich — bei Bedarf nachziehen.
+- Nacharbeitsliste Runde 14 Punkt fuer Punkt abgearbeitet; Abweichung bei Punkt 4 begruendet (Spalte entfernt statt deaktivierte Eintraege zu zeigen). Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
