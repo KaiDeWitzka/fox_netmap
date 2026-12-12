@@ -143,12 +143,22 @@ Um clique num dispositivo – no mapa ou na tabela – abre os **detalhes**:
   fox_netmap atribuiu esta categoria (por exemplo «porta aberta 8006»).
 - **Rede:** endereço IP e IPv6, endereço MAC, intervalo de rede, tipo de ligação (por exemplo `LAN · LAN 2` ou
   `WLAN · 5 GHz`), **Conectado a** e se o dispositivo está ligado por VPN.
+- **IPv6:** os endereços IPv6 estáveis do dispositivo, cada um com o seu tipo: **global** (acessível a partir da
+  Internet) ou **local (ULA)** (só rede doméstica). Muitos dispositivos mudam também diariamente de **endereços
+  temporários**; são apenas contados («+2 endereço(s) temporário(s)») e não são guardados.
 - **Wi-Fi:** em dispositivos Wi-Fi também banda, qualidade do sinal em percentagem, velocidade e se está na rede
   de convidados – se o router fornecer estes valores.
 - **Dispositivo:** nome, fabricante, local, divisão, origem (de onde o fox_netmap conhece o dispositivo) e nota.
 - **Tempo:** quando o dispositivo foi visto pela primeira e pela última vez.
 - **Portas abertas (locais):** serviços que o dispositivo oferece na rede doméstica, por exemplo `22 ssh`. Se um
   dispositivo oferecer uma interface web, o seu nome na tabela e nos detalhes é uma ligação (`http`/`https`).
+- **Portas abertas (IPv6 global):** serviços que o dispositivo oferece no seu endereço IPv6 global – verificados
+  a partir da rede doméstica. Se uma porta estiver reencaminhada por IPv6 no router, aparece «reencaminhada no
+  router» ao lado; esses serviços estão acessíveis a partir da Internet. Se a firewall IPv6 estiver aberta para o
+  dispositivo (anfitrião exposto ou prefixo), uma nota a vermelho indica que **todas** as portas IPv6 mostradas
+  estão acessíveis. Em **Reencaminhamentos no router**, cada reencaminhamento IPv6 indica se o serviço responde por
+  IPv6. Por predefinição, a verificação é feita a cada 6 horas e de imediato quando o dispositivo recebe um novo
+  endereço ou muda um reencaminhamento IPv6; «última verificação» indica o momento.
 - **Reencaminhamentos no router:** serviços deste dispositivo que o router reencaminha para a Internet (ver
   [secção 8](#8-ligação-à-internet-e-reencaminhamentos-de-portas)).
 - **Dispositivos conectados:** num router, switch, repetidor ou servidor, os dispositivos ligados a ele – como
@@ -290,18 +300,18 @@ predefinida.
 sem reiniciar. Os valores são verificados de imediato; valores inválidos (por exemplo uma rede mal escrita) são
 assinalados e não são guardados.
 
-| Grupo                     | O que se define                                                                           |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| Geral                     | tema e idioma predefinidos, nível de detalhe do log                                       |
-| Varredura                 | intervalos de rede, frequência, portas verificadas, prazos de conservação, nomes via mDNS |
-| TR-064 (FRITZ!Box)        | acesso à FRITZ!Box e aos repetidores                                                      |
-| SNMP                      | consulta de switches geridos                                                              |
-| Proxmox VE                | máquinas virtuais e contentores do Proxmox                                                |
-| Alarmes                   | notificações push para dispositivos novos, lista de exceções                              |
-| Exportações, locais e VPN | exportação automática, nomes dos intervalos de rede, endereços VPN                        |
-| OUI (fabricante)          | consulta online de fabricantes desconhecidos (desligada por predefinição)                 |
-| Experimental              | ler reencaminhamentos da interface FRITZ!Box (desligado por predefinição)                 |
-| Token de incorporação     | permite uma vista só de leitura para incorporar noutras páginas                           |
+| Grupo                     | O que se define                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Geral                     | tema e idioma predefinidos, nível de detalhe do log                                                        |
+| Varredura                 | intervalos de rede, frequência, portas verificadas, prazos de conservação, nomes via mDNS, portas via IPv6 |
+| TR-064 (FRITZ!Box)        | acesso à FRITZ!Box e aos repetidores                                                                       |
+| SNMP                      | consulta de switches geridos                                                                               |
+| Proxmox VE                | máquinas virtuais e contentores do Proxmox                                                                 |
+| Alarmes                   | notificações push para dispositivos novos, lista de exceções                                               |
+| Exportações, locais e VPN | exportação automática, nomes dos intervalos de rede, endereços VPN                                         |
+| OUI (fabricante)          | consulta online de fabricantes desconhecidos (desligada por predefinição)                                  |
+| Experimental              | ler reencaminhamentos da interface FRITZ!Box (desligado por predefinição)                                  |
+| Token de incorporação     | permite uma vista só de leitura para incorporar noutras páginas                                            |
 
 As integrações (FRITZ!Box, Proxmox, SNMP, alarmes, incorporação) são normalmente configuradas pelo
 administrador; as instruções passo a passo estão no
@@ -316,6 +326,11 @@ Palavras-passe e chaves nunca voltam a ser mostradas depois de guardadas; um cam
 Está ligado e na mesma rede? Muitos dispositivos entram em repouso e só respondem passado algum tempo. Use
 **Escanear agora** e verifique a pesquisa e os filtros (**Apenas online** está ativo?). Se o dispositivo estiver
 noutro intervalo de rede, esse intervalo tem de ser introduzido nas configurações em **Varredura**.
+
+**Um dispositivo não mostra nenhum endereço IPv6, só «endereços temporários».**
+O dispositivo usa endereços aleatórios. O fox_netmap só mostra um endereço destes como estável quando existe há
+mais de uma semana – os endereços temporários são válidos no máximo sete dias. Os endereços derivados do endereço
+de hardware ou registados no serviço de nomes aparecem de imediato.
 
 **Um dispositivo chama-se `PC-192-168-178-23` ou `PC-AA-00-00-00-00-47`.**
 É um nome provisório da FRITZ!Box: o dispositivo não enviou nenhum nome ao ligar-se. O fox_netmap substitui-o
@@ -367,18 +382,20 @@ Se faltar algo ou algo for difícil de usar, comunique-o ao administrador ou com
 
 ## 15. Glossário
 
-| Termo             | Explicação                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| Gateway           | o router que liga a sua rede à Internet                                                           |
-| Endereço IP       | endereço de um dispositivo na rede, por exemplo `10.0.0.30`                                       |
-| Endereço MAC      | identificador fixo da interface de rede de um dispositivo, por exemplo `aa:00:00:00:00:07`        |
-| Sub-rede          | um intervalo de rede, por exemplo `10.0.0.0/24` (todos os endereços de `10.0.0.0` a `10.0.0.255`) |
-| Local             | nome de um intervalo de rede, por exemplo «Casa» ou «Casa de férias»                              |
-| Porta             | número de um serviço num dispositivo, por exemplo 443 para uma interface web encriptada           |
-| Reencaminhamento  | regra do router que torna um serviço acessível a partir da Internet                               |
-| Anfitrião exposto | definição do router que abre **todas** as portas de um dispositivo para a Internet                |
-| Repetidor / mesh  | dispositivos que ampliam o Wi-Fi; em mesh, router e repetidores funcionam como uma só rede        |
-| VPN               | túnel encriptado através do qual um dispositivo acede à rede doméstica a partir do exterior       |
-| Contentor / VM    | programas ou computadores inteiros que correm virtualmente num servidor                           |
-| Fabricante (OUI)  | fabricante deduzido dos primeiros dígitos do endereço MAC                                         |
-| Incorporação      | vista só de leitura do mapa que pode ser inserida noutras páginas (por exemplo uma wiki)          |
+| Termo               | Explicação                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| Gateway             | o router que liga a sua rede à Internet                                                           |
+| Endereço IP         | endereço de um dispositivo na rede, por exemplo `10.0.0.30`                                       |
+| Endereço MAC        | identificador fixo da interface de rede de um dispositivo, por exemplo `aa:00:00:00:00:07`        |
+| Sub-rede            | um intervalo de rede, por exemplo `10.0.0.0/24` (todos os endereços de `10.0.0.0` a `10.0.0.255`) |
+| Local               | nome de um intervalo de rede, por exemplo «Casa» ou «Casa de férias»                              |
+| Porta               | número de um serviço num dispositivo, por exemplo 443 para uma interface web encriptada           |
+| Reencaminhamento    | regra do router que torna um serviço acessível a partir da Internet                               |
+| Anfitrião exposto   | definição do router que abre **todas** as portas de um dispositivo para a Internet                |
+| Repetidor / mesh    | dispositivos que ampliam o Wi-Fi; em mesh, router e repetidores funcionam como uma só rede        |
+| ULA                 | endereço IPv6 local (começa por `fd`), válido só na rede doméstica                                |
+| Endereço temporário | endereço IPv6 que um dispositivo muda regularmente para proteger a privacidade (no máximo 7 dias) |
+| VPN                 | túnel encriptado através do qual um dispositivo acede à rede doméstica a partir do exterior       |
+| Contentor / VM      | programas ou computadores inteiros que correm virtualmente num servidor                           |
+| Fabricante (OUI)    | fabricante deduzido dos primeiros dígitos do endereço MAC                                         |
+| Incorporação        | vista só de leitura do mapa que pode ser inserida noutras páginas (por exemplo uma wiki)          |

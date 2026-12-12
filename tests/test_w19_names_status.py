@@ -16,7 +16,7 @@ def finalize_one(tmp_path, dev, hostnames):
         "settings": settings,
         "conn": conn,
         "subnets": ["192.168.178.0/24"],
-        "v6_by_mac": {},
+        "v6_addrs": {},
         "oui_table": {},
         "oui_budget": {},
         "wlan_by_mac": {},

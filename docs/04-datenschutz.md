@@ -23,19 +23,21 @@ der Software.
 
 ## 2. Welche Daten werden erhoben?
 
-| Daten                                                          | Quelle                                                                     | Personenbezug                                                                           |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| MAC-Adresse, IP-Adresse (IPv4/IPv6), Subnetz                   | ARP/NDP, ping, TCP, TR-064, SNMP                                           | Ja, sobald ein Gerät einer Person zugeordnet werden kann (z. B. Smartphone)             |
-| Hostname                                                       | DNS-Rückwärtsauflösung, mDNS, TR-064                                       | Oft direkt, z. B. „iPhone-von-Anna“                                                     |
-| Kategorie und Begründung (seit v1.6.0)                         | Hostname, Hersteller, Ports, mDNS-Dienste und -Modell (z. B. `iPhone14,2`) | Indirekt: Gerätetyp. Gespeichert wird nur das entscheidende Signal, keine mDNS-Rohdaten |
-| Hersteller (OUI)                                               | Lokale OUI-Datenbank, optional Online-Abfrage                              | Indirekt                                                                                |
-| Offene TCP-Ports und Dienstnamen                               | Port-Scan                                                                  | Indirekt (Rückschluss auf genutzte Software)                                            |
-| Online-/Offline-Verlauf mit Zeitstempel, erste/letzte Sichtung | Jeder Scan                                                                 | **Ja – ergibt bei persönlichen Geräten ein Anwesenheitsprofil**                         |
-| Ereignisse (z. B. „neues Gerät“)                               | Scanner                                                                    | Indirekt                                                                                |
-| Kategorie, Notiz, Kartenposition, Verbindung                   | Manuelle Eingabe                                                           | Je nach Inhalt der Notiz                                                                |
-| Benutzername, Passwort-Hash (PBKDF2-SHA256)                    | Login-Verwaltung                                                           | Ja (Admin-Konto)                                                                        |
-| Login-Protokoll: Benutzername, Client-IP, Erfolg/Fehlschlag    | Anwendungslog                                                              | Ja                                                                                      |
-| Embed-Tokens mit Filter und Ablaufdatum                        | Einstellungen                                                              | Nein                                                                                    |
+| Daten                                                                                         | Quelle                                                                     | Personenbezug                                                                                        |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| MAC-Adresse, IP-Adresse (IPv4/IPv6), Subnetz                                                  | ARP/NDP, ping, TCP, TR-064, SNMP                                           | Ja, sobald ein Gerät einer Person zugeordnet werden kann (z. B. Smartphone)                          |
+| Hostname                                                                                      | DNS-Rückwärtsauflösung, mDNS, TR-064                                       | Oft direkt, z. B. „iPhone-von-Anna“                                                                  |
+| Kategorie und Begründung (seit v1.6.0)                                                        | Hostname, Hersteller, Ports, mDNS-Dienste und -Modell (z. B. `iPhone14,2`) | Indirekt: Gerätetyp. Gespeichert wird nur das entscheidende Signal, keine mDNS-Rohdaten              |
+| Hersteller (OUI)                                                                              | Lokale OUI-Datenbank, optional Online-Abfrage                              | Indirekt                                                                                             |
+| Offene TCP-Ports und Dienstnamen (IPv4 und, seit W29, auf der stabilen globalen IPv6-Adresse) | Port-Scan                                                                  | Indirekt (Rückschluss auf genutzte Software)                                                         |
+| Stabile IPv6-Adressen (global, ULA) und Zahl temporärer Adressen (W29)                        | NDP, SLAAC-Probe, DNS-AAAA                                                 | Ja wie IP-Adresse; temporäre Adressen (Privacy Extensions) werden **nicht gespeichert**, nur gezählt |
+| HMAC aus MAC und IPv6-Adresse mit erster/letzter Sichtung (W29, Tabelle `ip6_seen`)           | Scanner                                                                    | Pseudonym; nur zur Prüfung, ob eine Adresse länger als 7 Tage besteht, keine Adresse im Klartext     |
+| Online-/Offline-Verlauf mit Zeitstempel, erste/letzte Sichtung                                | Jeder Scan                                                                 | **Ja – ergibt bei persönlichen Geräten ein Anwesenheitsprofil**                                      |
+| Ereignisse (z. B. „neues Gerät“)                                                              | Scanner                                                                    | Indirekt                                                                                             |
+| Kategorie, Notiz, Kartenposition, Verbindung                                                  | Manuelle Eingabe                                                           | Je nach Inhalt der Notiz                                                                             |
+| Benutzername, Passwort-Hash (PBKDF2-SHA256)                                                   | Login-Verwaltung                                                           | Ja (Admin-Konto)                                                                                     |
+| Login-Protokoll: Benutzername, Client-IP, Erfolg/Fehlschlag                                   | Anwendungslog                                                              | Ja                                                                                                   |
+| Embed-Tokens mit Filter und Ablaufdatum                                                       | Einstellungen                                                              | Nein                                                                                                 |
 
 **Nicht** erhoben werden: Inhalte des Datenverkehrs, besuchte Webseiten, DNS-Anfragen der Geräte,
 Standortdaten außerhalb des Netzes.
@@ -70,6 +72,7 @@ Cookie-Banner ist daher nicht erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
 | Exporte in `exports/`                                      | unbegrenzt                              | manuell löschen                                                  |
 | Sessions                                                   | nur im Arbeitsspeicher, max. 12 Stunden | –                                                                |
 | Hersteller-Cache (`oui_cache`)                             | unbegrenzt, nur MAC-Präfixe             | –                                                                |
+| IPv6-Merkliste (`ip6_seen`, nur HMAC)                      | 9 Tage nach letzter Sichtung            | –                                                                |
 
 Einzelne Geräte lassen sich im Detail-Panel unter **Gerät löschen** entfernen (oder per `DELETE /api/device/{mac}`). Vollständige Löschung aller Daten:
 `docker compose down -v` bzw. das Verzeichnis `./data` entfernen.

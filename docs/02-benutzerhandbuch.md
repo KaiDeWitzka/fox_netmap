@@ -142,12 +142,21 @@ Ein Klick auf ein Gerät – auf der Karte oder in der Tabelle – öffnet die *
   fox_netmap das Gerät dieser Kategorie zugeordnet hat (zum Beispiel „offener Port 8006“).
 - **Netz:** IP- und IPv6-Adresse, MAC-Adresse, Netzbereich, Verbindungsart (zum Beispiel `LAN · LAN 2` oder
   `WLAN · 5 GHz`), **Verbunden mit** und ob das Gerät per VPN verbunden ist.
+- **IPv6:** die stabilen IPv6-Adressen des Geräts, jeweils mit Art: **global** (aus dem Internet adressierbar)
+  oder **lokal (ULA)** (nur im Heimnetz). Viele Geräte wechseln zusätzlich täglich **temporäre Adressen**; sie
+  werden nur gezählt („+2 temporäre Adresse(n)“) und nicht gespeichert.
 - **WLAN:** Bei Geräten im WLAN zusätzlich Band, Signalqualität in Prozent, Geschwindigkeit und ob es im
   Gast-WLAN ist – sofern der Router diese Werte liefert.
 - **Gerät:** Name, Hersteller, Standort, Raum, Quelle (woher fox_netmap das Gerät kennt) und Notiz.
 - **Zeit:** wann das Gerät zum ersten und zum letzten Mal gesehen wurde.
 - **Offene Ports (lokal):** Dienste, die das Gerät im Heimnetz anbietet, zum Beispiel `22 ssh`. Bietet ein Gerät
   eine Weboberfläche an, ist sein Name in Tabelle und Detail ein Link (`http`/`https`).
+- **Offene Ports (IPv6 global):** Dienste, die das Gerät auf seiner globalen IPv6-Adresse anbietet – aus dem
+  Heimnetz geprüft. Ist ein Port im Router per IPv6 freigegeben, steht „im Router freigegeben“ daneben; diese
+  Dienste sind aus dem Internet erreichbar. Steht für das Gerät die IPv6-Firewall offen (Exposed Host oder
+  Präfix), weist ein roter Hinweis darauf hin, dass **alle** gezeigten IPv6-Ports erreichbar sind. Bei den
+  **Freigaben im Router** steht zu jeder IPv6-Freigabe, ob der Dienst per IPv6 antwortet. Geprüft wird standardmäßig alle 6 Stunden und sofort, wenn das Gerät eine neue Adresse bekommt oder sich eine
+  IPv6-Freigabe ändert; „zuletzt geprüft“ zeigt den Zeitpunkt.
 - **Freigaben im Router:** Dienste dieses Geräts, die der Router ins Internet weiterleitet (siehe
   [Abschnitt 8](#8-internet-anschluss-und-portfreigaben)).
 - **Angeschlossene Geräte:** bei Router, Switch, Repeater oder Server die Geräte, die daran hängen – als Links.
@@ -285,18 +294,18 @@ Links wählen Sie die Gruppe, rechts stehen die Felder. Änderungen gelten ab de
 Eingaben werden sofort geprüft; ungültige Werte (zum Beispiel ein falsch geschriebenes Netz) werden markiert
 und nicht gespeichert.
 
-| Gruppe                   | Was Sie dort einstellen                                                          |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| Allgemein                | Standard-Design und -Sprache, Ausführlichkeit des Logs                           |
-| Scan                     | Netzbereiche, Scan-Abstand, geprüfte Ports, Aufbewahrungsfristen, Namen per mDNS |
-| TR-064 (FRITZ!Box)       | Zugang zur FRITZ!Box und zu Repeatern                                            |
-| SNMP                     | Abfrage verwalteter Switche                                                      |
-| Proxmox VE               | virtuelle Maschinen und Container von Proxmox                                    |
-| Alarme                   | Push-Nachrichten bei neuen Geräten, Ausnahmeliste                                |
-| Exporte, Standorte & VPN | automatischer Export, Namen für Netzbereiche, VPN-Adressen                       |
-| OUI (Hersteller)         | Online-Nachschlagen unbekannter Hersteller (standardmäßig aus)                   |
-| Experimentell            | Portfreigaben aus der FRITZ!Box-Oberfläche lesen (standardmäßig aus)             |
-| Embed-Token              | Freigabe einer schreibgeschützten Ansicht zum Einbetten in andere Seiten         |
+| Gruppe                   | Was Sie dort einstellen                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| Allgemein                | Standard-Design und -Sprache, Ausführlichkeit des Logs                                           |
+| Scan                     | Netzbereiche, Scan-Abstand, geprüfte Ports, Aufbewahrungsfristen, Namen per mDNS, Ports per IPv6 |
+| TR-064 (FRITZ!Box)       | Zugang zur FRITZ!Box und zu Repeatern                                                            |
+| SNMP                     | Abfrage verwalteter Switche                                                                      |
+| Proxmox VE               | virtuelle Maschinen und Container von Proxmox                                                    |
+| Alarme                   | Push-Nachrichten bei neuen Geräten, Ausnahmeliste                                                |
+| Exporte, Standorte & VPN | automatischer Export, Namen für Netzbereiche, VPN-Adressen                                       |
+| OUI (Hersteller)         | Online-Nachschlagen unbekannter Hersteller (standardmäßig aus)                                   |
+| Experimentell            | Portfreigaben aus der FRITZ!Box-Oberfläche lesen (standardmäßig aus)                             |
+| Embed-Token              | Freigabe einer schreibgeschützten Ansicht zum Einbetten in andere Seiten                         |
 
 Die Anbindungen (FRITZ!Box, Proxmox, SNMP, Alarme, Einbettung) richtet in der Regel die betreuende Person ein;
 Schritt-für-Schritt-Anleitungen dafür stehen im
@@ -311,6 +320,11 @@ Passwörter und Schlüssel werden nach dem Speichern nie wieder angezeigt; ein l
 Ist es eingeschaltet und im selben Netz? Viele Geräte schlafen und antworten erst nach einer Weile. Starten Sie
 **Jetzt scannen** und prüfen Sie Suche und Filter (steht **Nur online** an?). Liegt das Gerät in einem anderen
 Netzbereich, muss dieser in den Einstellungen unter **Scan** eingetragen sein.
+
+**Ein Gerät zeigt keine IPv6-Adresse, nur „temporäre Adressen“.**
+Das Gerät nutzt zufällige Adressen. fox_netmap zeigt eine solche Adresse erst als stabil an, wenn sie länger als
+eine Woche besteht – temporäre Adressen gelten höchstens sieben Tage. Adressen, die aus der Hardware-Adresse
+abgeleitet sind oder im Namensdienst stehen, erscheinen sofort.
 
 **Ein Gerät heißt `PC-192-168-178-23` oder `PC-AA-00-00-00-00-47`.**
 Das ist ein Platzhalter der FRITZ!Box: Das Gerät hat beim Verbinden keinen Namen mitgeschickt. fox_netmap
@@ -364,18 +378,20 @@ Fehlt Ihnen etwas oder ist etwas schwer zu bedienen, melden Sie es bitte über d
 
 ## 15. Begriffe
 
-| Begriff          | Erklärung                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| Gateway          | der Router, über den Ihr Netz ins Internet geht                                                        |
-| IP-Adresse       | Adresse eines Geräts im Netz, zum Beispiel `10.0.0.30`                                                 |
-| MAC-Adresse      | feste Kennung der Netzwerkschnittstelle eines Geräts, zum Beispiel `aa:00:00:00:00:07`                 |
-| Subnetz          | ein Netzbereich, zum Beispiel `10.0.0.0/24` (alle Adressen von `10.0.0.0` bis `10.0.0.255`)            |
-| Standort         | Name für einen Netzbereich, zum Beispiel „Zuhause“ oder „Ferienwohnung“                                |
-| Port             | Nummer eines Dienstes auf einem Gerät, zum Beispiel 443 für eine verschlüsselte Weboberfläche          |
-| Portfreigabe     | Regel im Router, die einen Dienst aus dem Internet erreichbar macht                                    |
-| Exposed Host     | Router-Einstellung, die **alle** Ports eines Geräts ins Internet öffnet                                |
-| Repeater / Mesh  | Geräte, die das WLAN erweitern; im Mesh arbeiten Router und Repeater als ein Netz zusammen             |
-| VPN              | verschlüsselter Tunnel, über den ein Gerät von außen ins Heimnetz kommt                                |
-| Container / VM   | Programme bzw. ganze Rechner, die virtuell auf einem Server laufen                                     |
-| Hersteller (OUI) | aus den ersten Stellen der MAC-Adresse abgeleiteter Gerätehersteller                                   |
-| Embed            | schreibgeschützte Ansicht der Karte, die sich in andere Seiten (zum Beispiel ein Wiki) einbinden lässt |
+| Begriff           | Erklärung                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| Gateway           | der Router, über den Ihr Netz ins Internet geht                                                        |
+| IP-Adresse        | Adresse eines Geräts im Netz, zum Beispiel `10.0.0.30`                                                 |
+| MAC-Adresse       | feste Kennung der Netzwerkschnittstelle eines Geräts, zum Beispiel `aa:00:00:00:00:07`                 |
+| Subnetz           | ein Netzbereich, zum Beispiel `10.0.0.0/24` (alle Adressen von `10.0.0.0` bis `10.0.0.255`)            |
+| Standort          | Name für einen Netzbereich, zum Beispiel „Zuhause“ oder „Ferienwohnung“                                |
+| Port              | Nummer eines Dienstes auf einem Gerät, zum Beispiel 443 für eine verschlüsselte Weboberfläche          |
+| Portfreigabe      | Regel im Router, die einen Dienst aus dem Internet erreichbar macht                                    |
+| Exposed Host      | Router-Einstellung, die **alle** Ports eines Geräts ins Internet öffnet                                |
+| Repeater / Mesh   | Geräte, die das WLAN erweitern; im Mesh arbeiten Router und Repeater als ein Netz zusammen             |
+| ULA               | lokale IPv6-Adresse (beginnt mit `fd`), nur im Heimnetz gültig, nicht aus dem Internet erreichbar      |
+| Temporäre Adresse | IPv6-Adresse, die ein Gerät zum Schutz der Privatsphäre regelmäßig wechselt (höchstens 7 Tage gültig)  |
+| VPN               | verschlüsselter Tunnel, über den ein Gerät von außen ins Heimnetz kommt                                |
+| Container / VM    | Programme bzw. ganze Rechner, die virtuell auf einem Server laufen                                     |
+| Hersteller (OUI)  | aus den ersten Stellen der MAC-Adresse abgeleiteter Gerätehersteller                                   |
+| Embed             | schreibgeschützte Ansicht der Karte, die sich in andere Seiten (zum Beispiel ein Wiki) einbinden lässt |

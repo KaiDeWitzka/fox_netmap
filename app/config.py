@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     scan_timeout: float = 1.0
     port_top: int = 1000
     ports: str = ""
+    # W29: Ports auch auf der stabilen globalen IPv6-Adresse pruefen (aus dem LAN, nicht von aussen)
+    ipv6_portscan: bool = True
+    ipv6_portscan_hours: int = 6  # W29: Abstand des IPv6-Portscans (0 = bei jedem Scan)
     fritz_url: str = ""
     fritz_urls: str = ""
     fritz_user: str = ""

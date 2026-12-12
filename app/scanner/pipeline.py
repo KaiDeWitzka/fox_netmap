@@ -3,18 +3,21 @@
 run.py haelt nur noch run_once/apply_scan/main und importiert von hier, damit bestehende
 Imports und Monkeypatches auf app.scanner.run weitergreifen."""
 
+import hashlib
 import ipaddress
 import json
 import logging
 import os
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from typing import Any, NotRequired, TypedDict
 from urllib.parse import urlparse
 
 from .. import db, netutil
 from ..config import Settings
 from ..types import Device
-from . import categorize, discover, docker, fritz_web, mdns, names, oui, ports, pve, snmp, topology, tr064
+from . import categorize, discover, docker, fritz_web, ipv6, mdns, names, oui, ports, pve, snmp, topology, tr064
 
 SEED_OUI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "oui_seed.txt")
 
@@ -299,7 +302,7 @@ class Ctx(TypedDict):
     settings: Settings
     conn: Any
     subnets: list[str]
-    v6_by_mac: dict[str, str]
+    v6_addrs: dict[str, list[str]]  # W29: MAC -> alle globalen/ULA-Adressen aus NDP/SLAAC
     oui_table: dict[str, str]
     oui_budget: dict[str, int]
     wlan_by_mac: dict[str, dict[str, Any]]
@@ -325,16 +328,16 @@ def _persist_gateways(conn: sqlite3.Connection, gateway: str, gateway6: str) -> 
 
 def gather_raw(
     settings: Settings, conn: sqlite3.Connection
-) -> tuple[list[str], list[dict[str, Any]], dict[str, str], dict[str, str], str, str]:
+) -> tuple[list[str], list[dict[str, Any]], dict[str, str], dict[str, list[str]], str, str]:
     """Stufe 1: Subnetze, Erkennung, OUI-Tabelle, NDP-Tabelle, Gateways (persistiert gateway/gateway6)."""
     subnets = settings.subnet_list or discover.local_subnets()
     found = discover.discover(subnets, settings.scan_timeout) if subnets else []
     oui_table = load_oui_table(settings)
-    v6_by_mac = discover.v6_by_mac(discover.neigh6_table())
+    v6_addrs = ipv6.by_mac(discover.neigh6_table())  # W29: alle Adressen je MAC, nicht nur die erste
     gateway = topology.gateway_ip()
     gateway6 = topology.gateway_ip6()
     _persist_gateways(conn, gateway, gateway6)
-    return subnets, found, oui_table, v6_by_mac, gateway, gateway6
+    return subnets, found, oui_table, v6_addrs, gateway, gateway6
 
 
 def endpoints_for(settings: Settings, gateway: str) -> list[str]:
@@ -475,10 +478,22 @@ def port_plan_for(settings: Settings) -> list[int]:
     return port_plan
 
 
+PORTSCAN_DEVICE_WORKERS = 4  # W29: Geraete parallel (je Geraet zusaetzlich bis zu 64 Verbindungen in scan_ports)
+
+
+def _scan_many(jobs: list[tuple[dict[str, Any], str, str]], port_plan: list[int], timeout: float) -> None:
+    """W29: mehrere Geraete parallel scannen; jobs = (Geraet, Zieladresse, Schluessel fuer das Ergebnis)."""
+    if not jobs:
+        return
+    with ThreadPoolExecutor(max_workers=min(PORTSCAN_DEVICE_WORKERS, len(jobs))) as ex:
+        futs = {ex.submit(ports.scan_ports, target, port_plan, timeout): (d, key) for d, target, key in jobs}
+        for fut, (d, key) in futs.items():
+            d[key] = fut.result()
+
+
 def scan_ports_stage(settings: Settings, live: list[dict[str, Any]], port_plan: list[int]) -> None:
-    """Stufe 3: offene Ports der gefundenen Geraete."""
-    for d in live:
-        d["ports"] = ports.scan_ports(d["ip"], port_plan, settings.scan_timeout)
+    """Stufe 3: offene Ports der gefundenen Geraete (W29: mehrere Geraete parallel)."""
+    _scan_many([(d, d["ip"], "ports") for d in live], port_plan, settings.scan_timeout)
 
 
 def names_mdns_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[dict[str, str], dict[str, Any]]:
@@ -575,17 +590,7 @@ def _finalize_device(
     if not d.get("mac"):
         return
     d["mac"] = netutil.normalize_mac_key(d["mac"])
-    d["ip6"] = ctx["v6_by_mac"].get(d["mac"], "")
-    if not d["ip6"] and d.get("hostname"):
-        # Fallback: DNS-AAAA des Hostnamens (z. B. FRITZ!Box-DNS), per ping6 verifizieren
-        cand = names.resolve_aaaa(d["hostname"])
-        if (
-            cand
-            and any(discover.in_net(cand, ipaddress.ip_network(sn, strict=False)) for sn in ctx["subnets"] if ":" in sn)
-            and discover.ping_host(cand, ctx["settings"].scan_timeout)
-        ):
-            d["ip6"] = cand
-            ctx["v6_by_mac"][d["mac"]] = cand
+    _assign_ip6(d, ctx)
     d["vendor"] = oui.lookup(d["mac"], ctx["oui_table"])
     if not d["vendor"]:
         d["vendor"] = oui.lookup_online(d["mac"], ctx["settings"], ctx["conn"], ctx["oui_budget"])
@@ -649,6 +654,32 @@ def _finalize_device(
             lan_ports[d["mac"]] = (d["layout"]["connected_to"], link["port"])
 
 
+def _assign_ip6(d: dict[str, Any], ctx: Ctx) -> None:
+    """W29: stabile IPv6-Adressen (global/ULA) und Zahl der temporaeren Adressen setzen (app/scanner/ipv6.py)."""
+    mac = d["mac"]
+    timeout = ctx["settings"].scan_timeout
+    observed = list(ctx["v6_addrs"].get(mac, []))
+    observed += [a for a in (d.get("ip6", ""), d.get("ip", "")) if _is_v6(a)]
+    stored = db.get_ip6_addrs(ctx["conn"], mac)
+
+    def ping(a: str) -> bool:
+        return discover.ping_host(a, timeout)
+
+    stable, temp = ipv6.classify(ctx["conn"], mac, observed, stored, ping=ping)
+    if not stable and d.get("hostname"):
+        # Fallback: DNS-AAAA des Hostnamens (z. B. FRITZ!Box-DNS), per ping6 verifizieren
+        cand = names.resolve_aaaa(d["hostname"])
+        if (
+            cand
+            and any(discover.in_net(cand, ipaddress.ip_network(sn, strict=False)) for sn in ctx["subnets"] if ":" in sn)
+            and discover.ping_host(cand, timeout)
+        ):
+            stable, temp = ipv6.classify(ctx["conn"], mac, [*observed, cand], stored, dns=[cand], ping=ping)
+    d["ip6_addrs"] = stable
+    d["ip6_temp"] = temp
+    d["ip6"] = ipv6.primary(stable)
+
+
 def finalize(devices: list[dict[str, Any]], ctx: Ctx) -> list[dict[str, Any]]:
     """Stufe 6: alle Geraete finalisieren, dann Geraete hinter gemeinsamem Switch-Port umhaengen."""
     mesh_parents = mesh_parent_map(ctx["mesh_info"], devices, ctx["gateway"]) if ctx["mesh_info"] else {}
@@ -679,7 +710,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
 
     Zwischen den Stufen greift ein angeforderter Abbruch (ScanCancelled), nicht erst am Ende.
     """
-    subnets, found, oui_table, v6_by_mac, gateway, gateway6 = gather_raw(settings, conn)
+    subnets, found, oui_table, v6_addrs, gateway, gateway6 = gather_raw(settings, conn)
     check_cancel(conn)
     endpoints = endpoints_for(settings, gateway)
     all_tr064, _wan_endpoints, wlan_by_mac = fetch_tr064_stage(settings, endpoints, conn)
@@ -698,9 +729,14 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
 
     devices = merge_sources(found, tr064_hosts, conn)
     # IPv6 bei grossen Netzen (/64): SLAAC/EUI-64-Kandidaten pro bekannter MAC per ping6 testen
-    v6_by_mac = discover.v6_slaac_probe(
-        subnets, {d.get("mac", "") for d in devices}, settings.scan_timeout, base=v6_by_mac
-    )
+    # (uebersprungen, wenn die EUI-64-Adresse schon in der NDP-Tabelle steht)
+    have_eui = {m: a for m, lst in v6_addrs.items() for a in lst if ipv6.is_eui64(a, m)}
+    for m, a in discover.v6_slaac_probe(
+        subnets, {d.get("mac", "") for d in devices}, settings.scan_timeout, base=have_eui
+    ).items():
+        lst = v6_addrs.setdefault(m, [])
+        if a not in lst:
+            lst.append(a)
     # W19: per ping/TCP erreichbare Geraete bleiben live, auch wenn TR-064 Active=0 sagt
     live = [d for d in devices if d.get("ip") and (d.get("tr064_active", True) or _reachable_now(d))]
     check_cancel(conn)
@@ -757,7 +793,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         "settings": settings,
         "conn": conn,
         "subnets": subnets + extra_subnets,
-        "v6_by_mac": v6_by_mac,
+        "v6_addrs": v6_addrs,
         "oui_table": oui_table,
         "oui_budget": {"left": settings.oui_online_max},
         "wlan_by_mac": wlan_by_mac,
@@ -772,4 +808,75 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         "docker_parent": docker_parent,
         "pve_parent": pve_parent,
     }
-    return finalize(devices, ctx)
+    ipv6.prune(conn)
+    out = finalize(devices, ctx)
+    check_cancel(conn)
+    ports6_stage(settings, out, port_plan_for(settings), conn)
+    return out
+
+
+def ipv6_forward_signatures(router_detail_json: str | None) -> dict[str, str]:
+    """W29: je MAC eine Signatur der IPv6-relevanten Freigaben (Ports, an/aus, Exposed Host IPv6, Praefix offen).
+
+    Aendert sie sich, wird der IPv6-Portscan des Geraets sofort faellig."""
+    try:
+        rd = json.loads(router_detail_json or "{}")
+    except ValueError:
+        return {}
+    items: dict[str, list[str]] = {}
+    for f in rd.get("web_forwards") or []:
+        if isinstance(f, dict) and f.get("family") == "ipv6" and f.get("mac"):
+            items.setdefault(str(f["mac"]).lower(), []).append(
+                f"{f.get('proto', '')}|{f.get('ext', '')}|{f.get('int', '')}|{bool(f.get('enabled', True))}"
+            )
+    for f in rd.get("web_devices") or []:
+        if isinstance(f, dict) and f.get("mac") and (f.get("exposed_ipv6") or f.get("fw_open_for_prefix")):
+            items.setdefault(str(f["mac"]).lower(), []).append(
+                f"flags|{bool(f.get('exposed_ipv6'))}|{bool(f.get('fw_open_for_prefix'))}"
+            )
+    return {m: hashlib.sha256("\n".join(sorted(v)).encode()).hexdigest()[:16] for m, v in items.items()}
+
+
+def _ports6_due(meta: dict[str, str], target: str, fwd: str, hours: int, now: datetime) -> bool:
+    if hours <= 0 or not meta.get("ts") or meta.get("target") != target or meta.get("fwd", "") != fwd:
+        return True
+    try:
+        last = datetime.fromisoformat(meta["ts"])
+    except ValueError:
+        return True
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=UTC)
+    return now - last >= timedelta(hours=hours)
+
+
+def ports6_stage(
+    settings: Settings, devices: list[dict[str, Any]], port_plan: list[int], conn: sqlite3.Connection | None = None
+) -> None:
+    """W29: offene Ports auf der stabilen globalen IPv6-Adresse (aus dem LAN geprueft, nicht von aussen).
+
+    Nur online-Geraete mit stabiler globaler Adresse; temporaere Adressen werden nie gescannt. Eigener Abstand
+    (NETZ_IPV6_PORTSCAN_HOURS, Standard 6 h); sofort faellig bei neuer Zieladresse oder geaenderten
+    IPv6-Freigaben. Nicht faellige/offline Geraete bekommen kein "ports6" - Ports und Zeitpunkt bleiben stehen.
+    Kein Ziel mehr bzw. Scan abgeschaltet: gespeicherte IPv6-Ports werden geleert."""
+    enabled = bool(getattr(settings, "ipv6_portscan", True))
+    hours = int(getattr(settings, "ipv6_portscan_hours", 6))
+    sigs = ipv6_forward_signatures(db.get_setting(conn, "router_detail") if conn is not None else None)
+    now = datetime.now(UTC)
+    jobs: list[tuple[dict[str, Any], str, str]] = []
+    for d in devices:
+        mac = d.get("mac", "")
+        target = next((a for a in d.get("ip6_addrs") or [] if ipv6.addr_kind(a) == "global"), "") if enabled else ""
+        meta = db.get_ports6_meta(conn, mac) if conn is not None else {"ts": "", "target": "", "fwd": ""}
+        fwd = sigs.get(mac, "")
+        if not target:
+            if meta.get("target") or conn is None:
+                d["ports6"] = []
+                d["ports6_meta"] = {"target": "", "fwd": ""}
+            continue
+        if d.get("status") != "online" or not _ports6_due(meta, target, fwd, hours, now):
+            continue
+        d["ports6_meta"] = {"target": target, "fwd": fwd}
+        jobs.append((d, target, "ports6"))
+    _scan_many(jobs, port_plan, settings.scan_timeout)
+    if jobs:
+        log.info("IPv6: Ports auf %s globalen Adressen geprueft", len(jobs))

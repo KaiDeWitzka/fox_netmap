@@ -142,6 +142,9 @@ Un clic en un dispositivo – en el mapa o en la tabla – abre los **detalles**
   fox_netmap asignó esta categoría (por ejemplo «puerto abierto 8006»).
 - **Red:** dirección IP e IPv6, dirección MAC, rango de red, tipo de conexión (por ejemplo `LAN · LAN 2` o
   `WLAN · 5 GHz`), **Conectado a** y si el dispositivo está conectado por VPN.
+- **IPv6:** las direcciones IPv6 estables del dispositivo, cada una con su tipo: **global** (accesible desde
+  Internet) o **local (ULA)** (solo red doméstica). Muchos dispositivos cambian además cada día de **direcciones
+  temporales**; solo se cuentan («+2 dirección(es) temporal(es)») y no se guardan.
 - **Wi-Fi:** en dispositivos Wi-Fi, además la banda, la calidad de señal en porcentaje, la velocidad y si está en
   la red de invitados – si el router facilita estos valores.
 - **Dispositivo:** nombre, fabricante, sede, habitación, origen (de dónde conoce fox_netmap el dispositivo) y
@@ -150,6 +153,12 @@ Un clic en un dispositivo – en el mapa o en la tabla – abre los **detalles**
 - **Puertos abiertos (local):** servicios que el dispositivo ofrece en la red doméstica, por ejemplo `22 ssh`.
   Si un dispositivo ofrece una interfaz web, su nombre en la tabla y en los detalles es un enlace
   (`http`/`https`).
+- **Puertos abiertos (IPv6 global):** servicios que el dispositivo ofrece en su dirección IPv6 global,
+  comprobados desde la red doméstica. Si un puerto está redirigido por IPv6 en el router, aparece «redirigido en
+  el router» al lado; esos servicios son accesibles desde Internet. Si el cortafuegos IPv6 está abierto para el
+  dispositivo (host expuesto o prefijo), una nota en rojo indica que **todos** los puertos IPv6 mostrados son
+  accesibles. En **Redirecciones en el router**, cada redirección IPv6 indica si el servicio responde por IPv6. Por defecto se comprueba cada 6 horas y de inmediato cuando el dispositivo recibe una dirección nueva o cambia
+  una redirección IPv6; «última comprobación» indica el momento.
 - **Redirecciones en el router:** servicios de este dispositivo que el router redirige a Internet (véase
   [sección 8](#8-conexión-a-internet-y-redirecciones-de-puertos)).
 - **Dispositivos conectados:** en un router, switch, repetidor o servidor, los dispositivos que cuelgan de él –
@@ -296,18 +305,18 @@ A la izquierda elige el grupo; a la derecha están los campos. Los cambios se ap
 escaneo, sin reiniciar. Las entradas se comprueban al instante; los valores no válidos (por ejemplo una red mal
 escrita) se marcan y no se guardan.
 
-| Grupo                       | Qué se ajusta allí                                                                      |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| General                     | tema e idioma predeterminados, nivel de detalle del registro                            |
-| Escaneo                     | rangos de red, intervalo, puertos comprobados, plazos de conservación, nombres por mDNS |
-| TR-064 (FRITZ!Box)          | acceso a la FRITZ!Box y a los repetidores                                               |
-| SNMP                        | consulta de switches gestionables                                                       |
-| Proxmox VE                  | máquinas virtuales y contenedores de Proxmox                                            |
-| Alarmas                     | notificaciones push por dispositivos nuevos, lista de excepciones                       |
-| Exportaciones, sitios y VPN | exportación automática, nombres de rangos de red, direcciones VPN                       |
-| OUI (fabricante)            | consulta en línea de fabricantes desconocidos (desactivada por defecto)                 |
-| Experimental                | leer redirecciones desde la interfaz de la FRITZ!Box (desactivado por defecto)          |
-| Token de incrustación       | habilita una vista de solo lectura para incrustarla en otras páginas                    |
+| Grupo                       | Qué se ajusta allí                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| General                     | tema e idioma predeterminados, nivel de detalle del registro                                              |
+| Escaneo                     | rangos de red, intervalo, puertos comprobados, plazos de conservación, nombres por mDNS, puertos por IPv6 |
+| TR-064 (FRITZ!Box)          | acceso a la FRITZ!Box y a los repetidores                                                                 |
+| SNMP                        | consulta de switches gestionables                                                                         |
+| Proxmox VE                  | máquinas virtuales y contenedores de Proxmox                                                              |
+| Alarmas                     | notificaciones push por dispositivos nuevos, lista de excepciones                                         |
+| Exportaciones, sitios y VPN | exportación automática, nombres de rangos de red, direcciones VPN                                         |
+| OUI (fabricante)            | consulta en línea de fabricantes desconocidos (desactivada por defecto)                                   |
+| Experimental                | leer redirecciones desde la interfaz de la FRITZ!Box (desactivado por defecto)                            |
+| Token de incrustación       | habilita una vista de solo lectura para incrustarla en otras páginas                                      |
 
 Las integraciones (FRITZ!Box, Proxmox, SNMP, alarmas, incrustación) suele configurarlas el administrador; las
 instrucciones paso a paso están en el
@@ -322,6 +331,11 @@ Las contraseñas y claves no se vuelven a mostrar después de guardarlas; un cam
 ¿Está encendido y en la misma red? Muchos dispositivos entran en reposo y solo responden pasado un tiempo. Pulse
 **Escanear ahora** y compruebe la búsqueda y los filtros (¿está activo **Solo en línea**?). Si el dispositivo
 está en otro rango de red, ese rango debe introducirse en la configuración en **Escaneo**.
+
+**Un dispositivo no muestra ninguna dirección IPv6, solo «direcciones temporales».**
+El dispositivo usa direcciones aleatorias. fox_netmap solo muestra una de ellas como estable cuando existe desde
+hace más de una semana: las direcciones temporales son válidas siete días como máximo. Las direcciones derivadas
+de la dirección de hardware o registradas en el servicio de nombres aparecen de inmediato.
 
 **Un dispositivo se llama `PC-192-168-178-23` o `PC-AA-00-00-00-00-47`.**
 Es un nombre provisional de la FRITZ!Box: el dispositivo no envió ningún nombre al conectarse. fox_netmap lo
@@ -376,18 +390,20 @@ Si echa algo en falta o algo es difícil de usar, comuníquelo al administrador 
 
 ## 15. Glosario
 
-| Término               | Explicación                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| Puerta de enlace      | el router que conecta su red a Internet                                                         |
-| Dirección IP          | dirección de un dispositivo en la red, por ejemplo `10.0.0.30`                                  |
-| Dirección MAC         | identificador fijo de la interfaz de red de un dispositivo, por ejemplo `aa:00:00:00:00:07`     |
-| Subred                | un rango de red, por ejemplo `10.0.0.0/24` (todas las direcciones de `10.0.0.0` a `10.0.0.255`) |
-| Sede                  | nombre de un rango de red, por ejemplo «Casa» o «Apartamento de vacaciones»                     |
-| Puerto                | número de un servicio en un dispositivo, por ejemplo 443 para una interfaz web cifrada          |
-| Redirección de puerto | regla del router que hace accesible un servicio desde Internet                                  |
-| Host expuesto         | ajuste del router que abre **todos** los puertos de un dispositivo a Internet                   |
-| Repetidor / malla     | dispositivos que amplían el Wi-Fi; en malla, router y repetidores funcionan como una sola red   |
-| VPN                   | túnel cifrado por el que un dispositivo accede a la red doméstica desde fuera                   |
-| Contenedor / VM       | programas u ordenadores completos que se ejecutan de forma virtual en un servidor               |
-| Fabricante (OUI)      | fabricante deducido de los primeros dígitos de la dirección MAC                                 |
-| Incrustación          | vista de solo lectura del mapa que se puede insertar en otras páginas (por ejemplo una wiki)    |
+| Término               | Explicación                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| Puerta de enlace      | el router que conecta su red a Internet                                                                   |
+| Dirección IP          | dirección de un dispositivo en la red, por ejemplo `10.0.0.30`                                            |
+| Dirección MAC         | identificador fijo de la interfaz de red de un dispositivo, por ejemplo `aa:00:00:00:00:07`               |
+| Subred                | un rango de red, por ejemplo `10.0.0.0/24` (todas las direcciones de `10.0.0.0` a `10.0.0.255`)           |
+| Sede                  | nombre de un rango de red, por ejemplo «Casa» o «Apartamento de vacaciones»                               |
+| Puerto                | número de un servicio en un dispositivo, por ejemplo 443 para una interfaz web cifrada                    |
+| Redirección de puerto | regla del router que hace accesible un servicio desde Internet                                            |
+| Host expuesto         | ajuste del router que abre **todos** los puertos de un dispositivo a Internet                             |
+| Repetidor / malla     | dispositivos que amplían el Wi-Fi; en malla, router y repetidores funcionan como una sola red             |
+| ULA                   | dirección IPv6 local (empieza por `fd`), válida solo en la red doméstica                                  |
+| Dirección temporal    | dirección IPv6 que un dispositivo cambia con regularidad para proteger la privacidad (7 días como máximo) |
+| VPN                   | túnel cifrado por el que un dispositivo accede a la red doméstica desde fuera                             |
+| Contenedor / VM       | programas u ordenadores completos que se ejecutan de forma virtual en un servidor                         |
+| Fabricante (OUI)      | fabricante deducido de los primeros dígitos de la dirección MAC                                           |
+| Incrustación          | vista de solo lectura del mapa que se puede insertar en otras páginas (por ejemplo una wiki)              |

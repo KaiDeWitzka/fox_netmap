@@ -30,6 +30,8 @@ SPECIAL_NOTES = {
     "auth_enabled": "immer Umgebung (E-2/S-9), nie per PATCH/DB",
     "host": "Bind-Adresse im Container",
     "embed_ancestors": "CSP frame-ancestors fuer `/embed`",
+    "ipv6_portscan": "W29: Ports auch auf der stabilen globalen IPv6-Adresse pruefen (aus dem LAN); temporaere Adressen nie",
+    "ipv6_portscan_hours": "W29: Abstand des IPv6-Portscans in Stunden (0 = bei jedem Scan); neue stabile Adresse oder geaenderte IPv6-Freigabe loest ihn sofort aus",
     "oui_online_url": "nur bei aktiviertem Online-OUI (Datenschutz, Default aus)",
     "docker_bridge_scan": "Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) vorhandene Bridge-Netze des lokalen Hosts (docker0, br-<id>) per ARP/Ping scannen; Default aus",
     "pve_enabled": "Token read-only anlegen (Rolle fox_netmap: VM.Audit+Sys.Audit, ggf. SDN.Audit und VM.GuestAgent.Audit) - Anleitung: Technikerhandbuch 07, Abschnitt 7 'Proxmox VE anbinden'",

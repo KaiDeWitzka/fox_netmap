@@ -53,6 +53,12 @@ def device_detail(
         dev["wlan"] = json.loads(dev.get("wlan") or "{}")
     except ValueError:
         dev["wlan"] = {}
+    # W29: stabile IPv6-Adressen als Liste (Spalte ist JSON-Text)
+    try:
+        addrs = json.loads(dev.get("ip6_addrs") or "[]")
+    except ValueError:
+        addrs = []
+    dev["ip6_addrs"] = [str(a) for a in addrs] if isinstance(addrs, list) else []
     return dev  # type: ignore[return-value]
 
 

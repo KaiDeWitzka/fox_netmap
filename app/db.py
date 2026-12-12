@@ -1,4 +1,5 @@
 import hashlib
+import json
 import logging
 import os
 import sqlite3
@@ -81,6 +82,21 @@ CREATE TABLE IF NOT EXISTS scan_state (
     last_error_at TEXT,
     consecutive_failures INTEGER NOT NULL DEFAULT 0,
     scan_started_at TEXT
+);
+-- W29: offene Ports auf der stabilen globalen IPv6-Adresse (lokal geprueft)
+CREATE TABLE IF NOT EXISTS device_ports6 (
+    mac TEXT NOT NULL,
+    port INTEGER NOT NULL,
+    proto TEXT NOT NULL DEFAULT 'tcp',
+    service TEXT NOT NULL DEFAULT '',
+    scan_ts TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (mac, port, proto)
+);
+-- W29: Merkliste fuer die Stabilitaetspruefung von IPv6-Adressen - nur HMAC(MAC|Adresse), nie die Adresse
+CREATE TABLE IF NOT EXISTS ip6_seen (
+    h TEXT PRIMARY KEY,
+    first_seen TEXT NOT NULL,
+    last_seen TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS oui_cache (
     prefix TEXT PRIMARY KEY,
@@ -223,6 +239,19 @@ def _migrate_inner(conn: sqlite3.Connection) -> None:
         # W13/Backlog #112 #2: WLAN-Details vom TR-064 (Rate/Band/Signal) als JSON
         conn.execute("ALTER TABLE devices ADD COLUMN wlan TEXT NOT NULL DEFAULT ''")
         log.info("Migration: Spalte devices.wlan ergaenzt")
+    if "ip6_addrs" not in cols:
+        # W29: stabile IPv6-Adressen (global/ULA) als JSON-Liste; temporaere nur gezaehlt (ip6_temp)
+        conn.execute("ALTER TABLE devices ADD COLUMN ip6_addrs TEXT NOT NULL DEFAULT '[]'")
+        conn.execute("ALTER TABLE devices ADD COLUMN ip6_temp INTEGER NOT NULL DEFAULT 0")
+        # bisherige ip6 kann eine temporaere Adresse sein - erst der naechste Scan setzt sie neu
+        conn.execute("UPDATE devices SET ip6 = ''")
+        log.info("Migration: Spalten devices.ip6_addrs/ip6_temp ergaenzt, alte IPv6-Einzeladresse geleert")
+    if "ports6_ts" not in cols:
+        # W29: IPv6-Portscan mit eigenem Abstand - wann, auf welcher Adresse, gegen welchen Freigabe-Stand geprueft
+        conn.execute("ALTER TABLE devices ADD COLUMN ports6_ts TEXT NOT NULL DEFAULT ''")
+        conn.execute("ALTER TABLE devices ADD COLUMN ports6_target TEXT NOT NULL DEFAULT ''")
+        conn.execute("ALTER TABLE devices ADD COLUMN ports6_fwd TEXT NOT NULL DEFAULT ''")
+        log.info("Migration: Spalten devices.ports6_ts/ports6_target/ports6_fwd ergaenzt")
     # W3: Scanzustand um Fehler-Spalten erweitert (SF-2, W4 nutzt sie)
     ss_cols = {r["name"] for r in conn.execute("PRAGMA table_info(scan_state)")}
     for col, decl in (
@@ -334,12 +363,14 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
     row = conn.execute("SELECT first_seen, category_override FROM devices WHERE mac = ?", (dev["mac"],)).fetchone()
     if row is None:
         conn.execute(
-            "INSERT INTO devices (mac, ip, ip6, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, note, first_seen, last_seen)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO devices (mac, ip, ip6, ip6_addrs, ip6_temp, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, note, first_seen, last_seen)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 dev["mac"],
                 dev.get("ip", ""),
                 dev.get("ip6", ""),
+                json.dumps(dev.get("ip6_addrs") or []),
+                int(dev.get("ip6_temp") or 0),
                 1 if dev.get("vpn") else 0,
                 dev.get("hostname", ""),
                 dev.get("vendor", ""),
@@ -362,7 +393,11 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
         # C-6: unvollstaendige Erkennung (leere Felder) darf Hostname/Hersteller/IPv6/IP nicht
         # loeschen - COALESCE behaelt den letzten bekannten Wert; ip erst recht (N-1)
         conn.execute(
-            "UPDATE devices SET ip=COALESCE(NULLIF(?, ''), ip), ip6=COALESCE(NULLIF(?, ''), ip6), vpn=?, "
+            # W29: ip6/ip6_addrs kommen aus ipv6.classify (behaelt gespeicherte Adressen selbst) - direkt setzen,
+            # damit eine alte temporaere Adresse verschwindet; ohne "ip6_addrs" (Altpfad) wie bisher COALESCE
+            "UPDATE devices SET ip=COALESCE(NULLIF(?, ''), ip), "
+            "ip6=CASE WHEN ? THEN ? ELSE COALESCE(NULLIF(?, ''), ip6) END, "
+            "ip6_addrs=CASE WHEN ? THEN ? ELSE ip6_addrs END, ip6_temp=CASE WHEN ? THEN ? ELSE ip6_temp END, vpn=?, "
             "hostname=COALESCE(NULLIF(?, ''), hostname), vendor=COALESCE(NULLIF(?, ''), vendor), category=?, status=?, "
             "subnet=?, source=?, connection=?, link_port=?, category_reason=?, "
             "wlan=COALESCE(NULLIF(?, ''), wlan), "
@@ -370,7 +405,13 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
             "last_seen=CASE WHEN ? = 'online' THEN ? ELSE last_seen END WHERE mac=?",
             (
                 dev.get("ip", ""),
+                "ip6_addrs" in dev,
                 dev.get("ip6", ""),
+                dev.get("ip6", ""),
+                "ip6_addrs" in dev,
+                json.dumps(dev.get("ip6_addrs") or []),
+                "ip6_addrs" in dev,
+                int(dev.get("ip6_temp") or 0),
                 1 if dev.get("vpn") else 0,
                 dev.get("hostname", ""),
                 dev.get("vendor", ""),
@@ -405,6 +446,42 @@ def replace_ports(
     return old, new
 
 
+def get_ip6_addrs(conn: sqlite3.Connection, mac: str) -> list[str]:
+    """W29: gespeicherte stabile IPv6-Adressen eines Geraets (leer bei unbekannter MAC/kaputtem JSON)."""
+    row = conn.execute("SELECT ip6_addrs FROM devices WHERE mac = ?", (mac,)).fetchone()
+    if row is None:
+        return []
+    try:
+        v = json.loads(row["ip6_addrs"] or "[]")
+    except ValueError:
+        return []
+    return [str(a) for a in v] if isinstance(v, list) else []
+
+
+def get_ports6_meta(conn: sqlite3.Connection, mac: str) -> dict[str, str]:
+    """W29: letzter IPv6-Portscan eines Geraets: Zeitpunkt, Zieladresse, Signatur der IPv6-Freigaben."""
+    row = conn.execute("SELECT ports6_ts, ports6_target, ports6_fwd FROM devices WHERE mac = ?", (mac,)).fetchone()
+    if row is None:
+        return {"ts": "", "target": "", "fwd": ""}
+    return {"ts": row["ports6_ts"], "target": row["ports6_target"], "fwd": row["ports6_fwd"]}
+
+
+def set_ports6_meta(conn: sqlite3.Connection, mac: str, ts: str, target: str, fwd: str) -> None:
+    conn.execute(
+        "UPDATE devices SET ports6_ts = ?, ports6_target = ?, ports6_fwd = ? WHERE mac = ?", (ts, target, fwd, mac)
+    )
+
+
+def replace_ports6(conn: sqlite3.Connection, mac: str, port_list: list[dict[str, Any]], now: str) -> None:
+    """W29: Ports auf der stabilen globalen IPv6-Adresse ersetzen (ohne Ereignisse; leere Liste = keine)."""
+    conn.execute("DELETE FROM device_ports6 WHERE mac = ?", (mac,))
+    for p in port_list:
+        conn.execute(
+            "INSERT OR REPLACE INTO device_ports6 (mac, port, proto, service, scan_ts) VALUES (?,?,?,?,?)",
+            (mac, p["port"], p.get("proto", "tcp"), p.get("service", ""), now),
+        )
+
+
 def add_history(conn: sqlite3.Connection, mac: str, status: str, now: str) -> None:
     conn.execute("INSERT INTO device_history (mac, ts, status) VALUES (?,?,?)", (mac, now, status))
 
@@ -426,14 +503,18 @@ def list_devices(
         "SELECT d.*, "
         "(SELECT COUNT(*) FROM device_ports p WHERE p.mac = d.mac) AS port_count, "
         "(SELECT GROUP_CONCAT(port, ';') FROM (SELECT port FROM device_ports p WHERE p.mac = d.mac ORDER BY port)) AS ports_str, "
+        "(SELECT GROUP_CONCAT(port, ';') FROM (SELECT port FROM device_ports6 p WHERE p.mac = d.mac ORDER BY port)) AS ports6_str, "
         "lo.x, lo.y, lo.connected_to "
         "FROM devices d LEFT JOIN device_layout lo ON lo.mac = d.mac WHERE 1=1"
     )
     conds, params = [], []
     if q:
-        conds.append("(d.ip LIKE ? OR d.hostname LIKE ? OR d.mac LIKE ? OR d.vendor LIKE ? OR d.note LIKE ?)")
+        # W29: auch nach IPv6 suchen (alle gespeicherten stabilen Adressen)
+        conds.append(
+            "(d.ip LIKE ? OR d.hostname LIKE ? OR d.mac LIKE ? OR d.vendor LIKE ? OR d.note LIKE ? OR d.ip6_addrs LIKE ?)"
+        )
         like = f"%{q}%"
-        params += [like] * 5
+        params += [like] * 6
     if categories is not None:
         conds.append(f"d.category IN ({','.join('?' * len(categories))})" if categories else "1=0")
         params += categories
@@ -466,6 +547,12 @@ def get_device(conn: sqlite3.Connection, mac: str) -> dict[str, Any] | None:
             "SELECT port, proto, service, scan_ts FROM device_ports WHERE mac = ? ORDER BY port", (mac,)
         )
     ]
+    out["ports6"] = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT port, proto, service, scan_ts FROM device_ports6 WHERE mac = ? ORDER BY port", (mac,)
+        )
+    ]
     lay = conn.execute(
         "SELECT x, y, connected_to, connected_manual FROM device_layout WHERE mac = ?", (mac,)
     ).fetchone()
@@ -483,7 +570,7 @@ def get_device(conn: sqlite3.Connection, mac: str) -> dict[str, Any] | None:
     return out
 
 
-DEVICE_TABLES = ("device_ports", "device_layout", "device_history", "device_events", "devices")
+DEVICE_TABLES = ("device_ports", "device_ports6", "device_layout", "device_history", "device_events", "devices")
 
 
 def delete_device(conn: sqlite3.Connection, mac: str) -> None:

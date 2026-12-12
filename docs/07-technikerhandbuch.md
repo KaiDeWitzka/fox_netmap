@@ -174,6 +174,26 @@ Eingaben werden doppelt geprüft (Browser und Server, HTTP 422 mit deutscher Feh
   `10.8.0.0/24` oder einen Bereich `192.0.2.201-192.0.2.254`. Ist TR-064 konfiguriert und der Pool `off`, gilt
   automatisch `auto`. VPN-Geräte lösen keinen „neues Gerät“-Alarm aus.
 
+- **IPv6-Adressen je Gerät (W29):** fox_netmap sammelt alle globalen Adressen (2000::/3) und ULAs (fc00::/7)
+  einer MAC aus der NDP-Tabelle, der SLAAC/EUI-64-Probe und DNS-AAAA. **Gespeichert werden nur stabile Adressen**,
+  temporäre (Privacy Extensions, RFC 8981) nur gezählt. Stabil ist eine Adresse, wenn ihre Interface-ID aus der MAC
+  abgeleitet ist (EUI-64), klein ist (obere 32 Bit null: manuell oder DHCPv6), der Hostname per DNS auf sie zeigt
+  oder sie länger als 7 Tage beobachtet wird und dann noch auf ping6 antwortet (temporäre Adressen sind höchstens
+  7 Tage gültig). Zufällige stabile Adressen (RFC 7217: Windows, macOS, Android) erscheinen daher erst nach gut
+  einer Woche. Für diese Altersprüfung merkt sich fox_netmap nur einen HMAC aus MAC und Adresse (Schlüssel pro
+  Installation, Tabelle `ip6_seen`), nie die Adresse selbst; Einträge verfallen nach 9 Tagen. Eine gespeicherte
+  Adresse bleibt 48 Stunden stehen, wenn sie kurz aus der NDP-Tabelle fällt, und unverändert, solange das Gerät
+  stumm ist. Beim Update auf diese Version wird die bisherige Einzeladresse geleert, weil sie temporär sein konnte;
+  der nächste Scan setzt sie neu. Suche, JSON/CSV-Export (`ip6_addrs`, `ip6_temp`, `ports6`) und Gerätedetail
+  zeigen alle stabilen Adressen.
+- **IPv6-Portscan** (`NETZ_IPV6_PORTSCAN`, Einstellungen → Scan, Standard an): dieselben Ports wie bei IPv4 auf
+  der ersten stabilen globalen Adresse jedes online-Geräts, aus dem LAN. ULAs und temporäre Adressen werden nie
+  gescannt. Das zeigt, was ein Gerät per IPv6 anbietet – ob es von außen erreichbar ist, entscheidet die
+  IPv6-Firewall des Routers. Mit den experimentellen Portfreigaben ([Abschnitt 6](#6-fritzbox-anbinden-tr-064))
+  gleicht das Gerätedetail beides ab: freigegebene offene Ports werden markiert, IPv6-Freigaben ohne Antwort
+  ebenfalls, und bei Exposed Host bzw. offener Präfix-Firewall gilt jeder offene IPv6-Port als erreichbar.
+  IPv6-Port-Änderungen erzeugen (noch) keine Ereignisse. **Eigener Abstand** `NETZ_IPV6_PORTSCAN_HOURS` (Standard 6, 0 = bei jedem Scan, höchstens 168): dazwischen bleiben die zuletzt gefundenen IPv6-Ports stehen, das Detail zeigt „zuletzt geprüft“. Sofort geprüft wird, wenn sich die stabile globale Adresse eines Geräts ändert oder sich seine IPv6-Freigaben bzw. die Merkmale Exposed Host IPv6 / Präfix offen ändern (Signatur je Gerät). Offline-Geräte behalten ihr letztes Ergebnis; ohne globale Adresse oder bei abgeschaltetem Scan werden die IPv6-Ports geleert. IPv4- und IPv6-Portscan prüfen bis zu 4 Geräte parallel.
+
 ---
 
 ## 6. FRITZ!Box anbinden (TR-064)

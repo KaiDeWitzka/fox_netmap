@@ -26,6 +26,8 @@ EXPECTED = [
         "tr064_endpoint": "192.168.178.1",
         "ports": [],
         "ip6": "",
+        "ip6_addrs": [],  # W29
+        "ip6_temp": 0,  # W29
         "vendor": "",
         "status": "online",
         "subnet": "192.168.178.0/24",
@@ -45,6 +47,8 @@ EXPECTED = [
         "tr064_endpoint": "192.168.178.1",
         "ports": [{"port": 445, "proto": "tcp", "service": "microsoft-ds"}],
         "ip6": "",
+        "ip6_addrs": [],  # W29
+        "ip6_temp": 0,  # W29
         "vendor": "",
         "status": "online",
         "subnet": "192.168.178.0/24",
@@ -64,6 +68,8 @@ EXPECTED = [
         "vpn": True,
         "ports": [],
         "ip6": "",
+        "ip6_addrs": [],  # W29
+        "ip6_temp": 0,  # W29
         "vendor": "",
         "status": "online",
         "subnet": "192.168.178.0/24",
@@ -78,6 +84,8 @@ EXPECTED = [
         "source": "tcp",
         "ports": [],
         "ip6": "",
+        "ip6_addrs": [],  # W29
+        "ip6_temp": 0,  # W29
         "vendor": "",
         "hostname": "",
         "status": "online",

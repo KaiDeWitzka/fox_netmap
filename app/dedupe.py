@@ -10,7 +10,7 @@ Offline-Geraets geleert (blank_stale_ip).
 import sqlite3
 
 # Tabellen, deren Zeilen beim Zusammenfuehren umgebucht werden
-DEVICE_CHILD_TABLES = ("device_ports", "device_layout", "device_history", "device_events")
+DEVICE_CHILD_TABLES = ("device_ports", "device_ports6", "device_layout", "device_history", "device_events")
 
 
 def merge_placeholders(conn: sqlite3.Connection) -> int:

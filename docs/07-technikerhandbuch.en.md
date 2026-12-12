@@ -170,6 +170,24 @@ Input is checked twice (browser and server, HTTP 422 with a German error message
   such as `10.8.0.0/24` or a range `192.0.2.201-192.0.2.254`. If TR-064 is configured and the pool is `off`, `auto`
   applies automatically. VPN devices do not trigger a "new device" alarm.
 
+- **IPv6 addresses per device (W29):** fox_netmap collects all global addresses (2000::/3) and ULAs (fc00::/7)
+  of a MAC from the NDP table, the SLAAC/EUI-64 probe and DNS AAAA. **Only stable addresses are stored**,
+  temporary ones (privacy extensions, RFC 8981) are only counted. An address is stable if its interface ID is
+  derived from the MAC (EUI-64), is small (upper 32 bits zero: manual or DHCPv6), the host name points to it via
+  DNS, or it has been observed for more than 7 days and still answers ping6 (temporary addresses are valid for at
+  most 7 days). Random stable addresses (RFC 7217: Windows, macOS, Android) therefore appear only after a bit more
+  than a week. For this age check fox_netmap only keeps an HMAC of MAC and address (key per installation, table
+  `ip6_seen`), never the address itself; entries expire after 9 days. A stored address stays for 48 hours if it
+  briefly drops out of the NDP table, and unchanged while the device is silent. When updating to this version the
+  previous single address is cleared because it may have been temporary; the next scan sets it again. Search,
+  JSON/CSV export (`ip6_addrs`, `ip6_temp`, `ports6`) and device details show all stable addresses.
+- **IPv6 port scan** (`NETZ_IPV6_PORTSCAN`, Settings → Scan, default on): the same ports as for IPv4 on the first
+  stable global address of every online device, from the LAN. ULAs and temporary addresses are never scanned. This
+  shows what a device offers via IPv6 – whether it is reachable from outside is decided by the router's IPv6
+  firewall. With the experimental port forwardings ([section 6](#6-connecting-the-fritzbox-tr-064)) the device
+  details compare both: forwarded open ports are marked, IPv6 forwardings without an answer as well, and with an
+  exposed host or open prefix firewall every open IPv6 port counts as reachable. IPv6 port changes do not create events (yet). **Own interval** `NETZ_IPV6_PORTSCAN_HOURS` (default 6, 0 = every scan, at most 168): in between the last IPv6 ports found stay, the details show "last checked". A check runs immediately when a device's stable global address changes or its IPv6 forwardings or the exposed host IPv6 / prefix open flags change (signature per device). Offline devices keep their last result; without a global address or with the scan switched off the IPv6 ports are cleared. IPv4 and IPv6 port scans check up to 4 devices in parallel.
+
 ---
 
 ## 6. Connecting the FRITZ!Box (TR-064)
