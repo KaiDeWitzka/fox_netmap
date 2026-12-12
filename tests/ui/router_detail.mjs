@@ -27,7 +27,10 @@ export async function run() {
   h.check("router_detail: Modell gerendert", html.includes("FRITZ!Box 7590"));
   h.check("router_detail: Sync-Rate formatiert (110.0 Mbit/s)", html.includes("110.0 Mbit/s"));
   h.check("router_detail: WAN-IP gerendert", html.includes("203.0.113.10"));
-  h.check("router_detail: Port-Forward gerendert", html.includes("192.0.2.30:443"));
+  // W27: Intern-Zelle enthaelt <wbr> nach dem Doppelpunkt -> textContent statt innerHTML-Substring
+  h.check("router_detail: Port-Forward gerendert", h.doc.getElementById("detail-content").textContent.includes("192.0.2.30:443"));
+  // W27: Internet-Knoten nutzt dieselbe pf-table wie das Router-Geraet
+  h.check("router_detail: Internet-Knoten rendert Port-Forwards als table.pf-table", h.doc.querySelector("#detail-content table.pf-table") !== null && h.doc.querySelector("#detail-content table.pf-table th[scope=col]") !== null);
   // W20: Port-Forwards heissen "Offene Ports (Internet)", FRITZ!Box-Dienste inkl. MyFRITZ!-Port
   h.check("router_detail: Ueberschrift Offene Ports (Internet)", html.includes("Offene Ports (Internet)"));
   // Host als Stueck gebaut: CodeQL meldet host-artige Literale in includes() als URL-Substring (High-Alert)

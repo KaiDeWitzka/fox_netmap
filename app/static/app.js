@@ -481,6 +481,57 @@ function currentFilters() {
 let sidebarOpener = null;
 let settingsLoaded = false;
 
+// W27: eine gemeinsame Port-Tabelle fuer Router-Geraet und Internet-Knoten (gleiche Darstellung).
+// rows: { desc, ext, proto, int, enabled } - 4 Spalten, Port/Protokoll nowrap (nw), Intern bricht
+// per <wbr> nach dem Doppelpunkt um; abgeschaltete Zeilen (enabled=false) werden gedimmt.
+function pfTable(rows) {
+  const intCell = (v) => {
+    const s = String(v);
+    const i = s.lastIndexOf(":");
+    return i > 0 ? esc(s.slice(0, i)) + ":<wbr>" + esc(s.slice(i + 1)) : esc(s);
+  };
+  return (
+    `<table class="pf-table"><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
+    `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
+    `<th scope="col">${esc(t("router.pf.int"))}</th></tr></thead><tbody>` +
+    rows
+      .map(
+        (r) =>
+          `<tr${r.enabled === false ? ' class="off"' : ""}><td>${esc(r.desc)}</td>` +
+          `<td class="mono nw">${esc(r.ext)}</td><td class="mono nw">${esc(r.proto)}</td>` +
+          `<td class="mono">${intCell(r.int)}</td></tr>`
+      )
+      .join("") +
+    `</tbody></table>`
+  );
+}
+
+// W26 Onlinehilfe: Benutzerhandbuch (docs/02-benutzerhandbuch.*.md, gespiegelt nach
+// app/static/help/ wegen Docker-Paketierung) in der UI-Sprache als Markdown rendern.
+// marked sanitized nicht - Inhalt ist erstergbene, repo-eigene Doku (kein User-Input).
+async function openHelp() {
+  const overlay = document.getElementById("help-overlay");
+  const content = document.getElementById("help-content");
+  overlay.hidden = false;
+  content.innerHTML = "";
+  const file = LANG === "de" ? "02-benutzerhandbuch.md" : `02-benutzerhandbuch.${LANG}.md`;
+  try {
+    const res = await fetch(`/static/help/${file}`);
+    if (!res.ok) throw new Error(String(res.status));
+    content.innerHTML = window.marked.parse(await res.text());
+    content.scrollTop = 0;
+  } catch {
+    content.textContent = t("help.error");
+  }
+  document.getElementById("btn-help-close").focus();
+}
+function closeHelp() {
+  const overlay = document.getElementById("help-overlay");
+  if (overlay.hidden) return;
+  overlay.hidden = true;
+  document.getElementById("btn-help").focus();
+}
+
 function showSidebar(tab) {
   const aside = document.getElementById("detail");
   if (aside.hidden) sidebarOpener = document.activeElement; // F-9: Fokus beim Schliessen zurueckgeben
@@ -1116,6 +1167,7 @@ async function showDetail(mac) {
       ext: String(p.ext_port || ""),
       proto: String(p.proto || ""),
       int: [p.int_client, p.int_port].filter(Boolean).join(":"),
+      enabled: p.enabled,
     }));
     for (const g of webOn) {
       rows.push({
@@ -1123,21 +1175,10 @@ async function showDetail(mac) {
         ext: String(g.ext || ""),
         proto: String(g.proto || ""),
         int: (g.device || g.ip || "") + (g.int ? ":" + g.int : ""),
+        enabled: g.enabled,
       });
     }
-    html += `<h3>${t("d.portsInternet", { n: rows.length })}</h3><table class="pf-table"><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
-      `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
-      `<th scope="col">${esc(t("router.pf.int"))}</th></tr></thead><tbody>` +
-      rows
-        .map((r) => {
-          // W25 (Review Runde 15): Intern bricht sauber nach dem Doppelpunkt um (<wbr>), Port/Protokoll bleiben nowrap
-          const ci = String(r.int).lastIndexOf(":");
-          const intCell = ci > 0 ? esc(String(r.int).slice(0, ci)) + ":<wbr>" + esc(String(r.int).slice(ci + 1)) : esc(r.int);
-          return `<tr><td>${esc(r.desc)}</td><td class="mono nw">${esc(r.ext)}</td><td class="mono nw">${esc(r.proto)}</td>` +
-            `<td class="mono">${intCell}</td></tr>`;
-        })
-        .join("") +
-      `</tbody></table>`;
+    html += `<h3>${t("d.portsInternet", { n: rows.length })}</h3>` + pfTable(rows);
   }
   // Experimentell: Freigaben, die im Router auf dieses Geraet zeigen (Zuordnung ueber MAC, sonst IPv4)
   const own = (f) => (f.mac && d.mac ? f.mac === String(d.mac).toLowerCase() : !!f.ip && f.ip === d.ip);
@@ -1286,18 +1327,15 @@ function showRouterDetail() {
   let html = `<h2>${esc(t("router.title"))}</h2>`;
   html += rows.length ? `<table>` + rows.join("") + `</table>` : `<p class="muted">${esc(t("router.none"))}</p>`;
   if (pf.length) {
-    html +=
-      `<h3>${esc(t("router.portforwards"))}</h3><table><thead><tr><th scope="col">${esc(t("router.pf.desc"))}</th>` +
-      `<th scope="col">${esc(t("router.pf.ext"))}</th><th scope="col">${esc(t("router.pf.proto"))}</th>` +
-      `<th scope="col">${esc(t("router.pf.int"))}</th><th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
-      pf
-        .map(
-          (p) =>
-            `<tr><td>${esc(p.desc)}</td><td>${esc(p.ext_port)}</td><td>${esc(p.proto)}</td>` +
-            `<td>${esc(p.int_client)}:${esc(p.int_port)}</td><td>${p.enabled ? "✓" : "—"}</td></tr>`
-        )
-        .join("") +
-      `</tbody></table>`;
+    // W27: gleiche pf-table wie am Router-Geraet (4 Spalten, nw/<wbr>); abgeschaltete dimmed
+    html += `<h3>${esc(t("router.portforwards"))}</h3>` +
+      pfTable(pf.map((p) => ({
+        desc: p.desc || "",
+        ext: String(p.ext_port || ""),
+        proto: String(p.proto || ""),
+        int: [p.int_client, p.int_port].filter(Boolean).join(":"),
+        enabled: p.enabled,
+      })));
   }
   const web = webForwards();
   if (web.length || webDeviceFlags().length) {
@@ -1941,6 +1979,10 @@ function bindSidebar() {
   document.getElementById("tab-settings").addEventListener("click", () => activateTab("settings"));
   document.getElementById("btn-close-detail").addEventListener("click", hideSidebar);
   document.getElementById("btn-settings").addEventListener("click", () => showSidebar("settings"));
+  document.getElementById("btn-help").addEventListener("click", openHelp);
+  document.getElementById("btn-help-close").addEventListener("click", closeHelp);
+  document.getElementById("help-overlay").addEventListener("click", (e) => { if (e.target.id === "help-overlay") closeHelp(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.getElementById("help-overlay").hidden) closeHelp(); });
   document.getElementById("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("settings-msg");
