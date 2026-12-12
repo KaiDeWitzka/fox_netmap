@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.8.0] – 2026-12-12
+
 ### Added
 
 - **IPv6 am Anschluss (W30, Kai 2026-12-12, Backlog #112 #14):** Das Internet-Panel zeigt die eigene
