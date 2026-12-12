@@ -127,6 +127,30 @@ def _write_probe(conn: sqlite3.Connection) -> None:
         conn.execute("ROLLBACK")
 
 
+PROBE_BUSY_MS = 30000  # W31: so lange wartet die Schreibprobe auf eine Sperre eines anderen Prozesses
+
+
+def _is_locked(exc: BaseException) -> bool:
+    msg = str(exc).lower()
+    return "locked" in msg or "busy" in msg
+
+
+def _probe(conn: sqlite3.Connection) -> None:
+    """W31: Schreibprobe; ist die Datenbank nur gerade gesperrt (z. B. der Scanner schreibt), startet die App
+    trotzdem - eine Sperre ist kein Dateisystemfehler und darf weder abbrechen noch den Journal-Modus wechseln."""
+    conn.execute(f"PRAGMA busy_timeout={int(PROBE_BUSY_MS)}")
+    try:
+        _write_probe(conn)
+    except sqlite3.OperationalError as exc:
+        if not _is_locked(exc):
+            raise
+        with suppress(sqlite3.Error):
+            conn.execute("ROLLBACK")
+        log.warning("Datenbank beim Start gesperrt (%s) - Schreibprobe uebersprungen, Start geht weiter", exc)
+    finally:
+        conn.execute("PRAGMA busy_timeout=30000")
+
+
 def _set_journal_mode(conn: sqlite3.Connection, path: str) -> None:
     """Journal-Modus waehlen: WAL bevorzugt (Web + Scanner schreiben nebenlaeufig).
 
@@ -137,17 +161,17 @@ def _set_journal_mode(conn: sqlite3.Connection, path: str) -> None:
     forced = os.getenv("NETZ_SQLITE_JOURNAL", "auto").strip().lower()
     if forced == "delete":
         conn.execute("PRAGMA journal_mode=DELETE")
-        _write_probe(conn)
+        _probe(conn)
         return
     if forced == "wal":
         conn.execute("PRAGMA journal_mode=WAL")
-        _write_probe(conn)
+        _probe(conn)
         return
     try:
         mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
         if str(mode).lower() != "wal":
             raise sqlite3.OperationalError(f"journal_mode nicht wal (ist: {mode})")
-        _write_probe(conn)
+        _probe(conn)
         return
     except (sqlite3.OperationalError, OSError) as exc:
         log.warning("WAL nicht nutzbar fuer %s (%s) - Fallback journal_mode=DELETE", path, exc)
@@ -155,7 +179,7 @@ def _set_journal_mode(conn: sqlite3.Connection, path: str) -> None:
             conn.execute("ROLLBACK")
     try:
         conn.execute("PRAGMA journal_mode=DELETE")
-        _write_probe(conn)
+        _probe(conn)
     except (sqlite3.OperationalError, OSError) as exc:
         directory = os.path.dirname(path) or "."
         raise RuntimeError(

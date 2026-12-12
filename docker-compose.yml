@@ -91,6 +91,11 @@ services:
     container_name: fox-netmap-scanner
     restart: unless-stopped
     command: ["scanner"]
+    # W31: erst scannen, wenn die Weboberflaeche laeuft - der erste Scan nach einem Update startet sonst
+    # gleichzeitig mit ihr (2.8.0: Web brach beim Start mit "database is locked" ab)
+    depends_on:
+      netmap:
+        condition: service_healthy
     network_mode: host
     # NET_RAW für ping (ICMP). NET_ADMIN wird seit v1.5.0 nicht mehr benötigt.
     cap_add:

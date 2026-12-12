@@ -134,3 +134,10 @@ def test_runtime_image_has_no_system_pip():
     assert '! /usr/local/bin/python3 -c "import pip"' in runtime, "Build prueft nicht, dass pip entfernt ist"
     ci = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert '/usr/local/bin/python3 -c "import pip"' in ci, "CI-Runtime-Check prueft nicht auf entferntes pip"
+
+
+def test_scanner_waits_for_healthy_web():
+    """W31: der Scanner startet erst, wenn die Weboberflaeche healthy ist (Startreihenfolge nach Update)."""
+    doc = yaml.load(COMPOSE.read_text(encoding="utf-8"), Loader=_StrictLoader)  # noqa: S506 - SafeLoader-abgeleitet
+    scanner = doc["services"]["netmap-scanner"]
+    assert scanner["depends_on"] == {"netmap": {"condition": "service_healthy"}}
