@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.7.0] – 2026-12-12
+
 ### Added
 
 - **Handbücher neu (W28, Kai 2026-12-12):** Das Benutzerhandbuch ist grundlegend überarbeitet und aufgeteilt.
