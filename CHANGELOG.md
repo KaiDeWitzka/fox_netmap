@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Security
+
+- Datenschutz (Kai 2026-12-12): Testdaten enthielten Werte aus Kais Heimnetz (echte MACs, Gerätenamen, aus
+  Seriennummer/MAC abgeleitete Namen). In Tests, Fixtures (`snmpwalk_lldp.txt`, `api_devices_sample.json`), UI-Tests
+  und der Hostname-Doku durch Platzhalter ersetzt (`aa:00:00:00:xx:xx`, `HeimNAS`, `geraet-33`, `TL-SG108E-SW1` …).
+  Das FRITZ!Box-Standardnetz `192.168.178.0/24` bleibt als generischer Wert. Die Git-Historie ist unverändert.
+
 ### Fixed
 
 - W26 (Kai 2026-12-12): FRITZ!Box-Platzhalternamen aus der MAC (`PC-AA-00-00-00-00-47`, vergeben wenn ein Gerät per

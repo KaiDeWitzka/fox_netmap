@@ -5,7 +5,7 @@ from app.config import Settings
 from app.scanner import pipeline
 
 IP = "192.168.178.100"
-MAC = "00:11:32:b3:c7:9d"
+MAC = "aa:00:00:00:03:9d"
 
 
 def finalize_one(tmp_path, dev, hostnames):
@@ -36,25 +36,25 @@ def finalize_one(tmp_path, dev, hostnames):
 
 def test_w19_default_hostname_prefers_ptr(tmp_path):
     d = {"mac": MAC, "ip": IP, "hostname": "PC-192-168-178-100", "source": "ping+arp,tr064", "tr064_active": True}
-    out = finalize_one(tmp_path, d, {IP: "pupsnas"})
-    assert out["hostname"] == "pupsnas"
+    out = finalize_one(tmp_path, d, {IP: "heimnas"})
+    assert out["hostname"] == "heimnas"
 
 
 def test_w19_real_tr064_name_kept(tmp_path):
-    d = {"mac": MAC, "ip": IP, "hostname": "PupsNAS", "source": "ping+arp,tr064", "tr064_active": True}
-    out = finalize_one(tmp_path, d, {IP: "pupsnas"})
-    assert out["hostname"] == "PupsNAS"
+    d = {"mac": MAC, "ip": IP, "hostname": "HeimNAS", "source": "ping+arp,tr064", "tr064_active": True}
+    out = finalize_one(tmp_path, d, {IP: "heimnas"})
+    assert out["hostname"] == "HeimNAS"
 
 
 def test_w19_ping_wins_over_tr064_inactive_nas(tmp_path):
     d = {"mac": MAC, "ip": IP, "hostname": "PC-192-168-178-100", "source": "ping+arp,tr064", "tr064_active": False}
-    out = finalize_one(tmp_path, d, {IP: "pupsnas"})
+    out = finalize_one(tmp_path, d, {IP: "heimnas"})
     assert out["status"] == "online"
-    assert out["hostname"] == "pupsnas"
+    assert out["hostname"] == "heimnas"
 
 
 def test_w19_tr064_only_inactive_stays_offline(tmp_path):
-    d = {"mac": MAC, "ip": IP, "hostname": "pupsnas", "source": "tr064", "tr064_active": False}
+    d = {"mac": MAC, "ip": IP, "hostname": "heimnas", "source": "tr064", "tr064_active": False}
     out = finalize_one(tmp_path, d, {})
     assert out["status"] == "offline"
 
@@ -67,9 +67,9 @@ def test_w19_arp_only_with_inactive_stays_offline(tmp_path):
 
 def test_w19_arp_without_tr064_is_online_and_uses_ptr(tmp_path):
     d = {"mac": MAC, "ip": IP, "source": "arp"}
-    out = finalize_one(tmp_path, d, {IP: "pupsnas"})
+    out = finalize_one(tmp_path, d, {IP: "heimnas"})
     assert out["status"] == "online"
-    assert out["hostname"] == "pupsnas"
+    assert out["hostname"] == "heimnas"
 
 
 def test_w19_helpers():
@@ -78,5 +78,5 @@ def test_w19_helpers():
     assert not pipeline._reachable_now({"source": "arp,tr064"})
     assert not pipeline._reachable_now({"source": "tr064"})
     assert pipeline._is_default_hostname("PC-192-168-178-100", IP)
-    assert not pipeline._is_default_hostname("PupsNAS", IP)
+    assert not pipeline._is_default_hostname("HeimNAS", IP)
     assert not pipeline._is_default_hostname("PC-other", IP)

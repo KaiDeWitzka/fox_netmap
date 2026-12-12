@@ -87,7 +87,7 @@ def mesh_json():
         "nodes": [
             box,
             rep,
-            _client("n-sw", SWITCH, "TL-SG108E-GZ", "ni-sw", "LAN", l_sw),
+            _client("n-sw", SWITCH, "TL-SG108E-SW1", "ni-sw", "LAN", l_sw),
             _client("n-pc", PC, "pc", "ni-pc", "LAN", l_pc),
             _client("n-nas", NAS, "nas", "ni-nas", "LAN", l_nas),
             _client("n-phone", PHONE, "iPhone", "ni-phone", "WLAN", l_phone),
@@ -286,7 +286,7 @@ def test_collect_devices_mit_mesh(tmp_path, monkeypatch):
     names_ = {
         BOX: "fritz.box",
         REP: "fritz-repeater",
-        SWITCH: "TL-SG108E-GZ",
+        SWITCH: "TL-SG108E-SW1",
         PC: "pc",
         NAS: "nas",
         PHONE: "iPhone",

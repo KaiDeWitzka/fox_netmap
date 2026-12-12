@@ -52,7 +52,7 @@ w.fetch = async (url, opts = {}) => {
         };
       if (mac === "02:00:00:8e:ee:06")
         return {
-          mac, ip: "192.168.178.10", hostname: "TL-SG108E-GZ", vendor: "TP-Link",
+          mac, ip: "192.168.178.10", hostname: "TL-SG108E-SW1", vendor: "TP-Link",
           category: "Switch", status: "online", subnet: "192.168.178.0/24", source: "ping+arp", note: "",
           first_seen: "2026-01-01T09:00:00+00:00", last_seen: "2026-01-01T10:00:00+00:00",
           ports: [{ port: 80, proto: "tcp", service: "http" }],
@@ -666,11 +666,11 @@ check(
     w.eval(`connectionText({ connection: "wlan", link_port: "AP:5G:0" })`) === "WLAN · 5 GHz" &&
     w.eval(`connectionText({ connection: "", link_port: "" })`) === "–"
 );
-check("parentId: Hostname wird auf Geraet abgebildet", w.eval(`parentId({ connected_to: "TL-SG108E-GZ" })`) === "02:00:00:8e:ee:06");
+check("parentId: Hostname wird auf Geraet abgebildet", w.eval(`parentId({ connected_to: "TL-SG108E-SW1" })`) === "02:00:00:8e:ee:06");
 check("parentId: unbekannte MAC ergibt keinen virtuellen Gateway-Knoten", w.eval(`parentId({ connected_to: "de:ad:be:ef:00:01" })`) === null);
 
 const parentSel = $("#ed-parent");
-check("Detail: Verbunden-mit-Select mit Switch-Option", !!parentSel && parentSel.innerHTML.includes("TL-SG108E-GZ"));
+check("Detail: Verbunden-mit-Select mit Switch-Option", !!parentSel && parentSel.innerHTML.includes("TL-SG108E-SW1"));
 if (parentSel) {
   parentSel.value = "02:00:00:8e:ee:06";
   $("#ed-parent-save").click();
@@ -1004,7 +1004,7 @@ check("Mehrfach: Ziel-Liste nur Netzknoten, ohne ausgewaehlte", [...doc.querySel
 $("#sel-all").click();
 await sleep(20);
 check("Mehrfach: 'alle' waehlt alle Zeilen", selBoxes().every((c) => c.checked) && $("#sel-all").checked);
-selBoxes().forEach((c) => { if (c.closest("tr").textContent.includes("TL-SG108E-GZ")) c.click(); });
+selBoxes().forEach((c) => { if (c.closest("tr").textContent.includes("TL-SG108E-SW1")) c.click(); });
 await sleep(10);
 $("#bulk-parent").value = "02:00:00:8e:ee:06";
 const nSel = selBoxes().filter((c) => c.checked).length;

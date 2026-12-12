@@ -203,4 +203,4 @@ def test_cam_map_falls_back_to_bridge_fdb(monkeypatch):
 def test_lldp_map_from_recorded_snmpwalk(monkeypatch):
     text = (FIXTURES / "snmpwalk_lldp.txt").read_text(encoding="utf-8")
     monkeypatch.setattr(snmp, "snmp_walk", lambda ip, community, oid, timeout=5: text)
-    assert snmp.lldp_map(["10.0.0.2"], "public") == {"b0:4a:39:01:78:3c": "10.0.0.2", "a4:d5:78:0d:bc:c9": "10.0.0.2"}
+    assert snmp.lldp_map(["10.0.0.2"], "public") == {"aa:00:00:00:01:33": "10.0.0.2", "aa:00:00:00:04:c9": "10.0.0.2"}
