@@ -543,8 +543,8 @@ def _reachable_now(d: dict[str, Any]) -> bool:
 
 
 def _is_default_hostname(name: str, ip: str) -> bool:
-    """W19: AVM/Windows-Defaultname wie PC-192-168-178-100 (IP steckt im Namen) -> PTR/mDNS bevorzugen."""
-    return bool(ip) and name.upper().startswith("PC-") and ip.replace(".", "-") in name.upper()
+    """W19/W26: AVM/Windows-Platzhalter (PC-<IP> oder PC-<MAC>) -> PTR/mDNS bevorzugen (Logik in names.py)."""
+    return names.is_placeholder_name(name, ip)
 
 
 def _resolve_name_and_status(d: dict[str, Any], ctx: Ctx) -> None:
@@ -552,7 +552,10 @@ def _resolve_name_and_status(d: dict[str, Any], ctx: Ctx) -> None:
     (lokaler ping/TCP-Treffer schlaegt veraltetes TR-064 Active=0)."""
     if d.get("ip"):
         resolved = ctx["hostnames"].get(d["ip"], "")
-        if not d.get("hostname") or (resolved and _is_default_hostname(d["hostname"], d["ip"])):
+        # W26: einen Platzhalter nicht durch einen anderen ersetzen (PTR der Box liefert oft selbst PC-<IP>)
+        if not d.get("hostname") or (
+            resolved and _is_default_hostname(d["hostname"], d["ip"]) and not _is_default_hostname(resolved, d["ip"])
+        ):
             d["hostname"] = resolved
     if "tr064_active" in d:
         d["status"] = "online" if (d["tr064_active"] or _reachable_now(d)) else "offline"

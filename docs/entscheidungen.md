@@ -115,3 +115,7 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   Gerät auf Ping antwortete.
 - **Entscheidung:** Lokaler Ping/TCP-Treffer → online (Active=0 nur bei reinen TR-064-/ARP-Einrägen ohne Ping);
   Default-Namen `PC-<IP>` werden durch PTR/mDNS ersetzt. Nachweis: `tests/test_w19_names_status.py` (7 Tests).
+- **Nachtrag W26 (Kai, 2026-12-12):** Auch `PC-<MAC>` (z. B. `PC-AA-00-00-00-00-47`, die Box bildet ihn aus der
+  MAC, wenn per DHCP kein Name kommt) gilt als Platzhalter. Weil der DNS der FRITZ!Box diese Namen auch als PTR
+  liefert, fragt `names.resolve_all` bei einem Platzhalter-PTR zusätzlich mDNS; ein Platzhalter ersetzt nie einen
+  anderen. Nachweis: `tests/test_w26_pc_mac_names.py`.
