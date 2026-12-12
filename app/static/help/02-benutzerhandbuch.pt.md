@@ -157,7 +157,8 @@ Um clique num dispositivo – no mapa ou na tabela – abre os **detalhes**:
   router» ao lado; esses serviços estão acessíveis a partir da Internet. Se a firewall IPv6 estiver aberta para o
   dispositivo (anfitrião exposto ou prefixo), uma nota a vermelho indica que **todas** as portas IPv6 mostradas
   estão acessíveis. Em **Reencaminhamentos no router**, cada reencaminhamento IPv6 indica se o serviço responde por
-  IPv6.
+  IPv6. Por predefinição, a verificação é feita a cada 6 horas e de imediato quando o dispositivo recebe um novo
+  endereço ou muda um reencaminhamento IPv6; «última verificação» indica o momento.
 - **Reencaminhamentos no router:** serviços deste dispositivo que o router reencaminha para a Internet (ver
   [secção 8](#8-ligação-à-internet-e-reencaminhamentos-de-portas)).
 - **Dispositivos conectados:** num router, switch, repetidor ou servidor, os dispositivos ligados a ele – como

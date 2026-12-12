@@ -246,6 +246,12 @@ def _migrate_inner(conn: sqlite3.Connection) -> None:
         # bisherige ip6 kann eine temporaere Adresse sein - erst der naechste Scan setzt sie neu
         conn.execute("UPDATE devices SET ip6 = ''")
         log.info("Migration: Spalten devices.ip6_addrs/ip6_temp ergaenzt, alte IPv6-Einzeladresse geleert")
+    if "ports6_ts" not in cols:
+        # W29: IPv6-Portscan mit eigenem Abstand - wann, auf welcher Adresse, gegen welchen Freigabe-Stand geprueft
+        conn.execute("ALTER TABLE devices ADD COLUMN ports6_ts TEXT NOT NULL DEFAULT ''")
+        conn.execute("ALTER TABLE devices ADD COLUMN ports6_target TEXT NOT NULL DEFAULT ''")
+        conn.execute("ALTER TABLE devices ADD COLUMN ports6_fwd TEXT NOT NULL DEFAULT ''")
+        log.info("Migration: Spalten devices.ports6_ts/ports6_target/ports6_fwd ergaenzt")
     # W3: Scanzustand um Fehler-Spalten erweitert (SF-2, W4 nutzt sie)
     ss_cols = {r["name"] for r in conn.execute("PRAGMA table_info(scan_state)")}
     for col, decl in (
@@ -450,6 +456,20 @@ def get_ip6_addrs(conn: sqlite3.Connection, mac: str) -> list[str]:
     except ValueError:
         return []
     return [str(a) for a in v] if isinstance(v, list) else []
+
+
+def get_ports6_meta(conn: sqlite3.Connection, mac: str) -> dict[str, str]:
+    """W29: letzter IPv6-Portscan eines Geraets: Zeitpunkt, Zieladresse, Signatur der IPv6-Freigaben."""
+    row = conn.execute("SELECT ports6_ts, ports6_target, ports6_fwd FROM devices WHERE mac = ?", (mac,)).fetchone()
+    if row is None:
+        return {"ts": "", "target": "", "fwd": ""}
+    return {"ts": row["ports6_ts"], "target": row["ports6_target"], "fwd": row["ports6_fwd"]}
+
+
+def set_ports6_meta(conn: sqlite3.Connection, mac: str, ts: str, target: str, fwd: str) -> None:
+    conn.execute(
+        "UPDATE devices SET ports6_ts = ?, ports6_target = ?, ports6_fwd = ? WHERE mac = ?", (ts, target, fwd, mac)
+    )
 
 
 def replace_ports6(conn: sqlite3.Connection, mac: str, port_list: list[dict[str, Any]], now: str) -> None:

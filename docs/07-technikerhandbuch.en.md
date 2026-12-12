@@ -186,8 +186,7 @@ Input is checked twice (browser and server, HTTP 422 with a German error message
   shows what a device offers via IPv6 – whether it is reachable from outside is decided by the router's IPv6
   firewall. With the experimental port forwardings ([section 6](#6-connecting-the-fritzbox-tr-064)) the device
   details compare both: forwarded open ports are marked, IPv6 forwardings without an answer as well, and with an
-  exposed host or open prefix firewall every open IPv6 port counts as reachable. IPv6 port changes do not create
-  events (yet). The scan takes correspondingly longer.
+  exposed host or open prefix firewall every open IPv6 port counts as reachable. IPv6 port changes do not create events (yet). **Own interval** `NETZ_IPV6_PORTSCAN_HOURS` (default 6, 0 = every scan, at most 168): in between the last IPv6 ports found stay, the details show "last checked". A check runs immediately when a device's stable global address changes or its IPv6 forwardings or the exposed host IPv6 / prefix open flags change (signature per device). Offline devices keep their last result; without a global address or with the scan switched off the IPv6 ports are cleared. IPv4 and IPv6 port scans check up to 4 devices in parallel.
 
 ---
 

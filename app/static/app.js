@@ -1203,7 +1203,9 @@ async function showDetail(mac) {
     const fwd6 = webForwards().filter((f) => own(f) && f.family === "ipv6" && f.enabled !== false).map((f) => portRange(f.int || f.ext));
     const isFwd = (port) => fwd6.some((r) => r && port >= r[0] && port <= r[1]);
     const allOpen = myFlags.some((f) => f.exposed_ipv6 || f.fw_open_for_prefix);
-    html += `<h3>${t("d.ports6", { n: p6.length })}</h3>` +
+    // W29: eigener Abstand (Standard 6 h) - Zeitpunkt der letzten Pruefung zeigen, damit klar ist, wie aktuell es ist
+    const checked = d.ports6_ts ? t("ip6.checked", { ts: fmtTs(d.ports6_ts) }) : t("ip6.notChecked");
+    html += `<h3>${t("d.ports6", { n: p6.length })}</h3><p class="muted">${esc(checked)}</p>` +
       (allOpen ? `<p class="fw-warn" role="note">${esc(t("ip6.allOpen"))}</p>` : "") +
       `<div class="chips">` + (p6.map((p) => {
         const f = isFwd(Number(p.port));
@@ -2098,6 +2100,7 @@ function bindSidebar() {
       port_top: parseInt(document.getElementById("st-porttop").value, 10),
       ports: document.getElementById("st-ports").value,
       ipv6_portscan: document.getElementById("st-ipv6ports").checked,
+      ipv6_portscan_hours: parseInt(document.getElementById("st-ipv6ports-hours").value, 10),
       history_hours: parseInt(document.getElementById("st-history").value, 10),
       device_retention_days: parseInt(document.getElementById("st-retention").value, 10),
       event_retention_days: parseInt(document.getElementById("st-eventretention").value, 10),
@@ -2265,6 +2268,8 @@ function validateSettings(v) {
     errs.push(t("err.eventRetention"));
   if (!Number.isInteger(v.auto_export_interval_hours) || v.auto_export_interval_hours < 0 || v.auto_export_interval_hours > 720)
     errs.push(t("err.intervalExport"));
+  if (!Number.isInteger(v.ipv6_portscan_hours) || v.ipv6_portscan_hours < 0 || v.ipv6_portscan_hours > 168)
+    errs.push(t("err.ipv6Hours"));
   for (const e of String(v.alarm_whitelist || "").split(",").map((s) => s.trim()).filter(Boolean))
     if (!validIpAny(e) && !validMac(e)) errs.push(t("err.whitelist", { v: e }));
   if (!validSites(v.sites || "")) errs.push(t("err.sites"));
@@ -2416,6 +2421,7 @@ async function loadSettings() {
   document.getElementById("st-porttop").value = s.port_top;
   document.getElementById("st-ports").value = s.ports || "";
   document.getElementById("st-ipv6ports").checked = s.ipv6_portscan === undefined || String(s.ipv6_portscan) === "true" || s.ipv6_portscan === true;
+  document.getElementById("st-ipv6ports-hours").value = s.ipv6_portscan_hours ?? 6;
   // S-8 (Frontend): Secrets kommen als {"configured": bool} - Feld leer lassen, Loeschen-Button nur wenn gesetzt
   for (const [id, val] of [["st-snmpcommunity", s.snmp_community], ["st-fritzpass", s.fritz_pass], ["st-pvetokensecret", s.pve_token_secret]]) {
     const input = document.getElementById(id);

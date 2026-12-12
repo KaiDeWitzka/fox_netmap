@@ -157,7 +157,8 @@ Un clic sur un appareil – sur la carte ou dans le tableau – ouvre les **dét
   depuis le réseau domestique. Si un port est redirigé en IPv6 dans le routeur, « redirigé dans le routeur »
   s'affiche à côté ; ces services sont accessibles depuis Internet. Si le pare-feu IPv6 est ouvert pour
   l'appareil (hôte exposé ou préfixe), une remarque en rouge indique que **tous** les ports IPv6 affichés sont
-  accessibles. Sous **Redirections dans le routeur**, chaque redirection IPv6 indique si le service répond en IPv6.
+  accessibles. Sous **Redirections dans le routeur**, chaque redirection IPv6 indique si le service répond en IPv6. La vérification a lieu par défaut toutes les 6 heures et immédiatement quand l'appareil reçoit une nouvelle
+  adresse ou qu'une redirection IPv6 change ; « dernière vérification » indique le moment.
 - **Redirections dans le routeur :** services de cet appareil que le routeur redirige vers Internet (voir
   [section 8](#8-connexion-internet-et-redirections-de-ports)).
 - **Appareils connectés :** pour un routeur, un switch, un répéteur ou un serveur, les appareils qui y sont

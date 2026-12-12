@@ -94,6 +94,7 @@ class DeviceRow(TypedDict, total=False):
     ip6_addrs: Any  # W29: JSON-Text in der Liste, im Detail die aufgeloeste Liste
     ip6_temp: int
     ports6_str: str | None
+    ports6_ts: str  # W29: letzte IPv6-Portpruefung ('' = noch nie); Ziel/Signatur bleiben intern
     x: float | None
     y: float | None
     connected_to: str | None

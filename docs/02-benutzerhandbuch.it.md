@@ -155,7 +155,8 @@ Un clic su un dispositivo – sulla mappa o nella tabella – apre i **dettagli*
   dalla rete domestica. Se una porta è inoltrata via IPv6 nel router, accanto compare «inoltrata nel router»;
   questi servizi sono raggiungibili da Internet. Se per il dispositivo il firewall IPv6 è aperto (host esposto o
   prefisso), una nota in rosso avverte che **tutte** le porte IPv6 mostrate sono raggiungibili. In **Inoltri nel
-  router** ogni inoltro IPv6 indica se il servizio risponde via IPv6.
+  router** ogni inoltro IPv6 indica se il servizio risponde via IPv6. Per impostazione predefinita il controllo avviene ogni 6 ore e subito quando il dispositivo riceve un nuovo
+  indirizzo o cambia un inoltro IPv6; «ultimo controllo» indica il momento.
 - **Inoltri nel router:** servizi di questo dispositivo che il router inoltra verso Internet (vedi
   [sezione 8](#8-connessione-internet-e-inoltri-di-porta)).
 - **Dispositivi collegati:** per router, switch, ripetitore o server, i dispositivi collegati – come link.

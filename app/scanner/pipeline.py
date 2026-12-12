@@ -3,11 +3,14 @@
 run.py haelt nur noch run_once/apply_scan/main und importiert von hier, damit bestehende
 Imports und Monkeypatches auf app.scanner.run weitergreifen."""
 
+import hashlib
 import ipaddress
 import json
 import logging
 import os
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from typing import Any, NotRequired, TypedDict
 from urllib.parse import urlparse
 
@@ -475,10 +478,22 @@ def port_plan_for(settings: Settings) -> list[int]:
     return port_plan
 
 
+PORTSCAN_DEVICE_WORKERS = 4  # W29: Geraete parallel (je Geraet zusaetzlich bis zu 64 Verbindungen in scan_ports)
+
+
+def _scan_many(jobs: list[tuple[dict[str, Any], str, str]], port_plan: list[int], timeout: float) -> None:
+    """W29: mehrere Geraete parallel scannen; jobs = (Geraet, Zieladresse, Schluessel fuer das Ergebnis)."""
+    if not jobs:
+        return
+    with ThreadPoolExecutor(max_workers=min(PORTSCAN_DEVICE_WORKERS, len(jobs))) as ex:
+        futs = {ex.submit(ports.scan_ports, target, port_plan, timeout): (d, key) for d, target, key in jobs}
+        for fut, (d, key) in futs.items():
+            d[key] = fut.result()
+
+
 def scan_ports_stage(settings: Settings, live: list[dict[str, Any]], port_plan: list[int]) -> None:
-    """Stufe 3: offene Ports der gefundenen Geraete."""
-    for d in live:
-        d["ports"] = ports.scan_ports(d["ip"], port_plan, settings.scan_timeout)
+    """Stufe 3: offene Ports der gefundenen Geraete (W29: mehrere Geraete parallel)."""
+    _scan_many([(d, d["ip"], "ports") for d in live], port_plan, settings.scan_timeout)
 
 
 def names_mdns_stage(settings: Settings, live: list[dict[str, Any]]) -> tuple[dict[str, str], dict[str, Any]]:
@@ -796,21 +811,72 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     ipv6.prune(conn)
     out = finalize(devices, ctx)
     check_cancel(conn)
-    ports6_stage(settings, out, port_plan_for(settings))
+    ports6_stage(settings, out, port_plan_for(settings), conn)
     return out
 
 
-def ports6_stage(settings: Settings, devices: list[dict[str, Any]], port_plan: list[int]) -> None:
+def ipv6_forward_signatures(router_detail_json: str | None) -> dict[str, str]:
+    """W29: je MAC eine Signatur der IPv6-relevanten Freigaben (Ports, an/aus, Exposed Host IPv6, Praefix offen).
+
+    Aendert sie sich, wird der IPv6-Portscan des Geraets sofort faellig."""
+    try:
+        rd = json.loads(router_detail_json or "{}")
+    except ValueError:
+        return {}
+    items: dict[str, list[str]] = {}
+    for f in rd.get("web_forwards") or []:
+        if isinstance(f, dict) and f.get("family") == "ipv6" and f.get("mac"):
+            items.setdefault(str(f["mac"]).lower(), []).append(
+                f"{f.get('proto', '')}|{f.get('ext', '')}|{f.get('int', '')}|{bool(f.get('enabled', True))}"
+            )
+    for f in rd.get("web_devices") or []:
+        if isinstance(f, dict) and f.get("mac") and (f.get("exposed_ipv6") or f.get("fw_open_for_prefix")):
+            items.setdefault(str(f["mac"]).lower(), []).append(
+                f"flags|{bool(f.get('exposed_ipv6'))}|{bool(f.get('fw_open_for_prefix'))}"
+            )
+    return {m: hashlib.sha256("\n".join(sorted(v)).encode()).hexdigest()[:16] for m, v in items.items()}
+
+
+def _ports6_due(meta: dict[str, str], target: str, fwd: str, hours: int, now: datetime) -> bool:
+    if hours <= 0 or not meta.get("ts") or meta.get("target") != target or meta.get("fwd", "") != fwd:
+        return True
+    try:
+        last = datetime.fromisoformat(meta["ts"])
+    except ValueError:
+        return True
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=UTC)
+    return now - last >= timedelta(hours=hours)
+
+
+def ports6_stage(
+    settings: Settings, devices: list[dict[str, Any]], port_plan: list[int], conn: sqlite3.Connection | None = None
+) -> None:
     """W29: offene Ports auf der stabilen globalen IPv6-Adresse (aus dem LAN geprueft, nicht von aussen).
 
-    Nur online-Geraete mit stabiler globaler Adresse; temporaere Adressen werden nie gescannt."""
-    scanned = 0
+    Nur online-Geraete mit stabiler globaler Adresse; temporaere Adressen werden nie gescannt. Eigener Abstand
+    (NETZ_IPV6_PORTSCAN_HOURS, Standard 6 h); sofort faellig bei neuer Zieladresse oder geaenderten
+    IPv6-Freigaben. Nicht faellige/offline Geraete bekommen kein "ports6" - Ports und Zeitpunkt bleiben stehen.
+    Kein Ziel mehr bzw. Scan abgeschaltet: gespeicherte IPv6-Ports werden geleert."""
+    enabled = bool(getattr(settings, "ipv6_portscan", True))
+    hours = int(getattr(settings, "ipv6_portscan_hours", 6))
+    sigs = ipv6_forward_signatures(db.get_setting(conn, "router_detail") if conn is not None else None)
+    now = datetime.now(UTC)
+    jobs: list[tuple[dict[str, Any], str, str]] = []
     for d in devices:
-        target = next((a for a in d.get("ip6_addrs") or [] if ipv6.addr_kind(a) == "global"), "")
-        if getattr(settings, "ipv6_portscan", True) and target and d.get("status") == "online":
-            d["ports6"] = ports.scan_ports(target, port_plan, settings.scan_timeout)
-            scanned += 1
-        else:
-            d["ports6"] = []
-    if scanned:
-        log.info("IPv6: Ports auf %s globalen Adressen geprueft", scanned)
+        mac = d.get("mac", "")
+        target = next((a for a in d.get("ip6_addrs") or [] if ipv6.addr_kind(a) == "global"), "") if enabled else ""
+        meta = db.get_ports6_meta(conn, mac) if conn is not None else {"ts": "", "target": "", "fwd": ""}
+        fwd = sigs.get(mac, "")
+        if not target:
+            if meta.get("target") or conn is None:
+                d["ports6"] = []
+                d["ports6_meta"] = {"target": "", "fwd": ""}
+            continue
+        if d.get("status") != "online" or not _ports6_due(meta, target, fwd, hours, now):
+            continue
+        d["ports6_meta"] = {"target": target, "fwd": fwd}
+        jobs.append((d, target, "ports6"))
+    _scan_many(jobs, port_plan, settings.scan_timeout)
+    if jobs:
+        log.info("IPv6: Ports auf %s globalen Adressen geprueft", len(jobs))

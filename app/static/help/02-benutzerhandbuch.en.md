@@ -152,7 +152,8 @@ A click on a device – on the map or in the table – opens the **details**:
   network. If a port is forwarded in the router via IPv6, "forwarded in the router" is shown next to it; these
   services are reachable from the internet. If the IPv6 firewall is open for the device (exposed host or
   prefix), a red note says that **all** IPv6 ports shown are reachable. Under **Forwardings in the router** each
-  IPv6 forwarding shows whether the service answers via IPv6.
+  IPv6 forwarding shows whether the service answers via IPv6. By default the check runs every 6 hours and immediately when the device gets a new address or an IPv6
+  forwarding changes; "last checked" shows when.
 - **Forwardings in the router:** services of this device that the router forwards to the internet (see
   [section 8](#8-internet-connection-and-port-forwards)).
 - **Connected devices:** for a router, switch, repeater or server the devices attached to it – as links.

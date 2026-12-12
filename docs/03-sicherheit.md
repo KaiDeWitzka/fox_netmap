@@ -285,7 +285,7 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
   9 Tagen ohne Sichtung. Beim Update wird die alte Einzeladresse geleert, weil sie temporär sein konnte.
 - **IPv6-Portscan** (`NETZ_IPV6_PORTSCAN`, Default an): nur die erste stabile **globale** Adresse von online-Geräten,
   dieselben Ports und Zeitlimits wie bei IPv4, nur aus dem LAN (on-link). ULAs und temporäre Adressen werden nie
-  gescannt. Keine Anfrage an Dritte. Ergebnis zeigt, was ein Gerät per IPv6 anbietet; ob es von außen erreichbar
+  gescannt. Eigener Abstand `NETZ_IPV6_PORTSCAN_HOURS` (Standard 6 h); neue Zieladresse oder geänderte IPv6-Freigaben bzw. Exposed-Host-/Präfix-Merkmale lösen die Prüfung sofort aus, damit eine neu geöffnete Freigabe nicht bis zum nächsten Abstand unbemerkt bleibt. Das Detail zeigt den Zeitpunkt der letzten Prüfung. Keine Anfrage an Dritte. Ergebnis zeigt, was ein Gerät per IPv6 anbietet; ob es von außen erreichbar
   ist, entscheidet die IPv6-Firewall des Routers. Mit den experimentellen Portfreigaben (2.20) markiert das
   Gerätedetail freigegebene offene Ports und warnt bei Exposed Host bzw. offener Präfix-Firewall.
 - Restrisiko: Zufällige stabile Adressen (RFC 7217) erscheinen erst nach gut einer Woche; bis dahin fehlen ihre

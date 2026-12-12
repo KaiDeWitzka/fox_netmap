@@ -62,7 +62,12 @@ def _apply_scan_body(
         prev = existing.get(mac)
         db.upsert_device(conn, dev, now)
         old_ports, new_ports = db.replace_ports(conn, mac, dev.get("ports", []), now)
-        db.replace_ports6(conn, mac, dev.get("ports6", []), now)  # W29: ohne Ereignisse
+        if "ports6" in dev:
+            # W29: nur wenn die Stufe neu geprueft (oder geleert) hat - sonst bleiben Ports und Zeitpunkt stehen
+            db.replace_ports6(conn, mac, dev["ports6"], now)
+            meta = dev.get("ports6_meta") or {}
+            target = str(meta.get("target", ""))
+            db.set_ports6_meta(conn, mac, now if target else "", target, str(meta.get("fwd", "")))
         status = dev.get("status", "online")
         db.add_history(conn, mac, status, now)
         if prev is None:

@@ -20,6 +20,7 @@ RANGE_MESSAGES = {
     "scan_timeout": "scan_timeout muss zwischen 0.2 und 10 Sekunden liegen",
     "auto_export_interval_hours": "auto_export_interval_hours muss zwischen 0 (jeder Scan) und 720 liegen",
     "oui_online_max": "oui_online_max muss zwischen 0 und 200 liegen",
+    "ipv6_portscan_hours": "ipv6_portscan_hours muss zwischen 0 (jeder Scan) und 168 Stunden liegen",
 }
 
 ENUM_MESSAGES = {

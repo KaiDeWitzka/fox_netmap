@@ -1,6 +1,7 @@
 """W29 (Kai 2026-12-12, Backlog #112 #14): mehrere IPv6-Adressen je Geraet, temporaere nur gezaehlt,
 IPv6-Portscan auf der stabilen globalen Adresse. Nur Dokumentationsadressen (2001:db8::/32, fd00::/8)."""
 
+import json
 from datetime import UTC, datetime, timedelta
 
 from app import db, exporters
@@ -167,10 +168,98 @@ def test_ports6_only_on_stable_global_address_of_online_devices(tmp_path, monkey
     pipeline.ports6_stage(Settings(data_dir=str(tmp_path)), devs, [22])
     assert scanned == [EUI]
     assert devs[0]["ports6"] == [{"port": 22, "service": "ssh"}]
-    assert all(d["ports6"] == [] for d in devs[1:])
+    assert devs[0]["ports6_meta"] == {"target": EUI, "fwd": ""}
+    assert "ports6" not in devs[1]  # offline: alte Ports bleiben stehen
+    assert devs[2]["ports6"] == [] and devs[3]["ports6"] == []
     scanned.clear()
     pipeline.ports6_stage(Settings(data_dir=str(tmp_path), ipv6_portscan=False), devs, [22])
     assert scanned == [] and devs[0]["ports6"] == []
+
+
+def _scan_cycle(conn, settings, dev, monkeypatch, router_detail=None):
+    """Ein Durchlauf ports6_stage + Speichern wie in run.apply_scan; liefert die gescannten Adressen."""
+    scanned = []
+    monkeypatch.setattr(pipeline.ports, "scan_ports", lambda ip, plan, timeout: scanned.append(ip) or [{"port": 8006}])
+    if router_detail is not None:
+        db.set_setting(conn, "router_detail", router_detail)
+    d = dict(dev)
+    pipeline.ports6_stage(settings, [d], [8006], conn)
+    if "ports6" in d:
+        db.replace_ports6(conn, MAC, d["ports6"], db.utcnow())
+        meta = d.get("ports6_meta") or {}
+        db.set_ports6_meta(
+            conn, MAC, db.utcnow() if meta.get("target") else "", meta.get("target", ""), meta.get("fwd", "")
+        )
+    return scanned
+
+
+def test_ports6_interval_six_hours_and_immediate_triggers(tmp_path, monkeypatch):
+    """Kai (2026-12-12): IPv6-Ports alle 6 Stunden; neue stabile Adresse oder geaenderte IPv6-Freigabe sofort."""
+    conn = _conn(tmp_path)
+    settings = Settings(data_dir=str(tmp_path))
+    assert settings.ipv6_portscan_hours == 6
+    db.upsert_device(conn, {"mac": MAC, "ip": "10.0.0.29", "ip6_addrs": [EUI]}, db.utcnow())
+    dev = {"mac": MAC, "status": "online", "ip6_addrs": [EUI]}
+    assert _scan_cycle(conn, settings, dev, monkeypatch) == [EUI]  # erste Pruefung
+    assert _scan_cycle(conn, settings, dev, monkeypatch) == []  # innerhalb von 6 h nicht erneut
+    assert [p["port"] for p in db.get_device(conn, MAC)["ports6"]] == [8006]  # Ergebnis bleibt stehen
+    # neue stabile globale Adresse -> sofort
+    new = "2001:db8:1:2::29"
+    assert _scan_cycle(conn, settings, {**dev, "ip6_addrs": [new]}, monkeypatch) == [new]
+    # IPv6-Freigabe fuer das Geraet geaendert -> sofort, danach wieder Ruhe
+    fwd = {"mac": MAC, "family": "ipv6", "proto": "TCP", "ext": "8006", "int": "8006", "enabled": True}
+    rd = json.dumps({"web_forwards": [fwd]})
+    assert _scan_cycle(conn, settings, {**dev, "ip6_addrs": [new]}, monkeypatch, router_detail=rd) == [new]
+    assert _scan_cycle(conn, settings, {**dev, "ip6_addrs": [new]}, monkeypatch) == []
+    # 6 Stunden spaeter wieder faellig
+    conn.execute("UPDATE devices SET ports6_ts = ? WHERE mac = ?", ("2026-01-01T00:00:00+00:00", MAC))
+    assert _scan_cycle(conn, settings, {**dev, "ip6_addrs": [new]}, monkeypatch) == [new]
+    # 0 = bei jedem Scan
+    s0 = Settings(data_dir=str(tmp_path), ipv6_portscan_hours=0)
+    assert _scan_cycle(conn, s0, {**dev, "ip6_addrs": [new]}, monkeypatch) == [new]
+    # Adresse weg -> IPv6-Ports und Zeitpunkt geleert
+    assert _scan_cycle(conn, settings, {**dev, "ip6_addrs": []}, monkeypatch) == []
+    row = db.get_device(conn, MAC)
+    assert row["ports6"] == [] and row["ports6_ts"] == "" and row["ports6_target"] == ""
+
+
+def test_forward_signature_reacts_to_ipv6_and_flags_only():
+    base = {"web_forwards": [{"mac": MAC, "family": "ipv4", "proto": "TCP", "ext": "22", "int": "22", "enabled": True}]}
+    assert pipeline.ipv6_forward_signatures(json.dumps(base)) == {}  # nur IPv4 -> kein Ausloeser
+    v6 = {"web_forwards": [{"mac": MAC, "family": "ipv6", "proto": "TCP", "ext": "443", "int": "443", "enabled": True}]}
+    off = {"web_forwards": [{**v6["web_forwards"][0], "enabled": False}]}
+    flags = {"web_devices": [{"mac": MAC, "exposed_ipv6": True}]}
+    a, b, c = (pipeline.ipv6_forward_signatures(json.dumps(x))[MAC] for x in (v6, off, flags))
+    assert len({a, b, c}) == 3
+    assert pipeline.ipv6_forward_signatures("kaputt") == {}
+
+
+def test_settings_api_validates_ipv6_hours(auth_client):
+    assert auth_client.patch("/api/settings", json={"ipv6_portscan_hours": 169}).status_code == 422
+    assert auth_client.patch("/api/settings", json={"ipv6_portscan_hours": 24}).status_code == 200
+    assert auth_client.get("/api/settings").json()["ipv6_portscan_hours"] == 24
+
+
+def test_ports_stage_scans_devices_in_parallel(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    active, peak, lock = [0], [0], threading.Lock()
+
+    def slow(ip, plan, timeout):
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        time.sleep(0.05)
+        with lock:
+            active[0] -= 1
+        return [{"port": 1}]
+
+    monkeypatch.setattr(pipeline.ports, "scan_ports", slow)
+    live = [{"ip": f"10.0.0.{i}"} for i in range(8)]
+    pipeline.scan_ports_stage(Settings(data_dir=str(tmp_path)), live, [1])
+    assert all(d["ports"] == [{"port": 1}] for d in live)
+    assert 1 < peak[0] <= pipeline.PORTSCAN_DEVICE_WORKERS
 
 
 def test_apply_scan_stores_ports6_detail_and_exports(tmp_path, auth_client, app, settings):
@@ -203,3 +292,17 @@ def test_apply_scan_stores_ports6_detail_and_exports(tmp_path, auth_client, app,
     assert head[-3:] == ["ip6_addrs", "ip6_temp", "ports6"]
     assert lines[1].split(";")[-3:] == [f"{EUI} {ULA_LOW}", "2", "443"]
     assert exporters.CSV_FIELDS[:3] == ["mac", "ip", "ip6"]  # bestehende Spalten unveraendert vorn
+
+
+def test_api_exposes_ports6_ts_but_not_internal_meta(auth_client, app, settings):
+    conn = db.connect(app.state.db_path)
+    try:
+        db.upsert_device(conn, {"mac": MAC, "ip": "10.0.0.29", "status": "online"}, db.utcnow())
+        db.set_ports6_meta(conn, MAC, "2026-12-12T12:00:00+00:00", EUI, "abc")
+        conn.commit()
+    finally:
+        conn.close()
+    d = auth_client.get(f"/api/device/{MAC}").json()
+    row = auth_client.get("/api/devices").json()[0]
+    assert d["ports6_ts"] == row["ports6_ts"] == "2026-12-12T12:00:00+00:00"
+    assert "ports6_target" not in d and "ports6_fwd" not in d and "ports6_fwd" not in row

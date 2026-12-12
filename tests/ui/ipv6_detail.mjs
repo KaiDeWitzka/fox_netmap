@@ -30,7 +30,7 @@ export async function run() {
     dev("aa:00:00:00:00:01", "10.0.0.1", "router", { category: "Router" }),
     // Detail-API liefert ip6_addrs als Liste, die Geraeteliste als JSON-Text - beides muss gehen
     dev("aa:00:00:00:00:06", "10.0.0.16", "server", {
-      ip6: G, ip6_addrs: [G, U], ip6_temp: 2,
+      ip6: G, ip6_addrs: [G, U], ip6_temp: 2, ports6_ts: "2026-01-01T10:00:00+00:00",
       ports6: [{ port: 22, service: "ssh" }, { port: 8006, service: "" }, { port: 8443, service: "" }],
     }),
     dev("aa:00:00:00:00:21", "10.0.0.21", "kamera", { ip6: "2001:db8::21", ip6_addrs: JSON.stringify(["2001:db8::21"]), ports6: [{ port: 80, service: "http" }] }),
@@ -59,11 +59,13 @@ export async function run() {
   h.check("ipv6: IPv6-Freigabe ohne offenen Port -> keine Antwort per IPv6", rows.some((r) => r.includes("9000-9010") && r.includes("keine Antwort per IPv6")));
   h.check("ipv6: IPv4-Freigabe ohne IPv6-Vermerk", rows.some((r) => r.includes("Nur v4") && !r.includes("IPv6")));
   h.check("ipv6: keine Firewall-Warnung ohne Exposed Host", !box.querySelector(".fw-warn"));
+  h.check("ipv6: Zeitpunkt der letzten IPv6-Portpruefung", box.textContent.includes("zuletzt geprüft: "));
 
   await h.w.eval("showDetail('aa:00:00:00:00:21')");
   await sleep(60);
   box = h.doc.getElementById("detail-content");
   h.check("ipv6: Exposed Host IPv6 -> Warnung im IPv6-Port-Abschnitt", box.textContent.includes("Alle hier gezeigten IPv6-Ports sind aus dem Internet erreichbar") && !!box.querySelector(".fw-warn[role=note]"));
+  h.check("ipv6: ohne Zeitpunkt -> noch nicht geprueft", box.textContent.includes("noch nicht geprüft"));
   h.check("ipv6: Liste als JSON-Text (Geraeteliste) wird gelesen", box.textContent.includes("2001:db8::21 (global)") && box.textContent.includes("Offene Ports (IPv6 global) (1)"));
 
   await h.w.eval("showDetail('aa:00:00:00:00:30')");
@@ -83,11 +85,20 @@ export async function run() {
   h.check("ipv6: Schalter im Abschnitt Scan", !!cb && cb.closest("fieldset").querySelector("legend").textContent.trim() === "Scan");
   h.check("ipv6: Schalter standardmaessig an", cb && cb.checked === true);
   h.check("ipv6: Hinweis per aria-describedby", cb.getAttribute("aria-describedby") === "st-ipv6ports-hint" && h.doc.getElementById("st-ipv6ports-hint").textContent.includes("Temporäre Adressen werden nie geprüft"));
+  const hours = h.doc.getElementById("st-ipv6ports-hours");
+  h.check("ipv6: Abstand-Feld mit Standard 6 Stunden", !!hours && hours.value === "6" && hours.closest("fieldset").querySelector("legend").textContent.trim() === "Scan");
+  const patches = () => h.calls.filter((c) => c.url.includes("/api/settings") && c.method === "PATCH").length;
+  const before = patches();
+  hours.value = "200";
+  h.doc.getElementById("settings-form").dispatchEvent(new h.w.Event("submit", { cancelable: true }));
+  await sleep(100);
+  h.check("ipv6: Abstand > 168 h -> kein PATCH (clientseitige Pruefung)", patches() === before);
+  hours.value = "24";
   cb.checked = false;
   h.doc.getElementById("settings-form").dispatchEvent(new h.w.Event("submit", { cancelable: true }));
   await sleep(100);
   const patch = [...h.calls].reverse().find((c) => c.url.includes("/api/settings") && c.method === "PATCH");
-  h.check("ipv6: Speichern sendet ipv6_portscan=false", !!patch && JSON.parse(patch.body).ipv6_portscan === false);
+  h.check("ipv6: Speichern sendet ipv6_portscan=false und ipv6_portscan_hours=24", !!patch && JSON.parse(patch.body).ipv6_portscan === false && JSON.parse(patch.body).ipv6_portscan_hours === 24);
 
   failures += h.failures;
   return failures;

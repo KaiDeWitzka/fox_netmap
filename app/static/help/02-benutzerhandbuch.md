@@ -155,7 +155,8 @@ Ein Klick auf ein Gerät – auf der Karte oder in der Tabelle – öffnet die *
   Heimnetz geprüft. Ist ein Port im Router per IPv6 freigegeben, steht „im Router freigegeben“ daneben; diese
   Dienste sind aus dem Internet erreichbar. Steht für das Gerät die IPv6-Firewall offen (Exposed Host oder
   Präfix), weist ein roter Hinweis darauf hin, dass **alle** gezeigten IPv6-Ports erreichbar sind. Bei den
-  **Freigaben im Router** steht zu jeder IPv6-Freigabe, ob der Dienst per IPv6 antwortet.
+  **Freigaben im Router** steht zu jeder IPv6-Freigabe, ob der Dienst per IPv6 antwortet. Geprüft wird standardmäßig alle 6 Stunden und sofort, wenn das Gerät eine neue Adresse bekommt oder sich eine
+  IPv6-Freigabe ändert; „zuletzt geprüft“ zeigt den Zeitpunkt.
 - **Freigaben im Router:** Dienste dieses Geräts, die der Router ins Internet weiterleitet (siehe
   [Abschnitt 8](#8-internet-anschluss-und-portfreigaben)).
 - **Angeschlossene Geräte:** bei Router, Switch, Repeater oder Server die Geräte, die daran hängen – als Links.

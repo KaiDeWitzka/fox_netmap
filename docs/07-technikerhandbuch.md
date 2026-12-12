@@ -192,7 +192,7 @@ Eingaben werden doppelt geprüft (Browser und Server, HTTP 422 mit deutscher Feh
   IPv6-Firewall des Routers. Mit den experimentellen Portfreigaben ([Abschnitt 6](#6-fritzbox-anbinden-tr-064))
   gleicht das Gerätedetail beides ab: freigegebene offene Ports werden markiert, IPv6-Freigaben ohne Antwort
   ebenfalls, und bei Exposed Host bzw. offener Präfix-Firewall gilt jeder offene IPv6-Port als erreichbar.
-  IPv6-Port-Änderungen erzeugen (noch) keine Ereignisse. Der Scan dauert entsprechend länger.
+  IPv6-Port-Änderungen erzeugen (noch) keine Ereignisse. **Eigener Abstand** `NETZ_IPV6_PORTSCAN_HOURS` (Standard 6, 0 = bei jedem Scan, höchstens 168): dazwischen bleiben die zuletzt gefundenen IPv6-Ports stehen, das Detail zeigt „zuletzt geprüft“. Sofort geprüft wird, wenn sich die stabile globale Adresse eines Geräts ändert oder sich seine IPv6-Freigaben bzw. die Merkmale Exposed Host IPv6 / Präfix offen ändern (Signatur je Gerät). Offline-Geräte behalten ihr letztes Ergebnis; ohne globale Adresse oder bei abgeschaltetem Scan werden die IPv6-Ports geleert. IPv4- und IPv6-Portscan prüfen bis zu 4 Geräte parallel.
 
 ---
 

@@ -157,7 +157,8 @@ Un clic en un dispositivo – en el mapa o en la tabla – abre los **detalles**
   comprobados desde la red doméstica. Si un puerto está redirigido por IPv6 en el router, aparece «redirigido en
   el router» al lado; esos servicios son accesibles desde Internet. Si el cortafuegos IPv6 está abierto para el
   dispositivo (host expuesto o prefijo), una nota en rojo indica que **todos** los puertos IPv6 mostrados son
-  accesibles. En **Redirecciones en el router**, cada redirección IPv6 indica si el servicio responde por IPv6.
+  accesibles. En **Redirecciones en el router**, cada redirección IPv6 indica si el servicio responde por IPv6. Por defecto se comprueba cada 6 horas y de inmediato cuando el dispositivo recibe una dirección nueva o cambia
+  una redirección IPv6; «última comprobación» indica el momento.
 - **Redirecciones en el router:** servicios de este dispositivo que el router redirige a Internet (véase
   [sección 8](#8-conexión-a-internet-y-redirecciones-de-puertos)).
 - **Dispositivos conectados:** en un router, switch, repetidor o servidor, los dispositivos que cuelgan de él –

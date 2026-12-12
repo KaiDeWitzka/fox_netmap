@@ -16,9 +16,13 @@
   freigegebene Ports markiert, IPv6-Freigaben zeigen „antwortet per IPv6“ bzw. „keine Antwort per IPv6“, und bei
   Exposed Host oder offener Präfix-Firewall warnt das Detail, dass alle IPv6-Ports erreichbar sind. JSON- und
   CSV-Export um `ports6` ergänzt (CSV-Spalten hinten angehängt).
+- **Eigener Abstand für den IPv6-Portscan (W29, Kai):** `NETZ_IPV6_PORTSCAN_HOURS`, Standard alle 6 Stunden
+  (0 = bei jedem Scan). Neue stabile Adresse oder geänderte IPv6-Freigabe eines Geräts lösen die Prüfung sofort
+  aus; das Detail zeigt „zuletzt geprüft“.
 
 ### Changed
 
+- Portscan: bis zu 4 Geräte werden parallel geprüft statt nacheinander (IPv4 und IPv6, W29).
 - Die bisherige einzelne IPv6-Adresse eines Geräts wird beim Update geleert, weil sie eine temporäre Adresse
   sein konnte, und vom nächsten Scan neu gesetzt (W29).
 
