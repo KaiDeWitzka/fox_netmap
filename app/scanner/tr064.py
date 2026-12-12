@@ -459,7 +459,7 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
 
 def _fetch_box_services(base_url: str, user: str, password: str, verify: bool = True) -> list[dict[str, Any]]:
     """W20: FRITZ!Box-Dienste mit externem Port - MyFRITZ! (X_AVM-DE_MyFritz GetInfo/GetServiceByIndex,
-    NewPort = externer MyFRITZ!-Port, NewDynDNSName = myfritz.net-Adresse) und HTTPS-Fernzugriff
+    NewPort = externer MyFRITZ!-Port) und HTTPS-Fernzugriff
     (X_AVM-DE_RemoteAccess GetInfo, NewPort). Einzelne Calls duerfen fehlschlagen."""
     services: list[dict[str, Any]] = []
     with suppress(TR064Error):
@@ -467,7 +467,6 @@ def _fetch_box_services(base_url: str, user: str, password: str, verify: bool = 
         services.append(
             {
                 "name": "MyFRITZ!",
-                "host": str(info.get("NewDynDNSName", ""))[:128],
                 "port": str(info.get("NewPort", ""))[:8],
                 "enabled": info.get("NewEnabled", "0") == "1",
             }

@@ -1463,12 +1463,12 @@ function showRouterDetail() {
   if (bs.length) {
     html +=
       `<h3>${esc(t("router.boxservices"))}</h3><table><thead><tr><th scope="col">${esc(t("router.bs.name"))}</th>` +
-      `<th scope="col">${esc(t("router.bs.host"))}</th><th scope="col">${esc(t("router.pf.ext"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.ext"))}</th>` +
       `<th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
       bs
         .map(
           (s) =>
-            `<tr><td>${esc(s.name)}</td><td>${esc(s.host || "")}</td><td>${esc(s.port)}</td>` +
+            `<tr><td>${esc(s.name)}</td><td>${esc(s.port)}</td>` +
             `<td>${s.enabled ? "✓" : "—"}</td></tr>`
         )
         .join("") +

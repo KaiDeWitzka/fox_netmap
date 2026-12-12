@@ -291,7 +291,9 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 - **IPv6 am Anschluss (W30):** Über TR-064 (verschlüsselt mit `https://…:49443`, Benutzer mit Recht „App“) liest
   fox_netmap nur die eigene IPv6-WAN-Adresse (`GetAppRemoteInfo`) und den IPv6-Status (`GetInfo` des WAN-Dienstes).
   Beide Antworten enthalten weitere Daten – PPPoE-Benutzername (Zugangskennung), DNS-Server, DynDNS-Domain,
-  MyFRITZ-Name –, die per Feldliste verworfen und nie gespeichert oder geloggt werden (Regressionstest). Der
+  MyFRITZ-Name –, die per Feldliste verworfen und nie gespeichert oder geloggt werden (Regressionstest). Auch die
+  Liste der FRITZ!Box-Dienste (W20) übernimmt den MyFRITZ!-Namen nicht mehr; `/api/meta` entfernt ihn aus
+  Altdaten. Der
   unverschlüsselte, nicht authentisierte UPnP-IGD-Dienst (HTTP 49000) wird nicht genutzt. Das LAN-Präfix stammt vom
   Scanner-Host selbst (`ip -6 addr`), nicht von der Box; es wird wie die Router-Details nur mit Sitzung
   ausgeliefert (`lan_prefix6` in `/api/meta`), nicht über Embed-Tokens.

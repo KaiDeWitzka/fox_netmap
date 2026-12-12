@@ -233,7 +233,8 @@ the map stays flat (all devices on the gateway).
 ### IPv6 on the connection (W30)
 
 - **IPv6 WAN address:** `X_AVM-DE_AppSetup` → `GetAppRemoteInfo` (`/upnp/control/x_appsetup`, right "App"). Only
-  `NewExternalIPv6Address` is used; DynDNS domain and MyFRITZ name from the same response are discarded.
+  `NewExternalIPv6Address` is used; DynDNS domain and MyFRITZ name from the same response (and from the
+  FRITZ!Box services, Kai 2026-12-12) are discarded.
 - **IPv6 status:** `GetInfo` of the same WAN service that provides the IPv4 connection (with DSL/PPPoE
   `WANPPPConnection`; `WANIPConnection` is often the IPTV connection there), fields `X_AVM-DE_IPv6ConnectionStatus`
   and `X_AVM-DE_IPv6Uptime`. AVM added them in December 2025; older FRITZ!OS versions do not provide them, then the

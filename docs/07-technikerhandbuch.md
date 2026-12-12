@@ -239,7 +239,8 @@ die Karte flach (alle Geräte am Gateway).
 ### IPv6 am Anschluss (W30)
 
 - **IPv6-WAN-Adresse:** `X_AVM-DE_AppSetup` → `GetAppRemoteInfo` (`/upnp/control/x_appsetup`, Recht „App“).
-  Übernommen wird nur `NewExternalIPv6Address`; DynDNS-Domain und MyFRITZ-Name aus derselben Antwort werden
+  Übernommen wird nur `NewExternalIPv6Address`; DynDNS-Domain und MyFRITZ-Name aus derselben Antwort (und aus
+  den FRITZ!Box-Diensten, Kai 2026-12-12) werden
   verworfen.
 - **IPv6-Status:** `GetInfo` desselben WAN-Dienstes, der die IPv4-Verbindung liefert (bei DSL/PPPoE
   `WANPPPConnection`; `WANIPConnection` ist dort oft die IPTV-Verbindung), Felder

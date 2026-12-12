@@ -33,6 +33,9 @@
 
 ### Changed
 
+- **MyFRITZ!-Name nicht mehr angezeigt (W30, Kai 2026-12-12):** Unter „FRITZ!Box-Dienste“ zeigte das
+  Internet-Panel seit W20 die MyFRITZ!-Adresse der Box. fox_netmap liest sie nicht mehr, und `/api/meta` entfernt
+  sie auch aus vor dem Update gespeicherten Router-Details. Dienst, externer Port und an/aus bleiben.
 - Portscan: bis zu 4 Geräte werden parallel geprüft statt nacheinander (IPv4 und IPv6, W29).
 - Die bisherige einzelne IPv6-Adresse eines Geräts wird beim Update geleert, weil sie eine temporäre Adresse
   sein konnte, und vom nächsten Scan neu gesetzt (W29).

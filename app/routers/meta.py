@@ -57,7 +57,13 @@ def _router_detail(conn: sqlite3.Connection) -> dict[str, Any]:
         val = json.loads(raw) if raw else {}
     except ValueError:
         return {}
-    return val if isinstance(val, dict) else {}
+    if not isinstance(val, dict):
+        return {}
+    # Kai (2026-12-12): den MyFRITZ!-Namen nicht mehr ausliefern - auch nicht aus vor W30 gespeicherten Daten
+    for s in val.get("box_services") or []:
+        if isinstance(s, dict):
+            s.pop("host", None)
+    return val
 
 
 @router.get("/api/sites", response_model=SitesResponse)

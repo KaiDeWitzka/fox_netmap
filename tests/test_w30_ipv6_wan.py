@@ -197,3 +197,15 @@ def test_stable_check_still_works_for_ipv6_only_device(tmp_path):
     db.init_db(conn)
     now = datetime(2026, 12, 12, tzinfo=UTC)
     assert ipv6.classify(conn, MAC, [STABLE, TEMP], [], now=now) == ([STABLE], 1)
+
+
+def test_meta_strips_myfritz_name_from_previously_stored_router_detail(auth_client, app):
+    """Kai (2026-12-12): MyFRITZ!-Name entfernen - auch aus vor dem Update gespeicherten router_detail."""
+    conn = db.connect(app.state.db_path)
+    stored = {"box_services": [{"name": "MyFRITZ!", "host": MYFRITZ, "port": "41453", "enabled": True}]}
+    db.set_setting(conn, "router_detail", json.dumps(stored))
+    conn.commit()
+    conn.close()
+    body = auth_client.get("/api/meta").text
+    assert MYFRITZ not in body and "abcdefgh12345678" not in body
+    assert auth_client.get("/api/meta").json()["router_detail"]["box_services"][0]["port"] == "41453"
