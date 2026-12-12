@@ -8,6 +8,8 @@
 
 ### Changed
 
+- **Einheitliche Port-Tabelle ueberall (W28, Kai):** Auch die experimentellen FRITZ!Box-Oberflaechen-Freigaben rendern jetzt als `pf-table` (Internet-Knoten pro Geraet und Geraetedetail „Freigaben im Router“) — nicht mehr als Chips. Abgeschaltete Freigaben sind als gedimmte Zeile (`tr.off`) markiert. Damit sind TR-064-Forwards und Web-Freigaben an allen Stellen identisch dargestellt.
+
 - **Einheitliche Port-Tabelle (W27, Kai):** Internet-Knoten und Router-Gerät nutzen jetzt denselben `pf-table`-Renderer — 4 Spalten (Beschreibung / Externer Port / Protokoll / Intern), Port/Protokoll `nowrap`, „Intern“ bricht per `<wbr>` nach dem Doppelpunkt um; abgeschaltete Forwards am Internet-Knoten gedimmt statt eigener Aktiv-Spalte.
 
 ### Security
