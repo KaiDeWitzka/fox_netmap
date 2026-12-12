@@ -109,14 +109,14 @@ def test_merge_placeholders(tmp_path):
     now = db.utcnow()
     conn.execute(
         "INSERT INTO devices (mac, ip, hostname, status, subnet, source, last_seen, first_seen) VALUES "
-        "('b0:4a:39:01:78:3c', '192.168.178.33', 'kid-robot', 'online', '192.168.178.0/24', 'ping+arp', ?, ?)",
+        "('aa:00:00:00:01:33', '192.168.178.33', 'geraet-33', 'online', '192.168.178.0/24', 'ping+arp', ?, ?)",
         (now, now),
     )
     conn.execute(
         "INSERT INTO devices (mac, ip, hostname, status, subnet, source, last_seen, first_seen) VALUES "
-        "('ip:192.168.178.33', '192.168.178.33', 'kid-robot', 'offline', '192.168.178.0/24', 'tr064', '2026-11-20T04:21:00+00:00', '2026-11-20T04:21:00+00:00')"
+        "('ip:192.168.178.33', '192.168.178.33', 'geraet-33', 'offline', '192.168.178.0/24', 'tr064', '2026-11-20T04:21:00+00:00', '2026-11-20T04:21:00+00:00')"
     )
-    conn.execute("INSERT INTO device_ports (mac, port, scan_ts) VALUES ('b0:4a:39:01:78:3c', 80, ?)", (now,))
+    conn.execute("INSERT INTO device_ports (mac, port, scan_ts) VALUES ('aa:00:00:00:01:33', 80, ?)", (now,))
     conn.execute("INSERT INTO device_ports (mac, port, scan_ts) VALUES ('ip:192.168.178.33', 443, ?)", (now,))
     conn.execute("INSERT INTO device_layout (mac, x, y) VALUES ('ip:192.168.178.33', 5, 6)")
     conn.commit()
@@ -125,7 +125,7 @@ def test_merge_placeholders(tmp_path):
     assert removed == 1
     rows = db.list_devices(conn)
     assert len(rows) == 1
-    assert rows[0]["mac"] == "b0:4a:39:01:78:3c"
+    assert rows[0]["mac"] == "aa:00:00:00:01:33"
     assert rows[0]["status"] == "online"
     assert rows[0]["source"] == "ping+arp,tr064"
     assert rows[0]["ports_str"] == "80;443"
@@ -217,15 +217,15 @@ def test_migration_adds_vpn_column(tmp_path):
 def test_upsert_vpn_flag(tmp_path):
     conn = make_conn(tmp_path)
     now = db.utcnow()
-    db.upsert_device(conn, {"mac": "00:7a:a4:9b:d9:68", "ip": "192.168.178.201", "vpn": True, "status": "online"}, now)
+    db.upsert_device(conn, {"mac": "aa:00:00:00:02:68", "ip": "192.168.178.201", "vpn": True, "status": "online"}, now)
     conn.commit()
-    assert db.get_device(conn, "00:7a:a4:9b:d9:68")["vpn"] == 1
+    assert db.get_device(conn, "aa:00:00:00:02:68")["vpn"] == 1
     assert db.list_devices(conn)[0]["vpn"] == 1
     db.upsert_device(
-        conn, {"mac": "00:7a:a4:9b:d9:68", "ip": "192.168.178.201", "vpn": False, "status": "offline"}, now
+        conn, {"mac": "aa:00:00:00:02:68", "ip": "192.168.178.201", "vpn": False, "status": "offline"}, now
     )
     conn.commit()
-    assert db.get_device(conn, "00:7a:a4:9b:d9:68")["vpn"] == 0
+    assert db.get_device(conn, "aa:00:00:00:02:68")["vpn"] == 0
 
 
 class _Row:

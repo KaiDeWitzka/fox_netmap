@@ -227,28 +227,28 @@ def test_merge_sources_by_ip():
 def test_merge_sources_mac_konflikt_arp_gewinnt():
     from app.scanner.run import merge_sources
 
-    found = [{"ip": "192.168.178.33", "mac": "b0:4a:39:01:78:3c", "source": "ping+arp"}]
+    found = [{"ip": "192.168.178.33", "mac": "aa:00:00:00:01:33", "source": "ping+arp"}]
     tr = {
         "bc:24:11:67:14:23": {
             "mac": "bc:24:11:67:14:23",
             "ip": "192.168.178.33",
-            "hostname": "kid-robot",
+            "hostname": "geraet-33",
             "active": False,
             "type": "LAN",
         },
         "bc:24:11:67:14:24": {
             "mac": "bc:24:11:67:14:24",
             "ip": "192.168.178.33",
-            "hostname": "kid-robot",
+            "hostname": "geraet-33",
             "active": False,
             "type": "LAN",
         },
     }
     out = merge_sources(found, tr)
     assert len(out) == 1
-    assert out[0]["mac"] == "b0:4a:39:01:78:3c"
+    assert out[0]["mac"] == "aa:00:00:00:01:33"
     assert out[0]["source"] == "ping+arp,tr064"
-    assert out[0]["hostname"] == "kid-robot"
+    assert out[0]["hostname"] == "geraet-33"
 
 
 def test_merge_sources_adoptiert_bekannte_mac_per_ip(tmp_path):
@@ -256,11 +256,11 @@ def test_merge_sources_adoptiert_bekannte_mac_per_ip(tmp_path):
 
     conn, _settings = make(tmp_path)
     conn.execute(
-        "INSERT INTO devices (mac, ip, hostname, status, last_seen) VALUES ('a4:d5:78:0d:bc:c9', '192.168.178.59', 'sz', 'offline', '2026-11-20T04:21:00+00:00')"
+        "INSERT INTO devices (mac, ip, hostname, status, last_seen) VALUES ('aa:00:00:00:04:c9', '192.168.178.59', 'sz', 'offline', '2026-11-20T04:21:00+00:00')"
     )
     conn.commit()
     out = merge_sources([{"ip": "192.168.178.59", "mac": None, "source": "ping"}], {}, conn)
-    assert out[0]["mac"] == "a4:d5:78:0d:bc:c9"
+    assert out[0]["mac"] == "aa:00:00:00:04:c9"
     assert out[0]["source"] == "ping"
     conn.close()
 
@@ -313,10 +313,10 @@ def test_resolve_connected_to_prioritaet():
 
 def test_snmp_parse_lldp():
     sample = (
-        ".1.0.8802.1.1.2.1.4.1.1.6.0.5.1 = Hex-STRING: B0 4A 39 01 78 3C\n"
-        ".1.0.8802.1.1.2.1.4.1.1.6.0.5.2 = Hex-STRING: A4 D5 78 0D BC C9\n"
+        ".1.0.8802.1.1.2.1.4.1.1.6.0.5.1 = Hex-STRING: AA 00 00 00 01 33\n"
+        ".1.0.8802.1.1.2.1.4.1.1.6.0.5.2 = Hex-STRING: AA 00 00 00 04 C9\n"
     )
-    assert snmp.parse_lldp(sample) == {"b0:4a:39:01:78:3c", "a4:d5:78:0d:bc:c9"}
+    assert snmp.parse_lldp(sample) == {"aa:00:00:00:01:33", "aa:00:00:00:04:c9"}
 
 
 def test_snmp_parse_cam():
@@ -1120,10 +1120,10 @@ def test_vpn_pool_heuristik():
 def test_merge_sources_tr064_vpn_flag():
     from app.scanner.run import merge_sources
 
-    found = [{"ip": "192.168.178.201", "mac": "00:7a:a4:9b:d9:68", "source": "ping+arp"}]
+    found = [{"ip": "192.168.178.201", "mac": "aa:00:00:00:02:68", "source": "ping+arp"}]
     tr = {
-        "00:7a:a4:9b:d9:68": {
-            "mac": "00:7a:a4:9b:d9:68",
+        "aa:00:00:00:02:68": {
+            "mac": "aa:00:00:00:02:68",
             "ip": "192.168.178.201",
             "hostname": "fritz.box",
             "active": True,
@@ -1135,8 +1135,8 @@ def test_merge_sources_tr064_vpn_flag():
     out2 = merge_sources(
         [],
         {
-            "00:7a:a4:9b:d9:69": {
-                "mac": "00:7a:a4:9b:d9:69",
+            "aa:00:00:00:02:69": {
+                "mac": "aa:00:00:00:02:69",
                 "ip": "192.168.178.202",
                 "hostname": "",
                 "active": True,
@@ -1163,13 +1163,13 @@ def test_merge_sources_tr064_vpn_flag():
 def test_apply_scan_speichert_vpn_flag(tmp_path):
     conn, settings = make(tmp_path)
     d1 = dev(
-        "00:7a:a4:9b:d9:68", "192.168.178.201", vpn=True, category="Unbekannt", layout={"connected_to": "192.168.178.1"}
+        "aa:00:00:00:02:68", "192.168.178.201", vpn=True, category="Unbekannt", layout={"connected_to": "192.168.178.1"}
     )
     apply_scan(conn, settings, [d1])
     assert db.get_device(conn, d1["mac"])["vpn"] == 1
     # naechster Scan ohne VPN-Flag setzt es zurueck
     d2 = dev(
-        "00:7a:a4:9b:d9:68", "192.168.178.201", vpn=False, status="offline", layout={"connected_to": "192.168.178.1"}
+        "aa:00:00:00:02:68", "192.168.178.201", vpn=False, status="offline", layout={"connected_to": "192.168.178.1"}
     )
     apply_scan(conn, settings, [d2])
     assert db.get_device(conn, d1["mac"])["vpn"] == 0

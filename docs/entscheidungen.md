@@ -110,7 +110,7 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
 
 ## E-12 – Ping/TCP schlägt TR-064 Active=0; Default-Namen verlieren gegen PTR/mDNS (W19; Kai, 2026-12-05)
 
-- **Fakt:** In der FRITZ!Box hieß das NAS „PupsNAS“ (192.168.178.100), netmap zeigte `PC-192-168-178-100` und
+- **Fakt:** In der FRITZ!Box hatte ein NAS einen eigenen Namen (z. B. „HeimNAS“), netmap zeigte `PC-<IP>` und
   offline — TR-064-Hostliste liefert den gemeldeten Namen (`PC-<IP>`) und `Active=0` (Standby), obwohl das
   Gerät auf Ping antwortete.
 - **Entscheidung:** Lokaler Ping/TCP-Treffer → online (Active=0 nur bei reinen TR-064-/ARP-Einrägen ohne Ping);

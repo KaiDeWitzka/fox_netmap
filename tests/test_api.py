@@ -525,7 +525,7 @@ def test_devices_api_und_export_mit_vpn(auth_client, app):
     db.upsert_device(
         conn,
         {
-            "mac": "00:7a:a4:9b:d9:68",
+            "mac": "aa:00:00:00:02:68",
             "ip": "192.168.178.201",
             "vpn": True,
             "status": "online",
@@ -539,11 +539,11 @@ def test_devices_api_und_export_mit_vpn(auth_client, app):
     conn.commit()
     conn.close()
     rows = auth_client.get("/api/devices").json()
-    dev = next(r for r in rows if r["mac"] == "00:7a:a4:9b:d9:68")
+    dev = next(r for r in rows if r["mac"] == "aa:00:00:00:02:68")
     assert dev["vpn"] == 1
-    assert auth_client.get("/api/device/00:7a:a4:9b:d9:68").json()["vpn"] == 1
+    assert auth_client.get("/api/device/aa:00:00:00:02:68").json()["vpn"] == 1
     payload = auth_client.get("/api/export/json").json()
-    jdev = next(d for d in payload["devices"] if d["mac"] == "00:7a:a4:9b:d9:68")
+    jdev = next(d for d in payload["devices"] if d["mac"] == "aa:00:00:00:02:68")
     assert jdev["vpn"] is True
     assert jdev["link_port"] == "LAN:2"
     csv_text = auth_client.get("/api/export/csv").text
@@ -551,7 +551,7 @@ def test_devices_api_und_export_mit_vpn(auth_client, app):
     header = lines[0].split(";")
     assert "vpn" in header
     assert "link_port" in header
-    row = next(line for line in lines[1:] if line.startswith("00:7a:a4:9b:d9:68"))
+    row = next(line for line in lines[1:] if line.startswith("aa:00:00:00:02:68"))
     assert row.split(";")[header.index("vpn")] == "ja"
     assert row.split(";")[header.index("link_port")] == "LAN:2"
 

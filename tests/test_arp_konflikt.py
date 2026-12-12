@@ -1,6 +1,6 @@
 """Regressionstests MAC-Konflikt ARP vs TR-064 (Kai, 2026-11-30).
 
-Log: "MAC-Konflikt bei 192.168.178.33: ARP b0:4a:39:01:78:3c vs TR-064 bc:24:11:67:14:23 -> ARP gewinnt",
+Log: "MAC-Konflikt bei 192.168.178.33: ARP aa:00:00:00:01:33 vs TR-064 bc:24:11:67:14:23 -> ARP gewinnt",
 obwohl der ARP-Eintrag veraltet war. Der Host-ARP-Cache haelt STALE-Eintraege lange (gc_thresh1),
 /proc/net/arp zeigt den Zustand nicht, und die Tabelle wurde vor dem Ping-Sweep gelesen.
 """
@@ -13,13 +13,13 @@ from app.scanner import discover
 from app.scanner.pipeline import merge_sources
 
 IP = "192.0.2.33"
-ARP_MAC = "b0:4a:39:01:78:3c"
+ARP_MAC = "aa:00:00:00:01:33"
 TR_MAC = "bc:24:11:67:14:23"
 REAL_NEIGH4 = discover.neigh4_table  # beim Import gesichert, bevor conftest sie pro Test ersetzt
 
 NEIGH4 = """\
 192.0.2.1 dev eth0 lladdr aa:bb:cc:00:11:22 router REACHABLE
-192.0.2.33 dev eth0 lladdr B0:4A:39:01:78:3C STALE
+192.0.2.33 dev eth0 lladdr AA:00:00:00:01:33 STALE
 192.0.2.40 dev eth0 lladdr 02:00:00:00:00:40 DELAY
 192.0.2.41 dev eth0 lladdr 02:00:00:00:00:41 PERMANENT
 192.0.2.50 dev eth0 FAILED
@@ -155,7 +155,7 @@ ARPING_TR = (
 )
 ARPING_BOTH = (
     "ARPING 192.0.2.33 from 192.0.2.10 eth0\n"
-    "Unicast reply from 192.0.2.33 [B0:4A:39:01:78:3C]  0.701ms\n"
+    "Unicast reply from 192.0.2.33 [AA:00:00:00:01:33]  0.701ms\n"
     "Unicast reply from 192.0.2.33 [BC:24:11:67:14:23]  0.733ms\n"
     "Sent 2 probes (2 broadcast(s))\nReceived 2 response(s)\n"
 )

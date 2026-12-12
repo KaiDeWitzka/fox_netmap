@@ -14,7 +14,7 @@ export const DEVS = [
         port_count: 0, x: null, y: null, connection: "", wlan: "",
       },
       {
-        mac: "02:00:00:8e:ee:06", ip: "192.168.178.10", hostname: "TL-SG108E-GZ", vendor: "TP-Link",
+        mac: "02:00:00:8e:ee:06", ip: "192.168.178.10", hostname: "TL-SG108E-SW1", vendor: "TP-Link",
         category: "Switch", status: "online", subnet: "192.168.178.0/24", site: "Zuhause", source: "ping+arp",
         ports_str: "80", connected_to: "192.168.178.1", note: "", last_seen: "2026-01-01T10:00:00+00:00",
         port_count: 1, x: null, y: null, connection: "lan", wlan: "",

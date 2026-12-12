@@ -88,7 +88,7 @@ def _seed_sample_devices(app, settings) -> None:
         _dev(
             "02:00:00:8e:ee:06",
             "192.168.178.10",
-            hostname="TL-SG108E-GZ",
+            hostname="TL-SG108E-SW1",
             vendor="TP-Link",
             category="Switch",
             subnet="192.168.178.0/24",
