@@ -27,6 +27,10 @@ CSV_FIELDS = [
     "room",
     "first_seen",
     "last_seen",
+    # W29: hinten angehaengt, damit bestehende Auswertungen nach Spaltenposition weiter passen
+    "ip6_addrs",
+    "ip6_temp",
+    "ports6",
 ]
 
 
@@ -34,11 +38,14 @@ def devices_payload(settings: Settings, rows: list[dict[str, Any]], conn: sqlite
     devices = []
     for r in rows:
         port_rows = conn.execute("SELECT port FROM device_ports WHERE mac = ? ORDER BY port", (r["mac"],)).fetchall()
+        port6_rows = conn.execute("SELECT port FROM device_ports6 WHERE mac = ? ORDER BY port", (r["mac"],)).fetchall()
         devices.append(
             {
                 "mac": r["mac"],
                 "ip": r["ip"],
                 "ip6": r.get("ip6", ""),
+                "ip6_addrs": _ip6_list(r),
+                "ip6_temp": int(r.get("ip6_temp") or 0),
                 "vpn": bool(r.get("vpn")),
                 "hostname": r["hostname"],
                 "vendor": r["vendor"],
@@ -51,6 +58,7 @@ def devices_payload(settings: Settings, rows: list[dict[str, Any]], conn: sqlite
                 "connected_to": r.get("connected_to") or "",
                 "link_port": r.get("link_port", ""),
                 "ports": [p["port"] for p in port_rows],
+                "ports6": [p["port"] for p in port6_rows],
                 "note": r["note"],
                 "room": r.get("room", ""),
                 "first_seen": r["first_seen"],
@@ -64,6 +72,14 @@ def devices_payload(settings: Settings, rows: list[dict[str, Any]], conn: sqlite
         "device_count": len(devices),
         "devices": devices,
     }
+
+
+def _ip6_list(r: dict[str, Any]) -> list[str]:
+    try:
+        v = json.loads(r.get("ip6_addrs") or "[]")
+    except TypeError, ValueError:
+        return []
+    return [str(a) for a in v] if isinstance(v, list) else []
 
 
 def _csv_cell(value: Any, formula: bool = False) -> str:
@@ -99,6 +115,9 @@ def to_csv(rows: list[dict[str, Any]], delimiter: str = ";") -> str:
                 _csv_cell(r.get("room", ""), formula=True),
                 r["first_seen"],
                 r["last_seen"],
+                " ".join(_ip6_list(r)),
+                int(r.get("ip6_temp") or 0),
+                r.get("ports6_str") or "",
             ]
         )
     return buf.getvalue()

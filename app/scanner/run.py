@@ -62,6 +62,7 @@ def _apply_scan_body(
         prev = existing.get(mac)
         db.upsert_device(conn, dev, now)
         old_ports, new_ports = db.replace_ports(conn, mac, dev.get("ports", []), now)
+        db.replace_ports6(conn, mac, dev.get("ports6", []), now)  # W29: ohne Ereignisse
         status = dev.get("status", "online")
         db.add_history(conn, mac, status, now)
         if prev is None:

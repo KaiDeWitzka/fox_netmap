@@ -24,7 +24,10 @@
   "vpn": 0,
   "x": null,
   "y": null,
-  "wlan": ""
+  "wlan": "",
+  "ip6_addrs": "[]",
+  "ip6_temp": 0,
+  "ports6_str": null
  },
  {
   "category": "Client",
@@ -51,7 +54,10 @@
   "vpn": 0,
   "x": null,
   "y": null,
-  "wlan": ""
+  "wlan": "",
+  "ip6_addrs": "[]",
+  "ip6_temp": 0,
+  "ports6_str": null
  },
  {
   "category": "Smart-Home/IoT",
@@ -78,7 +84,10 @@
   "vpn": 0,
   "x": null,
   "y": null,
-  "wlan": ""
+  "wlan": "",
+  "ip6_addrs": "[]",
+  "ip6_temp": 0,
+  "ports6_str": null
  },
  {
   "category": "Switch",
@@ -105,7 +114,10 @@
   "vpn": 0,
   "x": null,
   "y": null,
-  "wlan": ""
+  "wlan": "",
+  "ip6_addrs": "[]",
+  "ip6_temp": 0,
+  "ports6_str": null
  },
  {
   "category": "Smart-Home/IoT",
@@ -132,6 +144,9 @@
   "vpn": 1,
   "x": null,
   "y": null,
-  "wlan": "{\"standard\": \"802.11ax\", \"band\": \"5 GHz\", \"signal\": -55, \"rate_down\": 866000000, \"rate_up\": 120000000}"
+  "wlan": "{\"standard\": \"802.11ax\", \"band\": \"5 GHz\", \"signal\": -55, \"rate_down\": 866000000, \"rate_up\": 120000000}",
+  "ip6_addrs": "[]",
+  "ip6_temp": 0,
+  "ports6_str": null
  }
 ]

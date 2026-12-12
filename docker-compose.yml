@@ -24,6 +24,7 @@ x-netz-env: &netz-env
   # Experimentell: Portfreigaben aus der FRITZ!Box-Weboberflaeche lesen (inoffiziell, nur lesend; Default aus)
   NETZ_FRITZ_WEB_PORTFORWARDS: ${NETZ_FRITZ_WEB_PORTFORWARDS:-}
   NETZ_HISTORY_HOURS: ${NETZ_HISTORY_HOURS:-}
+  NETZ_IPV6_PORTSCAN: ${NETZ_IPV6_PORTSCAN:-}
   NETZ_LANG: ${NETZ_LANG:-}
   NETZ_LOG_LEVEL: ${NETZ_LOG_LEVEL:-}
   NETZ_MDNS_ENABLED: ${NETZ_MDNS_ENABLED:-}

@@ -1165,7 +1165,7 @@ async function showDetail(mac) {
   })();
   const sections = [
     [t("d.sec.net"), [
-      ["IP", mono(d.ip)], ["IPv6", d.ip6 ? mono(d.ip6) : "\u2013"],
+      ["IP", mono(d.ip)], ["IPv6", ip6Cell(d)],
       [t("d.mac"), (d.mac || "").startsWith("ip:") ? esc(t("d.macUnknown")) : mono(d.mac)], [t("d.subnet"), mono(d.subnet)],
       [t("d.connection"), esc(connectionText(d))], [t("d.connected"), (() => {
         const to = d.layout.connected_to;
@@ -1192,6 +1192,24 @@ async function showDetail(mac) {
   // W20: Scan-Ports heissen "Offene Ports (lokal)"; beim Router-Geraet kommen die TR-064-Port-Forwards
   // als "Offene Ports (Internet)" dazu (aus router_detail, nur mit Sitzung verfuegbar)
   html += `<h3>${t("d.ports", { n: d.ports.length })}</h3><div class="chips">` + (d.ports.map((p) => `<span>${esc(p.port)}${p.service ? " " + esc(p.service) : ""}</span>`).join("") || "–") + "</div>";
+  // Experimentell: Freigaben, die im Router auf dieses Geraet zeigen (Zuordnung ueber MAC, sonst IPv4)
+  const own = (f) => (f.mac && d.mac ? f.mac === String(d.mac).toLowerCase() : !!f.ip && f.ip === d.ip);
+  const myFlags = webDeviceFlags().filter(own);
+  // W29: Ports auf der stabilen globalen IPv6-Adresse, abgeglichen mit den IPv6-Freigaben des Routers
+  const g6 = ip6List(d).find((a) => ip6Kind(a) === "global");
+  const p6 = Array.isArray(d.ports6) ? d.ports6 : [];
+  const open6 = g6 ? new Set(p6.map((p) => Number(p.port))) : null;
+  if (g6) {
+    const fwd6 = webForwards().filter((f) => own(f) && f.family === "ipv6" && f.enabled !== false).map((f) => portRange(f.int || f.ext));
+    const isFwd = (port) => fwd6.some((r) => r && port >= r[0] && port <= r[1]);
+    const allOpen = myFlags.some((f) => f.exposed_ipv6 || f.fw_open_for_prefix);
+    html += `<h3>${t("d.ports6", { n: p6.length })}</h3>` +
+      (allOpen ? `<p class="fw-warn" role="note">${esc(t("ip6.allOpen"))}</p>` : "") +
+      `<div class="chips">` + (p6.map((p) => {
+        const f = isFwd(Number(p.port));
+        return `<span${f ? ' class="chip-fwd"' : ""}>${esc(p.port)}${p.service ? " " + esc(p.service) : ""}${f ? " · " + esc(t("ip6.fwd")) : ""}</span>`;
+      }).join("") || "–") + "</div>";
+  }
   const pf = META.router_detail && Array.isArray(META.router_detail.port_forwards) ? META.router_detail.port_forwards.filter((p) => p.enabled) : [];
   const webOn = groupForwards(webForwards().filter((f) => f.enabled));
   if (d.ip && d.ip === META.gateway && (pf.length || webOn.length)) {
@@ -1217,13 +1235,10 @@ async function showDetail(mac) {
     }
     html += `<h3>${t("d.portsInternet", { n: rows.length })}</h3>` + pfTable(rows);
   }
-  // Experimentell: Freigaben, die im Router auf dieses Geraet zeigen (Zuordnung ueber MAC, sonst IPv4)
-  const own = (f) => (f.mac && d.mac ? f.mac === String(d.mac).toLowerCase() : !!f.ip && f.ip === d.ip);
   const mine = groupForwards(webForwards().filter(own));
-  const myFlags = webDeviceFlags().filter(own);
   if (mine.length || myFlags.length) {
     html += `<h3>${t("d.routerForwards", { n: mine.filter((g) => g.enabled).length })}</h3>` + fwdFlagNotes(myFlags) +
-      (mine.length ? pfTable(webRows(mine)) : `<p class="muted">–</p>`);
+      (mine.length ? pfTable(webRows(mine, open6)) : `<p class="muted">–</p>`);
   }
   if (children.length) {
     html += `<h3>${t("d.children", { n: children.length })}</h3><ul>` + children.map((c) => `<li><button type="button" class="dev-link" data-mac="${esc(c.mac)}">${esc(c.hostname || c.ip)}</button> (${esc(t("cat." + c.category))})</li>`).join("") + "</ul>";
@@ -1325,14 +1340,59 @@ function groupForwards(list) {
   return [...groups.values()].map((g) => ({ ...g, fam: ["ipv4", "ipv6"].filter((x) => g.families.has(x)).map((x) => (x === "ipv4" ? "IPv4" : "IPv6")).join(" + ") }));
 }
 // W28: Web-Freigaben als pf-table-Zeilen (einheitlich mit TR-064-Forwards) statt Chips
-function webRows(groups) {
+// W29: open6 = Set der per IPv6 offenen Ports des Geraets (null = nicht geprueft); IPv6-Freigaben bekommen
+// dann den Vermerk "antwortet per IPv6" bzw. "keine Antwort per IPv6".
+function webRows(groups, open6 = null) {
+  const v6Note = (g) => {
+    if (!open6 || !g.families || !g.families.has("ipv6")) return "";
+    const r = portRange(g.int || g.ext);
+    const hit = r && [...open6].some((p) => p >= r[0] && p <= r[1]);
+    return t(hit ? "ip6.answers" : "ip6.noAnswer");
+  };
   return groups.map((g) => ({
-    desc: [g.app || "", g.source === "upnp" ? "UPnP" : "", g.fam || ""].filter(Boolean).join(" · "),
+    desc: [g.app || "", g.source === "upnp" ? "UPnP" : "", g.fam || "", v6Note(g)].filter(Boolean).join(" · "),
     ext: String(g.ext || ""),
     proto: String(g.proto || ""),
     int: (g.device || g.ip || "") + (g.int ? ":" + g.int : ""),
     enabled: g.enabled,
   }));
+}
+// W29: Portangabe der Freigaben ("443", "8000-8010", "8000 - 8010") als [von, bis]; ungueltig -> null
+function portRange(v) {
+  const m = String(v ?? "").match(/^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/);
+  if (!m) return null;
+  const lo = Number(m[1]);
+  return [lo, m[2] ? Number(m[2]) : lo];
+}
+// W29: stabile IPv6-Adressen (Liste in der Detail-API, JSON-Text in der Geraeteliste)
+// (Rueckfall auf ip6, wenn die Liste fehlt - Daten aus der Zeit vor W29 bzw. Altpfad ohne Liste)
+function ip6List(d) {
+  const v = d && d.ip6_addrs;
+  let list = [];
+  if (Array.isArray(v)) list = v.map(String);
+  else {
+    try {
+      const a = JSON.parse(v || "[]");
+      list = Array.isArray(a) ? a.map(String) : [];
+    } catch {
+      list = [];
+    }
+  }
+  return list.length || !d || !d.ip6 ? list : [String(d.ip6)];
+}
+function ip6Kind(a) {
+  const s = String(a).toLowerCase();
+  if (/^f[cd][0-9a-f]{0,2}:/.test(s)) return "ula";
+  if (/^[23][0-9a-f]{0,3}:/.test(s)) return "global";
+  return "";
+}
+function ip6Cell(d) {
+  // Umbruch nur nach Doppelpunkten (<wbr>), nicht mitten in einer Zeichengruppe; Text bricht an Wortgrenzen
+  const addr = (a) => String(a).split(":").map(esc).join(":<wbr>");
+  const parts = ip6List(d).map((a) => `<span class="mono">${addr(a)}</span> <span class="muted">(${esc(t("ip6." + (ip6Kind(a) || "global")))})</span>`);
+  const temp = Number(d.ip6_temp) || 0;
+  if (temp) parts.push(`<span class="muted">${esc(t("ip6.temp", { n: temp }))}</span>`);
+  return parts.length ? `<div class="ip6-list">${parts.map((x) => `<div>${x}</div>`).join("")}</div>` : "\u2013";
 }
 function fwdFlagNotes(flags) {
   return flags
@@ -1725,9 +1785,11 @@ function buildCell(d, key) {
       host.appendChild(b);
     }
   } else if (key === "ip6") {
+    // W29: Spalte zeigt die Hauptadresse; Tooltip alle stabilen Adressen und die Zahl temporaerer
     const v6 = d.ip6 || "";
     td.textContent = v6 || "–";
-    td.title = v6;
+    const temp = Number(d.ip6_temp) || 0;
+    td.title = [...ip6List(d), temp ? t("ip6.temp", { n: temp }) : ""].filter(Boolean).join("\n");
   } else if (key === "mac") {
     const m = d.mac || "";
     td.textContent = m.startsWith("ip:") ? "–" : m;
@@ -2035,6 +2097,7 @@ function bindSidebar() {
       scan_timeout: parseFloat(document.getElementById("st-scantimeout").value),
       port_top: parseInt(document.getElementById("st-porttop").value, 10),
       ports: document.getElementById("st-ports").value,
+      ipv6_portscan: document.getElementById("st-ipv6ports").checked,
       history_hours: parseInt(document.getElementById("st-history").value, 10),
       device_retention_days: parseInt(document.getElementById("st-retention").value, 10),
       event_retention_days: parseInt(document.getElementById("st-eventretention").value, 10),
@@ -2352,6 +2415,7 @@ async function loadSettings() {
   document.getElementById("st-scantimeout").value = s.scan_timeout;
   document.getElementById("st-porttop").value = s.port_top;
   document.getElementById("st-ports").value = s.ports || "";
+  document.getElementById("st-ipv6ports").checked = s.ipv6_portscan === undefined || String(s.ipv6_portscan) === "true" || s.ipv6_portscan === true;
   // S-8 (Frontend): Secrets kommen als {"configured": bool} - Feld leer lassen, Loeschen-Button nur wenn gesetzt
   for (const [id, val] of [["st-snmpcommunity", s.snmp_community], ["st-fritzpass", s.fritz_pass], ["st-pvetokensecret", s.pve_token_secret]]) {
     const input = document.getElementById(id);

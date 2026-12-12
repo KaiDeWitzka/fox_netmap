@@ -144,12 +144,20 @@ Un clic sur un appareil – sur la carte ou dans le tableau – ouvre les **dét
   fox_netmap a attribué cette catégorie (par exemple « port ouvert 8006 »).
 - **Réseau :** adresse IP et IPv6, adresse MAC, plage réseau, type de connexion (par exemple `LAN · LAN 2` ou
   `WLAN · 5 GHz`), **Connecté à** et si l'appareil est connecté par VPN.
+- **IPv6 :** les adresses IPv6 stables de l'appareil, chacune avec sa nature : **globale** (adressable depuis
+  Internet) ou **locale (ULA)** (réseau domestique uniquement). Beaucoup d'appareils changent aussi chaque jour
+  d'**adresses temporaires** ; elles sont seulement comptées (« +2 adresse(s) temporaire(s) ») et non enregistrées.
 - **Wi-Fi :** pour les appareils Wi-Fi, en plus la bande, la qualité du signal en pour cent, le débit et s'il est
   sur le réseau invité – si le routeur fournit ces valeurs.
 - **Appareil :** nom, fabricant, site, pièce, source (d'où fox_netmap connaît l'appareil) et note.
 - **Dates :** quand l'appareil a été vu pour la première et la dernière fois.
 - **Ports ouverts (local) :** services proposés par l'appareil sur le réseau domestique, par exemple `22 ssh`.
   Si un appareil propose une interface web, son nom dans le tableau et les détails est un lien (`http`/`https`).
+- **Ports ouverts (IPv6 globale) :** services proposés par l'appareil sur son adresse IPv6 globale – vérifiés
+  depuis le réseau domestique. Si un port est redirigé en IPv6 dans le routeur, « redirigé dans le routeur »
+  s'affiche à côté ; ces services sont accessibles depuis Internet. Si le pare-feu IPv6 est ouvert pour
+  l'appareil (hôte exposé ou préfixe), une remarque en rouge indique que **tous** les ports IPv6 affichés sont
+  accessibles. Sous **Redirections dans le routeur**, chaque redirection IPv6 indique si le service répond en IPv6.
 - **Redirections dans le routeur :** services de cet appareil que le routeur redirige vers Internet (voir
   [section 8](#8-connexion-internet-et-redirections-de-ports)).
 - **Appareils connectés :** pour un routeur, un switch, un répéteur ou un serveur, les appareils qui y sont
@@ -296,18 +304,18 @@ Choisissez le groupe à gauche ; les champs sont à droite. Les modifications s'
 sans redémarrage. Les saisies sont vérifiées aussitôt ; les valeurs invalides (par exemple un réseau mal écrit)
 sont signalées et non enregistrées.
 
-| Groupe               | Ce que vous y réglez                                                             |
-| -------------------- | -------------------------------------------------------------------------------- |
-| Général              | thème et langue par défaut, niveau de détail du journal                          |
-| Scan                 | plages réseau, intervalle, ports vérifiés, durées de conservation, noms via mDNS |
-| TR-064 (FRITZ!Box)   | accès à la FRITZ!Box et aux répéteurs                                            |
-| SNMP                 | interrogation des switchs administrables                                         |
-| Proxmox VE           | machines virtuelles et conteneurs de Proxmox                                     |
-| Alarmes              | notifications push pour les nouveaux appareils, liste d'exceptions               |
-| Exports, sites & VPN | export automatique, noms des plages réseau, adresses VPN                         |
-| OUI (fabricant)      | recherche en ligne des fabricants inconnus (désactivée par défaut)               |
-| Expérimental         | lire les redirections depuis l'interface FRITZ!Box (désactivé par défaut)        |
-| Jeton d'intégration  | autorise une vue en lecture seule à intégrer dans d'autres pages                 |
+| Groupe               | Ce que vous y réglez                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| Général              | thème et langue par défaut, niveau de détail du journal                                         |
+| Scan                 | plages réseau, intervalle, ports vérifiés, durées de conservation, noms via mDNS, ports en IPv6 |
+| TR-064 (FRITZ!Box)   | accès à la FRITZ!Box et aux répéteurs                                                           |
+| SNMP                 | interrogation des switchs administrables                                                        |
+| Proxmox VE           | machines virtuelles et conteneurs de Proxmox                                                    |
+| Alarmes              | notifications push pour les nouveaux appareils, liste d'exceptions                              |
+| Exports, sites & VPN | export automatique, noms des plages réseau, adresses VPN                                        |
+| OUI (fabricant)      | recherche en ligne des fabricants inconnus (désactivée par défaut)                              |
+| Expérimental         | lire les redirections depuis l'interface FRITZ!Box (désactivé par défaut)                       |
+| Jeton d'intégration  | autorise une vue en lecture seule à intégrer dans d'autres pages                                |
 
 Les intégrations (FRITZ!Box, Proxmox, SNMP, alarmes, intégration web) sont généralement configurées par
 l'administrateur ; les instructions pas à pas figurent dans le
@@ -323,6 +331,11 @@ Est-il allumé et sur le même réseau ? Beaucoup d'appareils se mettent en veil
 moment. Lancez **Scanner maintenant** et vérifiez la recherche et les filtres (**En ligne uniquement**
 est-il actif ?). Si l'appareil se trouve dans une autre plage réseau, celle-ci doit être saisie dans les
 paramètres sous **Scan**.
+
+**Un appareil n'affiche aucune adresse IPv6, seulement des « adresses temporaires ».**
+L'appareil utilise des adresses aléatoires. fox_netmap n'affiche une telle adresse comme stable qu'après plus
+d'une semaine d'existence – les adresses temporaires sont valables sept jours au plus. Les adresses dérivées de
+l'adresse matérielle ou inscrites dans le service de noms apparaissent immédiatement.
 
 **Un appareil s'appelle `PC-192-168-178-23` ou `PC-AA-00-00-00-00-47`.**
 C'est un nom provisoire de la FRITZ!Box : l'appareil n'a pas transmis de nom lors de sa connexion. fox_netmap le
@@ -378,18 +391,20 @@ S'il manque quelque chose ou si une fonction est difficile à utiliser, signalez
 
 ## 15. Glossaire
 
-| Terme           | Explication                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| Passerelle      | le routeur qui relie votre réseau à Internet                                                   |
-| Adresse IP      | adresse d'un appareil sur le réseau, par exemple `10.0.0.30`                                   |
-| Adresse MAC     | identifiant fixe de l'interface réseau d'un appareil, par exemple `aa:00:00:00:00:07`          |
-| Sous-réseau     | une plage réseau, par exemple `10.0.0.0/24` (toutes les adresses de `10.0.0.0` à `10.0.0.255`) |
-| Site            | nom d'une plage réseau, par exemple « Maison » ou « Résidence secondaire »                     |
-| Port            | numéro d'un service sur un appareil, par exemple 443 pour une interface web chiffrée           |
-| Redirection     | règle du routeur qui rend un service accessible depuis Internet                                |
-| Hôte exposé     | réglage du routeur qui ouvre **tous** les ports d'un appareil vers Internet                    |
-| Répéteur / mesh | appareils qui étendent le Wi-Fi ; en mesh, routeur et répéteurs forment un seul réseau         |
-| VPN             | tunnel chiffré par lequel un appareil accède au réseau domestique depuis l'extérieur           |
-| Conteneur / VM  | programmes ou ordinateurs complets qui tournent virtuellement sur un serveur                   |
-| Fabricant (OUI) | fabricant déduit des premiers chiffres de l'adresse MAC                                        |
-| Intégration     | vue en lecture seule de la carte qu'on peut insérer dans d'autres pages (par exemple un wiki)  |
+| Terme              | Explication                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| Passerelle         | le routeur qui relie votre réseau à Internet                                                   |
+| Adresse IP         | adresse d'un appareil sur le réseau, par exemple `10.0.0.30`                                   |
+| Adresse MAC        | identifiant fixe de l'interface réseau d'un appareil, par exemple `aa:00:00:00:00:07`          |
+| Sous-réseau        | une plage réseau, par exemple `10.0.0.0/24` (toutes les adresses de `10.0.0.0` à `10.0.0.255`) |
+| Site               | nom d'une plage réseau, par exemple « Maison » ou « Résidence secondaire »                     |
+| Port               | numéro d'un service sur un appareil, par exemple 443 pour une interface web chiffrée           |
+| Redirection        | règle du routeur qui rend un service accessible depuis Internet                                |
+| Hôte exposé        | réglage du routeur qui ouvre **tous** les ports d'un appareil vers Internet                    |
+| Répéteur / mesh    | appareils qui étendent le Wi-Fi ; en mesh, routeur et répéteurs forment un seul réseau         |
+| ULA                | adresse IPv6 locale (commence par `fd`), valable uniquement dans le réseau domestique          |
+| Adresse temporaire | adresse IPv6 qu'un appareil change régulièrement pour protéger la vie privée (7 jours au plus) |
+| VPN                | tunnel chiffré par lequel un appareil accède au réseau domestique depuis l'extérieur           |
+| Conteneur / VM     | programmes ou ordinateurs complets qui tournent virtuellement sur un serveur                   |
+| Fabricant (OUI)    | fabricant déduit des premiers chiffres de l'adresse MAC                                        |
+| Intégration        | vue en lecture seule de la carte qu'on peut insérer dans d'autres pages (par exemple un wiki)  |

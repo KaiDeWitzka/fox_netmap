@@ -120,6 +120,8 @@
               <label><span data-i18n="st.scanTimeout">Scan-Timeout (s)</span> <input id="st-scantimeout" type="number" min="0.2" max="10" step="0.1"></label>
               <label><span data-i18n="st.porttop">Port-Umfang (Top N, 0 = alle)</span> <input id="st-porttop" type="number" min="0"></label>
               <label><span data-i18n="st.ports">Eigene Ports (kommagetrennt, leer = Top-N)</span> <input id="st-ports" type="text" placeholder="80,443,8080"></label>
+              <label><input id="st-ipv6ports" type="checkbox" aria-describedby="st-ipv6ports-hint"> <span data-i18n="st.ipv6Ports">Ports auch per IPv6 prüfen</span></label>
+              <p id="st-ipv6ports-hint" class="muted" data-i18n="st.ipv6PortsHint">Prüft dieselben Ports zusätzlich auf der stabilen globalen IPv6-Adresse eines Geräts – aus dem Heimnetz, nicht von außen. Zusammen mit den IPv6-Freigaben des Routers zeigt das, welche Dienste über IPv6 aus dem Internet erreichbar sein können. Temporäre Adressen werden nie geprüft. Verlängert den Scan. Default: an.</p>
               <label><span data-i18n="st.history">Historie (Stunden)</span> <input id="st-history" type="number" min="1"></label>
               <label><span data-i18n="st.retention">Geräte offline löschen nach (Tagen, 0 = nie)</span> <input id="st-retention" type="number" min="0"></label>
               <label><span data-i18n="st.eventRetention">Ereignisse löschen nach (Tagen, 0 = nie)</span> <input id="st-eventretention" type="number" min="0" max="3650"></label>

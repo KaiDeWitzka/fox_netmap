@@ -11,6 +11,9 @@ class Device(TypedDict, total=False):
     mac: str
     ip: str
     ip6: str
+    ip6_addrs: list[str]  # W29: stabile IPv6-Adressen (global/ULA)
+    ip6_temp: int  # W29: Zahl temporaerer Adressen (nicht gespeichert)
+    ports6: list[dict[str, Any]]  # W29: offene Ports auf der stabilen globalen IPv6-Adresse
     hostname: str
     vendor: str
     category: str
@@ -88,6 +91,9 @@ class DeviceRow(TypedDict, total=False):
     wlan: str  # JSON mit WLAN-Details vom TR-064 (W13), leer = keine
     port_count: int
     ports_str: str | None  # GROUP_CONCAT liefert NULL, wenn ein Geraet keine Ports hat
+    ip6_addrs: Any  # W29: JSON-Text in der Liste, im Detail die aufgeloeste Liste
+    ip6_temp: int
+    ports6_str: str | None
     x: float | None
     y: float | None
     connected_to: str | None
@@ -100,6 +106,7 @@ class DeviceDetail(DeviceRow, total=False):
 
     wlan: Any
     ports: list[PortRow]
+    ports6: list[PortRow]
     layout: LayoutRow
     history: list[HistoryRow]
     events: list[EventRow]

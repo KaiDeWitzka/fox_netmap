@@ -87,6 +87,7 @@ w.fetch = async (url, opts = {}) => {
         auto_export: false,
         auto_export_interval_hours: 24,
         mdns_enabled: true,
+        ipv6_portscan: true,
         oui_online_enabled: true,
         oui_online_max: 10,
         oui_online_url: "",

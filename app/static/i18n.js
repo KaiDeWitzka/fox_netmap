@@ -2374,3 +2374,79 @@ const I18N_EXTRA24 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA24[lang] || {});
+// W29 (Kai 2026-12-12): IPv6-Adressen je Geraet (stabil global/ULA, temporaere nur gezaehlt) und IPv6-Portscan
+const I18N_EXTRA25 = {
+  "de": {
+    "st.ipv6Ports": "Ports auch per IPv6 prüfen",
+    "st.ipv6PortsHint": "Prüft dieselben Ports zusätzlich auf der stabilen globalen IPv6-Adresse eines Geräts – aus dem Heimnetz, nicht von außen. Zusammen mit den IPv6-Freigaben des Routers zeigt das, welche Dienste über IPv6 aus dem Internet erreichbar sein können. Temporäre Adressen werden nie geprüft. Verlängert den Scan. Default: an.",
+    "ip6.global": "global",
+    "ip6.ula": "lokal (ULA)",
+    "ip6.temp": "+{n} temporäre Adresse(n), nicht gespeichert",
+    "d.ports6": "Offene Ports (IPv6 global) ({n})",
+    "ip6.fwd": "im Router freigegeben",
+    "ip6.allOpen": "Für dieses Gerät ist die IPv6-Firewall des Routers offen (Exposed Host oder Präfix): Alle hier gezeigten IPv6-Ports sind aus dem Internet erreichbar.",
+    "ip6.answers": "antwortet per IPv6",
+    "ip6.noAnswer": "keine Antwort per IPv6"
+  },
+  "en": {
+    "st.ipv6Ports": "Also check ports via IPv6",
+    "st.ipv6PortsHint": "Checks the same ports on a device's stable global IPv6 address as well – from the home network, not from outside. Together with the router's IPv6 forwardings this shows which services may be reachable from the internet via IPv6. Temporary addresses are never checked. Makes the scan longer. Default: on.",
+    "ip6.global": "global",
+    "ip6.ula": "local (ULA)",
+    "ip6.temp": "+{n} temporary address(es), not stored",
+    "d.ports6": "Open ports (IPv6 global) ({n})",
+    "ip6.fwd": "forwarded in the router",
+    "ip6.allOpen": "The router's IPv6 firewall is open for this device (exposed host or prefix): all IPv6 ports shown here are reachable from the internet.",
+    "ip6.answers": "answers via IPv6",
+    "ip6.noAnswer": "no answer via IPv6"
+  },
+  "fr": {
+    "st.ipv6Ports": "Vérifier aussi les ports en IPv6",
+    "st.ipv6PortsHint": "Vérifie les mêmes ports également sur l'adresse IPv6 globale stable d'un appareil – depuis le réseau domestique, pas depuis l'extérieur. Avec les redirections IPv6 du routeur, cela montre quels services peuvent être accessibles depuis Internet en IPv6. Les adresses temporaires ne sont jamais vérifiées. Allonge le scan. Par défaut : activé.",
+    "ip6.global": "globale",
+    "ip6.ula": "locale (ULA)",
+    "ip6.temp": "+{n} adresse(s) temporaire(s), non enregistrée(s)",
+    "d.ports6": "Ports ouverts (IPv6 globale) ({n})",
+    "ip6.fwd": "redirigé dans le routeur",
+    "ip6.allOpen": "Le pare-feu IPv6 du routeur est ouvert pour cet appareil (hôte exposé ou préfixe) : tous les ports IPv6 affichés ici sont accessibles depuis Internet.",
+    "ip6.answers": "répond en IPv6",
+    "ip6.noAnswer": "pas de réponse en IPv6"
+  },
+  "es": {
+    "st.ipv6Ports": "Comprobar los puertos también por IPv6",
+    "st.ipv6PortsHint": "Comprueba los mismos puertos también en la dirección IPv6 global estable de un dispositivo, desde la red doméstica, no desde fuera. Junto con las redirecciones IPv6 del router, muestra qué servicios pueden ser accesibles desde Internet por IPv6. Las direcciones temporales nunca se comprueban. Alarga el escaneo. Predeterminado: activado.",
+    "ip6.global": "global",
+    "ip6.ula": "local (ULA)",
+    "ip6.temp": "+{n} dirección(es) temporal(es), no guardada(s)",
+    "d.ports6": "Puertos abiertos (IPv6 global) ({n})",
+    "ip6.fwd": "redirigido en el router",
+    "ip6.allOpen": "El cortafuegos IPv6 del router está abierto para este dispositivo (host expuesto o prefijo): todos los puertos IPv6 mostrados aquí son accesibles desde Internet.",
+    "ip6.answers": "responde por IPv6",
+    "ip6.noAnswer": "sin respuesta por IPv6"
+  },
+  "it": {
+    "st.ipv6Ports": "Controlla le porte anche via IPv6",
+    "st.ipv6PortsHint": "Controlla le stesse porte anche sull'indirizzo IPv6 globale stabile di un dispositivo, dalla rete domestica, non dall'esterno. Insieme agli inoltri IPv6 del router mostra quali servizi possono essere raggiungibili da Internet via IPv6. Gli indirizzi temporanei non vengono mai controllati. Allunga la scansione. Predefinito: attivo.",
+    "ip6.global": "globale",
+    "ip6.ula": "locale (ULA)",
+    "ip6.temp": "+{n} indirizzo/i temporaneo/i, non salvato/i",
+    "d.ports6": "Porte aperte (IPv6 globale) ({n})",
+    "ip6.fwd": "inoltrata nel router",
+    "ip6.allOpen": "Il firewall IPv6 del router è aperto per questo dispositivo (host esposto o prefisso): tutte le porte IPv6 mostrate qui sono raggiungibili da Internet.",
+    "ip6.answers": "risponde via IPv6",
+    "ip6.noAnswer": "nessuna risposta via IPv6"
+  },
+  "pt": {
+    "st.ipv6Ports": "Verificar as portas também por IPv6",
+    "st.ipv6PortsHint": "Verifica as mesmas portas também no endereço IPv6 global estável de um dispositivo – a partir da rede doméstica, não do exterior. Juntamente com os reencaminhamentos IPv6 do router, mostra que serviços podem estar acessíveis a partir da Internet por IPv6. Os endereços temporários nunca são verificados. Torna a varredura mais longa. Predefinição: ligado.",
+    "ip6.global": "global",
+    "ip6.ula": "local (ULA)",
+    "ip6.temp": "+{n} endereço(s) temporário(s), não guardado(s)",
+    "d.ports6": "Portas abertas (IPv6 global) ({n})",
+    "ip6.fwd": "reencaminhada no router",
+    "ip6.allOpen": "A firewall IPv6 do router está aberta para este dispositivo (anfitrião exposto ou prefixo): todas as portas IPv6 mostradas aqui estão acessíveis a partir da Internet.",
+    "ip6.answers": "responde por IPv6",
+    "ip6.noAnswer": "sem resposta por IPv6"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA25[lang] || {});

@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+### Added
+
+- **IPv6 je Gerät (W29, Kai 2026-12-12, Backlog #112 #14):** Ein Gerät kann jetzt mehrere IPv6-Adressen haben.
+  Gespeichert werden nur stabile Adressen – global (2000::/3) und lokal (ULA, fc00::/7) –, temporäre Adressen
+  (Privacy Extensions) nur gezählt. Stabil heißt: aus der MAC abgeleitet (EUI-64), kleine Interface-ID (manuell
+  oder DHCPv6), per DNS-AAAA bestätigt oder länger als 7 Tage vorhanden und per ping6 erreichbar. Für die
+  Altersprüfung speichert fox_netmap nur einen HMAC aus MAC und Adresse (Tabelle `ip6_seen`, 9 Tage). Gerätedetail
+  mit allen stabilen Adressen und ihrer Art, Tabellen-Tooltip, Suche nach IPv6 und Export (`ip6_addrs`, `ip6_temp`).
+- **IPv6-Portscan (W29):** Ports werden zusätzlich auf der stabilen globalen IPv6-Adresse online-Geräte geprüft
+  (`NETZ_IPV6_PORTSCAN`, Einstellungen → Scan, Standard an; nur aus dem LAN, nie temporäre Adressen). Neuer
+  Abschnitt „Offene Ports (IPv6 global)“ im Gerätedetail; mit den experimentellen Portfreigaben werden im Router
+  freigegebene Ports markiert, IPv6-Freigaben zeigen „antwortet per IPv6“ bzw. „keine Antwort per IPv6“, und bei
+  Exposed Host oder offener Präfix-Firewall warnt das Detail, dass alle IPv6-Ports erreichbar sind. JSON- und
+  CSV-Export um `ports6` ergänzt (CSV-Spalten hinten angehängt).
+
+### Changed
+
+- Die bisherige einzelne IPv6-Adresse eines Geräts wird beim Update geleert, weil sie eine temporäre Adresse
+  sein konnte, und vom nächsten Scan neu gesetzt (W29).
+
 ## [2.7.0] – 2026-12-12
 
 ### Added

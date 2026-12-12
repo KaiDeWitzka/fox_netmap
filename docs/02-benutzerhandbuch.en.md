@@ -139,12 +139,20 @@ A click on a device – on the map or in the table – opens the **details**:
   assigned this category (for example "open port 8006").
 - **Network:** IP and IPv6 address, MAC address, network range, connection type (for example `LAN · LAN 2` or
   `WLAN · 5 GHz`), **Connected to** and whether the device is connected via VPN.
+- **IPv6:** the device's stable IPv6 addresses, each with its kind: **global** (addressable from the internet)
+  or **local (ULA)** (home network only). Many devices also change **temporary addresses** daily; these are
+  only counted ("+2 temporary address(es)") and not stored.
 - **Wi-Fi:** for Wi-Fi devices also band, signal quality in percent, speed and whether it is in the guest
   network – if the router provides these values.
 - **Device:** name, vendor, site, room, source (where fox_netmap knows the device from) and note.
 - **Time:** when the device was seen first and last.
 - **Open ports (local):** services the device offers on the home network, for example `22 ssh`. If a device
   offers a web interface, its name in the table and in the details is a link (`http`/`https`).
+- **Open ports (IPv6 global):** services the device offers on its global IPv6 address – checked from the home
+  network. If a port is forwarded in the router via IPv6, "forwarded in the router" is shown next to it; these
+  services are reachable from the internet. If the IPv6 firewall is open for the device (exposed host or
+  prefix), a red note says that **all** IPv6 ports shown are reachable. Under **Forwardings in the router** each
+  IPv6 forwarding shows whether the service answers via IPv6.
 - **Forwardings in the router:** services of this device that the router forwards to the internet (see
   [section 8](#8-internet-connection-and-port-forwards)).
 - **Connected devices:** for a router, switch, repeater or server the devices attached to it – as links.
@@ -277,18 +285,18 @@ default view.
 Choose the group on the left; the fields are on the right. Changes apply from the next scan, without a restart.
 Input is checked immediately; invalid values (for example a mistyped network) are marked and not saved.
 
-| Group                | What you set there                                                      |
-| -------------------- | ----------------------------------------------------------------------- |
-| General              | default theme and language, log verbosity                               |
-| Scan                 | network ranges, scan interval, checked ports, retention, names via mDNS |
-| TR-064 (FRITZ!Box)   | access to the FRITZ!Box and repeaters                                   |
-| SNMP                 | querying managed switches                                               |
-| Proxmox VE           | virtual machines and containers from Proxmox                            |
-| Alarms               | push messages for new devices, exception list                           |
-| Exports, sites & VPN | automatic export, names for network ranges, VPN addresses               |
-| OUI (vendor)         | online lookup of unknown vendors (off by default)                       |
-| Experimental         | read port forwards from the FRITZ!Box interface (off by default)        |
-| Embed token          | enables a read-only view for embedding in other pages                   |
+| Group                | What you set there                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| General              | default theme and language, log verbosity                                               |
+| Scan                 | network ranges, scan interval, checked ports, retention, names via mDNS, ports via IPv6 |
+| TR-064 (FRITZ!Box)   | access to the FRITZ!Box and repeaters                                                   |
+| SNMP                 | querying managed switches                                                               |
+| Proxmox VE           | virtual machines and containers from Proxmox                                            |
+| Alarms               | push messages for new devices, exception list                                           |
+| Exports, sites & VPN | automatic export, names for network ranges, VPN addresses                               |
+| OUI (vendor)         | online lookup of unknown vendors (off by default)                                       |
+| Experimental         | read port forwards from the FRITZ!Box interface (off by default)                        |
+| Embed token          | enables a read-only view for embedding in other pages                                   |
 
 The integrations (FRITZ!Box, Proxmox, SNMP, alarms, embedding) are usually set up by your administrator;
 step-by-step instructions are in the
@@ -303,6 +311,11 @@ Passwords and keys are never shown again after saving; an empty field leaves the
 Is it switched on and on the same network? Many devices sleep and only answer after a while. Start **Scan
 now** and check search and filters (is **Online only** on?). If the device is in another network range, that
 range must be entered in the settings under **Scan**.
+
+**A device shows no IPv6 address, only "temporary addresses".**
+The device uses random addresses. fox_netmap only shows such an address as stable once it has existed for more
+than a week – temporary addresses are valid for at most seven days. Addresses derived from the hardware address
+or listed in the name service appear immediately.
 
 **A device is called `PC-192-168-178-23` or `PC-AA-00-00-00-00-47`.**
 That is a FRITZ!Box placeholder: the device did not send a name when it connected. fox_netmap replaces it
@@ -355,18 +368,20 @@ If something is missing or hard to use, please report it to your administrator o
 
 ## 15. Glossary
 
-| Term            | Explanation                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------ |
-| Gateway         | the router that connects your network to the internet                                      |
-| IP address      | address of a device on the network, for example `10.0.0.30`                                |
-| MAC address     | fixed identifier of a device's network interface, for example `aa:00:00:00:00:07`          |
-| Subnet          | a network range, for example `10.0.0.0/24` (all addresses from `10.0.0.0` to `10.0.0.255`) |
-| Site            | name for a network range, for example "Home" or "Holiday flat"                             |
-| Port            | number of a service on a device, for example 443 for an encrypted web interface            |
-| Port forward    | rule in the router that makes a service reachable from the internet                        |
-| Exposed host    | router setting that opens **all** ports of a device to the internet                        |
-| Repeater / mesh | devices that extend Wi-Fi; in a mesh, router and repeaters work together as one network    |
-| VPN             | encrypted tunnel through which a device reaches the home network from outside              |
-| Container / VM  | programs or whole computers running virtually on a server                                  |
-| Vendor (OUI)    | device manufacturer derived from the first digits of the MAC address                       |
-| Embed           | read-only view of the map that can be included in other pages (for example a wiki)         |
+| Term              | Explanation                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| Gateway           | the router that connects your network to the internet                                                  |
+| IP address        | address of a device on the network, for example `10.0.0.30`                                            |
+| MAC address       | fixed identifier of a device's network interface, for example `aa:00:00:00:00:07`                      |
+| Subnet            | a network range, for example `10.0.0.0/24` (all addresses from `10.0.0.0` to `10.0.0.255`)             |
+| Site              | name for a network range, for example "Home" or "Holiday flat"                                         |
+| Port              | number of a service on a device, for example 443 for an encrypted web interface                        |
+| Port forward      | rule in the router that makes a service reachable from the internet                                    |
+| Exposed host      | router setting that opens **all** ports of a device to the internet                                    |
+| Repeater / mesh   | devices that extend Wi-Fi; in a mesh, router and repeaters work together as one network                |
+| ULA               | local IPv6 address (starts with `fd`), valid only in the home network, not reachable from the internet |
+| Temporary address | IPv6 address a device changes regularly to protect privacy (valid for at most 7 days)                  |
+| VPN               | encrypted tunnel through which a device reaches the home network from outside                          |
+| Container / VM    | programs or whole computers running virtually on a server                                              |
+| Vendor (OUI)      | device manufacturer derived from the first digits of the MAC address                                   |
+| Embed             | read-only view of the map that can be included in other pages (for example a wiki)                     |

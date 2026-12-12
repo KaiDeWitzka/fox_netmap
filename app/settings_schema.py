@@ -56,6 +56,7 @@ FIELDS: dict[str, SettingField] = {
     "scan_timeout": SettingField(*_FLOAT, minimum=0.2, maximum=10),
     "port_top": SettingField(*_INT, minimum=0, maximum=65535),
     "ports": SettingField(*_STR),
+    "ipv6_portscan": SettingField(*_BOOL),  # W29
     # TR-064 / FRITZ!Box
     "fritz_url": SettingField(*_STR),
     "fritz_urls": SettingField(*_STR),

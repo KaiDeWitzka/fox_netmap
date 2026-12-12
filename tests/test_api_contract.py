@@ -11,7 +11,7 @@ from app.settings_schema import FIELDS, exposed_fields
 
 REPO = Path(__file__).resolve().parents[1]
 
-# devices-Tabelle (18 Spalten nach Migration) + port_count, ports_str, x, y, connected_to + site
+# devices-Tabelle (20 Spalten nach Migration) + port_count, ports_str, ports6_str, x, y, connected_to + site
 DEVICE_ROW_KEYS = {
     "mac",
     "ip",
@@ -32,7 +32,10 @@ DEVICE_ROW_KEYS = {
     "vpn",
     "room",
     "wlan",
+    "ip6_addrs",  # W29
+    "ip6_temp",  # W29
     "port_count",
+    "ports6_str",  # W29
     "ports_str",
     "x",
     "y",

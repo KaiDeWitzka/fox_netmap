@@ -275,6 +275,22 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 - Rechte: Der Benutzer braucht in der FRITZ!Box das Recht „FRITZ!Box Einstellungen“ – dasselbe, das TR-064 für
   Portfreigaben ohnehin verlangt. netmap sendet nur lesende Anfragen.
 
+### 2.21 IPv6-Adressen und IPv6-Portscan (W29, Backlog #112 #14)
+
+- **Datensparsamkeit (DSGVO Art. 5 Abs. 1 lit. c, Art. 25):** Temporäre IPv6-Adressen (Privacy Extensions,
+  RFC 8981) werden nicht gespeichert, nur gezählt. Gespeichert werden nur stabile globale Adressen und ULAs (EUI-64,
+  kleine Interface-ID, DNS-AAAA oder länger als 7 Tage beobachtet und per ping6 bestätigt). Für die Altersprüfung
+  liegt in `ip6_seen` nur `HMAC-SHA256(Schlüssel, MAC|Adresse)` mit erster/letzter Sichtung; der Schlüssel wird je
+  Installation zufällig erzeugt (Einstellung `ip6_hash_key`, nicht über die API lesbar). Einträge verfallen nach
+  9 Tagen ohne Sichtung. Beim Update wird die alte Einzeladresse geleert, weil sie temporär sein konnte.
+- **IPv6-Portscan** (`NETZ_IPV6_PORTSCAN`, Default an): nur die erste stabile **globale** Adresse von online-Geräten,
+  dieselben Ports und Zeitlimits wie bei IPv4, nur aus dem LAN (on-link). ULAs und temporäre Adressen werden nie
+  gescannt. Keine Anfrage an Dritte. Ergebnis zeigt, was ein Gerät per IPv6 anbietet; ob es von außen erreichbar
+  ist, entscheidet die IPv6-Firewall des Routers. Mit den experimentellen Portfreigaben (2.20) markiert das
+  Gerätedetail freigegebene offene Ports und warnt bei Exposed Host bzw. offener Präfix-Firewall.
+- Restrisiko: Zufällige stabile Adressen (RFC 7217) erscheinen erst nach gut einer Woche; bis dahin fehlen ihre
+  IPv6-Ports im Detail. Änderungen der IPv6-Ports erzeugen keine Ereignisse und keine Alarme.
+
 ### 2.15 Löschfrist für Ereignisse (seit v1.6.0)
 
 - Ereignisse (neu, online, offline, Ports geändert) werden nach `NETZ_EVENT_RETENTION_DAYS` Tagen gelöscht,
