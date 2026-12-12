@@ -83,8 +83,9 @@ jobs:
       - name: Stack starten
         run: docker compose up -d
       - name: Auf healthy warten
+        # W31: der Scanner startet erst nach healthy Web (depends_on) - bis zu 150 s statt 90 s
         run: |
-          for i in $(seq 1 45); do
+          for i in $(seq 1 75); do
             web=$(docker inspect -f '{{.State.Health.Status}}' fox-netmap)
             scan=$(docker inspect -f '{{.State.Health.Status}}' fox-netmap-scanner)
             echo "web=$web scanner=$scan"

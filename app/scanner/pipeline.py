@@ -336,6 +336,7 @@ def _with_auto_prefixes(settings: Settings, conn: sqlite3.Connection, subnets: l
     old = db.get_setting(conn, "lan_prefix6") or ""
     if ",".join(prefixes) != old:
         db.set_setting(conn, "lan_prefix6", ",".join(prefixes))
+        conn.commit()  # W31: nicht ueber die folgende Netzsuche gesperrt halten
         if prefixes:
             log.info("IPv6: %s Praefix(e) vom Scanner-Host erkannt und mitgescannt", len(prefixes))
     nets = []
@@ -727,8 +728,21 @@ class ScanCancelled(Exception):
     """W15: Abbruch angefordert - kein Fehler; run_once setzt den Zustand zurueck."""
 
 
+def release_writes(conn: sqlite3.Connection | None) -> None:
+    """W31: offene Schreibtransaktion des Scanners sofort abschliessen.
+
+    SQLite erlaubt nur einen Schreiber. Bleibt eine Transaktion ueber Netzwerkzugriffe (Ping, TR-064,
+    Portscan) offen, wartet die Weboberflaeche beim Speichern bis zum busy_timeout (30 s) und scheitert dann
+    mit "database is locked" - in 2.8.0 schon beim Start (lan_prefix6 ohne Commit)."""
+    if conn is not None and conn.in_transaction:
+        conn.commit()
+
+
 def check_cancel(conn: sqlite3.Connection | None) -> None:
-    """Review Runde 6: zwischen den Pipeline-Stufen pruefen, ob "Abbrechen" geklickt wurde."""
+    """Review Runde 6: zwischen den Pipeline-Stufen pruefen, ob "Abbrechen" geklickt wurde.
+
+    W31: schliesst vorher offene Schreibvorgaenge ab - zwischen den Stufen haelt der Scanner keine Sperre."""
+    release_writes(conn)
     if conn is not None and (db.get_scan_state(conn) or {}).get("cancel_requested"):
         raise ScanCancelled()
 
@@ -888,6 +902,7 @@ def ports6_stage(
     Kein Ziel mehr bzw. Scan abgeschaltet: gespeicherte IPv6-Ports werden geleert."""
     enabled = bool(getattr(settings, "ipv6_portscan", True))
     hours = int(getattr(settings, "ipv6_portscan_hours", 6))
+    release_writes(conn)  # W31: der IPv6-Portscan dauert - keine Sperre halten
     sigs = ipv6_forward_signatures(db.get_setting(conn, "router_detail") if conn is not None else None)
     now = datetime.now(UTC)
     jobs: list[tuple[dict[str, Any], str, str]] = []

@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [2.8.1] – 2026-12-12
+
+### Fixed
+
+- **„database is locked“ beim Start und beim Speichern (W31, Kai 2026-12-12):** Seit 2.8.0 hielt der Scanner die
+  SQLite-Schreibsperre über Netzwerkzugriffe hinweg – ab dem Merken des IPv6-Präfixes bis nach der Netzsuche (W30)
+  und von der IPv6-Einordnung bis zum Ende des IPv6-Portscans (W29). Die Weboberfläche brach dadurch nach einem
+  Update beim Start ab (Docker startete sie neu), und Speichern während eines Scans konnte nach 30 s scheitern. Der
+  Scanner schließt jetzt jeden Schreibvorgang sofort ab und zwischen den Pipeline-Stufen nie eine Transaktion offen.
+  Regressionstest: Während Netzsuche, TR-064 und Portscans kann eine zweite Verbindung schreiben.
+- **Start trotz gesperrter Datenbank (W31):** Ist die Datenbank beim Start der Weboberfläche nur gesperrt, wartet
+  die Schreibprobe bis zu 30 s und startet dann mit einer WARN-Zeile weiter, statt abzubrechen. Eine Sperre löste
+  bisher außerdem fälschlich den Rückfall auf `journal_mode=DELETE` und die Meldung „nicht beschreibbar“ aus.
+
+### Changed
+
+- `docker-compose.yml`: Der Scanner startet erst, wenn die Weboberfläche healthy ist (`depends_on`, W31).
+
 ## [2.8.0] – 2026-12-12
 
 ### Added

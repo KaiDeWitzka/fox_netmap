@@ -161,12 +161,14 @@ def classify(
         row = conn.execute("SELECT last_seen FROM ip6_seen WHERE h = ?", (_h(key, mac, a),)).fetchone()
         if row and now - _parse(row["last_seen"]) <= timedelta(hours=KEEP_HOURS):
             stable.append(a)
+    conn.commit()  # W31: Merkliste sofort festschreiben - danach folgen Netzwerkzugriffe (ping6, Portscan)
     return _sort(stable), temp
 
 
 def prune(conn: sqlite3.Connection, now: datetime | None = None) -> None:
     now = now or datetime.now(UTC)
     conn.execute("DELETE FROM ip6_seen WHERE last_seen < ?", (_ts(now - timedelta(days=SEEN_TTL_DAYS)),))
+    conn.commit()  # W31
 
 
 def _sort(addrs: Iterable[str]) -> list[str]:
