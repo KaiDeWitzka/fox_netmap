@@ -84,6 +84,28 @@ def test_handbooks_same_structure():
         assert refs == api_sets[0], f"{path.name}: andere /api/-Verweise: {sorted(refs ^ api_sets[0])}"
 
 
+def test_technician_handbooks_same_structure():
+    """Handbuch-Welle: Technikerhandbuch de/en mit gleichen Ueberschriften-Levels und gleichen /api/-Verweisen."""
+    paths = [REPO / "docs" / "07-technikerhandbuch.md", REPO / "docs" / "07-technikerhandbuch.en.md"]
+    levels, api_sets = [], []
+    for path in paths:
+        text = _without_codefences(path.read_text(encoding="utf-8"))
+        levels.append([len(m) for m in re.findall(r"^(#{1,6}) ", text, re.M)])
+        api_sets.append({r.rstrip(".,;:)]}'\"") for r in re.findall(r"/api/[A-Za-z0-9_./{}-]+", text)})
+    assert levels[1] == levels[0], "07-technikerhandbuch.en.md: andere Ueberschriften-Struktur als die deutsche Fassung"
+    assert api_sets[1] == api_sets[0], f"andere /api/-Verweise: {sorted(api_sets[0] ^ api_sets[1])}"
+
+
+def test_user_handbook_is_for_users():
+    """Handbuch-Welle: Das Benutzerhandbuch (auch Onlinehilfe) nennt keine Umgebungsvariablen und keine API-Pfade,
+    verweist aber auf das Technikerhandbuch - Technik gehoert dorthin."""
+    for path in HANDBUECHER:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"\bNETZ_[A-Z_]+", text), f"{path.name}: Umgebungsvariable im Benutzerhandbuch"
+        assert "/api/" not in text, f"{path.name}: API-Pfad im Benutzerhandbuch"
+        assert "07-technikerhandbuch" in text, f"{path.name}: Verweis aufs Technikerhandbuch fehlt"
+
+
 def test_docs_url_disabled(tmp_path):
     """D-3: /docs und /openapi.json werden nicht registriert - auch nicht bei NETZ_AUTH_ENABLED=false."""
     from fastapi.testclient import TestClient

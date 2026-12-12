@@ -1,0 +1,479 @@
+# fox_netmap – Technikerhandbuch
+
+> Sprachen / Languages : [Deutsch](07-technikerhandbuch.md) · [English](07-technikerhandbuch.en.md)
+
+Dieses Handbuch richtet sich an die Person, die fox_netmap **installiert, anbindet und betreut**. Die Bedienung
+der Oberfläche steht im [Benutzerhandbuch](02-benutzerhandbuch.md). Für Einzelheiten verweist dieses Handbuch auf
+die Fachdokumente:
+
+| Dokument                                | Inhalt                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| [Betrieb (Runbook)](05-betrieb.md)      | Backup, Upgrade, Rollback, Monitoring, **alle Umgebungsvariablen**          |
+| [Sicherheitskonzept](03-sicherheit.md)  | Bedrohungsmodell, Maßnahmen je Anbindung, IT-Grundschutz, Restrisiken       |
+| [Datenschutzhinweis](04-datenschutz.md) | erhobene Daten, Speicherdauer, Datenflüsse nach außen, datensparsame Config |
+| [Architektur](06-architektur.md)        | Komponenten, Datenfluss pro Scan, Module, Datenbank                         |
+| [Entscheidungen](entscheidungen.md)     | begründete Architektur- und Sicherheitsentscheidungen                       |
+
+Alle Adressen in Beispielen sind Platzhalter (`<server>`, `<fritzbox>`, `<pve-ip>`) oder Dokumentationsnetze
+(`192.0.2.0/24`, `198.51.100.0/24`, `2001:db8::/32`).
+
+**Inhalt**
+
+1. [Aufbau in Kürze](#1-aufbau-in-kürze)
+2. [Installation](#2-installation)
+3. [Erste Anmeldung und Zugang](#3-erste-anmeldung-und-zugang)
+4. [Konfiguration: Oberfläche oder Umgebungsvariable](#4-konfiguration-oberfläche-oder-umgebungsvariable)
+5. [Netzbereiche, Standorte und VPN](#5-netzbereiche-standorte-und-vpn)
+6. [FRITZ!Box anbinden (TR-064)](#6-fritzbox-anbinden-tr-064)
+7. [Proxmox VE anbinden](#7-proxmox-ve-anbinden)
+8. [Docker-Hosts anbinden](#8-docker-hosts-anbinden)
+9. [Switche per SNMP](#9-switche-per-snmp)
+10. [Namen, Hersteller und Kategorien](#10-namen-hersteller-und-kategorien)
+11. [Topologie: wie „Verbunden mit“ entsteht](#11-topologie-wie-verbunden-mit-entsteht)
+12. [Alarme und automatischer Export](#12-alarme-und-automatischer-export)
+13. [Einbetten (Embed)](#13-einbetten-embed)
+14. [Betrieb: Update, Backup, Überwachung](#14-betrieb-update-backup-überwachung)
+15. [Fehlersuche](#15-fehlersuche)
+16. [REST-API](#16-rest-api)
+17. [Sicherheit und Datenschutz im Betrieb](#17-sicherheit-und-datenschutz-im-betrieb)
+
+---
+
+## 1. Aufbau in Kürze
+
+fox_netmap besteht aus **einem Image** und **zwei Diensten**, die sich das Datenverzeichnis `./data` teilen:
+
+| Dienst           | Aufgabe                              | Netz                 | Rechte                                           |
+| ---------------- | ------------------------------------ | -------------------- | ------------------------------------------------ |
+| `netmap`         | Weboberfläche und API, Port 8399     | Bridge               | UID 10001, keine Capabilities, Root-FS read-only |
+| `netmap-scanner` | Scan-Schleife (Ping, ARP, TR-064, …) | `network_mode: host` | UID 10001, nur `NET_RAW` (für Ping/arping)       |
+
+Der Scanner braucht das Host-Netz, damit ARP und Ping das echte LAN sehen. Im Datenverzeichnis liegen
+`netmap.db` (SQLite), `netmap.log` (rotierend, 1 MB × 3), `exports/` und beim ersten Start
+`initial-admin-password.txt`.
+
+Ein Scan läuft in Stufen: Ping/ARP/TCP-Probe → TR-064 (Hosts, WAN, Mesh) → Zusammenführen → Port-Scan →
+mDNS/DNS-Namen → SNMP → Docker → Proxmox VE → Kategorien und Topologie → Datenbank → Ereignisse und Alarme →
+Auto-Export. Details: [Architektur §2](06-architektur.md#2-datenfluss-pro-scan).
+
+fox_netmap **liest nur** – auch an FRITZ!Box, Proxmox und Docker werden ausschließlich lesende Anfragen
+gestellt. Aus dem App-Code gehen keine Anfragen an Dritte, außer an Ziele, die Sie ausdrücklich einschalten
+(Online-Herstellersuche, Alarm-Dienste).
+
+---
+
+## 2. Installation
+
+**Voraussetzungen:** Linux-Host (amd64 oder arm64) mit Docker und Docker Compose im zu kartierenden Netz.
+Docker Desktop auf macOS/Windows eignet sich nicht für den Scanner, weil `network_mode: host` dort nicht das
+echte LAN erreicht.
+
+### Variante A: Docker Compose mit fertigem Image (empfohlen)
+
+```bash
+git clone https://github.com/KaiDeWitzka/fox_netmap.git
+cd fox_netmap
+# in docker-compose.yml bei beiden Diensten "build: ." ersetzen durch:
+#   image: ghcr.io/kaidewitzka/fox_netmap:<X.Y.Z>
+cat > .env <<'EOF'
+NETZ_SUBNETS=192.0.2.0/24
+EOF
+docker compose pull && docker compose up -d
+```
+
+Das Image ist öffentlich (kein Login nötig), signiert mit Provenance- und SBOM-Attestierung und von Trivy geprüft;
+SBOM und Scan-Bericht hängen an jedem [GitHub-Release](https://github.com/KaiDeWitzka/fox_netmap/releases).
+Feste Versionen (`X.Y.Z`) statt `latest` verwenden, damit Updates bewusst passieren.
+
+### Variante B: selbst bauen
+
+`docker compose up -d --build` im geklonten Repository. Nach jedem `git pull` erneut ausführen.
+
+### Variante C: Runtipi
+
+fox_netmap ist im Runtipi-App-Store [foxhole](https://github.com/KaiDeWitzka/foxhole) enthalten. Store in
+Runtipi hinzufügen und die App installieren. Das Installationsformular enthält die wichtigsten Variablen
+(Netzbereiche, TR-064, SNMP, Docker, Proxmox, Login, Alarme); alle Felder sind optional und lassen sich später
+auch in der Oberfläche setzen. Neue Versionen erscheinen nach **Update App Stores** in Runtipi.
+
+### Prüfen
+
+```bash
+docker compose ps                         # beide Dienste "healthy"
+curl -s http://localhost:8399/api/health  # {"status":"ok"}
+docker compose logs netmap-scanner | tail # "Scan gestartet (Subnetze: …)"
+```
+
+> **Achtung:** `docker compose down -v` löscht `./data` und damit alle Geräte, Einstellungen und Logs.
+
+---
+
+## 3. Erste Anmeldung und Zugang
+
+- Benutzer ist standardmäßig `admin`. Ist `NETZ_AUTH_PASS` leer, erzeugt fox_netmap beim ersten Start ein
+  Zufallspasswort und legt es in `./data/initial-admin-password.txt` ab (nur für UID 10001 lesbar, nicht im
+  Log):
+  ```bash
+  sudo cat data/initial-admin-password.txt
+  ```
+- Danach `NETZ_AUTH_PASS` in der `.env` setzen und `docker compose up -d` – die Datei wird dann gelöscht.
+- Benutzer, Passwort und das Abschalten des Logins (`NETZ_AUTH_ENABLED=false`, nur in abgeschotteten Netzen)
+  sind **nur per Umgebungsvariable** möglich, nicht über die Oberfläche.
+- Login-Sperre: 5 Fehlversuche je IP und Benutzer bzw. 20 je IP innerhalb von 15 Minuten sperren für
+  15 Minuten (HTTP 429). Ein Neustart von `netmap` hebt die Sperre auf.
+- **Passwort vergessen:** neues `NETZ_AUTH_PASS` setzen und `docker compose up -d`.
+- **HTTPS:** fox_netmap selbst spricht HTTP. Für Zugriff über das LAN hinaus einen Reverse Proxy mit TLS
+  (Caddy, nginx, Traefik) davorsetzen. Nur bei vertrauenswürdigem Proxy `NETZ_FORWARDED_ALLOW_IPS=<proxy-ip>`
+  setzen, sonst greift die Login-Sperre faktisch für alle gemeinsam
+  ([Betrieb §6](05-betrieb.md#6-netzwerk-und-ports)). `NETZ_COOKIE_SECURE=auto` setzt das `Secure`-Flag, sobald
+  HTTPS erkannt wird.
+
+---
+
+## 4. Konfiguration: Oberfläche oder Umgebungsvariable
+
+Fast alle Einstellungen gibt es auf zwei Wegen:
+
+1. **Umgebungsvariable** `NETZ_*` in der `.env` bzw. Compose – Startwert für eine frische Installation.
+2. **Oberfläche** (Zahnrad → Einstellungen) – gespeichert in der Datenbank, hat danach **Vorrang** vor der
+   Umgebungsvariable und wirkt ab dem nächsten Scan ohne Neustart.
+
+Ein leeres Feld in der Oberfläche bedeutet „Wert aus der Umgebung“. Geheimnisse (FRITZ!Box-Passwort,
+SNMP-Community, Proxmox-Secret, Alarm-Tokens) sind **write-only**: Die API liefert sie nie aus, die Oberfläche zeigt
+nur „gesetzt“. Leer lassen = unverändert, Knopf **Löschen** = entfernen.
+
+**Nur per Umgebungsvariable** (bewusst weder in der Oberfläche noch über die API änderbar): Login
+(`NETZ_AUTH_*`), `NETZ_EMBED_ANCESTORS`, `NETZ_COOKIE_SECURE`, `NETZ_FORWARDED_ALLOW_IPS`, `NETZ_SQLITE_JOURNAL`,
+`NETZ_DATA_DIR`, `NETZ_HOST`, `NETZ_PORT`. **Ohne Feld in der Oberfläche**, aber per `PATCH /api/settings`
+änderbar: Docker-Anbindung (`NETZ_DOCKER_*`) und `NETZ_FRITZ_MESH`.
+
+Die **vollständige Liste aller Variablen** mit Standardwerten wird aus dem Code erzeugt und steht in
+[Betrieb §7](05-betrieb.md#7-umgebungsvariablen). Nach Änderungen an `.env` oder Compose immer
+`docker compose up -d` (ein `restart` übernimmt keine neuen Variablen).
+
+Eingaben werden doppelt geprüft (Browser und Server, HTTP 422 mit deutscher Fehlermeldung). URLs mit Zugangsdaten
+(`http://user:pass@host`) werden abgelehnt.
+
+---
+
+## 5. Netzbereiche, Standorte und VPN
+
+- **`NETZ_SUBNETS`** (Einstellungen → Scan): kommagetrennte IPv4- und IPv6-Netze, z. B.
+  `192.0.2.0/24, 2001:db8::/64`. Nur diese Netze werden gescannt. Große IPv6-Netze werden nicht durchprobiert,
+  sondern über NDP, Multicast-Ping auf `ff02::1`, SLAAC/EUI-64-Kandidaten bekannter MACs und DNS-AAAA gefunden.
+- **Scan-Intervall** (`NETZ_SCAN_INTERVAL`, Standard 900 s, 30–86400), **Ping-Timeout** (`NETZ_SCAN_TIMEOUT`,
+  1,0 s), **Ports** (`NETZ_PORT_TOP` = die häufigsten N Ports, Standard 1000, 0 = alle; oder eigene Liste
+  `NETZ_PORTS`). Hosts, die Ping blockieren, findet eine TCP-Probe auf 22/80/443/445/8080.
+- **Aufbewahrung:** Verlauf `NETZ_HISTORY_HOURS` (720 h), Offline-Geräte löschen nach
+  `NETZ_DEVICE_RETENTION_DAYS` (30 Tage, 0 = nie), Ereignisse nach `NETZ_EVENT_RETENTION_DAYS` (90 Tage).
+- **Standorte** (`NETZ_SITES`): `Zuhause:192.0.2.0/24; Ferienwohnung:198.51.100.0/24`. Ergibt Standort-Filter,
+  Spalte und Gruppenbeschriftung. Ein entferntes Netz (z. B. über Site-to-Site-VPN) wird auch ohne Ping per
+  TCP-Probe gefunden, solange es geroutet ist.
+- **VPN-Clients** (`NETZ_VPN_POOL`): FRITZ!Box-VPN (IPsec) meldet TR-064 selbst als VPN. WireGuard-Peers nicht –
+  dafür den Adresspool angeben: `auto` (FRITZ!-Konvention: letztes Oktett ≥ 201 im Gateway-/24), ein CIDR wie
+  `10.8.0.0/24` oder einen Bereich `192.0.2.201-192.0.2.254`. Ist TR-064 konfiguriert und der Pool `off`, gilt
+  automatisch `auto`. VPN-Geräte lösen keinen „neues Gerät“-Alarm aus.
+
+---
+
+## 6. FRITZ!Box anbinden (TR-064)
+
+TR-064 liefert Gerätenamen, aktiv/inaktiv, WLAN-Daten, die Mesh-Topologie und Internet-Daten. Ohne TR-064 bleibt
+die Karte flach (alle Geräte am Gateway).
+
+### In der FRITZ!Box
+
+1. **Heimnetz → Netzwerk → Netzwerkeinstellungen:** „Zugriff für Anwendungen zulassen“ und
+   „Statusinformationen über UPnP übermitteln“ einschalten.
+2. **System → FRITZ!Box-Benutzer:** eigenen Benutzer für fox_netmap anlegen (nicht den Admin mit
+   Zwei-Faktor-Anmeldung). Rechte laut AVM mindestens „App“ oder „Phone“; für die experimentellen Portfreigaben
+   (unten) zusätzlich „FRITZ!Box Einstellungen“.
+
+### In fox_netmap (Einstellungen → TR-064)
+
+| Feld                     | Beispiel                   | Hinweis                                                        |
+| ------------------------ | -------------------------- | -------------------------------------------------------------- |
+| Hauptgerät               | `https://<fritzbox>:49443` | der Internet-Router; ohne HTTPS `http://<fritzbox>:49000`      |
+| Weitere TR-064-Endpunkte | `http://<repeater>:49000`  | Repeater: liefern die WLAN-Daten ihrer Clients                 |
+| Benutzer / Passwort      | `fox_netmap` / …           | Passwort write-only                                            |
+| TLS-Prüfung abschalten   | an bei `https://…:49443`   | selbstsigniertes Zertifikat; nur im eigenen LAN (WARN je Scan) |
+
+- **HTTPS-Port ist 49443**, nicht 49000. `https://…:49000` scheitert mit `SSL: WRONG_VERSION_NUMBER`; fox_netmap
+  fällt dann für Hosts, WAN und Mesh auf HTTP zurück und schreibt je Scan eine WARN mit Port-Hinweis.
+- **Endpunkt oder Benutzer geändert?** Dann muss im selben Schritt das Passwort neu eingegeben werden – ein
+  gespeichertes Passwort wird nie an einen geänderten Host geschickt. Ein in der Oberfläche eingegebenes
+  Passwort hat Vorrang vor `NETZ_FRITZ_PASS`; ändern Sie es in der FRITZ!Box, ändern Sie es auch hier.
+- **Mesh** (`NETZ_FRITZ_MESH`, Standard an): Die Box liefert, welches Gerät an welchem Repeater oder LAN-Port
+  hängt. Log: `Mesh: X Knoten, Y Repeater, Z Zuordnungen`.
+- **Platzhalternamen:** Die Box nennt namenlose Geräte `PC-<IP>` bzw. `PC-<MAC>`. fox_netmap bevorzugt dann den
+  DNS- oder mDNS-Namen; ein Platzhalter ersetzt nie einen anderen. Dauerhaft hilft ein Name in der Box
+  (Heimnetz → Netzwerk). Regeln: [Betrieb §8](05-betrieb.md#8-status--und-namensregeln-beim-scan-w19).
+
+### Experimentell: Portfreigaben aus der Oberfläche
+
+TR-064 kennt nur UPnP-Freigaben. Mit **Einstellungen → Experimentell** (`NETZ_FRITZ_WEB_PORTFORWARDS`, Standard
+aus) meldet sich fox_netmap einmal je Scan an der Weboberfläche des Internet-Routers an (PBKDF2-Verfahren,
+`login_sid.lua?version=2`), liest _Internet → Freigaben → Portfreigaben_ und meldet sich sofort wieder ab.
+
+- Keine offizielle AVM-Schnittstelle – kann nach einem FRITZ!OS-Update ausfallen (dann eine WARN je Scan, der
+  übrige Scan läuft weiter).
+- Verschlüsselt nur mit `https://…:49443` als Hauptgerät; bei `http://` WARN je Scan.
+- Ist die Box nach Fehlversuchen gesperrt, versucht fox_netmap keine Anmeldung (die Sperre würde sonst verlängert).
+- Gespeichert werden nur Gerät, Freigabename, Protokoll, Ports und die Warnmerkmale _Exposed Host_ und
+  _IPv6-Präfix offen_. Details: [Sicherheitskonzept §2.20](03-sicherheit.md#220-fritzbox-weboberfläche-portfreigaben-lesen-experimentell-default-aus).
+
+---
+
+## 7. Proxmox VE anbinden
+
+fox_netmap liest Knoten, VMs und Container (MAC, IP, Status) und ordnet sie dem Proxmox-Host zu. Container
+erscheinen als Kategorie `Container`, VMs als `Server/NAS`. SDN-Netze werden als zusätzliche Scan-Netze genutzt.
+
+**Read-only-Token anlegen:**
+
+1. **Datacenter → Permissions → Roles → Create:** Role `fox_netmap` mit `VM.Audit` und `Sys.Audit`. Mit SDN
+   zusätzlich `SDN.Audit`. Für IPs aus dem QEMU Guest Agent `VM.GuestAgent.Audit` (PVE 9); unter PVE 8 heißt das
+   Recht `VM.Monitor` und ist nicht rein lesend – ohne es ermittelt fox_netmap die IPs per ARP.
+2. **Datacenter → Permissions → API Tokens → Add:** User `root@pam`, Token-ID `fox_netmap`, **Privilege
+   Separation eingeschaltet lassen**. Das Secret wird nur einmal angezeigt.
+3. **Datacenter → Permissions → Add → API Token Permission:** Path `/`, Token `root@pam!fox_netmap`, Role
+   `fox_netmap`.
+4. In fox_netmap (Einstellungen → Proxmox VE): URL `https://<pve-ip>:8006`, Benutzer `root@pam`, Token-ID
+   `root@pam!fox_netmap`, Secret einfügen, aktivieren. Bei selbstsigniertem Zertifikat „TLS-Prüfung abschalten“
+   (nur im eigenen LAN).
+
+Statt `root@pam` geht ein eigener Benutzer (z. B. `monitor@pve`). Mit Privilege Separation darf das Token nur,
+was Benutzer **und** Token gemeinsam dürfen – die Role dann zusätzlich als **User Permission** auf `/` dem
+Benutzer zuweisen.
+
+**Gegenprobe** vom Docker-Host (einfache Anführungszeichen wegen `!`):
+
+```bash
+curl -sk -o /dev/null -w '%{http_code}\n' \
+  -H 'Authorization: PVEAPIToken=root@pam!fox_netmap=<secret>' \
+  https://<pve-ip>:8006/api2/json/nodes      # 200 = Token in Ordnung
+```
+
+HTTP 401 = Token-ID oder Secret falsch bzw. Token gelöscht. HTTP 403 oder „0 Knoten“ = angemeldet, aber die Role
+fehlt (Schritt 3 als _API Token Permission_). Im Log: `Proxmox VE: <url> erreichbar, N Knoten` und
+`Proxmox VE: N VMs/CTs erkannt`.
+
+---
+
+## 8. Docker-Hosts anbinden
+
+Container auf Docker-Hosts werden über die Docker Engine API gelesen (`/version`, `/containers/json`,
+`/networks`) und unter ihrem Host eingerückt dargestellt. Die Anbindung hat **kein Feld in der Oberfläche**
+(Umgebungsvariable, im Runtipi-Formular oder per API) und ist standardmäßig **aus**, weil die Engine-API
+root-äquivalent ist.
+
+| Variable                   | Standard | Bedeutung                                                                    |
+| -------------------------- | -------- | ---------------------------------------------------------------------------- |
+| `NETZ_DOCKER_ENABLED`      | aus      | Docker-Scan einschalten                                                      |
+| `NETZ_DOCKER_HOSTS`        | leer     | Hosts, z. B. `192.0.2.10,192.0.2.11` (zuerst 2376/TLS, dann 2375/HTTP)       |
+| `NETZ_DOCKER_TOKEN`        | leer     | Bearer-Token, falls ein Proxy davor sitzt (Secret)                           |
+| `NETZ_DOCKER_INSECURE_TLS` | aus      | selbstsignierte Zertifikate akzeptieren (nur im eigenen LAN)                 |
+| `NETZ_DOCKER_BRIDGE_SCAN`  | aus      | ohne API: vorhandene lokale Bridges (`docker0`, `br-…`) per ARP/Ping scannen |
+
+Der Docker-Socket wird **nie** gemountet. Empfehlung: die Engine-API nicht offen ins LAN stellen, sondern nur per
+TLS mit Client-Zertifikat oder über einen Socket-Proxy, der ausschließlich lesende Endpunkte erlaubt.
+
+---
+
+## 9. Switche per SNMP
+
+Verwaltete Switche liefern per SNMP v2c ihre MAC-Tabelle (CAM) und LLDP-Nachbarn – daraus ergibt sich, welches
+Gerät an welchem Switch hängt.
+
+- Einstellungen → SNMP: aktivieren, Switch-Adressen eintragen, **Community** setzen. Es gibt keinen
+  Standardwert; ohne Community fragt fox_netmap nichts ab (Log: `SNMP übersprungen: keine Community gesetzt`).
+- Port 161/udp muss vom Scanner-Host erreichbar sein; im Switch nur Lesezugriff vergeben.
+- Einfache „Easy Smart“-Switche ohne SNMP bleiben unsichtbar; dann hilft die manuelle Zuordnung im Gerätedetail.
+  Hängen an einem FRITZ!Box-Port mehrere Geräte und ist genau eines davon ein Switch, ordnet fox_netmap die
+  übrigen diesem Switch zu.
+
+---
+
+## 10. Namen, Hersteller und Kategorien
+
+**Namen:** TR-064-Name, sonst DNS-PTR, sonst mDNS (`NETZ_MDNS_ENABLED`, Standard an; eine einzelne Anfrage im
+lokalen Segment, auch DNS-SD-Dienste). Platzhalter siehe [Abschnitt 6](#6-fritzbox-anbinden-tr-064).
+
+**Hersteller:** aus der eingebauten OUI-Liste. Optional `NETZ_OUI_ONLINE_ENABLED` (Standard aus) – dann gehen
+MAC-Präfixe unbekannter Geräte an `NETZ_OUI_ONLINE_URL` (Standard `https://api.macvendors.com`), höchstens
+`NETZ_OUI_ONLINE_MAX` (10) je Scan, Ergebnisse werden gecacht. **Das ist eine Datenübermittlung an Dritte**
+([Datenschutz §5](04-datenschutz.md#5-wann-verlassen-daten-das-lokale-netz)).
+
+**Kategorien** werden aus Signalen mit Punkten bestimmt, die höchste Summe gewinnt:
+
+| Signal                           | Punkte |
+| -------------------------------- | ------ |
+| Standard-Gateway                 | 100    |
+| Rolle im FRITZ!Box-Mesh          | 50     |
+| mDNS-Modell (z. B. `iPhone14,2`) | 8      |
+| Hostname (nur am Wortanfang)     | 6      |
+| mDNS-Dienst (z. B. `_ipp._tcp`)  | 4      |
+| Hersteller laut OUI              | 3      |
+| offene Ports                     | 1–5    |
+| private WLAN-Adresse             | 1      |
+
+Mehrdeutige Hersteller (Apple, Samsung, TP-Link …) zählen nicht. Zusätzlich prüft der Scanner einige eindeutige
+hohe Ports (z. B. 62078 iOS, 8009 Google Cast, 1400 Sonos, 8006 Proxmox), außer bei einer eigenen Portliste.
+Das Gerätedetail zeigt unter **Erkannt über** das entscheidende Signal. Eine von Hand gesetzte Kategorie hat
+immer Vorrang.
+
+**Online/offline:** online ist, wer im aktuellen Scan per Ping oder TCP-Port antwortet **oder** von der FRITZ!Box
+als aktiv gemeldet wird.
+
+**MAC-Konflikte** (gleiche IP, ARP und TR-064 melden verschiedene MACs): Ein inaktiver Box-Eintrag verliert;
+sonst fragt der Scanner per `arping`, wer die IP gerade hat. Antworten beide, meldet das Log einen echten
+IP-Konflikt. Zwei echte MACs werden nie verschmolzen.
+
+---
+
+## 11. Topologie: wie „Verbunden mit“ entsteht
+
+Priorität, von hoch nach niedrig:
+
+1. **manuell** (Gerätedetail oder Mehrfachzuordnung in der Tabelle)
+2. **SNMP** (CAM-Tabelle und LLDP)
+3. **FRITZ!Box-Mesh**
+4. **TR-064** (Repeater- und Hotspot-Geräte)
+5. **WLAN** (TR-064 meldet den Host als WLAN-Gerät)
+6. **Gateway**
+
+VMs und Container hängen an ihrem Proxmox- bzw. Docker-Host. Gespeichert werden auch Verbindungsart
+(`lan`/`wlan`/`plc`) und Anschluss (z. B. `LAN:2`, `AP:5G:0`). Zuordnungen, die einen Kreis ergäben, lehnt
+fox_netmap ab.
+
+---
+
+## 12. Alarme und automatischer Export
+
+**Alarme** bei neuen Geräten (Einstellungen → Alarme): Webhook (`NETZ_NOTIFY_WEBHOOK`), Gotify
+(`NETZ_NOTIFY_GOTIFY` + Token) und ntfy (`NETZ_NOTIFY_NTFY` + optional Token). Nur `http(s)://`-Ziele; Tokens
+sind write-only. Geräte in `NETZ_ALARM_WHITELIST` (MACs oder IPs) und VPN-Geräte lösen keinen Alarm aus.
+Alarm-Dienste außerhalb des eigenen Netzes bedeuten eine Datenübermittlung (Gerätename, IP, MAC).
+
+**Auto-Export** (Einstellungen → Exporte, Standorte & VPN): `NETZ_AUTO_EXPORT` schreibt JSON und CSV nach
+`./data/<NETZ_AUTO_EXPORT_DIR>` (Standard `exports`), alle `NETZ_AUTO_EXPORT_INTERVAL_HOURS` Stunden (24; 0 = nach
+jedem Scan). Ältere Dateien räumt fox_netmap nicht auf.
+
+---
+
+## 13. Einbetten (Embed)
+
+Für eine schreibgeschützte Karte in einem Wiki oder Dashboard:
+
+1. Einstellungen → **Embed-Token** → Token anlegen, optional mit Ablauf (Stunden) und Filter nach Subnetzen oder
+   Kategorien. Das Token wird **nur einmal** angezeigt; gespeichert wird nur ein Hash.
+2. Einbinden:
+   ```html
+   <iframe
+     src="https://<server>/embed?token=<token>&lang=de&theme=light"
+     width="100%"
+     height="600"
+     style="border:0"
+   ></iframe>
+   ```
+3. `NETZ_EMBED_ANCESTORS` auf die einbettende Seite setzen, z. B. `https://wiki.example.org` (Standard `*`
+   erlaubt jede Seite). Sonst blockiert der Browser den iframe per CSP.
+
+Mit Token sind nur Geräteliste, Gerätedetail, Exporte, Meta (ohne Router-Details), Standorte und Scan-Status
+lesbar – keine Einstellungen, keine Änderungen.
+
+---
+
+## 14. Betrieb: Update, Backup, Überwachung
+
+| Aufgabe    | Kurzfassung                                                                         | Details                                                  |
+| ---------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Update     | Image-Tag erhöhen, `docker compose pull && docker compose up -d`                    | [Betrieb §3](05-betrieb.md#3-upgrade)                    |
+| Backup     | Scanner stoppen und `./data` kopieren oder Online-Backup per SQLite-API             | [Betrieb §2](05-betrieb.md#2-backup-wal-sicher)          |
+| Rollback   | alten Tag pinnen, bei Schemaänderung Backup zurückspielen                           | [Betrieb §4](05-betrieb.md#4-rollback)                   |
+| Überwachen | `docker compose ps` (healthy), `/api/health`; ab 3 Scanfehlern in Folge `unhealthy` | [Betrieb §5](05-betrieb.md#5-monitoring-und-healthcheck) |
+
+- Datenbank-Migrationen laufen beim Start automatisch.
+- **Dateirechte:** alles in `./data` gehört UID 10001 mit Rechten `0600`. Auf dem Host mit `sudo` lesen oder den
+  eigenen Benutzer in eine Gruppe mit GID 10001 aufnehmen.
+- **SQLite-Journal:** WAL; bei `disk I/O error` (Bind-Mount über NAS oder Docker Desktop) automatischer Rückfall auf
+  `delete`. Erzwingen mit `NETZ_SQLITE_JOURNAL=wal|delete|auto`.
+- **Log-Level:** Einstellungen → Allgemein (`info` oder `debug`). `debug` zeigt mehr Scanner-Details, z. B.
+  TR-064-Rückfälle.
+- Backups enthalten personenbeziehbare Daten (MACs, Namen, Anwesenheitszeiten) – genauso schützen wie das
+  Original.
+
+---
+
+## 15. Fehlersuche
+
+Erste Anlaufstelle ist das Log: in der Oberfläche **Log** (Filter WARN/ERROR) oder
+`docker compose logs -f netmap-scanner`. Jeder Scan beginnt mit `Scan gestartet (Subnetze: …)` und endet mit
+`Scan fertig in N s: X Geraete gesehen, Y neu`.
+
+| Symptom / Logzeile                                   | Ursache und Lösung                                                                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Karte leer, Scan findet nichts                       | `NETZ_SUBNETS` prüfen; läuft `netmap-scanner` mit `network_mode: host`? Unter Docker Desktop sieht der Scanner das LAN nicht.                          |
+| TR-064 `HTTP 401` trotz richtigem Passwort           | Box sperrt den Benutzer nach Fehlversuchen: einmal als dieser Benutzer in der Weboberfläche anmelden oder einige Minuten warten (System → Ereignisse). |
+| TR-064 `HTTP 401` dauerhaft                          | Recht „App“/„Phone“ fehlt oder Schalter „Zugriff für Anwendungen“ / „Statusinformationen über UPnP“ aus ([Abschnitt 6](#6-fritzbox-anbinden-tr-064)).  |
+| `SSL: WRONG_VERSION_NUMBER`                          | HTTPS auf Port 49000 – richtig ist `https://…:49443`.                                                                                                  |
+| `TR-064: NETZ_TR064_INSECURE_TLS=1 …` je Scan        | Hinweis, kein Fehler: Zertifikatsprüfung bewusst aus.                                                                                                  |
+| Einstellungen speichern nicht, Passwortfeld markiert | TR-064-Endpunkt oder -Benutzer geändert – Passwort im selben Schritt neu eingeben.                                                                     |
+| WLAN-Werte fehlen bei Geräten am Repeater            | Repeater als „Weiteren TR-064-Endpunkt“ eintragen.                                                                                                     |
+| Alles hängt direkt am Router                         | Kein Mesh (Schalter, Rechte) oder unverwaltete Switche – SNMP einrichten oder manuell zuordnen.                                                        |
+| `SNMP übersprungen: keine Community gesetzt`         | Community in Einstellungen → SNMP setzen.                                                                                                              |
+| Proxmox `HTTP 401` / `403` / 0 Knoten                | siehe [Abschnitt 7](#7-proxmox-ve-anbinden), Gegenprobe mit curl.                                                                                      |
+| Portfreigaben (experimentell) fehlen, WARN je Scan   | Recht „FRITZ!Box Einstellungen“ fehlt, Box gesperrt oder FRITZ!OS-Format geändert; WARN-Text nennt die Stelle.                                         |
+| Geräte im VPN-/Fernnetz fehlen                       | Netz in `NETZ_SUBNETS` aufnehmen; Ping blockiert → TCP-Probe greift automatisch, muss aber geroutet sein.                                              |
+| `ip route nicht ausführbar` (FileNotFoundError)      | PATH ohne `sbin` (z. B. aus Runtipi übernommen); seit v1.9.2 behoben. Mit älterem Image: Update.                                                       |
+| `disk I/O error`                                     | Netz-/Desktop-Bind-Mount; Journal fällt automatisch auf `delete` zurück, sonst `NETZ_SQLITE_JOURNAL=delete`.                                           |
+| Container `unhealthy`                                | 3 Scanfehler in Folge – `GET /api/scan/status` zeigt `last_error`.                                                                                     |
+| Embed-iframe bleibt leer                             | einbettende Seite fehlt in `NETZ_EMBED_ANCESTORS`; danach `docker compose up -d`.                                                                      |
+| Doppelte Geräte                                      | private WLAN-Adressen der Clients; alte Einträge löschen oder Retention nutzen.                                                                        |
+
+Kommen Sie nicht weiter, Log mit **Log-Datei** herunterladen, auf echte Adressen und Namen prüfen und mit
+Version (`GET /api/meta` bzw. Kopfzeile) als [Issue](https://github.com/KaiDeWitzka/fox_netmap/issues) melden.
+Sicherheitslücken bitte nicht öffentlich, sondern wie in [SECURITY.md](../SECURITY.md) beschrieben.
+
+---
+
+## 16. REST-API
+
+Alle Pfade außer `/api/health`, `/api/categories` und `/api/login` brauchen eine Sitzung (Cookie nach
+`POST /api/login`). Die mit „Token“ markierten gehen auch mit Embed-Token (`?token=`). Eine OpenAPI-Oberfläche
+gibt es bewusst nicht.
+
+| Endpunkt                                                                              | Zweck                                                        |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `GET /api/health`                                                                     | `{"status":"ok"}`, öffentlich                                |
+| `POST /api/login` · `POST /api/logout` · `GET /api/me`                                | Sitzung                                                      |
+| `GET /api/devices?q=&category=&status=&subnet=&site=`                                 | Geräteliste (Token)                                          |
+| `GET /api/device/{mac}` · `PATCH` · `DELETE`                                          | Detail (Token) / Kategorie, Notiz, Raum, Zuordnung / löschen |
+| `POST /api/devices/connect`                                                           | Mehrfachzuordnung `{"macs":[…],"connected_to":"<mac>"}`      |
+| `POST /api/scan` · `POST /api/scan/cancel` · `GET /api/scan/status`                   | Scan starten / abbrechen / Status (Token)                    |
+| `GET /api/settings` · `PATCH /api/settings`                                           | Einstellungen (ohne Geheimnisse) / ändern                    |
+| `GET /api/tokens` · `POST /api/tokens` · `DELETE /api/tokens/{id}`                    | Embed-Tokens                                                 |
+| `GET /api/export/json` · `GET /api/export/csv?sep=semicolon` · `POST /api/export/pdf` | Exporte (Token)                                              |
+| `GET /api/logs?lines=200&level=WARNING` · `GET /api/logs/download`                    | Log                                                          |
+| `GET /api/meta` · `GET /api/sites` · `GET /api/rooms`                                 | Version, Gateway, WAN, Router-Details / Standorte / Räume    |
+| `GET /api/categories` · `POST /api/layout/reset`                                      | Kategorien / gespeicherte Kartenpositionen löschen           |
+
+---
+
+## 17. Sicherheit und Datenschutz im Betrieb
+
+Kurzliste für den Betrieb; Begründungen im [Sicherheitskonzept](03-sicherheit.md) und im
+[Datenschutzhinweis](04-datenschutz.md):
+
+- Login eingeschaltet lassen, starkes `NETZ_AUTH_PASS`, Zugriff von außen nur über HTTPS-Proxy oder VPN.
+- `NETZ_EMBED_ANCESTORS` auf die eigenen Domains beschränken; Embed-Tokens mit Ablauf und Filter anlegen.
+- Für jede Anbindung eigene Zugangsdaten mit minimalen Rechten (FRITZ!Box-Benutzer, PVE-Token mit
+  Privilege Separation, SNMP nur lesend, Docker-API nicht offen).
+- TLS-Prüfung nur abschalten, wo es selbstsignierte Zertifikate erzwingen, und nur im eigenen LAN.
+- Online-Herstellersuche und externe Alarm-Dienste nur bewusst einschalten – beides übermittelt Gerätedaten an
+  Dritte.
+- Geheimnisse liegen im Klartext in `netmap.db`, geschützt durch Dateirechte `0600`: `./data` und Backups
+  entsprechend schützen.
+- fox_netmap verarbeitet personenbeziehbare Daten (wer wann im Netz ist). Mitbewohner bzw. Nutzer informieren,
+  Aufbewahrungsfristen knapp halten; einzelne Geräte lassen sich samt Verlauf löschen.
+- Images regelmäßig aktualisieren; Trivy-Bericht und SBOM liegen jedem Release bei.

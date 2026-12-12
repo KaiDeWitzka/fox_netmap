@@ -4,7 +4,7 @@ Scan and visualize a network as a map
 
 🇩🇪 Deutsche Version: [README.md](README.md)
 
-![Map v1.6.1: subnet groups Home and Remote, nodes with category icons, gateway with ring, legend](docs/screenshots/01-karte.svg)
+![Map of an example network: internet, router, repeaters, switch and end devices with category icons, legend](docs/img/karte.webp)
 
 - [Requirements & target architecture](docs/01-anforderungen.md) (German)
 - **Rooms/floors per device** as table-only extra info ("Room" column, JSON/CSV export, `GET /api/rooms`, `room` in `PATCH /api/device/{mac}`; map unaffected) plus a **table edit mode** (edit category/note/room inline); map scales to 200+ devices (label threshold, node size, spacing) — see [user manual](docs/02-benutzerhandbuch.en.md)§6
@@ -23,7 +23,8 @@ fox_netmap may be used, modified and redistributed freely (commercial use includ
 
 ## Documentation
 
-- [User manual](docs/02-benutzerhandbuch.en.md) — in 6 languages: [de](docs/02-benutzerhandbuch.md) · [en](docs/02-benutzerhandbuch.en.md) · [fr](docs/02-benutzerhandbuch.fr.md) · [es](docs/02-benutzerhandbuch.es.md) · [it](docs/02-benutzerhandbuch.it.md) · [pt](docs/02-benutzerhandbuch.pt.md) (quickstart, usage, screenshots, settings, embed, exports, troubleshooting, API)
+- [User manual](docs/02-benutzerhandbuch.en.md) — in 6 languages: [de](docs/02-benutzerhandbuch.md) · [en](docs/02-benutzerhandbuch.en.md) · [fr](docs/02-benutzerhandbuch.fr.md) · [es](docs/02-benutzerhandbuch.es.md) · [it](docs/02-benutzerhandbuch.it.md) · [pt](docs/02-benutzerhandbuch.pt.md) (using map, table, device details, filters, exports; also available as online help in the app)
+- [Technician manual](docs/07-technikerhandbuch.en.md) — [de](docs/07-technikerhandbuch.md) · [en](docs/07-technikerhandbuch.en.md) (installation, connecting FRITZ!Box, Proxmox, Docker and SNMP, operations, troubleshooting, API)
 - [Requirements & architecture](docs/01-anforderungen.md) (German)
 - [Security concept](docs/03-sicherheit.md) (German) · [Report vulnerabilities](SECURITY.md) · [Changelog](CHANGELOG.md)
 - [Operations/runbook + environment variable reference](docs/05-betrieb.md) (German) · [Architecture](docs/06-architektur.md) (German)

@@ -56,7 +56,10 @@ Session-Brief (`AGENT-UEBERGABE.md`).
 - Wo eine Änderung hingehört (Settings-Schema, Scanner-Pipeline, Dockerfile-Fallen), steht in
   `AGENT-UEBERGABE.md` §3 und §6.
 - Neue UI-Texte müssen in allen 6 Sprachen vorliegen (Paritätstest in `tests/ui/i18n_parity.mjs`).
-  Bei Änderungen an Bedienung oder Einstellungen die 6 Benutzerhandbücher in `docs/` mitpflegen.
+  Bei Änderungen an der Bedienung die 6 Benutzerhandbücher `docs/02-benutzerhandbuch*.md` mitpflegen und nach
+  `app/static/help/` kopieren (Onlinehilfe; Bilder in `docs/img/` und `app/static/help/img/`). Bei Änderungen an
+  Installation, Anbindungen, Betrieb oder API das Technikerhandbuch `docs/07-technikerhandbuch*.md` (de + en).
+  Nutzerhandbuch ohne Umgebungsvariablen und API, Technikerhandbuch verweist für Details auf 03/04/05.
 - Pull-Request-Vorlage: `.github/PULL_REQUEST_TEMPLATE.md`, Draft-PR mit `gh pr create --draft`.
 - Bei jedem Merge aktualisieren: `CHANGELOG.md [Unreleased]`, betroffene Handbücher und README,
   `docs/produktionsreife/STAND.md` bzw. `ARCHIV.md`.

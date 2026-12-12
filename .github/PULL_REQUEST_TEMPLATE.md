@@ -9,7 +9,8 @@
 - [ ] Security
 
 ## Doku
-- [ ] `docs/02-benutzerhandbuch.*` (alle 6 Sprachen) aktualisiert — falls UI/Verhalten betroffen
+- [ ] `docs/02-benutzerhandbuch.*` (alle 6 Sprachen, Kopie in `app/static/help/`) aktualisiert — falls Bedienung betroffen
+- [ ] `docs/07-technikerhandbuch.*` (de + en) aktualisiert — falls Installation, Anbindung, Betrieb oder API betroffen
 - [ ] `README.md` / `README.en.md` aktualisiert — falls Setup/Nutzung betroffen
 - [ ] `CHANGELOG.md` unter `[Unreleased]` ergänzt
 

@@ -4,6 +4,18 @@
 
 ### Added
 
+- **Handbücher neu (W28, Kai 2026-12-12):** Das Benutzerhandbuch ist grundlegend überarbeitet und aufgeteilt.
+  `docs/02-benutzerhandbuch.*` (6 Sprachen, auch Onlinehilfe) erklärt nur noch die Bedienung: Karte lesen und
+  bedienen, Gerätedetails, Tabelle, Filter, Internet-Anschluss und Portfreigaben, Exporte, Log, Einstellungen im
+  Überblick, häufige Fragen, Tastatur und Barrierefreiheit – ohne Umgebungsvariablen und API. Neue Screenshots
+  (WebP, erfundenes Beispielnetz mit TEST-NET-Adressen) ersetzen die alten SVG-Skizzen. Neues Technikerhandbuch
+  `docs/07-technikerhandbuch.md` (de) und `.en.md` (en): Aufbau, Installation (Compose, GHCR, Runtipi), erste
+  Anmeldung, Konfiguration (Oberfläche vs. Umgebung), Netzbereiche/Standorte/VPN, Anbindung von FRITZ!Box (inkl.
+  experimenteller Portfreigaben), Proxmox VE, Docker und SNMP, Namen und Kategorien, Topologie, Alarme, Embed,
+  Betrieb, Fehlersuche nach Logzeilen, REST-API und Sicherheit im Betrieb; für Details verweist es auf 03/04/05.
+  Tests: Technikerhandbuch de/en gleiche Struktur, Benutzerhandbuch ohne `NETZ_*`/`/api/`, Bilder der
+  Onlinehilfe gespiegelt.
+
 - **Onlinehilfe (W26, Kai):** Benutzerhandbuch (`docs/02-benutzerhandbuch.*`, 6 Sprachen) direkt in der App — neuer Hilfe-Button im Header öffnet ein Overlay mit dem Handbuch in der UI-Sprache (Markdown via vendored `marked`). Auslieferung über `app/static/help/` (Spiegel von `docs/`, per Test synchron gehalten, da das Docker-Image nur `app/` kopiert).
 
 ### Changed
@@ -19,6 +31,11 @@
 
 ### Fixed
 
+- Onlinehilfe (W28): Bilder mit relativem Pfad luden nicht (sie zeigten auf `/img/…` statt `/static/help/img/…`),
+  Links im Inhaltsverzeichnis sprangen nicht (marked setzt keine Überschriften-IDs), und relative Links wie die
+  Sprachleiste führten aus der App auf eine 404-Seite. `fixHelpLinks()` korrigiert Bildpfade, setzt GitHub-Anker,
+  scrollt bei `#…`-Links im Overlay und öffnet Doku-Links im Repository in einem neuen Tab. Test in
+  `tests/ui/help.mjs` mit echtem `marked`.
 - W26 (Kai 2026-12-12): FRITZ!Box-Platzhalternamen aus der MAC (`PC-AA-00-00-00-00-47`, vergeben wenn ein Gerät per
   DHCP keinen Namen schickt, häufig bei privater WLAN-MAC) verlieren jetzt wie `PC-<IP>` (W19) gegen einen echten
   Namen aus DNS/mDNS. Liefert der DNS der Box selbst nur einen Platzhalter (`pc-….fritz.box`), fragt netmap
