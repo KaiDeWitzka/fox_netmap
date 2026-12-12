@@ -167,6 +167,6 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
   Standby, antwortet aber auf Ping) schaltet nicht mehr auf offline, solange der Ping/TCP-Treffer da ist.
 - **Hostname:** TR-064-Name gewinnt — außer er ist ein Platzhalter der FRITZ!Box im Muster `PC-<IP>`
   (`PC-192-0-2-100`) oder seit W26 `PC-<MAC>` (`PC-AA-00-00-00-00-47`, häufig bei privater WLAN-MAC); dann
-  wird der DNS/mDNS-Name (PTR, z. B. `pupsnas` aus `pupsnas.fritz.box`) bevorzugt. Liefert der DNS der Box selbst
+  wird der DNS/mDNS-Name (PTR, z. B. `heimnas` aus `heimnas.fritz.box`) bevorzugt. Liefert der DNS der Box selbst
   nur einen Platzhalter, fragt netmap zusätzlich per mDNS (`NETZ_MDNS_ENABLED`); ein Platzhalter ersetzt nie einen
   anderen. In der FRITZ!Box vergebene Gerätenamen erscheinen so auch in netmap.
