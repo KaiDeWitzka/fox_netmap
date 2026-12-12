@@ -4,7 +4,7 @@ Scan and visualize a network as a map
 
 🇬🇧 English version: [README.en.md](README.en.md)
 
-![Karte v1.6.1: Subnetz-Gruppen Zuhause und Remote, Knoten mit Kategorie-Symbolen, Gateway mit Ring, Legende](docs/screenshots/01-karte.svg)
+![Karte eines Beispielnetzes: Internet, Router, Repeater, Switch und Endgeräte mit Kategorie-Symbolen, Legende](docs/img/karte.webp)
 
 - [Anforderungen & Zielarchitektur](docs/01-anforderungen.md)
 - **Räume/Ebenen pro Gerät** als reine Tabellen-Information (Spalte „Raum“, JSON/CSV-Export, `GET /api/rooms`, `room` in `PATCH /api/device/{mac}`; Karte unberührt) plus **Bearbeiten-Modus der Tabelle** (Kategorie/Notiz/Raum direkt editieren); Karte skaliert bis 200+ Geräte (Label-Schwelle, Knotengröße, Abstände) — Details im [Benutzerhandbuch](docs/02-benutzerhandbuch.md)§6
@@ -23,7 +23,8 @@ fox_netmap darf frei genutzt, verändert und weitergegeben werden (auch kommerzi
 
 ## Dokumentation
 
-- [Benutzerhandbuch](docs/02-benutzerhandbuch.md) — in 6 Sprachen: [de](docs/02-benutzerhandbuch.md) · [en](docs/02-benutzerhandbuch.en.md) · [fr](docs/02-benutzerhandbuch.fr.md) · [es](docs/02-benutzerhandbuch.es.md) · [it](docs/02-benutzerhandbuch.it.md) · [pt](docs/02-benutzerhandbuch.pt.md) (Schnellstart, Bedienung, Screenshots, Settings, Embed, Exporte, Troubleshooting, API)
+- [Benutzerhandbuch](docs/02-benutzerhandbuch.md) — in 6 Sprachen: [de](docs/02-benutzerhandbuch.md) · [en](docs/02-benutzerhandbuch.en.md) · [fr](docs/02-benutzerhandbuch.fr.md) · [es](docs/02-benutzerhandbuch.es.md) · [it](docs/02-benutzerhandbuch.it.md) · [pt](docs/02-benutzerhandbuch.pt.md) (Bedienung von Karte, Tabelle, Gerätedetails, Filtern, Exporten; auch als Onlinehilfe in der App)
+- [Technikerhandbuch](docs/07-technikerhandbuch.md) — [de](docs/07-technikerhandbuch.md) · [en](docs/07-technikerhandbuch.en.md) (Installation, Anbindung von FRITZ!Box, Proxmox, Docker und SNMP, Betrieb, Fehlersuche, API)
 - [Anforderungen & Architektur](docs/01-anforderungen.md)
 - [Sicherheitskonzept](docs/03-sicherheit.md) · [Sicherheitslücke melden](SECURITY.md) · [Changelog](CHANGELOG.md)
 - [Betrieb/Runbook + Umgebungsvariablen-Referenz](docs/05-betrieb.md) · [Architektur](docs/06-architektur.md)

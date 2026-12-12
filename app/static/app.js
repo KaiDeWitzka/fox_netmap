@@ -519,11 +519,48 @@ async function openHelp() {
     const res = await fetch(`/static/help/${file}`);
     if (!res.ok) throw new Error(String(res.status));
     content.innerHTML = window.marked.parse(await res.text());
+    fixHelpLinks(content);
     content.scrollTop = 0;
   } catch {
     content.textContent = t("help.error");
   }
   document.getElementById("btn-help-close").focus();
+}
+// Handbuch-Wellen (2026-12-12): Das Handbuch ist fuer GitHub geschrieben (Pfade relativ zu docs/).
+// Im Overlay: Bilder relativ zu /static/help/ laden, Ueberschriften bekommen GitHub-Anker (marked setzt
+// keine IDs), "#anker"-Links scrollen im Overlay, relative .md-Links zeigen auf die Doku im Repo und
+// externe Links oeffnen in einem neuen Tab statt die App zu verlassen.
+const HELP_REPO_DOCS = "https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/";
+function helpSlug(text) {
+  return text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
+}
+function fixHelpLinks(content) {
+  const relative = (u) => u && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(u);
+  content.querySelectorAll("img").forEach((img) => {
+    const src = img.getAttribute("src");
+    if (relative(src)) img.setAttribute("src", "/static/help/" + src.replace(/^\.\//, ""));
+    img.setAttribute("loading", "lazy");
+  });
+  content.querySelectorAll("h1, h2, h3, h4").forEach((hd) => {
+    if (!hd.id) hd.id = "help-" + helpSlug(hd.textContent);
+  });
+  content.querySelectorAll("a[href]").forEach((a) => {
+    const href = a.getAttribute("href");
+    if (href.startsWith("#")) {
+      a.addEventListener("click", (e) => {
+        const target = document.getElementById("help-" + decodeURIComponent(href.slice(1)));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ block: "start" });
+      });
+      return;
+    }
+    if (relative(href)) a.setAttribute("href", HELP_REPO_DOCS + href.replace(/^\.\//, ""));
+    if (/^https?:/i.test(a.getAttribute("href"))) {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    }
+  });
 }
 function closeHelp() {
   const overlay = document.getElementById("help-overlay");

@@ -43,5 +43,41 @@ export async function run() {
   await sleep(120);
   h2.check("help: lang=en laedt 02-benutzerhandbuch.en.md", requested.some((u) => u.includes("02-benutzerhandbuch.en.md")));
   failures += h2.failures;
+
+  // Handbuch-Welle: Bilder, Anker und relative Links im Overlay (echter marked-Parser)
+  const md = [
+    "# Handbuch",
+    "> [English](02-benutzerhandbuch.en.md) · [Technik](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.md)",
+    "",
+    "1. [Die Karte lesen](#3-die-karte-lesen)",
+    "",
+    "## 3. Die Karte lesen",
+    "",
+    "![Karte](img/karte.webp)",
+    "![abs](/static/favicon.svg)",
+  ].join("\n");
+  const fetch3 = async (u) => (String(u).includes("02-benutzerhandbuch") ? { ok: true, status: 200, text: async () => md } : { ok: false, status: 404, text: async () => "" });
+  const h3 = makeHarness({ fetchImpl: fetch3, url: "http://localhost/?lang=de" });
+  h3.w.eval(fs.readFileSync(path.join(repo, "app/static/vendor/marked.umd.js"), "utf8"));
+  await sleep(200);
+  h3.doc.getElementById("btn-help").click();
+  await sleep(150);
+  const hc = h3.doc.getElementById("help-content");
+  const imgs = [...hc.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+  h3.check("help: relatives Bild zeigt auf /static/help/img/", imgs[0] === "/static/help/img/karte.webp", imgs.join(","));
+  h3.check("help: absolutes Bild bleibt unveraendert", imgs[1] === "/static/favicon.svg", imgs.join(","));
+  const heading = hc.querySelector("h2");
+  h3.check("help: Ueberschrift bekommt GitHub-Anker", heading && heading.id === "help-3-die-karte-lesen", heading && heading.id);
+  const links = [...hc.querySelectorAll("a")];
+  const lang = links.find((a) => a.textContent === "English");
+  h3.check("help: relativer .md-Link zeigt ins Repo statt auf die App", lang.getAttribute("href") === "https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/02-benutzerhandbuch.en.md", lang.getAttribute("href"));
+  h3.check("help: externe Links oeffnen in neuem Tab", lang.getAttribute("target") === "_blank" && /noopener/.test(lang.getAttribute("rel") || ""));
+  let scrolled = null;
+  heading.scrollIntoView = () => { scrolled = heading.id; };
+  const toc = links.find((a) => a.getAttribute("href") === "#3-die-karte-lesen");
+  const ev = new h3.w.MouseEvent("click", { bubbles: true, cancelable: true });
+  toc.dispatchEvent(ev);
+  h3.check("help: Inhaltsverzeichnis-Link scrollt im Overlay", scrolled === "help-3-die-karte-lesen" && ev.defaultPrevented);
+  failures += h3.failures;
   return failures;
 }

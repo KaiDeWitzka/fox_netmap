@@ -5,7 +5,8 @@ Stand: November 2026 · App-Version: `app/__init__.py` bzw. `/api/meta`
 Runbook für Backup, Upgrade, Rollback, Monitoring und die vollständige Referenz aller
 Umgebungsvariablen. Verwandte Doku: [Sicherheitskonzept](03-sicherheit.md) (inkl.
 Bedrohungsmodell und Restrisiken), [Architektur](06-architektur.md),
-[Datenschutzhinweis](04-datenschutz.md), [Benutzerhandbuch](02-benutzerhandbuch.md).
+[Datenschutzhinweis](04-datenschutz.md), [Benutzerhandbuch](02-benutzerhandbuch.md),
+[Technikerhandbuch](07-technikerhandbuch.md) (geführter Einstieg für Installation und Anbindungen).
 
 ## 1. Dienste und Daten
 
@@ -133,11 +134,11 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_DOCKER_INSECURE_TLS` | bool | `false` | - | - |  |
 | `NETZ_DOCKER_TOKEN` | str | (leer) | - | Secret (GET nur `configured`) |  |
 | `NETZ_DOCKER_BRIDGE_SCAN` | bool | `false` | - | - | Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) vorhandene Bridge-Netze des lokalen Hosts (docker0, br-<id>) per ARP/Ping scannen; Default aus |
-| `NETZ_PVE_ENABLED` | bool | `false` | - | - | Token read-only anlegen (Rolle fox_netmap: VM.Audit+Sys.Audit, ggf. SDN.Audit und VM.GuestAgent.Audit) - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE' |
+| `NETZ_PVE_ENABLED` | bool | `false` | - | - | Token read-only anlegen (Rolle fox_netmap: VM.Audit+Sys.Audit, ggf. SDN.Audit und VM.GuestAgent.Audit) - Anleitung: Technikerhandbuch 07, Abschnitt 7 'Proxmox VE anbinden' |
 | `NETZ_PVE_URLS` | str | (leer) | - | - |  |
 | `NETZ_PVE_USER` | str | (leer) | - | - |  |
 | `NETZ_PVE_TOKEN_ID` | str | (leer) | - | - |  |
-| `NETZ_PVE_TOKEN_SECRET` | str | (leer) | - | Secret (GET nur `configured`) | Secret des API-Tokens; wird nur einmal in PVE angezeigt - Anleitung: Handbuch 02, Abschnitt 8 'Proxmox VE' |
+| `NETZ_PVE_TOKEN_SECRET` | str | (leer) | - | Secret (GET nur `configured`) | Secret des API-Tokens; wird nur einmal in PVE angezeigt - Anleitung: Technikerhandbuch 07, Abschnitt 7 'Proxmox VE anbinden' |
 | `NETZ_PVE_INSECURE_TLS` | bool | `false` | - | - |  |
 | `NETZ_NOTIFY_WEBHOOK` | str | (leer) | - | - |  |
 | `NETZ_NOTIFY_GOTIFY` | str | (leer) | - | - |  |
