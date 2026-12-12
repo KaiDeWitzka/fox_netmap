@@ -1,5 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **Stand:** 2026-12-12, `main` ef0d2a0 (v2.6.0 gebumpt); **W26 in Arbeit** auf `vibe/pc-mac-name-dnf9`: FRITZ!Box-Platzhalter `PC-<MAC>` verlieren gegen DNS/mDNS (mDNS auch bei Platzhalter-PTR). Go von Kai 2026-12-12
 - **Stand:** 2026-12-11, `main` e481f03 (#221-#223 gemerged, main-CI gruen; v2.4.0-Assets nachgetragen). **W25 in Arbeit** auf `vibe/w25-review15-fix-6202b3` (Folge-Fix Runde 15: pf-table laeuft nicht mehr aus dem Panel, CSS-Regressionstest). Naechste Welle: keine ohne Go von Kai
 - **Stand:** 2026-12-10, `main` c9e9c2a — Release **v2.4.0 durch**: Bump-PR #216 gemerged, Tag v2.4.0, GHCR `2.4.0@sha256:fc4f5876…`, foxhole PR #95 (tipi_version 24, Digest-Pin) von Kai gemerged, foxhole-CI gruen. Offen: v2.4.0-Release fehlt SBOM/Trivy-Assets (Release im UI vor Workflow erstellt) -> **W21** auf `vibe/w21-release-idempotent-6202b3` macht release.yml idempotent; danach Re-Run des v2.4.0-Release-Workflows. Naechste Welle: keine ohne Go von Kai
 - **Stand:** 2026-12-10, `main` c9e9c2a (v2.4.0); **W21b in Arbeit** auf `vibe/fritz-web-freigaben-dnf9` (als W21b gefuehrt seit Review Runde 14): experimentell Portfreigaben aus der FRITZ!Box-Oberfläche (`NETZ_FRITZ_WEB_PORTFORWARDS`, Default aus; TR-064 liefert nur UPnP-Freigaben). Go von Kai 2026-12-10

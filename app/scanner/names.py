@@ -161,11 +161,25 @@ def resolve_hostname_mdns(ip: str, timeout: float = 1.0) -> str:
     return ""
 
 
+# W19/W26: FRITZ!Box-/Windows-Platzhalternamen. PC-<IP> (PC-192-168-178-100) und PC-<MAC>
+# (PC-AA-00-00-00-00-47), jeweils optional mit Domain (.fritz.box). Die Box vergibt sie, wenn ein Geraet per
+# DHCP keinen Namen schickt; ihr DNS liefert sie auch als PTR zurueck.
+_PC_MAC_NAME = re.compile(r"^PC-[0-9A-F]{2}(?:-[0-9A-F]{2}){5}(?:\.|$)", re.IGNORECASE)
+
+
+def is_placeholder_name(name: str, ip: str) -> bool:
+    n = name.strip().upper()
+    if _PC_MAC_NAME.match(n):
+        return True
+    return bool(ip) and n.startswith("PC-") and ip.replace(".", "-") in n
+
+
 def resolve_all(ips: list[str], workers: int = 32, use_mdns: bool = False, mdns_timeout: float = 1.0) -> dict[str, str]:
     with ThreadPoolExecutor(max_workers=workers) as pool:
         result = dict(zip(ips, pool.map(resolve_hostname, ips), strict=True))
     if use_mdns:
-        missing = [ip for ip, name in result.items() if not name]
+        # W26: auch nachfragen, wenn PTR nur einen Platzhalter liefert (FRITZ!Box-DNS: pc-....fritz.box)
+        missing = [ip for ip, name in result.items() if not name or is_placeholder_name(name, ip)]
         if missing:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 for ip, name in zip(

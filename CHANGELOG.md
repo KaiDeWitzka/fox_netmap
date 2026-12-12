@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- W26 (Kai 2026-12-12): FRITZ!Box-Platzhalternamen aus der MAC (`PC-AA-00-00-00-00-47`, vergeben wenn ein Gerät per
+  DHCP keinen Namen schickt, häufig bei privater WLAN-MAC) verlieren jetzt wie `PC-<IP>` (W19) gegen einen echten
+  Namen aus DNS/mDNS. Liefert der DNS der Box selbst nur einen Platzhalter (`pc-….fritz.box`), fragt netmap
+  zusätzlich per mDNS nach; ein Platzhalter ersetzt nie einen anderen. Test `tests/test_w26_pc_mac_names.py`
+
 ## [2.6.0] – 2026-12-11
 
 ### Fixed
