@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     # W29: Ports auch auf der stabilen globalen IPv6-Adresse pruefen (aus dem LAN, nicht von aussen)
     ipv6_portscan: bool = True
     ipv6_portscan_hours: int = 6  # W29: Abstand des IPv6-Portscans (0 = bei jedem Scan)
+    ipv6_auto_prefix: bool = True  # W30: IPv6-Praefixe des Scanner-Hosts automatisch mitscannen
     fritz_url: str = ""
     fritz_urls: str = ""
     fritz_user: str = ""

@@ -218,6 +218,9 @@ Ein Klick auf den Knoten **Internet** zeigt, was der Router über den Anschluss 
 Firmware, öffentliche Adresse, Verbindungsstatus und Geschwindigkeit. Ist der Anschluss getrennt, erscheint der
 Internet-Knoten als offline.
 
+**IPv6 (WAN)** zeigt die eigene IPv6-Adresse und den IPv6-Status des Anschlusses, **IPv6-Präfix (LAN)** das IPv6-Netz
+des Heimnetzes. fox_netmap übernimmt dieses Präfix automatisch in den Scan, auch wenn der Anbieter es wechselt.
+
 Darunter sehen Sie, **was aus dem Internet erreichbar ist**:
 
 - **Offene Ports (Internet):** Weiterleitungen, die Geräte selbst beim Router angemeldet haben (UPnP) – mit
@@ -294,18 +297,18 @@ Links wählen Sie die Gruppe, rechts stehen die Felder. Änderungen gelten ab de
 Eingaben werden sofort geprüft; ungültige Werte (zum Beispiel ein falsch geschriebenes Netz) werden markiert
 und nicht gespeichert.
 
-| Gruppe                   | Was Sie dort einstellen                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------ |
-| Allgemein                | Standard-Design und -Sprache, Ausführlichkeit des Logs                                           |
-| Scan                     | Netzbereiche, Scan-Abstand, geprüfte Ports, Aufbewahrungsfristen, Namen per mDNS, Ports per IPv6 |
-| TR-064 (FRITZ!Box)       | Zugang zur FRITZ!Box und zu Repeatern                                                            |
-| SNMP                     | Abfrage verwalteter Switche                                                                      |
-| Proxmox VE               | virtuelle Maschinen und Container von Proxmox                                                    |
-| Alarme                   | Push-Nachrichten bei neuen Geräten, Ausnahmeliste                                                |
-| Exporte, Standorte & VPN | automatischer Export, Namen für Netzbereiche, VPN-Adressen                                       |
-| OUI (Hersteller)         | Online-Nachschlagen unbekannter Hersteller (standardmäßig aus)                                   |
-| Experimentell            | Portfreigaben aus der FRITZ!Box-Oberfläche lesen (standardmäßig aus)                             |
-| Embed-Token              | Freigabe einer schreibgeschützten Ansicht zum Einbetten in andere Seiten                         |
+| Gruppe                   | Was Sie dort einstellen                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Allgemein                | Standard-Design und -Sprache, Ausführlichkeit des Logs                                                                    |
+| Scan                     | Netzbereiche, Scan-Abstand, geprüfte Ports, Aufbewahrungsfristen, Namen per mDNS, Ports per IPv6, IPv6-Präfix automatisch |
+| TR-064 (FRITZ!Box)       | Zugang zur FRITZ!Box und zu Repeatern                                                                                     |
+| SNMP                     | Abfrage verwalteter Switche                                                                                               |
+| Proxmox VE               | virtuelle Maschinen und Container von Proxmox                                                                             |
+| Alarme                   | Push-Nachrichten bei neuen Geräten, Ausnahmeliste                                                                         |
+| Exporte, Standorte & VPN | automatischer Export, Namen für Netzbereiche, VPN-Adressen                                                                |
+| OUI (Hersteller)         | Online-Nachschlagen unbekannter Hersteller (standardmäßig aus)                                                            |
+| Experimentell            | Portfreigaben aus der FRITZ!Box-Oberfläche lesen (standardmäßig aus)                                                      |
+| Embed-Token              | Freigabe einer schreibgeschützten Ansicht zum Einbetten in andere Seiten                                                  |
 
 Die Anbindungen (FRITZ!Box, Proxmox, SNMP, Alarme, Einbettung) richtet in der Regel die betreuende Person ein;
 Schritt-für-Schritt-Anleitungen dafür stehen im

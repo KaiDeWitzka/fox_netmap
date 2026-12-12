@@ -2474,3 +2474,43 @@ const I18N_EXTRA25 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA25[lang] || {});
+// W30 (Kai 2026-12-12): IPv6 am Anschluss (TR-064) und automatisches IPv6-Praefix vom Server
+const I18N_EXTRA26 = {
+  "de": {
+    "st.ipv6Prefix": "IPv6-Präfix des Servers automatisch mitscannen",
+    "st.ipv6PrefixHint": "Scannt zusätzlich das IPv6-Netz, in dem der fox_netmap-Server selbst eine Adresse hat. Das Präfix vieler Anschlüsse wechselt; so muss es nicht unter „Subnetze“ gepflegt werden. Container-Netze werden übergangen. Standard: an.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "IPv6-Präfix (LAN)"
+  },
+  "en": {
+    "st.ipv6Prefix": "Automatically scan the server's IPv6 prefix",
+    "st.ipv6PrefixHint": "Also scans the IPv6 network in which the fox_netmap server itself has an address. Many connections change their prefix; this way it does not have to be maintained under \"Subnets\". Container networks are skipped. Default: on.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "IPv6 prefix (LAN)"
+  },
+  "fr": {
+    "st.ipv6Prefix": "Scanner automatiquement le préfixe IPv6 du serveur",
+    "st.ipv6PrefixHint": "Scanne aussi le réseau IPv6 dans lequel le serveur fox_netmap a lui-même une adresse. Le préfixe de nombreuses connexions change ; ainsi il n'a pas à être tenu à jour dans « Sous-réseaux ». Les réseaux de conteneurs sont ignorés. Par défaut : activé.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Préfixe IPv6 (LAN)"
+  },
+  "es": {
+    "st.ipv6Prefix": "Escanear automáticamente el prefijo IPv6 del servidor",
+    "st.ipv6PrefixHint": "Escanea también la red IPv6 en la que el propio servidor fox_netmap tiene una dirección. El prefijo de muchas conexiones cambia; así no hay que mantenerlo en «Subredes». Las redes de contenedores se omiten. Predeterminado: activado.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Prefijo IPv6 (LAN)"
+  },
+  "it": {
+    "st.ipv6Prefix": "Scansiona automaticamente il prefisso IPv6 del server",
+    "st.ipv6PrefixHint": "Scansiona anche la rete IPv6 in cui il server fox_netmap stesso ha un indirizzo. Il prefisso di molte connessioni cambia; così non va aggiornato in «Sottoreti». Le reti dei container vengono ignorate. Predefinito: attivo.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Prefisso IPv6 (LAN)"
+  },
+  "pt": {
+    "st.ipv6Prefix": "Varrer automaticamente o prefixo IPv6 do servidor",
+    "st.ipv6PrefixHint": "Varre também a rede IPv6 na qual o próprio servidor fox_netmap tem um endereço. O prefixo de muitas ligações muda; assim não é preciso mantê-lo em «Sub-redes». As redes de contentores são ignoradas. Predefinição: ligado.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Prefixo IPv6 (LAN)"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA26[lang] || {});

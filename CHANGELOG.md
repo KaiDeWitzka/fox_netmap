@@ -4,6 +4,17 @@
 
 ### Added
 
+- **IPv6 am Anschluss (W30, Kai 2026-12-12, Backlog #112 #14):** Das Internet-Panel zeigt die eigene
+  IPv6-WAN-Adresse (TR-064 `X_AVM-DE_AppSetup` `GetAppRemoteInfo`) und den IPv6-Status des Anschlusses (`GetInfo`
+  des WAN-Dienstes, neue AVM-Felder `X_AVM-DE_IPv6ConnectionStatus`/`X_AVM-DE_IPv6Uptime`; ältere FRITZ!OS ohne
+  diese Felder lassen die Zeile leer). PPPoE-Benutzername, DNS-Server, DynDNS- und MyFRITZ-Namen aus denselben
+  Antworten werden verworfen. Kein UPnP-IGD (unverschlüsselt, ohne Anmeldung).
+- **IPv6-Präfix automatisch (W30):** `NETZ_IPV6_AUTO_PREFIX` (Einstellungen → Scan, Standard an) scannt die
+  IPv6-Präfixe des Servers zusätzlich zu den Subnetzen – ein wechselnder Provider-Präfix muss nicht gepflegt werden.
+  Container-Netze werden übergangen. Das Präfix steht im Internet-Panel (nur mit Sitzung).
+- **Geräte nur mit IPv6 (W30):** bekommen als IP ihre stabile Hauptadresse statt der erstbesten (oft temporären)
+  Adresse; bestehende Einträge mit möglicherweise temporärer IPv6 als IP werden einmalig geleert.
+
 - **IPv6 je Gerät (W29, Kai 2026-12-12, Backlog #112 #14):** Ein Gerät kann jetzt mehrere IPv6-Adressen haben.
   Gespeichert werden nur stabile Adressen – global (2000::/3) und lokal (ULA, fc00::/7) –, temporäre Adressen
   (Privacy Extensions) nur gezählt. Stabil heißt: aus der MAC abgeleitet (EUI-64), kleine Interface-ID (manuell

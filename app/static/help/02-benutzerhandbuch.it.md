@@ -221,6 +221,10 @@ Un clic sul nodo **Internet** mostra cosa riporta il router sulla connessione: p
 indirizzo pubblico, stato della connessione e velocità. Se la connessione è interrotta, il nodo Internet appare
 offline.
 
+**IPv6 (WAN)** mostra l'indirizzo IPv6 del router e lo stato IPv6 della connessione, **Prefisso IPv6 (LAN)** la
+rete IPv6 della rete domestica. fox_netmap aggiunge automaticamente questo prefisso alla scansione, anche se il
+fornitore lo cambia.
+
 Sotto vedete **cosa è raggiungibile da Internet**:
 
 - **Porte aperte (Internet):** inoltri che i dispositivi hanno richiesto da sé al router (UPnP) – con porta
@@ -300,18 +304,18 @@ A sinistra scegliete il gruppo, a destra ci sono i campi. Le modifiche valgono d
 riavvio. I valori vengono controllati subito; quelli non validi (per esempio una rete scritta male) vengono
 segnalati e non salvati.
 
-| Gruppo                   | Cosa si imposta                                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Generale                 | tema e lingua predefiniti, livello di dettaglio del registro                                            |
-| Scansione                | intervalli di rete, frequenza, porte controllate, tempi di conservazione, nomi via mDNS, porte via IPv6 |
-| TR-064 (FRITZ!Box)       | accesso al FRITZ!Box e ai ripetitori                                                                    |
-| SNMP                     | interrogazione degli switch gestiti                                                                     |
-| Proxmox VE               | macchine virtuali e container di Proxmox                                                                |
-| Allarmi                  | notifiche push per nuovi dispositivi, elenco delle eccezioni                                            |
-| Esportazioni, siti e VPN | esportazione automatica, nomi degli intervalli di rete, indirizzi VPN                                   |
-| OUI (produttore)         | ricerca online dei produttori sconosciuti (disattivata per impostazione predefinita)                    |
-| Sperimentale             | leggere gli inoltri dall'interfaccia FRITZ!Box (disattivato per impostazione predefinita)               |
-| Token di incorporamento  | abilita una vista in sola lettura da incorporare in altre pagine                                        |
+| Gruppo                   | Cosa si imposta                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Generale                 | tema e lingua predefiniti, livello di dettaglio del registro                                                                      |
+| Scansione                | intervalli di rete, frequenza, porte controllate, tempi di conservazione, nomi via mDNS, porte via IPv6, prefisso IPv6 automatico |
+| TR-064 (FRITZ!Box)       | accesso al FRITZ!Box e ai ripetitori                                                                                              |
+| SNMP                     | interrogazione degli switch gestiti                                                                                               |
+| Proxmox VE               | macchine virtuali e container di Proxmox                                                                                          |
+| Allarmi                  | notifiche push per nuovi dispositivi, elenco delle eccezioni                                                                      |
+| Esportazioni, siti e VPN | esportazione automatica, nomi degli intervalli di rete, indirizzi VPN                                                             |
+| OUI (produttore)         | ricerca online dei produttori sconosciuti (disattivata per impostazione predefinita)                                              |
+| Sperimentale             | leggere gli inoltri dall'interfaccia FRITZ!Box (disattivato per impostazione predefinita)                                         |
+| Token di incorporamento  | abilita una vista in sola lettura da incorporare in altre pagine                                                                  |
 
 Le integrazioni (FRITZ!Box, Proxmox, SNMP, allarmi, incorporamento) di solito le configura l'amministratore; le
 istruzioni passo passo sono nel

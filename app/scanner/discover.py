@@ -30,6 +30,50 @@ def parse_ip_addr(text: str, version: int = 4) -> list[str]:
     return nets
 
 
+# W30: Schnittstellen, deren Netze nicht zum Heimnetz gehoeren (Container, virtuelle Bruecken)
+_V6_SKIP_IF = ("lo", "docker", "br-", "veth", "virbr", "cni", "flannel", "podman")
+
+
+def parse_ipv6_prefixes(text: str) -> list[str]:
+    """W30: Praefixe der globalen IPv6-Adressen des Scanner-Hosts aus `ip -o -6 addr show scope global`.
+
+    Container-/Bruecken-Schnittstellen und Link-Local fallen weg; laengere Praefixe (z. B. /128 aus DHCPv6)
+    werden auf /64 gekuerzt, damit das On-Link-Netz gescannt wird. Reihenfolge stabil, ohne Doppelte."""
+    out: list[str] = []
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) < 4 or "inet6" not in parts:
+            continue
+        ifname = parts[1].rstrip(":").split("@", 1)[0]
+        if ifname.startswith(_V6_SKIP_IF):
+            continue
+        try:
+            iface = ipaddress.IPv6Interface(parts[parts.index("inet6") + 1])
+        except ValueError, IndexError:
+            continue
+        if iface.ip.is_link_local:
+            continue
+        plen = min(iface.network.prefixlen, 64)
+        net = str(ipaddress.IPv6Network((int(iface.ip), plen), strict=False))
+        if net not in out:
+            out.append(net)
+    return out
+
+
+def local_ipv6_prefixes() -> list[str]:
+    try:
+        text = subprocess.run(  # noqa: S603 - festes Systemprogramm, keine Nutzereingabe
+            [netutil.resolve_bin("ip"), "-o", "-6", "addr", "show", "scope", "global"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        warn_once("bin:ip6-addr", "ip -6 addr nicht ausfuehrbar (%s) - IPv6-Praefix unbekannt", type(exc).__name__)
+        return []
+    return parse_ipv6_prefixes(text)
+
+
 def binaries_available() -> bool:
     """SF-1: Sind die noetigen Systemprogramme vorhanden? Fehlt z. B. ping, ist eine leere
     Erkennung ein Werkzeugfehler und kein leeres Netz."""

@@ -252,6 +252,13 @@ def _migrate_inner(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE devices ADD COLUMN ports6_target TEXT NOT NULL DEFAULT ''")
         conn.execute("ALTER TABLE devices ADD COLUMN ports6_fwd TEXT NOT NULL DEFAULT ''")
         log.info("Migration: Spalten devices.ports6_ts/ports6_target/ports6_fwd ergaenzt")
+    if not conn.execute("SELECT 1 FROM settings WHERE key = 'migr_w30_ip6'").fetchone():
+        # W30: Geraete nur mit IPv6 hatten als IP die erstbeste (evtl. temporaere) Adresse - einmalig leeren,
+        # der naechste Scan setzt die stabile Hauptadresse
+        n = conn.execute("UPDATE devices SET ip = '' WHERE ip LIKE '%:%' AND instr(ip6_addrs, ip) = 0").rowcount
+        conn.execute("INSERT INTO settings (key, value) VALUES ('migr_w30_ip6', '1')")
+        if n:
+            log.info("Migration: IPv6-only-Geraete - %s moeglicherweise temporaere IP-Adresse(n) geleert", n)
     # W3: Scanzustand um Fehler-Spalten erweitert (SF-2, W4 nutzt sie)
     ss_cols = {r["name"] for r in conn.execute("PRAGMA table_info(scan_state)")}
     for col, decl in (

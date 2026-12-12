@@ -49,6 +49,7 @@ class SettingsPatch(BaseModel):
     ports: str | None = None
     ipv6_portscan: bool | None = None
     ipv6_portscan_hours: int | None = None
+    ipv6_auto_prefix: bool | None = None
     fritz_url: str | None = None
     fritz_urls: str | None = None
     fritz_user: str | None = None

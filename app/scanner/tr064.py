@@ -1,3 +1,4 @@
+import ipaddress
 import json
 import logging
 import xml.etree.ElementTree as ET
@@ -25,6 +26,10 @@ PORT_FORWARD_CAP = 256
 # W20: FRITZ!Box-Dienste mit externem Port (MyFRITZ!-Freigabe, HTTPS-Fernzugriff). Die stehen in der
 # FRITZ!Box-Oberflaeche unter "FRITZ!Box-Dienste", NICHT in der Portfreigaben-Tabelle (WANIP/PPPConnection).
 # controlURLs laut tr64desc.xml: /upnp/control/x_myfritz und /upnp/control/x_remote.
+# W30: eigene IPv6-WAN-Adresse (GetAppRemoteInfo, Recht "App"). Die Antwort enthaelt auch DynDNS- und
+# MyFRITZ-Namen - davon wird NICHTS uebernommen, nur NewExternalIPv6Address.
+APPSETUP_SERVICE = "urn:dslforum-org:service:X_AVM-DE_AppSetup:1"
+APPSETUP_PATH = "/upnp/control/x_appsetup"
 MYFRITZ_SERVICE = "urn:dslforum-org:service:X_AVM-DE_MyFritz:1"
 MYFRITZ_PATH = "/upnp/control/x_myfritz"
 REMOTEACCESS_SERVICE = "urn:dslforum-org:service:X_AVM-DE_RemoteAccess:1"
@@ -325,14 +330,64 @@ def fetch_wan(base_url: str, user: str, password: str, verify: bool = True) -> d
             wan_ip = _soap_call(base_url, path, service, "GetExternalIPAddress", {}, user, password, verify=verify).get(
                 "NewExternalIPAddress", ""
             )
+        # W30: IPv6-Status steht im GetInfo desselben Dienstes (seit FRITZ!OS mit TR-064-Version 2025-12;
+        # aeltere Boxen liefern die Felder nicht). GetInfo enthaelt auch den PPPoE-Benutzernamen - nur die
+        # beiden IPv6-Felder werden uebernommen.
+        info: dict[str, str] = {}
+        with suppress(TR064Error):
+            info = _soap_call(base_url, path, service, "GetInfo", {}, user, password, verify=verify)
         return {
             "wan_ip": wan_ip,
             "status": status.get("NewStatus", ""),
             "error": status.get("NewLastConnectionError", ""),
             "uptime": status.get("NewUptime", ""),
             "service": service,
+            **wan_ipv6_status(info),
         }
     return None
+
+
+_IP6_STATUS = {
+    "Unconfigured",
+    "Connecting",
+    "Authenticating",
+    "PendingDisconnect",
+    "Disconnecting",
+    "Disconnected",
+    "Connected",
+}
+
+
+def wan_ipv6_status(info: dict[str, Any]) -> dict[str, str]:
+    """W30: nur X_AVM-DE_IPv6ConnectionStatus (erlaubte Werte) und X_AVM-DE_IPv6Uptime aus GetInfo."""
+    st = str(info.get("NewX_AVM-DE_IPv6ConnectionStatus", ""))
+    up = str(info.get("NewX_AVM-DE_IPv6Uptime", ""))
+    return {
+        "ip6_status": st if st in _IP6_STATUS else "",
+        "ip6_uptime": up if up.isdigit() else "",
+    }
+
+
+def parse_external_ipv6(info: dict[str, Any]) -> str:
+    """W30: NewExternalIPv6Address aus GetAppRemoteInfo - nur eine gueltige globale Adresse, sonst ''."""
+    raw = str(info.get("NewExternalIPv6Address", "")).strip()
+    try:
+        addr = ipaddress.IPv6Address(raw)
+    except ValueError:
+        return ""
+    return str(addr) if addr.is_global or addr in ipaddress.ip_network("2001:db8::/32") else ""
+
+
+def fetch_wan_ipv6(base_url: str, user: str, password: str, verify: bool = True) -> str:
+    """W30: eigene IPv6-WAN-Adresse der Box (X_AVM-DE_AppSetup GetAppRemoteInfo); Fehler -> ''."""
+    try:
+        info = _soap_call(
+            base_url, APPSETUP_PATH, APPSETUP_SERVICE, "GetAppRemoteInfo", {}, user, password, verify=verify
+        )
+    except TR064Error as exc:
+        log.debug("TR-064 AppSetup GetAppRemoteInfo: %s", exc)
+        return ""
+    return parse_external_ipv6(info)
 
 
 def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = True) -> dict[str, Any]:
@@ -358,6 +413,8 @@ def fetch_router_detail(base_url: str, user: str, password: str, verify: bool = 
         wan = fetch_wan(base_url, user, password, verify=verify)
         if wan:
             detail["wan"] = wan
+    if detail["wan"]:
+        detail["wan"]["wan_ip6"] = fetch_wan_ipv6(base_url, user, password, verify=verify)
     for service, path in WAN_SERVICES:
         try:
             raw = _soap_call(

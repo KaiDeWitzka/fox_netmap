@@ -181,6 +181,13 @@ Input is checked twice (browser and server, HTTP 422 with a German error message
   briefly drops out of the NDP table, and unchanged while the device is silent. When updating to this version the
   previous single address is cleared because it may have been temporary; the next scan sets it again. Search,
   JSON/CSV export (`ip6_addrs`, `ip6_temp`, `ports6`) and device details show all stable addresses.
+- **Automatic IPv6 prefix** (`NETZ_IPV6_AUTO_PREFIX`, Settings → Scan, default on, W30): the prefixes of the
+  scanner host's global IPv6 addresses (`ip -o -6 addr show scope global`) are scanned in addition to
+  `NETZ_SUBNETS`; container and bridge interfaces (`docker*`, `br-*`, `veth*`, `virbr*`, `cni*`, `podman*`) are
+  skipped, a `/128` from DHCPv6 is shortened to `/64`. Networks already covered are not added twice. The changing
+  provider prefix does not have to be maintained this way. The prefix is shown in the internet panel ("IPv6 prefix
+  (LAN)", session only, not via embed tokens). Devices that only speak IPv6 get their stable main address as IP,
+  never a temporary one; devices with only temporary addresses appear without an IP in the table.
 - **IPv6 port scan** (`NETZ_IPV6_PORTSCAN`, Settings → Scan, default on): the same ports as for IPv4 on the first
   stable global address of every online device, from the LAN. ULAs and temporary addresses are never scanned. This
   shows what a device offers via IPv6 – whether it is reachable from outside is decided by the router's IPv6
@@ -222,6 +229,18 @@ the map stays flat (all devices on the gateway).
 - **Placeholder names:** the box calls nameless devices `PC-<IP>` or `PC-<MAC>`. fox_netmap then prefers the DNS
   or mDNS name; a placeholder never replaces another one. A name set in the box (Home Network → Network) is the
   lasting fix. Rules: [Operations §8](05-betrieb.md#8-status--und-namensregeln-beim-scan-w19).
+
+### IPv6 on the connection (W30)
+
+- **IPv6 WAN address:** `X_AVM-DE_AppSetup` → `GetAppRemoteInfo` (`/upnp/control/x_appsetup`, right "App"). Only
+  `NewExternalIPv6Address` is used; DynDNS domain and MyFRITZ name from the same response are discarded.
+- **IPv6 status:** `GetInfo` of the same WAN service that provides the IPv4 connection (with DSL/PPPoE
+  `WANPPPConnection`; `WANIPConnection` is often the IPTV connection there), fields `X_AVM-DE_IPv6ConnectionStatus`
+  and `X_AVM-DE_IPv6Uptime`. AVM added them in December 2025; older FRITZ!OS versions do not provide them, then the
+  row stays empty. `GetInfo` also contains the **PPPoE user name** (access ID) and DNS servers – none of this is
+  used, stored or logged (test `tests/test_w30_ipv6_wan.py`).
+- Both appear in the internet panel as "IPv6 (WAN)". The delegated prefix and the IPv6 firewall status are only
+  available from AVM via the UPnP IGD service (HTTP 49000, without sign-in); fox_netmap deliberately does not use it.
 
 ### Experimental: port forwardings from the web interface
 

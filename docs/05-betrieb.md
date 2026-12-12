@@ -122,6 +122,7 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_PORTS` | str | (leer) | - | - |  |
 | `NETZ_IPV6_PORTSCAN` | bool | `true` | - | - | W29: Ports auch auf der stabilen globalen IPv6-Adresse pruefen (aus dem LAN); temporaere Adressen nie |
 | `NETZ_IPV6_PORTSCAN_HOURS` | int | 6 | 0-168 | - | W29: Abstand des IPv6-Portscans in Stunden (0 = bei jedem Scan); neue stabile Adresse oder geaenderte IPv6-Freigabe loest ihn sofort aus |
+| `NETZ_IPV6_AUTO_PREFIX` | bool | `true` | - | - | W30: IPv6-Praefixe des Scanner-Hosts (ip -6 addr, ohne Container-Bruecken) zusaetzlich zu NETZ_SUBNETS scannen; wechselnde Provider-Praefixe muessen nicht gepflegt werden |
 | `NETZ_FRITZ_URL` | str | (leer) | - | - | TR-064-Hauptgeraet (UI-Feld „Hauptgerät“); wird vor `NETZ_FRITZ_URLS` abgefragt, gleicher Host nur einmal |
 | `NETZ_FRITZ_URLS` | str | (leer) | - | - | weitere TR-064-Endpunkte, z. B. Repeater; WLAN-Daten werden je Endpunkt gelesen (Geraete am Repeater nur mit Repeater-Eintrag) |
 | `NETZ_FRITZ_USER` | str | (leer) | - | - |  |

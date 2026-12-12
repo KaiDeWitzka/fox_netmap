@@ -225,6 +225,10 @@ Un clic sur le nœud **Internet** montre ce que le routeur indique sur la connex
 firmware, adresse publique, état de la connexion et débit. Si la connexion est coupée, le nœud Internet
 apparaît hors ligne.
 
+**IPv6 (WAN)** affiche l'adresse IPv6 propre du routeur et l'état IPv6 de la connexion, **Préfixe IPv6 (LAN)** le
+réseau IPv6 du réseau domestique. fox_netmap ajoute automatiquement ce préfixe au scan, même si le fournisseur
+le change.
+
 En dessous, vous voyez **ce qui est accessible depuis Internet** :
 
 - **Ports ouverts (Internet) :** redirections que les appareils ont eux-mêmes demandées au routeur (UPnP) – avec
@@ -305,18 +309,18 @@ Choisissez le groupe à gauche ; les champs sont à droite. Les modifications s'
 sans redémarrage. Les saisies sont vérifiées aussitôt ; les valeurs invalides (par exemple un réseau mal écrit)
 sont signalées et non enregistrées.
 
-| Groupe               | Ce que vous y réglez                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| Général              | thème et langue par défaut, niveau de détail du journal                                         |
-| Scan                 | plages réseau, intervalle, ports vérifiés, durées de conservation, noms via mDNS, ports en IPv6 |
-| TR-064 (FRITZ!Box)   | accès à la FRITZ!Box et aux répéteurs                                                           |
-| SNMP                 | interrogation des switchs administrables                                                        |
-| Proxmox VE           | machines virtuelles et conteneurs de Proxmox                                                    |
-| Alarmes              | notifications push pour les nouveaux appareils, liste d'exceptions                              |
-| Exports, sites & VPN | export automatique, noms des plages réseau, adresses VPN                                        |
-| OUI (fabricant)      | recherche en ligne des fabricants inconnus (désactivée par défaut)                              |
-| Expérimental         | lire les redirections depuis l'interface FRITZ!Box (désactivé par défaut)                       |
-| Jeton d'intégration  | autorise une vue en lecture seule à intégrer dans d'autres pages                                |
+| Groupe               | Ce que vous y réglez                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Général              | thème et langue par défaut, niveau de détail du journal                                                                   |
+| Scan                 | plages réseau, intervalle, ports vérifiés, durées de conservation, noms via mDNS, ports en IPv6, préfixe IPv6 automatique |
+| TR-064 (FRITZ!Box)   | accès à la FRITZ!Box et aux répéteurs                                                                                     |
+| SNMP                 | interrogation des switchs administrables                                                                                  |
+| Proxmox VE           | machines virtuelles et conteneurs de Proxmox                                                                              |
+| Alarmes              | notifications push pour les nouveaux appareils, liste d'exceptions                                                        |
+| Exports, sites & VPN | export automatique, noms des plages réseau, adresses VPN                                                                  |
+| OUI (fabricant)      | recherche en ligne des fabricants inconnus (désactivée par défaut)                                                        |
+| Expérimental         | lire les redirections depuis l'interface FRITZ!Box (désactivé par défaut)                                                 |
+| Jeton d'intégration  | autorise une vue en lecture seule à intégrer dans d'autres pages                                                          |
 
 Les intégrations (FRITZ!Box, Proxmox, SNMP, alarmes, intégration web) sont généralement configurées par
 l'administrateur ; les instructions pas à pas figurent dans le

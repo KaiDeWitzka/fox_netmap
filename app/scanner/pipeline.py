@@ -10,6 +10,7 @@ import logging
 import os
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from typing import Any, NotRequired, TypedDict
 from urllib.parse import urlparse
@@ -326,11 +327,35 @@ def _persist_gateways(conn: sqlite3.Connection, gateway: str, gateway6: str) -> 
     conn.commit()
 
 
+def _with_auto_prefixes(settings: Settings, conn: sqlite3.Connection, subnets: list[str]) -> list[str]:
+    """W30: IPv6-Praefixe des Scanner-Hosts automatisch mitscannen (NETZ_IPV6_AUTO_PREFIX, Standard an).
+
+    Der Telekom-/Provider-Praefix kann wechseln; so muss er nicht in NETZ_SUBNETS gepflegt werden. Bereits
+    abgedeckte Netze werden nicht doppelt aufgenommen. Das Praefix steht danach im Internet-Panel."""
+    prefixes = discover.local_ipv6_prefixes() if getattr(settings, "ipv6_auto_prefix", True) else []
+    old = db.get_setting(conn, "lan_prefix6") or ""
+    if ",".join(prefixes) != old:
+        db.set_setting(conn, "lan_prefix6", ",".join(prefixes))
+        if prefixes:
+            log.info("IPv6: %s Praefix(e) vom Scanner-Host erkannt und mitgescannt", len(prefixes))
+    nets = []
+    for sn in subnets:
+        with suppress(ValueError):
+            nets.append(ipaddress.ip_network(sn, strict=False))
+    out = list(subnets)
+    for p in prefixes:
+        pn = ipaddress.ip_network(p)
+        if not any(n.version == 6 and (pn.subnet_of(n) or n.subnet_of(pn)) for n in nets):  # type: ignore[arg-type]
+            out.append(p)
+    return out
+
+
 def gather_raw(
     settings: Settings, conn: sqlite3.Connection
 ) -> tuple[list[str], list[dict[str, Any]], dict[str, str], dict[str, list[str]], str, str]:
     """Stufe 1: Subnetze, Erkennung, OUI-Tabelle, NDP-Tabelle, Gateways (persistiert gateway/gateway6)."""
     subnets = settings.subnet_list or discover.local_subnets()
+    subnets = _with_auto_prefixes(settings, conn, subnets)
     found = discover.discover(subnets, settings.scan_timeout) if subnets else []
     oui_table = load_oui_table(settings)
     v6_addrs = ipv6.by_mac(discover.neigh6_table())  # W29: alle Adressen je MAC, nicht nur die erste
@@ -678,6 +703,9 @@ def _assign_ip6(d: dict[str, Any], ctx: Ctx) -> None:
     d["ip6_addrs"] = stable
     d["ip6_temp"] = temp
     d["ip6"] = ipv6.primary(stable)
+    # W30 (Paket 4): Geraet nur mit IPv6 - als IP gilt die stabile Hauptadresse, nie eine temporaere
+    if _is_v6(d.get("ip", "")) and d["ip"] not in stable:
+        d["ip"] = d["ip6"]
 
 
 def finalize(devices: list[dict[str, Any]], ctx: Ctx) -> list[dict[str, Any]]:
