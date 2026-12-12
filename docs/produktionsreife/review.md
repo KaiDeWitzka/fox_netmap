@@ -478,3 +478,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Beide Punkte der Runde 15 abgearbeitet. Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
+# review.md — Review-Runde 18 (W26 Onlinehilfe + W27 einheitliche Port-Tabelle)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w26-onlinehilfe-6202b3`, Draft-PR folgt, Diff `main..vibe/w26-onlinehilfe-6202b3`
+- **Umfang:** W26 (Kai): Onlinehilfe im Header — Overlay rendert docs/02-benutzerhandbuch.*.md (6 Sprachen) via vendored marked; Spiegel app/static/help/ + Sync-Test test_help_docs.py; UI-Test help.mjs. W27 (Kai): Internet-Knoten und Router-Geraet nutzen gemeinsamen pfTable()-Renderer (4 Spalten, nw/<wbr>, tr.off dimmed). Docker-Hinweis: Image kopiert nur app/, deshalb Spiegel statt docs-Mount.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest inkl. test_help_docs.py, UI-DOM inkl. help.mjs/router_detail.mjs, eslint, prettier, pip-audit)
+- **Offene Fragen:** marked sanitized nicht — Inhalt ist repo-eigene Doku (kein User-Input); DOMPurify waere zusaetzlicher Vendor-Overhead.
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.

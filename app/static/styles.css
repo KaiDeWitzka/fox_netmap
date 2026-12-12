@@ -590,3 +590,19 @@ html[data-theme="light"] .badge-vpn { color: #b45309; border-color: #b45309; }
   #log-view .lv-WARN { color: #b45309; }
   #log-view .lv-ERROR, #log-view .lv-CRITICAL { color: #b91c1c; }
 }
+
+/* W26 Onlinehilfe */
+#help-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; z-index: 60; }
+#help-overlay[hidden] { display: none; }
+.help-panel { width: min(860px, 92vw); height: min(80vh, 900px); background: var(--panel, #161b22); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; }
+.help-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.help-head h2 { font-size: 16px; margin: 0; }
+.help-content { overflow-y: auto; padding: 16px 22px; font-size: 14px; line-height: 1.55; }
+.help-content h1 { font-size: 20px; } .help-content h2 { font-size: 17px; margin-top: 18px; }
+.help-content h3 { font-size: 15px; margin-top: 14px; }
+.help-content table { border-collapse: collapse; margin: 8px 0; }
+.help-content th, .help-content td { border: 1px solid var(--line); padding: 4px 8px; }
+.help-content code { font-family: var(--font-mono); background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+.help-content pre { background: var(--bg); padding: 10px; border-radius: var(--radius); overflow-x: auto; }
+.help-content img { max-width: 100%; }
+#detail-content table.pf-table tr.off td { color: var(--muted); }

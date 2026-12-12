@@ -40,6 +40,7 @@
       </div>
     </div>
     <button id="btn-settings" class="hdr-settings icon-btn" data-i18n-title="title.settings" title="Einstellungen öffnen"><span class="gear" aria-hidden="true"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="visually-hidden" data-i18n="tab.settings">Einstellungen</span></button>
+    <button id="btn-help" class="hdr-settings icon-btn" data-i18n-title="title.help" title="Onlinehilfe (Benutzerhandbuch) öffnen"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="visually-hidden" data-i18n="btn.help">Hilfe</span></button>
     <div class="menu" id="menu-account">
       <button id="btn-account" class="menu-btn" aria-expanded="false" aria-controls="menu-account-panel" data-i18n="btn.account">Konto</button>
       <div id="menu-account-panel" class="menu-panel" role="group" data-i18n-aria="menu.accountAria" aria-label="Konto" hidden>
@@ -224,6 +225,8 @@
   </section>
 </main>
 <script src="/static/vendor/cytoscape.min.js"></script>
+  <script src="/static/vendor/marked.umd.js"></script>
+  <div id="help-overlay" hidden><div class="help-panel" role="dialog" aria-modal="true" data-i18n-aria="help.aria" aria-label="Onlinehilfe"><div class="help-head"><h2 data-i18n="help.title">Onlinehilfe</h2><button id="btn-help-close" class="icon-btn" data-i18n-title="help.close" title="Schließen" aria-label="Schließen">✕</button></div><div id="help-content" class="help-content" tabindex="0"></div></div></div>
 <script src="/static/i18n.js"></script>
 <script src="/static/icons.js"></script>
 <script src="/static/api.js"></script>

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Onlinehilfe (W26, Kai):** Benutzerhandbuch (`docs/02-benutzerhandbuch.*`, 6 Sprachen) direkt in der App — neuer Hilfe-Button im Header öffnet ein Overlay mit dem Handbuch in der UI-Sprache (Markdown via vendored `marked`). Auslieferung über `app/static/help/` (Spiegel von `docs/`, per Test synchron gehalten, da das Docker-Image nur `app/` kopiert).
+
+### Changed
+
+- **Einheitliche Port-Tabelle (W27, Kai):** Internet-Knoten und Router-Gerät nutzen jetzt denselben `pf-table`-Renderer — 4 Spalten (Beschreibung / Externer Port / Protokoll / Intern), Port/Protokoll `nowrap`, „Intern“ bricht per `<wbr>` nach dem Doppelpunkt um; abgeschaltete Forwards am Internet-Knoten gedimmt statt eigener Aktiv-Spalte.
+
 ### Security
 
 - Datenschutz (Kai 2026-12-12): Testdaten enthielten Werte aus Kais Heimnetz (echte MACs, Gerätenamen, aus
