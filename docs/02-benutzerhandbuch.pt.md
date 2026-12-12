@@ -221,6 +221,10 @@ Filtros e pesquisa aplicam-se da mesma forma ao mapa, à tabela e à exportaçã
 Um clique no nó **Internet** mostra o que o router indica sobre a ligação: fabricante, modelo, firmware,
 endereço público, estado da ligação e velocidade. Se a ligação estiver em baixo, o nó Internet aparece offline.
 
+**IPv6 (WAN)** mostra o endereço IPv6 próprio do router e o estado IPv6 da ligação, **Prefixo IPv6 (LAN)** a rede
+IPv6 da rede doméstica. O fox_netmap acrescenta este prefixo à varredura automaticamente, mesmo que o operador o
+mude.
+
 Por baixo vê **o que é acessível a partir da Internet**:
 
 - **Portas abertas (Internet):** reencaminhamentos que os próprios dispositivos pediram ao router (UPnP) – com
@@ -300,18 +304,18 @@ predefinida.
 sem reiniciar. Os valores são verificados de imediato; valores inválidos (por exemplo uma rede mal escrita) são
 assinalados e não são guardados.
 
-| Grupo                     | O que se define                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Geral                     | tema e idioma predefinidos, nível de detalhe do log                                                        |
-| Varredura                 | intervalos de rede, frequência, portas verificadas, prazos de conservação, nomes via mDNS, portas via IPv6 |
-| TR-064 (FRITZ!Box)        | acesso à FRITZ!Box e aos repetidores                                                                       |
-| SNMP                      | consulta de switches geridos                                                                               |
-| Proxmox VE                | máquinas virtuais e contentores do Proxmox                                                                 |
-| Alarmes                   | notificações push para dispositivos novos, lista de exceções                                               |
-| Exportações, locais e VPN | exportação automática, nomes dos intervalos de rede, endereços VPN                                         |
-| OUI (fabricante)          | consulta online de fabricantes desconhecidos (desligada por predefinição)                                  |
-| Experimental              | ler reencaminhamentos da interface FRITZ!Box (desligado por predefinição)                                  |
-| Token de incorporação     | permite uma vista só de leitura para incorporar noutras páginas                                            |
+| Grupo                     | O que se define                                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Geral                     | tema e idioma predefinidos, nível de detalhe do log                                                                                 |
+| Varredura                 | intervalos de rede, frequência, portas verificadas, prazos de conservação, nomes via mDNS, portas via IPv6, prefixo IPv6 automático |
+| TR-064 (FRITZ!Box)        | acesso à FRITZ!Box e aos repetidores                                                                                                |
+| SNMP                      | consulta de switches geridos                                                                                                        |
+| Proxmox VE                | máquinas virtuais e contentores do Proxmox                                                                                          |
+| Alarmes                   | notificações push para dispositivos novos, lista de exceções                                                                        |
+| Exportações, locais e VPN | exportação automática, nomes dos intervalos de rede, endereços VPN                                                                  |
+| OUI (fabricante)          | consulta online de fabricantes desconhecidos (desligada por predefinição)                                                           |
+| Experimental              | ler reencaminhamentos da interface FRITZ!Box (desligado por predefinição)                                                           |
+| Token de incorporação     | permite uma vista só de leitura para incorporar noutras páginas                                                                     |
 
 As integrações (FRITZ!Box, Proxmox, SNMP, alarmes, incorporação) são normalmente configuradas pelo
 administrador; as instruções passo a passo estão no

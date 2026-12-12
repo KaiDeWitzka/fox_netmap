@@ -288,6 +288,15 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
   gescannt. Eigener Abstand `NETZ_IPV6_PORTSCAN_HOURS` (Standard 6 h); neue Zieladresse oder geänderte IPv6-Freigaben bzw. Exposed-Host-/Präfix-Merkmale lösen die Prüfung sofort aus, damit eine neu geöffnete Freigabe nicht bis zum nächsten Abstand unbemerkt bleibt. Das Detail zeigt den Zeitpunkt der letzten Prüfung. Keine Anfrage an Dritte. Ergebnis zeigt, was ein Gerät per IPv6 anbietet; ob es von außen erreichbar
   ist, entscheidet die IPv6-Firewall des Routers. Mit den experimentellen Portfreigaben (2.20) markiert das
   Gerätedetail freigegebene offene Ports und warnt bei Exposed Host bzw. offener Präfix-Firewall.
+- **IPv6 am Anschluss (W30):** Über TR-064 (verschlüsselt mit `https://…:49443`, Benutzer mit Recht „App“) liest
+  fox_netmap nur die eigene IPv6-WAN-Adresse (`GetAppRemoteInfo`) und den IPv6-Status (`GetInfo` des WAN-Dienstes).
+  Beide Antworten enthalten weitere Daten – PPPoE-Benutzername (Zugangskennung), DNS-Server, DynDNS-Domain,
+  MyFRITZ-Name –, die per Feldliste verworfen und nie gespeichert oder geloggt werden (Regressionstest). Auch die
+  Liste der FRITZ!Box-Dienste (W20) übernimmt den MyFRITZ!-Namen nicht mehr; `/api/meta` entfernt ihn aus
+  Altdaten. Der
+  unverschlüsselte, nicht authentisierte UPnP-IGD-Dienst (HTTP 49000) wird nicht genutzt. Das LAN-Präfix stammt vom
+  Scanner-Host selbst (`ip -6 addr`), nicht von der Box; es wird wie die Router-Details nur mit Sitzung
+  ausgeliefert (`lan_prefix6` in `/api/meta`), nicht über Embed-Tokens.
 - Restrisiko: Zufällige stabile Adressen (RFC 7217) erscheinen erst nach gut einer Woche; bis dahin fehlen ihre
   IPv6-Ports im Detail. Änderungen der IPv6-Ports erzeugen keine Ereignisse und keine Alarme.
 

@@ -89,6 +89,7 @@ w.fetch = async (url, opts = {}) => {
         mdns_enabled: true,
         ipv6_portscan: true,
         ipv6_portscan_hours: 6,
+        ipv6_auto_prefix: true,
         oui_online_enabled: true,
         oui_online_max: 10,
         oui_online_url: "",

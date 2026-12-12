@@ -33,9 +33,9 @@ export async function run() {
   h.check("router_detail: Internet-Knoten rendert Port-Forwards als table.pf-table", h.doc.querySelector("#detail-content table.pf-table") !== null && h.doc.querySelector("#detail-content table.pf-table th[scope=col]") !== null);
   // W20: Port-Forwards heissen "Offene Ports (Internet)", FRITZ!Box-Dienste inkl. MyFRITZ!-Port
   h.check("router_detail: Ueberschrift Offene Ports (Internet)", html.includes("Offene Ports (Internet)"));
-  // Host als Stueck gebaut: CodeQL meldet host-artige Literale in includes() als URL-Substring (High-Alert)
-  const mfHost = ["demo123abc456", "myfritz.net"].join(".");
-  h.check("router_detail: MyFRITZ!-Port 41453 gerendert", html.includes("41453") && h.doc.getElementById("detail-content").textContent.includes(mfHost));
+  // Kai (2026-12-12): MyFRITZ!-Name nicht mehr anzeigen - auch wenn er in alten Daten noch steht
+  h.check("router_detail: MyFRITZ!-Port 41453 gerendert, Name nicht", html.includes("41453") && !h.doc.getElementById("detail-content").textContent.includes("demo123abc456"));
+  h.check("router_detail: FRITZ!Box-Dienste ohne Host-Spalte", [...h.doc.querySelectorAll("#detail-content table:not(.pf-table) thead th")].length === 3);
   h.check("router_detail: FRITZ!Box-Dienste gerendert", html.includes("FRITZ!Box-Dienste"));
 
   // W22/W23: Router-Geraet im Detail-Panel zeigt Scan-Ports als lokal und Forwards als Tabelle (nicht Chips)

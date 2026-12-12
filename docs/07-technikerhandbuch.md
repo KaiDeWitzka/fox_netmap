@@ -186,6 +186,13 @@ Eingaben werden doppelt geprüft (Browser und Server, HTTP 422 mit deutscher Feh
   stumm ist. Beim Update auf diese Version wird die bisherige Einzeladresse geleert, weil sie temporär sein konnte;
   der nächste Scan setzt sie neu. Suche, JSON/CSV-Export (`ip6_addrs`, `ip6_temp`, `ports6`) und Gerätedetail
   zeigen alle stabilen Adressen.
+- **IPv6-Präfix automatisch** (`NETZ_IPV6_AUTO_PREFIX`, Einstellungen → Scan, Standard an, W30): Die Präfixe
+  der globalen IPv6-Adressen des Scanner-Hosts (`ip -o -6 addr show scope global`) werden zusätzlich zu
+  `NETZ_SUBNETS` gescannt; Container- und Brückenschnittstellen (`docker*`, `br-*`, `veth*`, `virbr*`, `cni*`,
+  `podman*`) werden übergangen, `/128` aus DHCPv6 wird auf `/64` gekürzt. Schon abgedeckte Netze kommen nicht
+  doppelt dazu. Der wechselnde Provider-Präfix muss so nicht gepflegt werden. Das Präfix steht im Internet-Panel
+  („IPv6-Präfix (LAN)“, nur mit Sitzung, nicht über Embed-Tokens). Geräte, die nur IPv6 sprechen, bekommen als IP
+  ihre stabile Hauptadresse, nie eine temporäre; nur temporär adressierte Geräte stehen ohne IP in der Tabelle.
 - **IPv6-Portscan** (`NETZ_IPV6_PORTSCAN`, Einstellungen → Scan, Standard an): dieselben Ports wie bei IPv4 auf
   der ersten stabilen globalen Adresse jedes online-Geräts, aus dem LAN. ULAs und temporäre Adressen werden nie
   gescannt. Das zeigt, was ein Gerät per IPv6 anbietet – ob es von außen erreichbar ist, entscheidet die
@@ -228,6 +235,20 @@ die Karte flach (alle Geräte am Gateway).
 - **Platzhalternamen:** Die Box nennt namenlose Geräte `PC-<IP>` bzw. `PC-<MAC>`. fox_netmap bevorzugt dann den
   DNS- oder mDNS-Namen; ein Platzhalter ersetzt nie einen anderen. Dauerhaft hilft ein Name in der Box
   (Heimnetz → Netzwerk). Regeln: [Betrieb §8](05-betrieb.md#8-status--und-namensregeln-beim-scan-w19).
+
+### IPv6 am Anschluss (W30)
+
+- **IPv6-WAN-Adresse:** `X_AVM-DE_AppSetup` → `GetAppRemoteInfo` (`/upnp/control/x_appsetup`, Recht „App“).
+  Übernommen wird nur `NewExternalIPv6Address`; DynDNS-Domain und MyFRITZ-Name aus derselben Antwort (und aus
+  den FRITZ!Box-Diensten, Kai 2026-12-12) werden
+  verworfen.
+- **IPv6-Status:** `GetInfo` desselben WAN-Dienstes, der die IPv4-Verbindung liefert (bei DSL/PPPoE
+  `WANPPPConnection`; `WANIPConnection` ist dort oft die IPTV-Verbindung), Felder
+  `X_AVM-DE_IPv6ConnectionStatus` und `X_AVM-DE_IPv6Uptime`. AVM hat sie im Dezember 2025 ergänzt; ältere FRITZ!OS
+  liefern sie nicht, dann bleibt die Zeile leer. `GetInfo` enthält auch den **PPPoE-Benutzernamen** (Zugangskennung)
+  und DNS-Server – davon wird nichts übernommen, gespeichert oder geloggt (Test `tests/test_w30_ipv6_wan.py`).
+- Beides erscheint im Internet-Panel als „IPv6 (WAN)“. Das delegierte Präfix und den IPv6-Firewall-Status liefert
+  AVM nur über den UPnP-IGD-Dienst (HTTP 49000, ohne Anmeldung); den nutzt fox_netmap bewusst nicht.
 
 ### Experimentell: Portfreigaben aus der Oberfläche
 

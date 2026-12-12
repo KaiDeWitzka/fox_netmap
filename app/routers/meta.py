@@ -41,6 +41,8 @@ def meta(
         wan_endpoint=db.get_setting(conn, "wan_endpoint") or "",
         # Review Runde 3: Seriennummer und Port-Forwards (interne Clients/Ports) nicht ueber Embed-Links
         router_detail=_router_detail(conn) if _has_session(request) else {},
+        # W30: oeffentliches Praefix wie die Router-Details nur mit Sitzung, nicht ueber Embed-Tokens
+        lan_prefix6=(db.get_setting(conn, "lan_prefix6") or "") if _has_session(request) else "",
     )
 
 
@@ -55,7 +57,13 @@ def _router_detail(conn: sqlite3.Connection) -> dict[str, Any]:
         val = json.loads(raw) if raw else {}
     except ValueError:
         return {}
-    return val if isinstance(val, dict) else {}
+    if not isinstance(val, dict):
+        return {}
+    # Kai (2026-12-12): den MyFRITZ!-Namen nicht mehr ausliefern - auch nicht aus vor W30 gespeicherten Daten
+    for s in val.get("box_services") or []:
+        if isinstance(s, dict):
+            s.pop("host", None)
+    return val
 
 
 @router.get("/api/sites", response_model=SitesResponse)

@@ -1423,6 +1423,9 @@ function showRouterDetail() {
   kv("router.sw", dev.SoftwareVersion);
   kv("router.hw", dev.HardwareVersion);
   kv("router.wan", [wan.wan_ip, wan.status].filter(Boolean).join(" · "));
+  // W30: IPv6 am Anschluss - eigene WAN-Adresse, Verbindungsstatus (TR-064) und LAN-Praefix vom Scanner-Host
+  kv("router.wan6", [wan.wan_ip6, wan.ip6_status].filter(Boolean).join(" · "));
+  kv("router.lanPrefix6", String(META.lan_prefix6 || "").split(",").filter(Boolean).join(", "));
   kv("router.access", link.access_type);
   kv("router.syncDown", link.down_max ? fmtRate(link.down_max) : "");
   kv("router.syncUp", link.up_max ? fmtRate(link.up_max) : "");
@@ -1460,12 +1463,12 @@ function showRouterDetail() {
   if (bs.length) {
     html +=
       `<h3>${esc(t("router.boxservices"))}</h3><table><thead><tr><th scope="col">${esc(t("router.bs.name"))}</th>` +
-      `<th scope="col">${esc(t("router.bs.host"))}</th><th scope="col">${esc(t("router.pf.ext"))}</th>` +
+      `<th scope="col">${esc(t("router.pf.ext"))}</th>` +
       `<th scope="col">${esc(t("router.pf.on"))}</th></tr></thead><tbody>` +
       bs
         .map(
           (s) =>
-            `<tr><td>${esc(s.name)}</td><td>${esc(s.host || "")}</td><td>${esc(s.port)}</td>` +
+            `<tr><td>${esc(s.name)}</td><td>${esc(s.port)}</td>` +
             `<td>${s.enabled ? "✓" : "—"}</td></tr>`
         )
         .join("") +
@@ -2100,6 +2103,7 @@ function bindSidebar() {
       port_top: parseInt(document.getElementById("st-porttop").value, 10),
       ports: document.getElementById("st-ports").value,
       ipv6_portscan: document.getElementById("st-ipv6ports").checked,
+      ipv6_auto_prefix: document.getElementById("st-ipv6prefix").checked,
       ipv6_portscan_hours: parseInt(document.getElementById("st-ipv6ports-hours").value, 10),
       history_hours: parseInt(document.getElementById("st-history").value, 10),
       device_retention_days: parseInt(document.getElementById("st-retention").value, 10),
@@ -2422,6 +2426,7 @@ async function loadSettings() {
   document.getElementById("st-ports").value = s.ports || "";
   document.getElementById("st-ipv6ports").checked = s.ipv6_portscan === undefined || String(s.ipv6_portscan) === "true" || s.ipv6_portscan === true;
   document.getElementById("st-ipv6ports-hours").value = s.ipv6_portscan_hours ?? 6;
+  document.getElementById("st-ipv6prefix").checked = s.ipv6_auto_prefix === undefined || String(s.ipv6_auto_prefix) === "true" || s.ipv6_auto_prefix === true;
   // S-8 (Frontend): Secrets kommen als {"configured": bool} - Feld leer lassen, Loeschen-Button nur wenn gesetzt
   for (const [id, val] of [["st-snmpcommunity", s.snmp_community], ["st-fritzpass", s.fritz_pass], ["st-pvetokensecret", s.pve_token_secret]]) {
     const input = document.getElementById(id);

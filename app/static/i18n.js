@@ -186,7 +186,6 @@ const I18N = {
     "router.pf.on": "Aktiv",
     "router.boxservices": "FRITZ!Box-Dienste",
     "router.bs.name": "Dienst",
-    "router.bs.host": "Host",
     "router.none": "Keine TR-064-Daten – TR-064 in den Einstellungen konfigurieren.",
     "map.offline": "offline",
     "legend.title": "Legende",
@@ -388,7 +387,6 @@ const I18N = {
     "router.pf.on": "Enabled",
     "router.boxservices": "FRITZ!Box services",
     "router.bs.name": "Service",
-    "router.bs.host": "Host",
     "router.none": "No TR-064 data – configure TR-064 in the settings.",
     "map.offline": "offline",
     "legend.title": "Legend",
@@ -590,7 +588,6 @@ const I18N = {
     "router.pf.on": "Actif",
     "router.boxservices": "Services FRITZ!Box",
     "router.bs.name": "Service",
-    "router.bs.host": "Hôte",
     "router.none": "Pas de données TR-064 – configurer TR-064 dans les paramètres.",
     "map.offline": "hors ligne",
     "legend.title": "Légende",
@@ -792,7 +789,6 @@ const I18N = {
     "router.pf.on": "Activo",
     "router.boxservices": "Servicios FRITZ!Box",
     "router.bs.name": "Servicio",
-    "router.bs.host": "Host",
     "router.none": "Sin datos TR-064 – configura TR-064 en los ajustes.",
     "map.offline": "sin conexión",
     "legend.title": "Leyenda",
@@ -994,7 +990,6 @@ const I18N = {
     "router.pf.on": "Attivo",
     "router.boxservices": "Servizi FRITZ!Box",
     "router.bs.name": "Servizio",
-    "router.bs.host": "Host",
     "router.none": "Nessun dato TR-064 – configura TR-064 nelle impostazioni.",
     "map.offline": "offline",
     "legend.title": "Legenda",
@@ -1196,7 +1191,6 @@ const I18N = {
     "router.pf.on": "Ativo",
     "router.boxservices": "Serviços FRITZ!Box",
     "router.bs.name": "Serviço",
-    "router.bs.host": "Host",
     "router.none": "Sem dados TR-064 – configura TR-064 nas definições.",
     "map.offline": "offline",
     "legend.title": "Legenda",
@@ -2474,3 +2468,43 @@ const I18N_EXTRA25 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA25[lang] || {});
+// W30 (Kai 2026-12-12): IPv6 am Anschluss (TR-064) und automatisches IPv6-Praefix vom Server
+const I18N_EXTRA26 = {
+  "de": {
+    "st.ipv6Prefix": "IPv6-Präfix des Servers automatisch mitscannen",
+    "st.ipv6PrefixHint": "Scannt zusätzlich das IPv6-Netz, in dem der fox_netmap-Server selbst eine Adresse hat. Das Präfix vieler Anschlüsse wechselt; so muss es nicht unter „Subnetze“ gepflegt werden. Container-Netze werden übergangen. Standard: an.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "IPv6-Präfix (LAN)"
+  },
+  "en": {
+    "st.ipv6Prefix": "Automatically scan the server's IPv6 prefix",
+    "st.ipv6PrefixHint": "Also scans the IPv6 network in which the fox_netmap server itself has an address. Many connections change their prefix; this way it does not have to be maintained under \"Subnets\". Container networks are skipped. Default: on.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "IPv6 prefix (LAN)"
+  },
+  "fr": {
+    "st.ipv6Prefix": "Scanner automatiquement le préfixe IPv6 du serveur",
+    "st.ipv6PrefixHint": "Scanne aussi le réseau IPv6 dans lequel le serveur fox_netmap a lui-même une adresse. Le préfixe de nombreuses connexions change ; ainsi il n'a pas à être tenu à jour dans « Sous-réseaux ». Les réseaux de conteneurs sont ignorés. Par défaut : activé.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Préfixe IPv6 (LAN)"
+  },
+  "es": {
+    "st.ipv6Prefix": "Escanear automáticamente el prefijo IPv6 del servidor",
+    "st.ipv6PrefixHint": "Escanea también la red IPv6 en la que el propio servidor fox_netmap tiene una dirección. El prefijo de muchas conexiones cambia; así no hay que mantenerlo en «Subredes». Las redes de contenedores se omiten. Predeterminado: activado.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Prefijo IPv6 (LAN)"
+  },
+  "it": {
+    "st.ipv6Prefix": "Scansiona automaticamente il prefisso IPv6 del server",
+    "st.ipv6PrefixHint": "Scansiona anche la rete IPv6 in cui il server fox_netmap stesso ha un indirizzo. Il prefisso di molte connessioni cambia; così non va aggiornato in «Sottoreti». Le reti dei container vengono ignorate. Predefinito: attivo.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Prefisso IPv6 (LAN)"
+  },
+  "pt": {
+    "st.ipv6Prefix": "Varrer automaticamente o prefixo IPv6 do servidor",
+    "st.ipv6PrefixHint": "Varre também a rede IPv6 na qual o próprio servidor fox_netmap tem um endereço. O prefixo de muitas ligações muda; assim não é preciso mantê-lo em «Sub-redes». As redes de contentores são ignoradas. Predefinição: ligado.",
+    "router.wan6": "IPv6 (WAN)",
+    "router.lanPrefix6": "Prefixo IPv6 (LAN)"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA26[lang] || {});

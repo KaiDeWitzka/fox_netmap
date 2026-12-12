@@ -17,6 +17,7 @@ class MetaResponse(BaseModel):
     wan_ip: str
     wan_status: str
     wan_endpoint: str
+    lan_prefix6: str = ""  # W30: IPv6-Praefix(e) vom Scanner-Host, nur mit Sitzung
     router_detail: dict[str, Any] = Field(default_factory=dict)
 
 

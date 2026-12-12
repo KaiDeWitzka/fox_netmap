@@ -68,7 +68,7 @@ export function makeHarness({ devices = [], meta = {}, scanStatus = {}, fetchImp
         snmp_switches: "", snmp_community: { configured: true }, fritz_url: "", fritz_urls: "", fritz_user: "",
         fritz_pass: { configured: false }, tr064_insecure_tls: false, notify_webhook: "", notify_gotify: "",
         notify_ntfy: "", auto_export: false, auto_export_interval_hours: 24, auto_export_dir: "exports",
-        mdns_enabled: true, ipv6_portscan: true, ipv6_portscan_hours: 6, oui_online_enabled: false, oui_online_max: 10, oui_online_url: "",
+        mdns_enabled: true, ipv6_portscan: true, ipv6_portscan_hours: 6, ipv6_auto_prefix: true, oui_online_enabled: false, oui_online_max: 10, oui_online_url: "",
         alarm_whitelist: "", sites: "", vpn_pool: "off",
       });
     if (s.includes("/api/tokens")) return okJson([]);

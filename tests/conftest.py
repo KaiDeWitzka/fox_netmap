@@ -75,3 +75,12 @@ def no_host_neigh4(monkeypatch):
     monkeypatch.setattr(discover, "neigh4_table", lambda: {})
     # arping nie aus Tests heraus senden; Tests, die es brauchen, ersetzen arp_probe selbst
     monkeypatch.setattr(discover, "arp_probe", lambda ip: None)
+
+
+@pytest.fixture(autouse=True)
+def no_host_ipv6_prefixes(monkeypatch):
+    """W30: Das automatische IPv6-Praefix kommt aus `ip -6 addr` des Test-Rechners - Tests duerfen davon nicht
+    abhaengen (CI-Runner koennen globale IPv6-Adressen haben). Tests, die es brauchen, setzen es selbst."""
+    from app.scanner import discover
+
+    monkeypatch.setattr(discover, "local_ipv6_prefixes", lambda: [])

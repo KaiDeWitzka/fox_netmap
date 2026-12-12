@@ -212,6 +212,10 @@ Filters and search apply equally to the map, the table and the export.
 A click on the **Internet** node shows what the router reports about the connection: vendor, model, firmware,
 public address, connection status and speed. If the connection is down, the internet node appears offline.
 
+**IPv6 (WAN)** shows the router's own IPv6 address and the IPv6 status of the connection, **IPv6 prefix (LAN)** the
+IPv6 network of the home network. fox_netmap adds this prefix to the scan automatically, even if the provider
+changes it.
+
 Below you see **what can be reached from the internet**:
 
 - **Open ports (internet):** forwards that devices registered with the router themselves (UPnP) – with external
@@ -286,18 +290,18 @@ default view.
 Choose the group on the left; the fields are on the right. Changes apply from the next scan, without a restart.
 Input is checked immediately; invalid values (for example a mistyped network) are marked and not saved.
 
-| Group                | What you set there                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| General              | default theme and language, log verbosity                                               |
-| Scan                 | network ranges, scan interval, checked ports, retention, names via mDNS, ports via IPv6 |
-| TR-064 (FRITZ!Box)   | access to the FRITZ!Box and repeaters                                                   |
-| SNMP                 | querying managed switches                                                               |
-| Proxmox VE           | virtual machines and containers from Proxmox                                            |
-| Alarms               | push messages for new devices, exception list                                           |
-| Exports, sites & VPN | automatic export, names for network ranges, VPN addresses                               |
-| OUI (vendor)         | online lookup of unknown vendors (off by default)                                       |
-| Experimental         | read port forwards from the FRITZ!Box interface (off by default)                        |
-| Embed token          | enables a read-only view for embedding in other pages                                   |
+| Group                | What you set there                                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| General              | default theme and language, log verbosity                                                                      |
+| Scan                 | network ranges, scan interval, checked ports, retention, names via mDNS, ports via IPv6, automatic IPv6 prefix |
+| TR-064 (FRITZ!Box)   | access to the FRITZ!Box and repeaters                                                                          |
+| SNMP                 | querying managed switches                                                                                      |
+| Proxmox VE           | virtual machines and containers from Proxmox                                                                   |
+| Alarms               | push messages for new devices, exception list                                                                  |
+| Exports, sites & VPN | automatic export, names for network ranges, VPN addresses                                                      |
+| OUI (vendor)         | online lookup of unknown vendors (off by default)                                                              |
+| Experimental         | read port forwards from the FRITZ!Box interface (off by default)                                               |
+| Embed token          | enables a read-only view for embedding in other pages                                                          |
 
 The integrations (FRITZ!Box, Proxmox, SNMP, alarms, embedding) are usually set up by your administrator;
 step-by-step instructions are in the

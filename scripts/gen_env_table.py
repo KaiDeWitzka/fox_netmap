@@ -31,6 +31,7 @@ SPECIAL_NOTES = {
     "host": "Bind-Adresse im Container",
     "embed_ancestors": "CSP frame-ancestors fuer `/embed`",
     "ipv6_portscan": "W29: Ports auch auf der stabilen globalen IPv6-Adresse pruefen (aus dem LAN); temporaere Adressen nie",
+    "ipv6_auto_prefix": "W30: IPv6-Praefixe des Scanner-Hosts (ip -6 addr, ohne Container-Bruecken) zusaetzlich zu NETZ_SUBNETS scannen; wechselnde Provider-Praefixe muessen nicht gepflegt werden",
     "ipv6_portscan_hours": "W29: Abstand des IPv6-Portscans in Stunden (0 = bei jedem Scan); neue stabile Adresse oder geaenderte IPv6-Freigabe loest ihn sofort aus",
     "oui_online_url": "nur bei aktiviertem Online-OUI (Datenschutz, Default aus)",
     "docker_bridge_scan": "Backlog #112 #17: bei nicht erreichbarer Docker-API (2375/2376) vorhandene Bridge-Netze des lokalen Hosts (docker0, br-<id>) per ARP/Ping scannen; Default aus",
