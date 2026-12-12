@@ -494,3 +494,19 @@ offen
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
+# review.md — Review-Runde 19 (W28)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w28-webforwards-table-6202b3`, Draft-PR folgt, Diff `main..vibe/w28-webforwards-table-6202b3`
+- **Umfang:** W28 (Kai: „Details nicht ueberall einheitlich bei Portfreigaben“): Web-Freigaben (FRITZ!Box-Oberflaeche) rendern an Internet-Knoten (pro Geraet) und Geraetedetail („Freigaben im Router“) jetzt als pf-table via neuem `webRows()`-Helper — identisch zu TR-064-Forwards. fwdChip/fwdPorts entfernt (tote Chips). Abgeschaltete Freigaben als tr.off. web_forwards.mjs auf Tabellen-Assertions umgestellt.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (UI-DOM inkl. web_forwards.mjs)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.

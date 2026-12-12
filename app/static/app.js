@@ -1223,7 +1223,7 @@ async function showDetail(mac) {
   const myFlags = webDeviceFlags().filter(own);
   if (mine.length || myFlags.length) {
     html += `<h3>${t("d.routerForwards", { n: mine.filter((g) => g.enabled).length })}</h3>` + fwdFlagNotes(myFlags) +
-      `<div class="chips">` + (mine.map((g) => fwdChip(g, false)).join("") || "–") + "</div>";
+      (mine.length ? pfTable(webRows(mine)) : `<p class="muted">–</p>`);
   }
   if (children.length) {
     html += `<h3>${t("d.children", { n: children.length })}</h3><ul>` + children.map((c) => `<li><button type="button" class="dev-link" data-mac="${esc(c.mac)}">${esc(c.hostname || c.ip)}</button> (${esc(t("cat." + c.category))})</li>`).join("") + "</ul>";
@@ -1315,9 +1315,6 @@ function webDeviceFlags() {
   const rd = META.router_detail || {};
   return Array.isArray(rd.web_devices) ? rd.web_devices : [];
 }
-function fwdPorts(f) {
-  return f.ext + (f.int && f.int !== f.ext ? " → " + f.int : "") + (f.proto ? "/" + f.proto.toLowerCase() : "");
-}
 function groupForwards(list) {
   const groups = new Map();
   for (const f of list) {
@@ -1327,9 +1324,15 @@ function groupForwards(list) {
   }
   return [...groups.values()].map((g) => ({ ...g, fam: ["ipv4", "ipv6"].filter((x) => g.families.has(x)).map((x) => (x === "ipv4" ? "IPv4" : "IPv6")).join(" + ") }));
 }
-function fwdChip(g, withDevice) {
-  const parts = [fwdPorts(g), g.fam, g.app, withDevice ? "→ " + (g.device || g.ip) : "", g.source === "upnp" ? "UPnP" : "", g.enabled ? "" : t("fw.off")];
-  return `<span>${esc(parts.filter(Boolean).join(" · "))}</span>`;
+// W28: Web-Freigaben als pf-table-Zeilen (einheitlich mit TR-064-Forwards) statt Chips
+function webRows(groups) {
+  return groups.map((g) => ({
+    desc: [g.app || "", g.source === "upnp" ? "UPnP" : "", g.fam || ""].filter(Boolean).join(" · "),
+    ext: String(g.ext || ""),
+    proto: String(g.proto || ""),
+    int: (g.device || g.ip || "") + (g.int ? ":" + g.int : ""),
+    enabled: g.enabled,
+  }));
 }
 function fwdFlagNotes(flags) {
   return flags
@@ -1386,7 +1389,7 @@ function showRouterDetail() {
     html +=
       `<h3>${esc(t("router.webforwards"))}</h3>` + fwdFlagNotes(webDeviceFlags()) +
       [...byDev.values()]
-        .map((v) => `<h4 class="fw-dev">${esc(v.name)}${v.ip && v.ip !== v.name ? ` <span class="muted">${esc(v.ip)}</span>` : ""}</h4><div class="chips">` + v.items.map((g) => fwdChip(g, false)).join("") + "</div>")
+        .map((v) => `<h4 class="fw-dev">${esc(v.name)}${v.ip && v.ip !== v.name ? ` <span class="muted">${esc(v.ip)}</span>` : ""}</h4>` + pfTable(webRows(v.items)))
         .join("");
   }
   // W20: FRITZ!Box-Dienste mit externem Port (MyFRITZ!, HTTPS-Fernzugriff) - in der FRITZ!Box-UI unter

@@ -53,11 +53,13 @@ export async function run() {
     await h.w.eval("showRouterDetail()");
     await sleep(60);
     const box = h.doc.getElementById("detail-content");
-    const chips = [...box.querySelectorAll(".chips span")].map((c) => c.textContent);
+    // W28: Web-Freigaben als pf-table (einheitlich mit TR-064), nicht als Chips
+    const pfRows = [...box.querySelectorAll("table.pf-table tbody tr")].map((r) => r.textContent);
     h.check("web_forwards: Ueberschrift experimentell", box.textContent.includes("Portfreigaben (FRITZ!Box-Oberfläche, experimentell)"));
-    h.check("web_forwards: IPv4 + IPv6 zu einem Eintrag zusammengefasst", chips.filter((c) => c.includes("Proxmox")).length === 1 && chips.includes("8006/tcp · IPv4 + IPv6 · Proxmox"));
-    h.check("web_forwards: Bereich extern -> intern", chips.includes("19296-19297 → 9296-9297/udp · IPv4 · PSRP3"));
-    h.check("web_forwards: abgeschaltete Freigabe markiert", chips.includes("2222 → 22/tcp · IPv4 · alt · aus"));
+    h.check("web_forwards: keine Chips mehr in der Web-Sektion", box.querySelectorAll(".chips").length === 0);
+    h.check("web_forwards: IPv4 + IPv6 zu einem Eintrag zusammengefasst", pfRows.filter((r) => r.includes("Proxmox")).length === 1 && pfRows.some((r) => r.includes("Proxmox") && r.includes("IPv4 + IPv6") && r.includes("8006")));
+    h.check("web_forwards: Bereich extern + intern in der Zeile", pfRows.some((r) => r.includes("19296-19297") && r.includes("9296-9297") && r.includes("PSRP3") && r.includes("konsole-1:9296-9297")));
+    h.check("web_forwards: abgeschaltete Freigabe als tr.off markiert", box.querySelectorAll("table.pf-table tr.off").length === 1 && box.querySelector("table.pf-table tr.off").textContent.includes("2222"));
     h.check("web_forwards: je Geraet eine Ueberschrift mit IP", [...box.querySelectorAll("h4.fw-dev")].map((x) => x.textContent).join("|") === "server 10.0.0.16|konsole-1 10.0.0.12");
     h.check("web_forwards: Warnung Exposed Host im Router-Panel", !!box.querySelector(".fw-warn[role=note]") && box.textContent.includes("Exposed Host (IPv4)"));
 
@@ -66,7 +68,7 @@ export async function run() {
     await sleep(60);
     const dtext = h.doc.getElementById("detail-content").textContent;
     h.check("web_forwards: Geraet zeigt Freigaben im Router (1)", dtext.includes("Freigaben im Router (1)"));
-    h.check("web_forwards: Chip 8006/tcp · IPv4 + IPv6 · Proxmox", dtext.includes("8006/tcp · IPv4 + IPv6 · Proxmox"));
+    h.check("web_forwards: Geraet rendert Freigabe als pf-table-Zeile", dtext.includes("Proxmox") && dtext.includes("IPv4 + IPv6") && dtext.includes("8006") && h.doc.querySelector("#detail-content table.pf-table") !== null);
     await h.w.eval("showDetail('aa:00:00:00:00:30')");
     await sleep(60);
     h.check("web_forwards: Geraet ohne Freigabe zeigt keinen Abschnitt", !h.doc.getElementById("detail-content").textContent.includes("Freigaben im Router"));
