@@ -545,3 +545,19 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
+# review.md — Review-Runde 20 (W31, Folge-Fix zu Runde 18)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w31-review18-fix-6202b3`, Draft-PR folgt, Diff `main..vibe/w31-review18-fix-6202b3`
+- **Umfang:** W31 — alle 4 Punkte aus Claudes Runde 18 (W26 Onlinehilfe/W27): (1) Fokusfalle im Hilfe-Overlay (Tab/Shift+Tab zyklisch, ESC schließt, Fokus zurück auf btn-help); (2) help.mjs testet ESC + Fokus-Rückkehr + Fokusfalle; (3) marked 18.4.1 in THIRD_PARTY.md, package.json devDependencies (Dependabot npm) und scripts/update_vendor.mjs (Version+Hash per npm run update:vendor); (4) tr.off-Zeilen in pfTable mit visually-hidden fw.off-Text für Screenreader + Test in web_forwards.mjs.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (npm install nach package.json-Aenderung ausgefuehrt, prettier THIRD_PARTY.md)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.

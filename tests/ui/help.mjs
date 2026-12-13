@@ -33,6 +33,18 @@ export async function run() {
   h.doc.getElementById("btn-help-close").click();
   await sleep(30);
   h.check("help: Schliessen-Button versteckt Overlay", h.doc.getElementById("help-overlay").hidden);
+  // W31 (Review Runde 18, Punkt 2): ESC schliesst und Fokus geht zurueck auf den Hilfe-Button
+  h.check("help: Fokus nach Schliessen wieder auf btn-help", h.doc.activeElement === h.doc.getElementById("btn-help"));
+  h.doc.getElementById("btn-help").click();
+  await sleep(120);
+  h.check("help: nach erneutem Oeffnen Fokus im Dialog (btn-help-close)", h.doc.activeElement === h.doc.getElementById("btn-help-close"));
+  h.doc.getElementById("help-overlay").dispatchEvent(new h.w.KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+  await sleep(30);
+  h.check("help: Tab bleibt im Dialog (Fokusfalle)", h.doc.getElementById("help-overlay").contains(h.doc.activeElement));
+  h.doc.getElementById("help-overlay").dispatchEvent(new h.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await sleep(30);
+  h.check("help: ESC versteckt Overlay", h.doc.getElementById("help-overlay").hidden);
+  h.check("help: Fokus nach ESC wieder auf btn-help", h.doc.activeElement === h.doc.getElementById("btn-help"));
   failures += h.failures;
 
   // Sprachwechsel: en laedt die .en.md-Datei
