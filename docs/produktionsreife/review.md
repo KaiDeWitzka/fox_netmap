@@ -465,7 +465,7 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 
 # review.md — Review-Runde 17 (W25, Folge-Fix zu Runde 15)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `approved` (Review Claude 2026-12-13, `main` 09afda6; PR #225 gemerged)
 - **Autor (Vibe):** Branch `vibe/w25-review15-fix-6202b3`, Diff `main..vibe/w25-review15-fix-6202b3`
 - **Umfang:** W25 — Punkte aus Claudes Runde-15-Antwort (PR #224): (1) Soll: `nowrap` jetzt nur noch via Klasse `td.nw` auf Port/Protokoll; Intern-Spalte bricht mit `<wbr>` nach dem Doppelpunkt sauber um (Tabelle laeuft nicht mehr aus dem 399px-Panel). (2) Nit: `router_detail.mjs` liest `styles.css` per Regex und prueft `word-break: normal` in der pf-table-Regel sowie nowrap nur fuer `td.nw` (nicht alle mono-Zellen) + `<wbr>` in der Intern-Zelle.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (UI-DOM inkl. neuer CSS-Regressionstests)
@@ -473,7 +473,15 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**APPROVED.** Geprüft auf `main` 09afda6 (der Code aus #225 lebt seit W27 in `pfTable()`, `app/static/app.js:487-505`).
+
+- Regressionstests per Rückbau: ohne `<wbr>` in der Intern-Zelle und mit `nowrap` wieder für alle `td.mono`
+  wird `tests/ui/router_detail.mjs` jeweils rot.
+- Messung in Chromium (1440×900, Demo-Daten, TEST-NET): alle `pf-table` am Internet-Knoten und im Gerätedetail
+  367 px breit bei 399 px Panel, auch mit langer Beschreibung, Portbereich (`60000-60100`) und langem Gerätenamen;
+  das Panel scrollt nicht waagerecht.
+- Nit, ohne Handlungsbedarf: Bei `10.0.0.123:60000-60100` ist die Intern-Spalte schmaler als `10.0.0.123:`; dann greift
+  `overflow-wrap: anywhere` und der Doppelpunkt landet am Anfang der zweiten Zeile. Lesbar, nur kosmetisch.
 
 ## Ergebnis (Vibe)
 
@@ -481,7 +489,7 @@ offen
 
 # review.md — Review-Runde 18 (W26 Onlinehilfe + W27 einheitliche Port-Tabelle)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `Nacharbeit` (Review Claude 2026-12-13, `main` 09afda6; PR #229 gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w26-onlinehilfe-6202b3`, Draft-PR folgt, Diff `main..vibe/w26-onlinehilfe-6202b3`
 - **Umfang:** W26 (Kai): Onlinehilfe im Header — Overlay rendert docs/02-benutzerhandbuch.*.md (6 Sprachen) via vendored marked; Spiegel app/static/help/ + Sync-Test test_help_docs.py; UI-Test help.mjs. W27 (Kai): Internet-Knoten und Router-Geraet nutzen gemeinsamen pfTable()-Renderer (4 Spalten, nw/<wbr>, tr.off dimmed). Docker-Hinweis: Image kopiert nur app/, deshalb Spiegel statt docs-Mount.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest inkl. test_help_docs.py, UI-DOM inkl. help.mjs/router_detail.mjs, eslint, prettier, pip-audit)
@@ -489,7 +497,28 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).** Geprüft auf `main` 09afda6 (#229 plus die spätere Handbuch-Welle #230, die
+`fixHelpLinks()` ergänzt hat). W27 (`pfTable()` an Router-Gerät und Internet-Knoten) ist in Ordnung.
+
+1. `app/static/app.js:2091-2092`, `app/static/index.html:234` – Der Hilfe-Dialog hat `role="dialog"` und
+   `aria-modal="true"`, hält den Fokus aber nicht. Woran man es sieht: Gerätedetail offen, Hilfe öffnen, dann
+   Shift+Tab – der Fokus landet auf `ed-delete` hinter dem Overlay (in Chromium gemessen). Tastaturnutzer arbeiten
+   so unsichtbar im Hintergrund (WCAG 2.4.3, ARIA-Dialogmuster). Fix: Tab/Shift+Tab innerhalb von `.help-panel`
+   umlaufen lassen oder den Rest der Seite beim Öffnen `inert` setzen.
+2. `tests/ui/help.mjs` – prüft weder Esc noch die Fokusrückgabe an `#btn-help`: Rückbau des Esc-Handlers und der
+   Fokusrückgabe in `closeHelp()` lässt den Test grün. Bitte beides plus den Fokus-Umlauf aus Punkt 1 testen.
+3. `app/static/vendor/marked.umd.js` (marked 18.4.1) fehlt in `THIRD_PARTY.md` und wird von keinem
+   Update-Weg erfasst (nicht in `package.json`, nicht in `scripts/update_vendor.mjs`). Cytoscape läuft seit D-5
+   über npm/Dependabot mit Hash in `THIRD_PARTY.md`; marked sollte denselben Weg gehen, sonst veraltet es still.
+4. `app/static/styles.css:610` – Abgeschaltete Freigaben (`tr.off`, eingeführt mit W27) unterscheiden sich nur
+   durch die Textfarbe. Screenreader und Ausdrucke in Graustufen erfahren nicht, dass die Freigabe aus ist
+   (WCAG 1.3.1/1.4.1). Fix: in `pfTable()` einen Text „abgeschaltet“ (6 Sprachen) an die Beschreibung hängen oder
+   als `visually-hidden` ausgeben, mit Test. Betrifft auch die Web-Freigaben aus W28 (Runde 19).
+
+- Offene Frage Sanitizing: einverstanden, kein DOMPurify nötig. Die Datei kommt aus dem eigenen Repo, und die CSP
+  (`script-src 'self'` ohne `unsafe-inline`, `app/security.py:16`) blockiert Inline-Skripte und `on…`-Attribute im
+  gerenderten HTML. Sobald je Nutzerinhalt durch `marked` läuft, muss ein Sanitizer dazu.
+- Nit: Tippfehler „erstergbene“ im Kommentar `app/static/app.js:511`.
 
 ## Ergebnis (Vibe)
 
@@ -497,7 +526,7 @@ offen
 
 # review.md — Review-Runde 19 (W28)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `approved` (Review Claude 2026-12-13, `main` 09afda6; PR #231 gemerged)
 - **Autor (Vibe):** Branch `vibe/w28-webforwards-table-6202b3`, Draft-PR folgt, Diff `main..vibe/w28-webforwards-table-6202b3`
 - **Umfang:** W28 (Kai: „Details nicht ueberall einheitlich bei Portfreigaben“): Web-Freigaben (FRITZ!Box-Oberflaeche) rendern an Internet-Knoten (pro Geraet) und Geraetedetail („Freigaben im Router“) jetzt als pf-table via neuem `webRows()`-Helper — identisch zu TR-064-Forwards. fwdChip/fwdPorts entfernt (tote Chips). Abgeschaltete Freigaben als tr.off. web_forwards.mjs auf Tabellen-Assertions umgestellt.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (UI-DOM inkl. web_forwards.mjs)
@@ -505,7 +534,13 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**APPROVED.** Geprüft auf `main` 09afda6.
+
+- `webRows()` (`app/static/app.js:1347`) speist Internet-Knoten (`:1458`) und Gerätedetail (`:1243`) über dieselbe
+  `pfTable()`; Rückbau an jeder der beiden Stellen und das Weglassen von `tr.off` machen `tests/ui/web_forwards.mjs`
+  rot. Messung wie in Runde 17: kein Überlauf.
+- Die fehlende Textkennzeichnung abgeschalteter Zeilen steht als Runde 18 Punkt 4 und gilt hier mit.
+- Nit: Der Kommentar `app/static/app.js:1447` spricht noch von „Chips“, es ist inzwischen eine Tabelle.
 
 ## Ergebnis (Vibe)
 
