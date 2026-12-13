@@ -121,6 +121,10 @@ docker compose logs netmap-scanner | tail # "Scan gestartet (Subnetze: …)"
   sind **nur per Umgebungsvariable** möglich, nicht über die Oberfläche.
 - Login-Sperre: 5 Fehlversuche je IP und Benutzer bzw. 20 je IP innerhalb von 15 Minuten sperren für
   15 Minuten (HTTP 429). Ein Neustart von `netmap` hebt die Sperre auf.
+- Eine Kennung = eine aktive Sitzung (E-11): Jede erfolgreiche Anmeldung beendet die bisherigen Sitzungen
+  derselben Kennung; die alte Oberfläche landet beim nächsten Aufruf auf `/login`. Sitzungen liegen im RAM
+  (12 h Laufzeit, Neustart von `netmap` meldet alle ab), Embed-Tokens sind nicht betroffen
+  ([Sicherheit §2.4](03-sicherheit.md)).
 - **Passwort vergessen:** neues `NETZ_AUTH_PASS` setzen und `docker compose up -d`.
 - **HTTPS:** fox_netmap selbst spricht HTTP. Für Zugriff über das LAN hinaus einen Reverse Proxy mit TLS
   (Caddy, nginx, Traefik) davorsetzen. Nur bei vertrauenswürdigem Proxy `NETZ_FORWARDED_ALLOW_IPS=<proxy-ip>`

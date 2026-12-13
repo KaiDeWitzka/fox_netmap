@@ -6,6 +6,19 @@
 
 - W33 (Review Runde 18, Folge-Fix W26/W27): (1) Hilfe-Dialog mit Fokusfalle — Tab/Shift+Tab bleibt im Overlay, ESC schließt, Fokus geht zurück auf den Hilfe-Button; (2) UI-Tests prüfen ESC, Fokus-Rückkehr und Fokusfalle; (3) `marked` in `THIRD_PARTY.md` + `package.json` (Dependabot npm) + `scripts/update_vendor.mjs` gepflegt; (4) abgeschaltete Portfreigaben (`tr.off`) tragen zusätzlich einen `visually-hidden`-Status für Screenreader.
 
+### Changed
+
+- **Handbücher: eine Anmeldung je Kennung (W32, Review-Runde 10b zu E-11):** Benutzerhandbuch (6 Sprachen, auch
+  Onlinehilfe) und Technikerhandbuch (de/en) erklären jetzt, dass eine neue Anmeldung mit derselben Kennung die
+  ältere Sitzung beendet und dass eine Sitzung nach 12 Stunden abläuft. Bisher stand das nur in
+  `03-sicherheit.md`.
+- **W19 vollständig abgesichert (W32, Review-Runde 11b):** Zwei Regressionstests über die ganze Scan-Pipeline: Ein Gerät,
+  das auf Ping antwortet, obwohl die FRITZ!Box es als inaktiv meldet, wird portgescannt; ein inaktives Gerät mit
+  FRITZ!Box-Platzhalternamen (`PC-<IP>`) bekommt seinen DNS-/mDNS-Namen. Bisher hätte ein Rückbau beider
+  Teilfixe keinen Test rot gemacht.
+
+> > > > > > > origin/main
+
 ## [2.8.1] – 2026-12-12
 
 ### Fixed
