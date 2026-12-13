@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Handbücher: eine Anmeldung je Kennung (W32, Review-Runde 10b zu E-11):** Benutzerhandbuch (6 Sprachen, auch
+  Onlinehilfe) und Technikerhandbuch (de/en) erklären jetzt, dass eine neue Anmeldung mit derselben Kennung die
+  ältere Sitzung beendet und dass eine Sitzung nach 12 Stunden abläuft. Bisher stand das nur in
+  `03-sicherheit.md`.
+- **W19 vollständig abgesichert (W32, Review-Runde 11b):** Zwei Regressionstests über die ganze Scan-Pipeline: Ein Gerät,
+  das auf Ping antwortet, obwohl die FRITZ!Box es als inaktiv meldet, wird portgescannt; ein inaktives Gerät mit
+  FRITZ!Box-Platzhalternamen (`PC-<IP>`) bekommt seinen DNS-/mDNS-Namen. Bisher hätte ein Rückbau beider
+  Teilfixe keinen Test rot gemacht.
+
 ## [2.8.1] – 2026-12-12
 
 ### Fixed

@@ -118,6 +118,10 @@ docker compose logs netmap-scanner | tail # "Scan gestartet (Subnetze: …)"
   via environment variable**, not in the interface.
 - Login lockout: 5 failed attempts per IP and user, or 20 per IP, within 15 minutes block for 15 minutes
   (HTTP 429). Restarting `netmap` lifts the lockout.
+- One user name = one active session (E-11): every successful sign-in ends the previous sessions of the same
+  user name; the old interface lands on `/login` on its next request. Sessions live in RAM (12 h lifetime,
+  restarting `netmap` signs everyone out); embed tokens are not affected
+  ([security §2.4](03-sicherheit.md)).
 - **Forgotten password:** set a new `NETZ_AUTH_PASS` and run `docker compose up -d`.
 - **HTTPS:** fox_netmap itself speaks HTTP. For access beyond the LAN put a reverse proxy with TLS (Caddy, nginx,
   Traefik) in front. Only with a trusted proxy set `NETZ_FORWARDED_ALLOW_IPS=<proxy-ip>`, otherwise the login

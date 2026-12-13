@@ -54,6 +54,10 @@ fox_netmap **liest nur**. Es ändert nichts an Ihren Geräten und nichts an Ihre
 melden Sie sich mit Benutzer und Passwort an. Nach fünf falschen Versuchen sperrt fox_netmap die Anmeldung für
 15 Minuten.
 
+Pro Benutzerkennung gilt nur eine Anmeldung: Melden Sie sich mit derselben Kennung auf einem anderen Gerät oder in
+einem anderen Browser an, wird die ältere Sitzung beendet, und dort erscheint beim nächsten Klick wieder die
+Anmeldeseite. Nach 12 Stunden läuft eine Sitzung ebenfalls ab.
+
 Die **Kopfzeile** enthält von links nach rechts:
 
 | Element                   | Wozu                                                              |

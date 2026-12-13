@@ -106,6 +106,30 @@ def test_user_handbook_is_for_users():
         assert "07-technikerhandbuch" in text, f"{path.name}: Verweis aufs Technikerhandbuch fehlt"
 
 
+# Review-Runde 10b (2026-12-13): E-11 "eine Kennung = eine aktive Sitzung" ist fuer Nutzer sichtbar (das zweite
+# Geraet meldet das erste ab) und stand in keinem Handbuch. Je Sprache ein Kernbegriff aus dem Absatz in Abschnitt 2.
+EINE_SITZUNG = {
+    "02-benutzerhandbuch.md": "nur eine Anmeldung",
+    "02-benutzerhandbuch.en.md": "Only one sign-in per user name",
+    "02-benutzerhandbuch.es.md": "solo puede tener una sesión activa",
+    "02-benutzerhandbuch.fr.md": "Un seul accès est actif",
+    "02-benutzerhandbuch.it.md": "un solo accesso",
+    "02-benutzerhandbuch.pt.md": "só pode ter uma sessão ativa",
+}
+
+
+def test_handbooks_explain_one_session_per_user():
+    for name, phrase in EINE_SITZUNG.items():
+        for base in (REPO / "docs", REPO / "app" / "static" / "help"):
+            text = (base / name).read_text(encoding="utf-8")
+            sec2 = text.split("\n## 2. ", 1)[1].split("\n## 3. ", 1)[0]
+            assert phrase in " ".join(sec2.split()), (
+                f"{base.name}/{name}: Hinweis auf eine Sitzung je Kennung fehlt in Abschnitt 2"
+            )
+    for name in ("07-technikerhandbuch.md", "07-technikerhandbuch.en.md"):
+        assert "(E-11)" in (REPO / "docs" / name).read_text(encoding="utf-8"), f"{name}: E-11 fehlt"
+
+
 def test_docs_url_disabled(tmp_path):
     """D-3: /docs und /openapi.json werden nicht registriert - auch nicht bei NETZ_AUTH_ENABLED=false."""
     from fastapi.testclient import TestClient

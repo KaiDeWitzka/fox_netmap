@@ -54,6 +54,10 @@ fox_netmap **legge soltanto**. Non modifica nulla sui vostri dispositivi né sul
 Aprite l'indirizzo che vi ha fornito l'amministratore (per esempio `http://<server>:8399`) e accedete con utente
 e password. Dopo cinque tentativi errati fox_netmap blocca l'accesso per 15 minuti.
 
+Per ogni utente vale un solo accesso: se accedete con lo stesso utente da un altro dispositivo o da un altro
+browser, la sessione precedente termina e al clic successivo ricompare la pagina di accesso. Una sessione scade
+comunque dopo 12 ore.
+
 L'**intestazione** contiene, da sinistra a destra:
 
 | Elemento                       | A cosa serve                                                             |
