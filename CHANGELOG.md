@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- W33 (Review Runde 18, Folge-Fix W26/W27): (1) Hilfe-Dialog mit Fokusfalle — Tab/Shift+Tab bleibt im Overlay, ESC schließt, Fokus geht zurück auf den Hilfe-Button; (2) UI-Tests prüfen ESC, Fokus-Rückkehr und Fokusfalle; (3) `marked` in `THIRD_PARTY.md` + `package.json` (Dependabot npm) + `scripts/update_vendor.mjs` gepflegt; (4) abgeschaltete Portfreigaben (`tr.off`) tragen zusätzlich einen `visually-hidden`-Status für Screenreader.
+
 ## [2.8.1] – 2026-12-12
 
 ### Fixed
