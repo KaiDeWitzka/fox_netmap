@@ -54,6 +54,10 @@ fox_netmap **solo lee**. No cambia nada en sus dispositivos ni en su router.
 Abra la dirección que le ha dado el administrador (por ejemplo `http://<server>:8399`) e inicie sesión con
 usuario y contraseña. Tras cinco intentos fallidos, fox_netmap bloquea el inicio de sesión durante 15 minutos.
 
+Cada usuario solo puede tener una sesión activa: si inicia sesión con el mismo usuario en otro dispositivo o en
+otro navegador, la sesión anterior termina y allí vuelve a aparecer la página de inicio de sesión al siguiente
+clic. Además, una sesión caduca a las 12 horas.
+
 La **cabecera** contiene, de izquierda a derecha:
 
 | Elemento                     | Para qué sirve                                                              |

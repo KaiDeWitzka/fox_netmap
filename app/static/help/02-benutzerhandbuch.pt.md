@@ -56,6 +56,10 @@ Abra o endereço que o administrador lhe indicou (por exemplo `http://<server>:8
 utilizador e palavra-passe. Após cinco tentativas erradas, o fox_netmap bloqueia o início de sessão durante
 15 minutos.
 
+Cada utilizador só pode ter uma sessão ativa: se iniciar sessão com o mesmo utilizador noutro dispositivo ou noutro
+navegador, a sessão anterior termina e aí volta a aparecer a página de início de sessão no clique seguinte. Uma
+sessão também expira após 12 horas.
+
 O **cabeçalho** contém, da esquerda para a direita:
 
 | Elemento                    | Para que serve                                                                 |

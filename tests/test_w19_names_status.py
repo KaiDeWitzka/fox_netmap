@@ -2,7 +2,8 @@
 
 from app import db
 from app.config import Settings
-from app.scanner import pipeline
+from app.scanner import pipeline, run
+from tests.test_pipeline import NAS, patched_scan  # noqa: F401 - Fixture wird per Name genutzt
 
 IP = "192.168.178.100"
 MAC = "aa:00:00:00:03:9d"
@@ -80,3 +81,61 @@ def test_w19_helpers():
     assert pipeline._is_default_hostname("PC-192-168-178-100", IP)
     assert not pipeline._is_default_hostname("HeimNAS", IP)
     assert not pipeline._is_default_hostname("PC-other", IP)
+
+
+# --- Review-Runde 11b (2026-12-13): die beiden W19-Teilfixe in collect_devices waren ohne Test ------------
+# Rueckbau von live-Filter bzw. Namensaufloesung liess die gesamte Suite gruen. Die Tests laufen durch die
+# echte Pipeline (Fakes aus tests/test_pipeline.py::patched_scan).
+
+OLD = "aa:aa:aa:00:00:09"  # Alt-Eintrag der Box: inaktiv, nicht erreichbar, Platzhaltername
+
+
+def _inactive_hosts(monkeypatch):
+    hosts = [
+        # NAS antwortet auf ping (discover), die Box meldet es aber als inaktiv
+        {"mac": NAS, "ip": "192.168.178.101", "hostname": "nas", "active": False, "type": "LAN", "source": "tr064"},
+        {
+            "mac": OLD,
+            "ip": "192.168.178.120",
+            "hostname": "PC-192-168-178-120",
+            "active": False,
+            "type": "LAN",
+            "source": "tr064",
+        },
+    ]
+    monkeypatch.setattr(run.tr064, "fetch_hosts_with_fallback", lambda *a, **k: [dict(h) for h in hosts])
+
+
+def test_w19_ping_reachable_but_tr064_inactive_is_port_scanned(patched_scan, monkeypatch):  # noqa: F811
+    settings, conn = patched_scan
+    _inactive_hosts(monkeypatch)
+    scanned: list[str] = []
+
+    def scan_ports(ip, ports_, timeout=0.5, workers=64):
+        scanned.append(ip)
+        return [{"port": 445, "proto": "tcp", "service": "microsoft-ds"}] if ip == "192.168.178.101" else []
+
+    monkeypatch.setattr(run.ports, "scan_ports", scan_ports)
+    devices = pipeline.collect_devices(settings, conn)
+    nas = next(d for d in devices if d["mac"] == NAS)
+    assert "192.168.178.101" in scanned  # vorher: TR-064 Active=0 nahm das NAS aus dem Portscan
+    assert [p["port"] for p in nas["ports"]] == [445]
+    assert nas["status"] == "online"
+    assert "192.168.178.120" not in scanned  # nicht erreichbarer Alt-Eintrag bleibt draussen
+
+
+def test_w19_inactive_device_with_placeholder_gets_ptr_name(patched_scan, monkeypatch):  # noqa: F811
+    settings, conn = patched_scan
+    _inactive_hosts(monkeypatch)
+    asked: list[str] = []
+
+    def resolve_all(ips_, use_mdns=False):
+        asked.extend(ips_)
+        return {"192.168.178.120": "alter-laptop"}
+
+    monkeypatch.setattr(run.names, "resolve_all", resolve_all)
+    devices = pipeline.collect_devices(settings, conn)
+    old = next(d for d in devices if d["mac"] == OLD)
+    assert "192.168.178.120" in asked  # vorher: nur live-Geraete wurden aufgeloest
+    assert old["hostname"] == "alter-laptop"
+    assert old["status"] == "offline"

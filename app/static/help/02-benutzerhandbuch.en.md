@@ -53,6 +53,10 @@ fox_netmap **only reads**. It changes nothing on your devices and nothing on you
 Open the address your administrator gave you (for example `http://<server>:8399`) and sign in with user name
 and password. After five wrong attempts fox_netmap blocks sign-in for 15 minutes.
 
+Only one sign-in per user name is active: if you sign in with the same user name on another device or in another
+browser, the older session ends and shows the sign-in page again on the next click. A session also expires after 12
+hours.
+
 The **header** contains, from left to right:
 
 | Element                 | Purpose                                                     |

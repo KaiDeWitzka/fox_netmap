@@ -56,6 +56,10 @@ Ouvrez l'adresse que vous a donnée l'administrateur (par exemple `http://<serve
 votre nom d'utilisateur et votre mot de passe. Après cinq tentatives erronées, fox_netmap bloque la connexion
 pendant 15 minutes.
 
+Un seul accès est actif par nom d'utilisateur : si vous vous connectez avec le même nom sur un autre appareil ou
+dans un autre navigateur, l'ancienne session prend fin et la page de connexion réapparaît au clic suivant. Une
+session expire aussi au bout de 12 heures.
+
 L'**en-tête** contient, de gauche à droite :
 
 | Élément                       | Rôle                                                                |
