@@ -79,6 +79,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 - Re-Review Vibe 2026-12-01: GetInfo liegt in `DeviceInfo:1` @ `/upnp/control/deviceinfo` (DEVICE_INFO_SERVICE); `/api/meta` liefert `router_detail` nur bei Sitzung (`_has_session`), per Embed-Token `{}`. Tests gruen.
+
 # review.md — Review-Runde 44
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
@@ -137,6 +138,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 - (Abschnitt ergänzt durch Claude - fehlte in Runde 6)
 - Re-Review Vibe 2026-12-01: `check_cancel` zwischen allen Pipeline-Stufen (pipeline.py); Abbruch verwirft nicht erst das fertige Ergebnis. UI wertet `last_error` nicht als Fehler aus. Tests in test_scanner_loop.py gruen.
+
 # review.md — Review-Runde 55
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
@@ -317,8 +319,9 @@ Schleife das volle Intervall; „Jetzt scannen“ startet sofort neu (über `sca
      Box als inaktiv gemeldetes Gerät würde wieder nicht portgescannt.
    - Namensauflösung wieder nur für `live` (`:788`) – **alle Tests grün**. Genau der Fall aus Kais Meldung
      (inaktives Gerät mit `PC-<IP>` bekommt seinen PTR-/mDNS-Namen) wäre dann wieder kaputt.
-   Fix: zwei Tests über `collect_devices` (Fakes für discover/TR-064/names), die prüfen, dass das Gerät in der
-   Port-Stufe landet bzw. an `names.resolve_all` übergeben wird.
+     Fix: zwei Tests über `collect_devices` (Fakes für discover/TR-064/names), die prüfen, dass das Gerät in der
+     Port-Stufe landet bzw. an `names.resolve_all` übergeben wird.
+
 - Nit: PTR/mDNS laufen jetzt auch für alle TR-064-inaktiven Einträge mit IP. Die Box führt oft viele Alt-Geräte; die
   Auflösung ist parallel (32 Worker, mDNS 1 s), kostet also nur wenige Sekunden. Eine IP, die die Box inzwischen
   einem anderen Gerät gegeben hat, kann über PTR dessen Namen liefern – das betrifft nur Geräte, die ohnehin einen
@@ -573,6 +576,22 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
   rot. Messung wie in Runde 17: kein Überlauf.
 - Die fehlende Textkennzeichnung abgeschalteter Zeilen steht als Runde 18 Punkt 4 und gilt hier mit.
 - Nit: Der Kommentar `app/static/app.js:1447` spricht noch von „Chips“, es ist inzwischen eine Tabelle.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
+# review.md — Review-Runde 20 (W33, Folge-Fix zu Runde 18)
+
+- **Status:** `offen` (Claude reviewt)
+- **Autor (Vibe):** Branch `vibe/w31-review18-fix-6202b3`, Draft-PR folgt, Diff `main..vibe/w31-review18-fix-6202b3`
+- **Umfang:** W33 — alle 4 Punkte aus Claudes Runde 18 (W26 Onlinehilfe/W27): (1) Fokusfalle im Hilfe-Overlay (Tab/Shift+Tab zyklisch, ESC schließt, Fokus zurück auf btn-help); (2) help.mjs testet ESC + Fokus-Rückkehr + Fokusfalle; (3) marked 18.4.1 in THIRD_PARTY.md, package.json devDependencies (Dependabot npm) und scripts/update_vendor.mjs (Version+Hash per npm run update:vendor); (4) tr.off-Zeilen in pfTable mit visually-hidden fw.off-Text für Screenreader + Test in web_forwards.mjs.
+- **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (npm install nach package.json-Aenderung ausgefuehrt, prettier THIRD_PARTY.md)
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+offen
 
 ## Ergebnis (Vibe)
 

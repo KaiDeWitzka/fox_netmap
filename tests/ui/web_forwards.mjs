@@ -60,6 +60,8 @@ export async function run() {
     h.check("web_forwards: IPv4 + IPv6 zu einem Eintrag zusammengefasst", pfRows.filter((r) => r.includes("Proxmox")).length === 1 && pfRows.some((r) => r.includes("Proxmox") && r.includes("IPv4 + IPv6") && r.includes("8006")));
     h.check("web_forwards: Bereich extern + intern in der Zeile", pfRows.some((r) => r.includes("19296-19297") && r.includes("9296-9297") && r.includes("PSRP3") && r.includes("konsole-1:9296-9297")));
     h.check("web_forwards: abgeschaltete Freigabe als tr.off markiert", box.querySelectorAll("table.pf-table tr.off").length === 1 && box.querySelector("table.pf-table tr.off").textContent.includes("2222"));
+    // W33 (Review Runde 18, Punkt 4): Screenreader-Text (visually-hidden) in der tr.off-Zeile
+    h.check("web_forwards: tr.off hat visually-hidden Status fuer Screenreader", box.querySelector("table.pf-table tr.off .visually-hidden") !== null && box.querySelector("table.pf-table tr.off .visually-hidden").textContent.trim().length > 0);
     h.check("web_forwards: je Geraet eine Ueberschrift mit IP", [...box.querySelectorAll("h4.fw-dev")].map((x) => x.textContent).join("|") === "server 10.0.0.16|konsole-1 10.0.0.12");
     h.check("web_forwards: Warnung Exposed Host im Router-Panel", !!box.querySelector(".fw-warn[role=note]") && box.textContent.includes("Exposed Host (IPv4)"));
 

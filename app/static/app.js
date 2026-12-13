@@ -497,7 +497,7 @@ function pfTable(rows) {
     rows
       .map(
         (r) =>
-          `<tr${r.enabled === false ? ' class="off"' : ""}><td>${esc(r.desc)}</td>` +
+          `<tr${r.enabled === false ? ' class="off"' : ""}><td>${esc(r.desc)}${r.enabled === false ? `<span class="visually-hidden"> (${esc(t("fw.off"))})</span>` : ""}</td>` +
           `<td class="mono nw">${esc(r.ext)}</td><td class="mono nw">${esc(r.proto)}</td>` +
           `<td class="mono">${intCell(r.int)}</td></tr>`
       )
@@ -2089,7 +2089,16 @@ function bindSidebar() {
   document.getElementById("btn-help").addEventListener("click", openHelp);
   document.getElementById("btn-help-close").addEventListener("click", closeHelp);
   document.getElementById("help-overlay").addEventListener("click", (e) => { if (e.target.id === "help-overlay") closeHelp(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.getElementById("help-overlay").hidden) closeHelp(); });
+  document.getElementById("help-overlay").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeHelp(); return; }
+    // W33 (Review Runde 18, Punkt 1): Fokusfalle - Tab/Shift+Tab bleibt im Hilfe-Dialog
+    if (e.key !== "Tab") return;
+    const f = [...document.getElementById("help-overlay").querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])")];
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   document.getElementById("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("settings-msg");
