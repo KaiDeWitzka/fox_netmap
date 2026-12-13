@@ -16,6 +16,21 @@ Je Welle eine Zeile: Ergebnis + Commit. Details stehen in den Commit-Messages un
 
 ## Nachträge nach der Kampagne
 
+- **2026-12-13 – Wellen W21–W31 (Zuordnung, Doppelnummern geklärt):** Regel UEBERGABE 9.7: Wer zuerst auf `main`
+  ist, behält die Nummer; der spätere PR wird hier mit Suffix `b` geführt (wie schon W21b). Bereits gemergte Commits
+  und veröffentlichte CHANGELOG-Abschnitte bleiben unverändert.
+  - W21 #217 `release.yml` idempotent · W21b #218 Portfreigaben aus der FRITZ!Box-Oberfläche (experimentell; so seit
+    Review-Runde 14 geführt, obwohl zuerst gemergt) – v2.5.0
+  - W22 #220 Internet-Ports als Tabelle · W23 #222 Nacharbeit Runde 14 · W24 #223 Workflow-Test · W25 #225 pf-table
+    ohne Überlauf – v2.6.0
+  - W26 #227 FRITZ!Box-Platzhalternamen `PC-<MAC>` · **W26b** #229 Onlinehilfe (im Commit „W26“) · W27 #229
+    einheitliche Port-Tabelle · W28 #231 Web-Freigaben als pf-table · **W28b** #230 Benutzer-/Technikerhandbuch (im
+    Commit „W28“) – v2.7.0
+  - W29 #233 IPv6 je Gerät + IPv6-Portscan (Squash-Betreff auf `main` versehentlich „docs(review): Runde 13 …“) ·
+    W30 #234 IPv6 am Anschluss, Präfix automatisch, Geräte nur mit IPv6 – v2.8.0
+  - W31 #236 Hotfix „database is locked“ – v2.8.1
+  - Review: Runden 13–16 (#221, #224), Runden 17–19 (#237).
+
 - **2026-12-10 – W20 durch (PR #214 gemerged, `main` 5250457):** TR-064 `box_services` (MyFRITZ!-Port, HTTPS-Fernzugriff) in `router_detail`; UI „Offene Ports (lokal)“ vs. „Offene Ports (Internet)“ (Internet-Knoten + Router-Gerät), i18n 6 Sprachen; Debug-Log je WAN-Service; 2 Regressionstests (vorher rot) + UI-Check. Im selben PR: Base-Image `python:3.14-slim` auf Digest `38252129…` (libc-bin 2.41-12+deb13u6, CVE-2026-136270) – main-CI gruen inkl. docker/Trivy (Run 48540782620). CodeQL-High-Alert aus Test-Fixture entfernt (echter MyFRITZ!-Hostname).
 
 - **2026-11-28 – Release v1.7.0 + ZK-8:** PR #115 gemerged (`1d633f1`), Tag `v1.7.0` + GitHub-Release (SBOM CycloneDX/SPDX, Trivy-Report), GHCR-Image `1.7.0@sha256:3d757df0…` (amd64+arm64), foxhole PR #46 gemerged. ZK-8 erledigt @ `9d24b24`: CI-Job `docker` grün in Actions-Run 46010485982 (main) und PR #115 Run 45964912754 (UID 10001, keine Capabilities, read-only Root-FS, Healthcheck-Smoke). Checkliste: 113/114 – ZK-13 (Advisor-Abschlussprüfung) bleibt offen (Kai). Backlog Issue #112 aktualisiert (Performance + Gruppierung erledigt; Test-Store entfallen).

@@ -1,15 +1,15 @@
-<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-01, fox_netmap v2.0.0. -->
+<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-13, fox_netmap v2.8.1. -->
 
-# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-06)
+# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-13)
 
 **Neuer Chat, erste Nachricht an den Agenten:** `Lies docs/produktionsreife/AGENT-UEBERGABE.md und docs/produktionsreife/UEBERGABE.md (§9 Arbeitsprotokoll). Arbeite danach.`
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `81b2078` (Version **2.2.3**; Releases v2.2.2 am 04.12. mit dem UI-Redesign (Etappen 1–5), Tag auf `4b37cc4`, und v2.2.3 am 05.12. mit W19 #197, Tag auf `47303f6`, GHCR `2.2.3@sha256:00858055…`; danach Doku #199/#200/#203, Kanten-Routing #201, Tabelle #202, SVG-Symbole #204; unter `[Unreleased]`). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
-- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `541a0ae` (fox_netmap gepinnt auf `2.2.3@sha256:00858055…`, tipi_version 23, #85; danach Doku #89 und Renovate #86/#87).
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `09afda6` (Version **2.8.1**; letzte Releases v2.7.0 (W26–W28: Onlinehilfe, einheitliche Port-Tabellen, neue Handbücher), v2.8.0 (W29/W30: IPv6 je Gerät, IPv6-Portscan, IPv6 am Anschluss, GHCR `2.8.0@sha256:514013fd…`) und v2.8.1 (W31: Hotfix „database is locked“, Tag auf `09afda6`, GHCR `2.8.1@sha256:c412317d…`)). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `045ba94` (fox_netmap gepinnt auf `2.8.1@sha256:c412317d…`, tipi_version 30, Scanner per `depends_on` erst nach healthy Web, #112).
 - Release-Flow ist repo → foxhole direkt (kein Test-Store dazwischen). `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
-- Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` … `v2.0.2`, `v2.2.2`, `v2.2.3` (`v2.0.3` wurde nie getaggt; annotiert, deref = jeweiliger Merge-Commit auf main). Tags setzen Kai bzw. Vibe (siehe §5).
+- Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` … `v2.0.2`, `v2.2.2`, `v2.2.3`, `v2.3.0` … `v2.8.1` (`v2.0.3` wurde nie getaggt; deref = jeweiliger Merge-Commit auf main). Zusätzlich gibt es einen Streu-Tag `V2.6.0` (großes V, gleicher Commit wie `v2.6.0`); löschen kann ihn wegen des Tag-Rulesets nur Kai. Tags setzen Kai bzw. Vibe (siehe §5).
 
 ## 2. Grundregeln (stehend, von Kai)
 
@@ -49,6 +49,7 @@
 - Meine Ausgabe kodiert `· … → „ “` nicht zuverlässig — in Dateien per Python `\uXXXX` oder Regex-Wildcards; **Umlaute passen**.
 - App-Token: keine Merges, keine Ruleset-/Tag-Delete-APIs. **Tag-Push liefert in der Claude-Sandbox HTTP 403** (Proxy) — Tags setzen Kai (UI) oder Vibe.
 - GraphQL ist gesperrt → `gh api` per REST nutzen (auch PR-Body-Änderungen per `gh api -X PATCH repos/…/pulls/<nr>`, falls `gh pr edit` scheitert). GHCR und Docker Hub sind aus der Sandbox nicht erreichbar → Digest aus dem Run-Log des Release-Workflows lesen.
+- PR anlegen per `gh api repos/…/pulls -f title=… -f head=… -f base=main -F draft=true -F body=@<datei>`; Titel/Body ändern per `gh api -X PATCH … --input <json>`. Die Datei immer im selben Befehl frisch schreiben und danach Titel **und** Body prüfen: Eine alte Datei hat bei #233 beides überschrieben, der falsche Titel landete im Squash-Commit.
 - DNS-Tests, die echte Namensauflösung brauchen, schlagen lokal fehl; in CI prüfen.
 
 ## 6. Bekannte Fallen / Lessons
@@ -69,9 +70,12 @@
 ## 7. Offenes / Backlog
 
 - Issue **#112** (Backlog-Tracking, offen): umgesetzt #1–3 (TR-064 Bulk-Hostliste, WLAN-Details, Geräteinfos; mit #168 korrigiert: Liste per GET von derselben Box, `<List><Item>`, Band aus `X_AVM-DE_FrequencyBand`, Signal als Qualität 0–100 %), #12/#13 (Docker-Scan, Proxmox VE inkl. SDN), #16/#17 (Container-Ansicht rekursiv, Bridge-Fallback nur für vorhandene Bridges; mit #168 korrigiert). Offen: #14 IPv6, #15 Kubernetes.
-- `review.md`: alle 9 Runden `approved` (Re-Review durch Vibe, #174).
+- `review.md`: Runden 17 und 19 `approved`, Runde 18 (W26 Onlinehilfe/W27) `Nacharbeit` (Review Claude 2026-12-13, PR #237). Ohne Antwort: die doppelt nummerierten Alt-Runden „10“ (E-11, eine Sitzung je Kennung) und „11“ (W19, Namen/Status).
 - **`RENOVATE_TOKEN` läuft am 2027-11-30 ab** — vorher erneuern (gleiche Rechte: Contents/Issues/Pull requests RW, Dependabot alerts R, nur foxhole). Sonst scheitert Renovate still.
 - Renovate läuft: erste Fremd-App-Updates #86 (filezilla-Digest) und #87 (whoami v1.12.0) am 06.12. gemerged.
 - README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
 - Design-Feinschliff nach impeccable erledigt (#204): SVG-Symbole statt ⚙/🌗/↺, Einstellungs-Navigation ohne Seitenbalken; Guard `tests/ui/craft_icons.mjs`.
-- Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`.
+- Backlog #112 #14 IPv6: Hauptteil mit W29/W30 erledigt (mehrere Adressen je Gerät, IPv6-Portscan, IPv6 am Anschluss, Geräte nur mit IPv6). Offen: Ereignisse/Alarme bei geänderten IPv6-Ports, IPv6-Adressen aus PVE und Docker, Namen per IPv6 (PTR/mDNS), MyFRITZ-IPv6-Freigaben (keine Beispieldaten). Die Tabelle in Issue #112 ist dazu noch nicht nachgezogen.
+- Bekannt, noch nicht entschieden: Kopfzeile bricht bei 1440 px um („Konto“ in zweiter Zeile); Konto-Menü: Theme gilt nur bis zum Neuladen, die Sprachwahl dort ändert die Standardsprache für alle.
+- Wellennummern doppelt vergeben: W21 (#217 / #218 als W21b), W26 (#227 Namen / #229 Onlinehilfe) und W28 (#231 Web-Freigaben / #230 Handbücher). Zuordnung in `ARCHIV.md`; #233 trägt auf main versehentlich den Betreff „docs(review): Runde 13 …“.
+- Nächste Feature-Ideen (mit Kai abstimmen): PVE-Knotendetails (`/nodes/{n}/status`), Guest-OS via `agent/get-osinfo`, `/cluster/resources`; aus TR-064: Geräteklasse der FRITZ!Box als Kategorie-Signal, mehrere MACs eines Repeaters zusammenführen, „Update verfügbar“/„Internet gesperrt“ im Gerätedetail.
