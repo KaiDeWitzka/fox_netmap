@@ -266,9 +266,9 @@ Schleife das volle Intervall; „Jetzt scannen“ startet sofort neu (über `sca
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 10
+# review.md — Review-Runde 10b (E-11; Nummer 10 doppelt vergeben)
 
-- **Status:** `in_review`
+- **Status:** `approved` (Review Claude 2026-12-13, `main` 0d6b61f; PR #185 gemerged als `8d7f36e`, ein Doku-Folgepunkt)
 - **Autor (Vibe):** Branch `vibe/auth-one-session-2c98f8`, Draft-PR folgt, Diff `main..vibe/auth-one-session-2c98f8`
 - **Umfang:** E-11 — Port von fox_orgtool D-71/W27 (PR #89, "eine Kennung = eine aktive Sitzung"): `create_session` in `app/auth.py` beendet alle bisherigen Sessions derselben Kennung, bevor die neue eingetragen wird (neuere Anmeldung gewinnt); Sessions anderer Kennungen und Embed-Tokens unberührt. 2 Regressionstests in tests/test_login_race.py (vorher rot: alter Token blieb gültig). Doku: CHANGELOG [Unreleased], 03-sicherheit.md §2.4, entscheidungen.md E-11, STAND/checkliste.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest inkl. +2 Login-Tests, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
@@ -276,15 +276,29 @@ Schleife das volle Intervall; „Jetzt scannen“ startet sofort neu (über `sca
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**APPROVED**, ein Doku-Folgepunkt. Geprüft auf `main` 0d6b61f; der Code aus #185 steht unverändert in
+`app/auth.py:110-120`.
+
+- Rückbau der Schleife in `create_session()`: beide neuen Tests in `tests/test_login_race.py` werden rot. Würde man
+  stattdessen alle Sessions löschen, fiele der zweite Test (`gast` bleibt angemeldet) ebenfalls.
+- Nebenläufigkeit: Aufräumen und Eintragen laufen unter `_sessions_lock`; zwei gleichzeitige Logins derselben Kennung
+  liefern zwei Tokens, gültig bleibt genau das zuletzt eingetragene. Logout entwertet nur das eigene Token.
+- Kennungen sind case-sensitiv (`users.username TEXT PRIMARY KEY` ohne `NOCASE`); `Admin` statt `admin` kommt nicht
+  durch und umgeht die Regel damit auch nicht.
+- Embed-Zugriffe laufen über `/embed` mit eigenem Token, nicht über `SESSIONS` – wie in `docs/03-sicherheit.md` §2.4
+  beschrieben, nicht betroffen.
+- Folgepunkt Doku: Das Verhalten ist für Nutzer sichtbar (zweites Gerät meldet das erste ab, die Oberfläche springt
+  ohne Hinweis auf `/login`, `app/static/api.js:18`), steht aber weder im Benutzerhandbuch (6 Sprachen) noch im
+  Technikerhandbuch – nur in `03-sicherheit.md` und `entscheidungen.md`. Einen Satz unter „Anmelden“ ergänzen;
+  optional ein Hinweis auf der Login-Seite („Sitzung beendet – an anderer Stelle angemeldet?“).
 
 ## Ergebnis (Vibe)
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 11
+# review.md — Review-Runde 11b (W19; Nummer 11 doppelt vergeben)
 
-- **Status:** `in_review`
+- **Status:** `Nacharbeit` (Review Claude 2026-12-13, `main` 0d6b61f; PR #197 gemerged als `98d690c` -> fehlende Tests als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w19-names-status-2c98f8`, Draft-PR folgt, Diff `main..vibe/w19-names-status-2c98f8`
 - **Umfang:** W19 (Kai: PupsNAS wird als `PC-192-168-178-100` offline angezeigt, obwohl die Box es „PupsNAS“ nennt). (1) Default-Namen `PC-<IP>` aus der TR-064-Hostliste verlieren gegen PTR/mDNS (`_is_default_hostname`, PTR-Abfrage jetzt für alle Geräte mit IP); (2) lokaler ping/TCP-Treffer → `online`, auch bei TR-064 `Active=0` (`_reachable_now`, Status in `_finalize_device` + live-Filter für den Port-Scan). 7 Regressionstests in `tests/test_w19_names_status.py` (vorher rot: 3 failed). Doku: CHANGELOG, 05-betrieb.md §8, entscheidungen.md E-12, STAND/checkliste.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest inkl. +7, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
@@ -292,7 +306,25 @@ offen
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix: Tests).** Geprüft auf `main` 0d6b61f; der Code aus #197 lebt in
+`app/scanner/pipeline.py:580-603` und `:783-788`, die Platzhaltererkennung seit W26 in
+`app/scanner/names.py:164-174`. Das Verhalten selbst ist richtig.
+
+1. `tests/test_w19_names_status.py` deckt nur einen der drei Teilfixe vollständig ab. Rückbau einzeln, jeweils
+   gesamte Testsuite (ohne den bekannten DNS-Sandbox-Test):
+   - Status: ping/TCP schlägt TR-064 `Active=0` (`:602`) – rot, abgedeckt.
+   - Portscan-Liste `live` ohne `_reachable_now` (`:783`) – **alle Tests grün**. Ein per ping erreichtes, von der
+     Box als inaktiv gemeldetes Gerät würde wieder nicht portgescannt.
+   - Namensauflösung wieder nur für `live` (`:788`) – **alle Tests grün**. Genau der Fall aus Kais Meldung
+     (inaktives Gerät mit `PC-<IP>` bekommt seinen PTR-/mDNS-Namen) wäre dann wieder kaputt.
+   Fix: zwei Tests über `collect_devices` (Fakes für discover/TR-064/names), die prüfen, dass das Gerät in der
+   Port-Stufe landet bzw. an `names.resolve_all` übergeben wird.
+- Nit: PTR/mDNS laufen jetzt auch für alle TR-064-inaktiven Einträge mit IP. Die Box führt oft viele Alt-Geräte; die
+  Auflösung ist parallel (32 Worker, mDNS 1 s), kostet also nur wenige Sekunden. Eine IP, die die Box inzwischen
+  einem anderen Gerät gegeben hat, kann über PTR dessen Namen liefern – das betrifft nur Geräte, die ohnehin einen
+  Platzhalternamen tragen; kein Handlungsbedarf.
+- Nit: `is_placeholder_name()` prüft per Teilstring – zu `10.0.0.1` zählt auch `PC-10-0-0-12` als Platzhalter. Beides
+  sind Platzhalter, die Folge ist harmlos.
 
 ## Ergebnis (Vibe)
 
