@@ -205,7 +205,7 @@
 
     <script id="daten" type="application/json">
       {
-        "stand": "2026-12-05, main 47303f6 (#198 gemerged); Release v2.2.3 durch (Tag auf 47303f6, Run 47513954511 success, GHCR 2.2.3@sha256:00858055..., W19 Namen/Status); foxhole PR #85 (tipi 23) offen; review Runde 11 in_review; Backlog offen: #112 #14/#15; 114/114 erledigt",
+        "stand": "2026-12-14, main e3e65b8 (v2.8.1 + W32 #240, W33 #242, Dependabot #243-#245); W34 Doku-Hygiene auf vibe/w34-doku-hygiene-4981f3 (NF-1 Konfliktmarker); Review-Runde 20 (W33) Nacharbeit; Backlog offen: #112 #14-Reste/#15; 115/115 erledigt",
         "wellen": [
                 {
                         "id": "W0",
@@ -278,6 +278,86 @@
                 {
                         "id": "W17",
                         "titel": "Backlog #112 #16+#17: Container als Unterzeilen in der Tabelle + NETZ_DOCKER_BRIDGE_SCAN (Bridge-Fallback bei geschlossener Docker-API)"
+                },
+                {
+                        "id": "W18",
+                        "titel": "Scan-Cancel ohne ERROR/Traceback im Log"
+                },
+                {
+                        "id": "W19",
+                        "titel": "Platzhalternamen gegen PTR/mDNS, ping/TCP schlaegt TR-064 Active=0"
+                },
+                {
+                        "id": "W20",
+                        "titel": "Router-Ports lokal/Internet + FRITZ!Box-Dienste (MyFRITZ!-Port)"
+                },
+                {
+                        "id": "W21",
+                        "titel": "release.yml idempotent"
+                },
+                {
+                        "id": "W21b",
+                        "titel": "Portfreigaben aus der FRITZ!Box-Oberflaeche (experimentell)"
+                },
+                {
+                        "id": "W22",
+                        "titel": "Internet-Ports als Tabelle"
+                },
+                {
+                        "id": "W23",
+                        "titel": "Nacharbeit Review-Runde 14 (pf-table)"
+                },
+                {
+                        "id": "W24",
+                        "titel": "Regressionstest release.yml idempotent"
+                },
+                {
+                        "id": "W25",
+                        "titel": "pf-table ohne Ueberlauf"
+                },
+                {
+                        "id": "W26",
+                        "titel": "FRITZ!Box-Platzhalter PC-<MAC> gegen DNS/mDNS"
+                },
+                {
+                        "id": "W26b",
+                        "titel": "Onlinehilfe aus dem Benutzerhandbuch"
+                },
+                {
+                        "id": "W27",
+                        "titel": "einheitliche Port-Tabelle Internet/Router"
+                },
+                {
+                        "id": "W28",
+                        "titel": "Web-Freigaben als pf-table"
+                },
+                {
+                        "id": "W28b",
+                        "titel": "Benutzerhandbuch neu + Technikerhandbuch"
+                },
+                {
+                        "id": "W29",
+                        "titel": "IPv6-Adressen je Geraet + IPv6-Portscan"
+                },
+                {
+                        "id": "W30",
+                        "titel": "IPv6 am Anschluss, Praefix automatisch, Geraete nur mit IPv6"
+                },
+                {
+                        "id": "W31",
+                        "titel": "Hotfix database is locked (v2.8.1)"
+                },
+                {
+                        "id": "W32",
+                        "titel": "W19-Teilfixe abgesichert, Handbuecher: eine Sitzung je Kennung"
+                },
+                {
+                        "id": "W33",
+                        "titel": "Nacharbeit Review-Runde 18 (Fokusfalle, marked, Screenreader-Text)"
+                },
+                {
+                        "id": "W34",
+                        "titel": "Doku-Hygiene: Konfliktreste + Gate-Test, STAND/ARCHIV/Checkliste, review.md"
                 }
         ],
         "punkte": [
@@ -1420,6 +1500,16 @@
                         "nachweis": "ZK-13-Bericht in ARCHIV.md (Abschnitt Nachtr\u00e4ge): Diff a2ee055..574b61e gepr\u00fcft, Gate lokal + main-CI gr\u00fcn, keine Secrets im Diff, Release v1.7.0 verifiziert \u2013 APPROVED, keine neuen Befunde",
                         "commit": "167efb5",
                         "notiz": "Advisor-Abschlusspr\u00fcfung durchgef\u00fchrt 2026-11-28; Checkliste damit 114/114"
+                },
+                {
+                        "id": "NF-1",
+                        "titel": "Merge-Konfliktmarker auf main (STAND.md, CHANGELOG.md nach #242) vom Gate nicht erkannt",
+                        "welle": "W34",
+                        "schwere": "mittel",
+                        "status": "erledigt",
+                        "nachweis": "tests/test_docs.py::test_keine_konfliktmarker_im_repo - vorher rot (CHANGELOG.md:20, STAND.md:3/6/10), nachher gruen; Marker entfernt, Inhalt beider Seiten erhalten",
+                        "commit": "#247",
+                        "notiz": "Neufund W34; NF statt N, weil N-1 bis N-6 Katalog-IDs sind (STAND.md)"
                 }
         ]
 }

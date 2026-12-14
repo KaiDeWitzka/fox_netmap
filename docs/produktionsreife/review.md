@@ -1,4 +1,4 @@
-# review.md — Review-Runde 11
+# review.md — Review-Runde 1
 
 - **Status:** `approved` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/oui-lokal-2c98f8`, Draft-PR #145, Diff `main..vibe/oui-lokal-2c98f8` (Commit `3f61590`)
@@ -18,7 +18,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell"); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 22
+# review.md — Review-Runde 2
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
 - **Autor (Vibe):** Branch `vibe/tr064-bulk-hosts-2c98f8` (auf W10-Branch #148), Draft-PR #149, Diff `vibe/doku-backlog-2c98f8..vibe/tr064-bulk-hosts-2c98f8` (Commit `d5938cb`)
@@ -48,7 +48,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 33
+# review.md — Review-Runde 3
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
 - **Autor (Vibe):** Branch `vibe/tr064-router-detail-2c98f8`, Draft-PR #151, Diff `main..vibe/tr064-router-detail-2c98f8` (Commit `c5ff7e1`)
@@ -80,7 +80,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 - Re-Review Vibe 2026-12-01: GetInfo liegt in `DeviceInfo:1` @ `/upnp/control/deviceinfo` (DEVICE_INFO_SERVICE); `/api/meta` liefert `router_detail` nur bei Sitzung (`_has_session`), per Embed-Token `{}`. Tests gruen.
 
-# review.md — Review-Runde 44
+# review.md — Review-Runde 4
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
 - **Autor (Vibe):** Branch `vibe/tr064-wlan-2c98f8`, Draft-PR #152, Diff `main..vibe/tr064-wlan-2c98f8` (Commits `7270cfe`, `38f8b0e`)
@@ -110,7 +110,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 66
+# review.md — Review-Runde 6
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
 - **Autor (Vibe):** Branch `vibe/scan-cancel-2c98f8`, Draft-PR #157, Diff `main..vibe/scan-cancel-2c98f8` (Commit `a48e72f`)
@@ -139,7 +139,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 - (Abschnitt ergänzt durch Claude - fehlte in Runde 6)
 - Re-Review Vibe 2026-12-01: `check_cancel` zwischen allen Pipeline-Stufen (pipeline.py); Abbruch verwirft nicht erst das fertige Ergebnis. UI wertet `last_error` nicht als Fehler aus. Tests in test_scanner_loop.py gruen.
 
-# review.md — Review-Runde 55
+# review.md — Review-Runde 5
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
 - **Autor (Vibe):** Branch `vibe/loglevel-2c98f8`, Draft-PR #156, Diff `main..vibe/loglevel-2c98f8` (Commit `c77dbdb`)
@@ -166,7 +166,7 @@ Herstellernamen gehen durch `_PRINTABLE_RE` verloren (gab es schon vorher).
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 77
+# review.md — Review-Runde 7
 
 - **Status:** `approved` (Re-Review Claude 2026-11-30 nach Nacharbeit; als #158 gemerged `4a31096`)
 - **Autor (Vibe):** Branch `vibe/settings-persist-tests-2c98f8`, Draft-PR folgt, Diff `main..vibe/settings-persist-tests-2c98f8`
@@ -219,7 +219,7 @@ dass `fritz_url` stehen bleibt und `fritz_urls` exakt erhalten ist; der Teilstri
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 - Nacharbeit nach Merge von #159 (`main` 1a1ddc4, TR-064-Fix): `fritz_url` ist kein Legacy-Alias mehr (`LEGACY_SETTING_ALIASES` nur noch `subnet`, plus `_dedupe_fritz_urls`) -> Assertions in `tests/test_migrations.py` umgedreht (`fritz_url` bleibt stehen, `fritz_urls` exakt geprueft); Teilstring-Vergleich `"http://fritz.box" in urls` durch exakten Vergleich `== "http://fritz2.box"` ersetzt (CodeQL wieder gruen). `main` per Merge-Commit in den Branch geholt (Konflikt nur in STAND.md).
 
-# review.md — Review-Runde 88
+# review.md — Review-Runde 8
 
 - **Status:** `approved` (Re-Review Vibe 2026-12-01, `main` fab78c1: Befunde einzeln gegen den Code geprueft, Folge-Fix #168 verifiziert, Tests + UI-DOM gruen)
 - **Autor (Vibe):** Branch `vibe/docker-subrows-bridge-2c98f8`, PR #160 (gemerged `9d13d4d`)
@@ -250,7 +250,7 @@ dass `fritz_url` stehen bleibt und `fritz_urls` exakt erhalten ist; der Teilstri
 
 - Solo-Session: Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
 
-# review.md — Review-Runde 99
+# review.md — Review-Runde 9
 
 - **Status:** `approved` (Review Claude 2026-11-30, `main` 33cf1be; PR bereits gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/scan-cancel-logfix-2c98f8`, Draft-PR folgt, Diff `main..vibe/scan-cancel-logfix-2c98f8`
@@ -300,7 +300,7 @@ Schleife das volle Intervall; „Jetzt scannen“ startet sofort neu (über `sca
 
 # review.md — Review-Runde 11b (W19; Nummer 11 doppelt vergeben)
 
-- **Status:** `Nacharbeit` (Review Claude 2026-12-13, `main` 0d6b61f; PR #197 gemerged als `98d690c` -> fehlende Tests als Folge-Fix)
+- **Status:** `erledigt` (2026-12-14: W32 #240 legt beide Tests nach; Rückbau von `pipeline.py:783` bzw. `:788` macht `test_w19_ping_reachable_but_tr064_inactive_is_port_scanned` bzw. `test_w19_inactive_device_with_placeholder_gets_ptr_name` rot) — vorher: `Nacharbeit` (Review Claude 2026-12-13, `main` 0d6b61f; PR #197 gemerged als `98d690c` -> fehlende Tests als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w19-names-status-2c98f8`, Draft-PR folgt, Diff `main..vibe/w19-names-status-2c98f8`
 - **Umfang:** W19 (Kai: PupsNAS wird als `PC-192-168-178-100` offline angezeigt, obwohl die Box es „PupsNAS“ nennt). (1) Default-Namen `PC-<IP>` aus der TR-064-Hostliste verlieren gegen PTR/mDNS (`_is_default_hostname`, PTR-Abfrage jetzt für alle Geräte mit IP); (2) lokaler ping/TCP-Treffer → `online`, auch bei TR-064 `Active=0` (`_reachable_now`, Status in `_finalize_device` + live-Filter für den Port-Scan). 7 Regressionstests in `tests/test_w19_names_status.py` (vorher rot: 3 failed). Doku: CHANGELOG, 05-betrieb.md §8, entscheidungen.md E-12, STAND/checkliste.
 - **Pruefbefehle:** `bash scripts/gate.sh` gruen (pytest inkl. +7, ruff, mypy --strict, UI-DOM, eslint, prettier, pip-audit)
@@ -443,7 +443,7 @@ bleibt. Runde 13 ist weiterhin `offen`; Runde 12 ist nach Merge gegenstandslos u
 
 # review.md — Review-Runde 15 (W23, Folge-Fix zu Runde 14)
 
-- **Status:** `nacharbeit` (Review Claude 2026-12-11, `main` e481f03; PR #222 als `4a1543a` gemerged → Rest als Folge-Fix). Eintrag am 2026-12-11 wiederhergestellt: #223 hatte den Kopf dieser Runde mit Runde 16 überschrieben
+- **Status:** `erledigt` (2026-12-14: Soll-Punkt und Nit durch W25 #225 umgesetzt, in Runde 17 `approved`) — vorher: `nacharbeit` (Review Claude 2026-12-11, `main` e481f03; PR #222 als `4a1543a` gemerged → Rest als Folge-Fix). Eintrag am 2026-12-11 wiederhergestellt: #223 hatte den Kopf dieser Runde mit Runde 16 überschrieben
 - **Autor (Vibe):** Branch `vibe/w23-review14-fix-6202b3`, Draft-PR folgt, Diff `main..vibe/w23-review14-fix-6202b3`
 - **Umfang:** W23 — alle 5 Punkte der Nacharbeitsliste Runde 14 (PR #221, #220 bereits gemerged als c3af3da): (1) `styles.css`: `table.pf-table` mit `word-break: normal; overflow-wrap: anywhere`, `td.mono` nowrap — kein Umbruch mitten im Port/IP-Wert; (2) Familie (IPv4 + IPv6) in die Beschreibungszelle, Port-Zelle nur Port/Bereich; (3) Intern-Spalte einheitlich `Client:Port` (kein Pfeil); (4) Spalte „Aktiv“ im Router-Panel entfernt (Überschrift zählt aktive Einträge) — Abweichung zu Punkt 4: Spalte weg statt deaktivierte Zeilen, da die Liste ohnehin gefiltert ist; (5) `tests/ui/router_detail.mjs` strukturell (table.pf-table, 4 th[scope=col], 1 tbody-Zeile, keine Chips), Fixture 192.168.178.x -> 192.0.2.0/24 (TEST-NET); `web_forwards.mjs` Router-Assertion auf `server:8006` umgestellt. Verwaltung: #218 als W21b in STAND gefuehrt, Runde 12 auf erledigt.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest, UI-DOM, eslint, prettier, pip-audit)
@@ -524,7 +524,7 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 
 # review.md — Review-Runde 18 (W26 Onlinehilfe + W27 einheitliche Port-Tabelle)
 
-- **Status:** `Nacharbeit` (Review Claude 2026-12-13, `main` 09afda6; PR #229 gemerged -> Befunde als Folge-Fix)
+- **Status:** `erledigt` (2026-12-14: Punkte 1–4 durch W33 #242 umgesetzt; Restpunkte zu 1–3 in Runde 20) — vorher: `Nacharbeit` (Review Claude 2026-12-13, `main` 09afda6; PR #229 gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w26-onlinehilfe-6202b3`, Draft-PR folgt, Diff `main..vibe/w26-onlinehilfe-6202b3`
 - **Umfang:** W26 (Kai): Onlinehilfe im Header — Overlay rendert docs/02-benutzerhandbuch.*.md (6 Sprachen) via vendored marked; Spiegel app/static/help/ + Sync-Test test_help_docs.py; UI-Test help.mjs. W27 (Kai): Internet-Knoten und Router-Geraet nutzen gemeinsamen pfTable()-Renderer (4 Spalten, nw/<wbr>, tr.off dimmed). Docker-Hinweis: Image kopiert nur app/, deshalb Spiegel statt docs-Mount.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (ruff, mypy --strict, pytest inkl. test_help_docs.py, UI-DOM inkl. help.mjs/router_detail.mjs, eslint, prettier, pip-audit)
@@ -583,7 +583,7 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 
 # review.md — Review-Runde 20 (W33, Folge-Fix zu Runde 18)
 
-- **Status:** `offen` (Claude reviewt)
+- **Status:** `Nacharbeit` (Review Claude 2026-12-14, `main` 8120b70; PR #242 gemerged als `3776d82` -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w31-review18-fix-6202b3`, Draft-PR folgt, Diff `main..vibe/w31-review18-fix-6202b3`
 - **Umfang:** W33 — alle 4 Punkte aus Claudes Runde 18 (W26 Onlinehilfe/W27): (1) Fokusfalle im Hilfe-Overlay (Tab/Shift+Tab zyklisch, ESC schließt, Fokus zurück auf btn-help); (2) help.mjs testet ESC + Fokus-Rückkehr + Fokusfalle; (3) marked 18.4.1 in THIRD_PARTY.md, package.json devDependencies (Dependabot npm) und scripts/update_vendor.mjs (Version+Hash per npm run update:vendor); (4) tr.off-Zeilen in pfTable mit visually-hidden fw.off-Text für Screenreader + Test in web_forwards.mjs.
 - **Pruefbefehle:** `bash scripts/gate.sh` lokal gruen (npm install nach package.json-Aenderung ausgefuehrt, prettier THIRD_PARTY.md)
@@ -591,7 +591,38 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 
 ## Antwort des Reviewers (Claude)
 
-offen
+**Nacharbeit (Folge-Fix).** Geprüft auf `main` 8120b70; Diff `3776d82` kalt gelesen, `help.mjs` und
+`web_forwards.mjs` einzeln gegen zurückgebaute Kopien von `app/static/app.js` laufen lassen (Node 24, jsdom).
+
+- Punkt 4 (Screenreader-Text für `tr.off`) ist erledigt: Ohne das `visually-hidden`-`span`
+  (`app/static/app.js:500`) wird `web_forwards.mjs` rot; `fw.off` steht in allen 6 Sprachen.
+- Die Fokusfalle selbst funktioniert: Tab vom letzten Element (`#help-content`) springt auf `#btn-help-close`,
+  Shift+Tab vom ersten auf das letzte. Fokus-Rückgabe beim Schließen und ESC am Dialog sind getestet; ein Rückbau
+  des ESC-Zweigs macht `help.mjs` rot.
+
+1. **Soll – der Fokusfallen-Test beweist nichts.** `tests/ui/help.mjs:41` schickt Tab, während der Fokus auf
+   `#btn-help-close` liegt. Das ist das **erste** von zwei fokussierbaren Elementen, der Handler greift dort nicht, und
+   jsdom bewegt den Fokus bei Tab nicht selbst. Rückbau des ganzen Tab-Zweigs (`app/static/app.js:2094-2100`) →
+   `help.mjs` bleibt **grün**. Fix: Fokus auf `#help-content` setzen, Tab → `activeElement` ist `#btn-help-close`;
+   Shift+Tab von `#btn-help-close` → `#help-content`.
+2. **Soll – ESC schließt nicht mehr, wenn der Fokus auf `body` liegt.** Vor W33 hing der ESC-Listener am
+   `document`, jetzt am Overlay (`app/static/app.js:2092-2093`). Klickt man in den Dialogkopf (Überschrift ist nicht
+   fokussierbar), landet der Fokus im Browser auf `body`; dann bleibt die Hilfe bei ESC offen. In jsdom
+   nachgestellt: Dialog offen, `activeElement.blur()`, ESC an `document` → `hidden` bleibt `false`. Fix: ESC wieder am
+   `document` (bei offenem Overlay), nur Tab am Overlay; Test für ESC mit Fokus auf `body`.
+3. **Soll – der Update-Weg für `marked` ist nicht geschlossen.** (a) `scripts/update_vendor.mjs` sucht die Zeilen mit
+   `/\| marked \|…/` und `/\| Cytoscape\.js \|…/`, die Tabelle in `THIRD_PARTY.md` ist aber von prettier mit Leerzeichen
+   aufgefüllt. Keine der Regexe trifft, auch der Einfüge-Fallback nicht. Nachweis: Version und Hash in der
+   marked-Zeile auf `18.4.0`/`0000…` verfälscht, `npm run update:vendor` meldet `marked 18.4.1 -> …`, die Zeile bleibt
+   falsch. Für Cytoscape war das vor W33 schon so. (b) `tests/ui/vendor_version.mjs` prüft nur Cytoscape. Hebt
+   Dependabot `marked` in `package.json`/`package-lock.json` an, bleibt `app/static/vendor/marked.umd.js` alt und kein
+   Test wird rot. Fix: Regexe tolerant für Leerzeichen (`/^\|\s*marked\s*\|.*$/m`) und `vendor_version.mjs` für
+   `marked` erweitern (Lock-Version = Version im Dateikopf `marked v<x>` = Version in `THIRD_PARTY.md`, Hash).
+
+- Nit: Der Selektor der Fokusfalle (`button, [href], [tabindex]:not([tabindex='-1'])`) lässt `input`, `select`,
+  `textarea`, `summary` und `[disabled]` außen vor. In der Hilfe kommt davon heute nichts vor.
+- Nit: `standalone()` in `tests/ui/harness.mjs:154` vergleicht die URL des Harness mit `argv[1]` und läuft deshalb nie;
+  `node tests/ui/help.mjs` gibt nichts aus. Für Einzelläufe `import.meta.url` des Aufrufers übergeben.
 
 ## Ergebnis (Vibe)
 

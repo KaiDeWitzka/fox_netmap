@@ -178,3 +178,40 @@ def test_kein_nummern_platzhalter_vor_dem_push() -> None:
             if "D-NEU" in path.read_text(encoding="utf-8", errors="ignore"):
                 treffer.append(rel)
     assert not treffer, f"Platzhalter D-NEU noch nicht ersetzt in: {treffer}"
+
+
+# W34: Konfliktreste nach einem Merge. Prettier formt `>>>>>>> x` zu `> > > > > > > x` und `=======` zu
+# `\=======` um; deshalb faellt ein vergessener Marker im Markdown-Gate nicht auf (so auf `main` nach #242).
+_KONFLIKT_MUSTER = re.compile(r"^(?:<{7}|>{7})(?: |$)|^[ \t]*(?:> ){6}>(?: |$)|^[ \t]*\\={7}[ \t]*$", re.M)
+_KONFLIKT_DATEIEN = (
+    "*.md",
+    "docs/**/*.md",
+    "docs/**/*.html",
+    "app/**/*.py",
+    "app/static/*.js",
+    "app/static/*.css",
+    "app/static/*.html",
+    "tests/**/*.py",
+    "tests/**/*.mjs",
+    "scripts/*",
+    ".github/**/*.yml",
+    "*.toml",
+    "*.yml",
+    "Dockerfile",
+)
+
+
+def test_keine_konfliktmarker_im_repo() -> None:
+    """W34: keine Merge-Konfliktmarker (auch nicht in der von prettier umgeformten Gestalt)."""
+    treffer = []
+    gesehen: set[Path] = set()
+    for pattern in _KONFLIKT_DATEIEN:
+        for path in REPO.glob(pattern):
+            if path in gesehen or not path.is_file() or "node_modules" in path.parts:
+                continue
+            gesehen.add(path)
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for m in _KONFLIKT_MUSTER.finditer(text):
+                zeile = text.count("\n", 0, m.start()) + 1
+                treffer.append(f"{path.relative_to(REPO).as_posix()}:{zeile}")
+    assert not treffer, f"Merge-Konfliktmarker gefunden: {treffer}"
