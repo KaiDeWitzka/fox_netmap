@@ -1,6 +1,6 @@
 # Zweistufiger Build auf uv-Basis (W0): Build-Stage installiert die gepinnten Pakete aus uv.lock,
 # Runtime-Stage uebernimmt nur das venv + den App-Code. Basis-Images per Digest gepinnt.
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
 FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 AS build
 
 COPY --from=uv /uv /usr/local/bin/uv
