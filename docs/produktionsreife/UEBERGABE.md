@@ -80,6 +80,7 @@ Daraus folgt:
 10. HTML-Checkliste
 11. Grenzen dieses Reviews
 12. Anhang A: Prüfmethode · Anhang B: Aufwand dieses Reviews
+13. Rahmenbedingungen (stehend, von Kai)
 
 ## 2. Auftrag an den Agenten
 

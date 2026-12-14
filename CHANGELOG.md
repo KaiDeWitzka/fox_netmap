@@ -16,8 +16,10 @@
   das auf Ping antwortet, obwohl die FRITZ!Box es als inaktiv meldet, wird portgescannt; ein inaktives Gerät mit
   FRITZ!Box-Platzhalternamen (`PC-<IP>`) bekommt seinen DNS-/mDNS-Namen. Bisher hätte ein Rückbau beider
   Teilfixe keinen Test rot gemacht.
-
-> > > > > > > origin/main
+- **Kampagnen-Doku aufgeräumt (W34):** Konfliktreste aus dem Merge von #242 in `CHANGELOG.md` und
+  `docs/produktionsreife/STAND.md` entfernt; ein neuer Test (`tests/test_docs.py::test_keine_konfliktmarker_im_repo`)
+  findet solche Reste künftig im Gate, auch in der von prettier umgeformten Gestalt. `STAND.md` auf eine
+  Bildschirmseite gekürzt (Verlauf nach `ARCHIV.md`), Checkliste und Status der Review-Runden nachgezogen.
 
 ## [2.8.1] – 2026-12-12
 

@@ -1,12 +1,12 @@
-<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-13, fox_netmap v2.8.1. -->
+<!-- Übergabe an den ausführenden Agenten (neuer Chat). Stand: 2026-12-14, fox_netmap v2.8.1. -->
 
-# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-13)
+# AGENT-UEBERGABE — fox_netmap / foxhole (Stand 2026-12-14)
 
 **Neuer Chat, erste Nachricht an den Agenten:** `Lies docs/produktionsreife/AGENT-UEBERGABE.md und docs/produktionsreife/UEBERGABE.md (§9 Arbeitsprotokoll). Arbeite danach.`
 
 ## 1. Repos und Pfade
 
-- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `09afda6` (Version **2.8.1**; letzte Releases v2.7.0 (W26–W28: Onlinehilfe, einheitliche Port-Tabellen, neue Handbücher), v2.8.0 (W29/W30: IPv6 je Gerät, IPv6-Portscan, IPv6 am Anschluss, GHCR `2.8.0@sha256:514013fd…`) und v2.8.1 (W31: Hotfix „database is locked“, Tag auf `09afda6`, GHCR `2.8.1@sha256:c412317d…`)). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
+- `KaiDeWitzka/fox_netmap` — App (Python/FastAPI + statische UI), lokal `/workspace/github__KaiDeWitzka__fox_netmap`, **public**, main = `e3e65b8` (Version **2.8.1**, dazu W32/W33 unter `[Unreleased]`; letzte Releases v2.7.0 (W26–W28: Onlinehilfe, einheitliche Port-Tabellen, neue Handbücher), v2.8.0 (W29/W30: IPv6 je Gerät, IPv6-Portscan, IPv6 am Anschluss, GHCR `2.8.0@sha256:514013fd…`) und v2.8.1 (W31: Hotfix „database is locked“, Tag auf `09afda6`, GHCR `2.8.1@sha256:c412317d…`)). Kampagnen-Doku in `docs/produktionsreife/` (UEBERGABE.md, checkliste.html, STAND.md, ARCHIV.md, review.md). Stand-Angaben vor Nutzung gegen `git log` und `app/__init__.py` prüfen.
 - `KaiDeWitzka/foxhole` — Runtipi-App-Store, lokal `/workspace/github__KaiDeWitzka__foxhole`, **public**, main = `045ba94` (fox_netmap gepinnt auf `2.8.1@sha256:c412317d…`, tipi_version 30, Scanner per `depends_on` erst nach healthy Web, #112).
 - Release-Flow ist repo → foxhole direkt (kein Test-Store dazwischen). `knucklebones`, `coding_vorlage`, `kais_wpvep` privat. **Scope: nur fox_netmap** (fox_orgtool nicht im fox_netmap-Kontext erwähnen).
 - Tags: `v1.9.0` … `v1.9.7`, `v2.0.0` … `v2.0.2`, `v2.2.2`, `v2.2.3`, `v2.3.0` … `v2.8.1` (`v2.0.3` wurde nie getaggt; deref = jeweiliger Merge-Commit auf main). Zusätzlich gibt es einen Streu-Tag `V2.6.0` (großes V, gleicher Commit wie `v2.6.0`); löschen kann ihn wegen des Tag-Rulesets nur Kai. Tags setzen Kai bzw. Vibe (siehe §5).
@@ -64,13 +64,15 @@
 - **Squash-Merge und CHANGELOG:** Zwei parallele PRs mit Einträgen unter `[Unreleased]` kollidieren. Konflikt durch Zusammenführen von `origin/main` in den Arbeits-Branch lösen (Merge-Commit, kein Rebase/Force-Push), beide Einträge behalten.
 - **„Update branch“ im GitHub-Web-Editor** hat bei gestapelten PRs schon CHANGELOG-Einträge verloren (#193): danach den Diff von `CHANGELOG.md` prüfen.
 - **CI-Concurrency:** `ci.yml` hat `cancel-in-progress`; ein neuer Push bricht den alten Lauf ab, „cancelled“ ist dann kein Fehler.
+- **UI-DOM-Check braucht Node ≥ 22:** jsdom 31 zieht `undici`, das unter Node 20 beim Laden mit `TypeError: Cannot read properties of undefined (reading 'bind')` abbricht. CI nutzt die Node-Version des Runners. `node tests/ui/<x>.mjs` allein gibt nichts aus (`standalone()` greift nicht); Einzellauf per `node -e 'import("./tests/ui/<x>.mjs").then(m=>m.run())'`.
+- **Konfliktmarker nach Merge:** prettier formt `>>>>>>> x` zu `> > > > > > > x` und `=======` zu `\=======` um; seit W34 findet `tests/test_docs.py::test_keine_konfliktmarker_im_repo` beides.
 - **Lokal rot, in CI grün:** `test_oui_online_url_rejects_loopback` braucht echte DNS-Auflösung und scheitert in der Sandbox; die übrigen Gate-Schritte einzeln laufen lassen.
 - GHCR-Digest: anonymous token (`ghcr.io/token?scope=repository:…:pull`), dann HEAD/GET manifest mit Accept-Headern, `docker-content-digest` lesen.
 
 ## 7. Offenes / Backlog
 
 - Issue **#112** (Backlog-Tracking, offen): umgesetzt #1–3 (TR-064 Bulk-Hostliste, WLAN-Details, Geräteinfos; mit #168 korrigiert: Liste per GET von derselben Box, `<List><Item>`, Band aus `X_AVM-DE_FrequencyBand`, Signal als Qualität 0–100 %), #12/#13 (Docker-Scan, Proxmox VE inkl. SDN), #16/#17 (Container-Ansicht rekursiv, Bridge-Fallback nur für vorhandene Bridges; mit #168 korrigiert). Offen: #14 IPv6, #15 Kubernetes.
-- `review.md`: Runden 17 und 19 `approved`, Runde 18 (W26 Onlinehilfe/W27) `Nacharbeit` (Review Claude 2026-12-13, PR #237). Ohne Antwort: die doppelt nummerierten Alt-Runden „10“ (E-11, eine Sitzung je Kennung) und „11“ (W19, Namen/Status).
+- `review.md`: alle Runden bis 19 `approved` oder `erledigt`; Runde 20 (W33) `Nacharbeit` (Review Claude 2026-12-14): Test der Fokusfalle beweist nichts, ESC schließt bei Fokus auf `body` nicht, `update_vendor.mjs` trifft die prettier-gepolsterte Tabelle nicht und `marked` hat keinen Versions-Test. Vorschlag W35.
 - **`RENOVATE_TOKEN` läuft am 2027-11-30 ab** — vorher erneuern (gleiche Rechte: Contents/Issues/Pull requests RW, Dependabot alerts R, nur foxhole). Sonst scheitert Renovate still.
 - Renovate läuft: erste Fremd-App-Updates #86 (filezilla-Digest) und #87 (whoami v1.12.0) am 06.12. gemerged.
 - README-Danke-Bereich (MSW) in fox_netmap PR #136 gemerged.
