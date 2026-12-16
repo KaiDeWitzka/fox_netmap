@@ -27,6 +27,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Systempakete: kein apt-get upgrade (der Digest-Pin des Basis-Images waere wertlos,
 # Aktualitaet kommt ueber Dependabot-Digest-Updates und den Trivy-Scan). Ausnahme: Pakete mit
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version aus dem Repo installiert.
+# Basis-Image 2026-12-16 erneuert (Digest 03d49e06...); login.defs bleibt auf 1:4.17.4-2, dort ist
+# CVE-2026-150246 (HIGH, shadow-utils LPE via AccountsService) noch ungefixt - Fix 1:4.17.5-0+deb13u1
+# wird unten explizit installiert (App nutzt login.defs nicht, Gate scannt das Image trotzdem vollstaendig).
 # Basis-Image 2026-12-10 erneuert (Digest 38252129...): bringt libc-bin/libc6 2.41-12+deb13u6
 # (CVE-2026-136270 HIGH, DSA-6693-1) und libzstd1 1.5.7+dfsg-1+deb13u1 (CVE-2026-124851) mit;
 # openssl/libssl3t64/openssl-provider-legacy bleiben auf 3.5.10-1~deb13u1 gepinnt
@@ -42,6 +45,7 @@ RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
        iputils-ping iputils-arping iproute2 snmp libcap2-bin \
        libzstd1 \
+       login.defs=1:4.17.5-0+deb13u1 \
        openssl=3.5.10-1~deb13u1 libssl3t64=3.5.10-1~deb13u1 openssl-provider-legacy=3.5.10-1~deb13u1 \
     && setcap cap_net_raw+ep "$(readlink -f /bin/ping)" \
     && setcap cap_net_raw+ep "$(readlink -f "$(command -v arping)")" \
