@@ -1051,15 +1051,26 @@ check("A11y: login.html mit sichtbaren Labels + role=alert", loginHtml.includes(
 check("Sicherheit: login.html ohne Inline-Skript (CSP script-src 'self')", !/<script>/i.test(loginHtml) && loginHtml.includes('src="/static/login.js"'));
 
 // W5: alle tests/ui/*.mjs mitlaufen lassen (eigenes Harness je Datei)
+// W35 (#249): Dateien ohne run()-Export duerfen NICHT stillschweigend durchrutschen -
+// sonst faellt ein falsch geschriebenes Check-Modul aus dem Gate, ohne dass es auffaellt.
 const uiDir = path.join(repo, "tests", "ui");
 if (fs.existsSync(uiDir)) {
-  for (const f of fs.readdirSync(uiDir).filter((x) => x.endsWith(".mjs") && x !== "harness.mjs").sort()) {
+  const skipped = [];
+  // harness.mjs (Harness) und devs_fixture.mjs (reine Daten) sind keine Check-Module
+  const NO_CHECK = new Set(["harness.mjs", "devs_fixture.mjs"]);
+  for (const f of fs.readdirSync(uiDir).filter((x) => x.endsWith(".mjs") && !NO_CHECK.has(x)).sort()) {
     const mod = await import(path.join(uiDir, f));
     if (typeof mod.run === "function") {
       const f2 = await mod.run();
       failures += f2;
       console.log(`tests/ui/${f}: ${f2 === 0 ? "OK" : f2 + " FAILED"}`);
+    } else {
+      skipped.push(f);
     }
+  }
+  if (skipped.length) {
+    failures += skipped.length;
+    console.log(`tests/ui/: ${skipped.length} MODUL(E) OHNE run()-EXPORT (werden nicht ausgefuehrt): ${skipped.join(", ")}`);
   }
 }
 
