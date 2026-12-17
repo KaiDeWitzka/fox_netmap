@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.8.3] – 2026-12-17
+
 ### Fixed
 
 - W35 (#249): `tests/ui_dom_check.mjs` meldet jetzt Module in `tests/ui/` ohne `run()`-Export als Fehler („MODUL(E) OHNE run()-EXPORT"), statt sie stillschweigend zu überspringen — ein falsch geschriebenes Check-Modul fällt damit aus dem Gate auf, statt unbemerkt durchzurutschen. `harness.mjs` und `devs_fixture.mjs` bleiben als Nicht-Check-Module ausgeschlossen.
