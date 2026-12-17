@@ -456,7 +456,8 @@ function setupMenus() {
 }
 
 function applyTheme(theme) {
-  const t = theme || localStorage.getItem("fox_theme") || document.documentElement.dataset.theme || "dark";
+  let t = theme || QP.get("theme") || localStorage.getItem("fox_theme") || document.documentElement.dataset.theme || "dark";
+  if (t !== "light" && t !== "dark") t = "dark";
   document.documentElement.dataset.theme = t;
   localStorage.setItem("fox_theme", t);
   // Karte, Legende und Tabellensymbole folgen dem Theme
