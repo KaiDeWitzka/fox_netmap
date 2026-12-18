@@ -17,6 +17,9 @@
 - Sprache **Deutsch**, Commit-Messages Conventional Commits; in Code-Identifikatoren ae/oe/ue, in Strings echte Umlaute; Trailer `Co-authored-by: KaiDeWitzka <KaiDeWitzka@users.noreply.github.com>`.
 - **Keine echten Netzwerkdaten** committen — nur Platzhalter (`<pve-ip>`) und TEST-NET (192.0.2.0/24, 2001:db8::/64, 10.0.0.0/24 in Fixtures).
 - Design-Guides (emilkowalski/skills, pbakaus/impeccable) nur für UI/Animation; BSI Grundschutz + DSGVO + WCAG 2.1 AA bedenken; alles in GitHub dokumentieren; bei jedem Merge Doku + CHANGELOG aktualisieren; gehärtetes Image aktuell halten.
+- BSI-Anforderungen aus der Stand-der-Technik-Bibliothek
+  (<https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek>: Grundschutz++,
+  Lieferkettensicherheit, Webserver, Mindeststandard TLS), Zitierweise siehe `UEBERGABE.md` 13.
 - Repos bleiben privat, bis Kai freigibt (fox_netmap + foxhole sind public).
 
 ## 3. Architektur-Kurzmap (wo eine Änderung hingehört)
