@@ -16,7 +16,7 @@ const VENDOR = [
     label: "Cytoscape.js",
     license: "MIT, Copyright (c) 2016-2026 The Cytoscape Consortium",
     url: "https://github.com/cytoscape/cytoscape.js",
-    rowRe: /\| Cytoscape\.js \|[^|]*\|[^|]*\|[^|]*\|[^|]*\|/,
+    rowRe: /^\|\s*Cytoscape\.js\s*\|[^\n]*$/m,
   },
   {
     name: "marked",
@@ -25,7 +25,7 @@ const VENDOR = [
     label: "marked",
     license: "MIT, Copyright (c) 2011-2026 Marked contributors",
     url: "https://github.com/markedjs/marked",
-    rowRe: /\| marked \|[^|]*\|[^|]*\|[^|]*\|[^|]*\|/,
+    rowRe: /^\|\s*marked\s*\|[^\n]*$/m,
   },
 ];
 
@@ -50,7 +50,7 @@ for (const v of VENDOR) {
   if (v.rowRe.test(md)) {
     md = md.replace(v.rowRe, row);
   } else {
-    md = md.replace(/(\n\| Cytoscape\.js \|[^\n]*\|)/, `$1\n${row}`);
+    md = md.replace(/(\n\|\s*Cytoscape\.js\s*\|[^\n]*)/, `$1\n${row}`);
   }
   console.log(`${v.name} ${pkg.version} -> ${v.dst.join("/")} (sha256:${sha})`);
 }

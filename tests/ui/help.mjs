@@ -38,13 +38,25 @@ export async function run() {
   h.doc.getElementById("btn-help").click();
   await sleep(120);
   h.check("help: nach erneutem Oeffnen Fokus im Dialog (btn-help-close)", h.doc.activeElement === h.doc.getElementById("btn-help-close"));
+  // W36 (Review Runde 20, Punkt 1): Fokusfalle beweisen - Tab vom letzten Element (help-content) springt auf btn-help-close
+  h.doc.getElementById("help-content").focus();
   h.doc.getElementById("help-overlay").dispatchEvent(new h.w.KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
   await sleep(30);
-  h.check("help: Tab bleibt im Dialog (Fokusfalle)", h.doc.getElementById("help-overlay").contains(h.doc.activeElement));
+  h.check("help: Tab von help-content springt auf btn-help-close (Fokusfalle)", h.doc.activeElement === h.doc.getElementById("btn-help-close"));
+  h.doc.getElementById("help-overlay").dispatchEvent(new h.w.KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+  await sleep(30);
+  h.check("help: Shift+Tab von btn-help-close springt auf help-content (Fokusfalle)", h.doc.activeElement === h.doc.getElementById("help-content"));
   h.doc.getElementById("help-overlay").dispatchEvent(new h.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   await sleep(30);
   h.check("help: ESC versteckt Overlay", h.doc.getElementById("help-overlay").hidden);
   h.check("help: Fokus nach ESC wieder auf btn-help", h.doc.activeElement === h.doc.getElementById("btn-help"));
+  // W36 (Review Runde 20, Punkt 2): ESC schliesst auch bei Fokus auf body (Listener am document)
+  h.doc.getElementById("btn-help").click();
+  await sleep(120);
+  h.doc.activeElement.blur();
+  h.doc.dispatchEvent(new h.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await sleep(30);
+  h.check("help: ESC mit Fokus auf body versteckt Overlay", h.doc.getElementById("help-overlay").hidden);
   failures += h.failures;
 
   // Sprachwechsel: en laedt die .en.md-Datei
