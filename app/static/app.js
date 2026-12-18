@@ -2091,7 +2091,6 @@ function bindSidebar() {
   document.getElementById("btn-help-close").addEventListener("click", closeHelp);
   document.getElementById("help-overlay").addEventListener("click", (e) => { if (e.target.id === "help-overlay") closeHelp(); });
   document.getElementById("help-overlay").addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeHelp(); return; }
     // W33 (Review Runde 18, Punkt 1): Fokusfalle - Tab/Shift+Tab bleibt im Hilfe-Dialog
     if (e.key !== "Tab") return;
     const f = [...document.getElementById("help-overlay").querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])")];
@@ -2099,6 +2098,10 @@ function bindSidebar() {
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // W36 (Review Runde 20, Punkt 2): ESC am document, schliesst auch bei Fokus auf body
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !document.getElementById("help-overlay").hidden) closeHelp();
   });
   document.getElementById("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();

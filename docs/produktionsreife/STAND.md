@@ -67,3 +67,5 @@
 | W32     | W19-Teilfixe abgesichert, Handbücher: eine Sitzung je Kennung    | `baaf0f3` (#240)            |
 | W33     | Nacharbeit Runde 18 (Fokusfalle, marked, Screenreader-Text)      | `3776d82` (#242)            |
 | W34     | Doku-Hygiene: Konfliktreste + Gate-Test, STAND/ARCHIV/Checkliste | #247 (Draft-PR)             |
+| W35     | UI-DOM-Check: Module ohne run()-Export fallen nicht mehr durch   | `f422110` (#250)            |
+| W36     | Nacharbeit Runde 20: Fokusfallen-Test beweist, ESC bei Fokus auf body, update_vendor/vendor_version für marked | Branch `vibe/w36-review20-nacharbeit-1ddfa2` |
