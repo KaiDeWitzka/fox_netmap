@@ -2039,7 +2039,10 @@ function bindFilters() {
   setupColsMenu();
   document.getElementById("btn-theme").addEventListener("click", () => {
     const cur = document.documentElement.dataset.theme;
-    applyTheme(cur === "dark" ? "light" : "dark");
+    const next = cur === "dark" ? "light" : "dark";
+    applyTheme(next);
+    // W37: Theme-Wechsel im Konto-Menue serverseitig speichern, sonst nach Neuladen verloren
+    if (!EMBED) apiJson("/api/settings", { method: "PATCH", body: JSON.stringify({ theme: next }) }).catch(() => {});
   });
   document.getElementById("btn-print").addEventListener("click", () => {
     document.querySelector('[data-view="table"]').click();
@@ -2527,7 +2530,7 @@ function fillLangSelects() {
   }
 }
 
-async function setLang(l) {
+async function setLang(l, persist = true) {
   if (!LANGS.some(([c]) => c === l)) l = "de";
   LANG = l;
   localStorage.setItem("fox_lang", l);
@@ -2537,7 +2540,8 @@ async function setLang(l) {
   fillCategoryOptions();
   renderLegend();
   if (cy) renderMap();
-  if (!EMBED) {
+  // W37: persist=false fuer die Sprachwahl im Konto-Menue (lokal, aendert nicht die globale Einstellung)
+  if (!EMBED && persist) {
     try {
       await apiJson("/api/settings", { method: "PATCH", body: JSON.stringify({ lang: l }) });
     } catch (e) {
@@ -2551,7 +2555,7 @@ async function init() {
   fillLangSelects();
   setupSettingsNav();
   applyI18n();
-  document.getElementById("lang-select").addEventListener("change", (e) => setLang(e.target.value));
+  document.getElementById("lang-select").addEventListener("change", (e) => setLang(e.target.value, false));
   if (!EMBED) {
     const me = await api("/api/me").catch(() => null); // F-4: Netzwerkfehler nicht als unbehandelte Ablehnung
     if (me && me.status === 401) return;
