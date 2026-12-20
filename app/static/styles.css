@@ -132,7 +132,8 @@ header {
   border-bottom: 1px solid var(--line);
 }
 /* Redesign Etappe 2: eine Kopfzeile, darunter die Filter. Bricht auf schmalen Anzeigen um. */
-.hdr-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; }
+/* W37: eine Zeile bis 1440 px - Knoepfe duerfen nicht intern umbrechen, Suche schrumpft zuerst */
+.hdr-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; }
 .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 16px 10px; }
 header h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin: 0 6px 0 0; color: var(--fg); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 header h1 #hdr-version {
@@ -149,7 +150,7 @@ header button, header a.hdr-btn, header select, .map-tools button, .map-tools se
   font: inherit; font-size: 13px; color: var(--fg);
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
   min-height: 36px; padding: 0 12px; cursor: pointer; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
 }
 header button:hover, header a.hdr-btn:hover, .map-tools button:hover { background: color-mix(in srgb, var(--fg) 6%, var(--panel)); }
 /* Segment-Umschalter Karte / Tabelle / Log */
@@ -159,7 +160,7 @@ nav.seg button.active { background: var(--panel); color: var(--fg); font-weight:
 header input[type="search"] {
   font: inherit; color: var(--fg); background: var(--bg);
   border: 1px solid var(--border); border-radius: var(--radius); min-height: 36px; padding: 0 12px;
-  flex: 1 1 220px; min-width: 160px; max-width: 460px;
+  flex: 1 1 220px; min-width: 120px; max-width: 460px;
 }
 /* Hauptaktion: Fuchs-Orange, Text mit >= 4,5:1 (--primary-fg auf --primary, test_design_tokens) */
 header button.btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }

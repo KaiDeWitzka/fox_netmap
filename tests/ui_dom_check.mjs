@@ -351,11 +351,21 @@ check(
     $("#btn-scan").textContent === "Scan now" &&
     [...doc.querySelectorAll("#device-table thead th")].some((th) => th.dataset.key === "vendor" && th.textContent.includes("Vendor"))
 );
+// W37: Sprachwahl im Konto-Menue ist lokal (kein globales PATCH mehr); Persistieren laeuft ueber das Settings-Formular
 check(
-  "i18n: Wechsel auf en -> PATCH /api/settings lang=en + localStorage fox_lang",
-  [...calls].reverse().some((c) => c.url.includes("/api/settings") && c.method === "PATCH" && c.body.includes('"lang":"en"')) &&
+  "i18n: Wechsel auf en -> localStorage fox_lang, kein globales PATCH",
+  ![...calls].reverse().some((c) => c.url.includes("/api/settings") && c.method === "PATCH" && c.body.includes('"lang":"en"')) &&
     w.localStorage.getItem("fox_lang") === "en"
 );
+calls.length = 0;
+$("#st-lang").value = "en";
+$("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+await sleep(60);
+check(
+  "i18n: Settings-Formular PATCHt lang=en global (persistiert)",
+  calls.some((c) => c.url.includes("/api/settings") && c.method === "PATCH" && c.body.includes('"lang":"en"'))
+);
+$("#st-lang").value = "de";
 $("#lang-select").value = "de";
 $("#lang-select").dispatchEvent(new w.Event("change"));
 await sleep(60);
