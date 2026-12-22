@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mutations-Kill-Liste (docs/produktionsreife/UEBERGABE.md Abschnitt 7.6, W6):
+# Mutations-Kill-Liste (docs/produktionsreife/befunde-und-wellen.md Abschnitt 7.6, W6):
 # Jeder Mutant wird einzeln auf eine Kopie des Repos angewendet und gegen die
 # zugehoerigen Tests gejagt. Jeder Mutant muss mindestens einen Test rot werden
 # lassen ("killed"); ein Ueberlebender ("SURVIVED") beendet den Lauf mit Exit 1.
