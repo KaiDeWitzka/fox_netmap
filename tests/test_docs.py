@@ -1,4 +1,4 @@
-"""W8 (D-1/D-3/D-4/D-10/N-6): Doku-Regressionstests - die Doku muss zum Code passen (UEBERGABE Abschnitt 8, W8)."""
+"""W8 (D-1/D-3/D-4/D-10/N-6): Doku-Regressionstests - die Doku muss zum Code passen (befunde-und-wellen.md Abschnitt 8, W8)."""
 
 import importlib.util
 import re
@@ -215,3 +215,37 @@ def test_keine_konfliktmarker_im_repo() -> None:
                 zeile = text.count("\n", 0, m.start()) + 1
                 treffer.append(f"{path.relative_to(REPO).as_posix()}:{zeile}")
     assert not treffer, f"Merge-Konfliktmarker gefunden: {treffer}"
+
+
+def test_uebergabe_bleibt_schlank() -> None:
+    """W38: Befundkatalog (7) und Wellenplan (8) stehen in befunde-und-wellen.md, damit Agenten beim
+    Start nicht ueber 2300 Zeilen laden. In UEBERGABE.md bleiben nur Ueberschriften mit Verweis."""
+    uebergabe = (REPO / "docs/produktionsreife/UEBERGABE.md").read_text(encoding="utf-8")
+    ausgelagert = (REPO / "docs/produktionsreife/befunde-und-wellen.md").read_text(encoding="utf-8")
+    assert len(uebergabe.splitlines()) <= 1100, "UEBERGABE.md waechst wieder: Teile auslagern"
+    for kopf in ("## 7. Befundkatalog", "## 8. Wellen und Dateibesitz"):
+        assert kopf in uebergabe and kopf in ausgelagert
+    assert "](befunde-und-wellen.md#7-befundkatalog)" in uebergabe
+    assert "](befunde-und-wellen.md#8-wellen-und-dateibesitz)" in uebergabe
+    assert "\n#### " not in uebergabe.split("## 7. Befundkatalog", 1)[1].split("## 9.", 1)[0]
+
+
+def test_checkliste_punkte_liest_ausgelagerten_katalog() -> None:
+    import subprocess
+    import sys
+
+    skript = REPO / "scripts/checkliste_punkte.py"
+    ok = subprocess.run(
+        [sys.executable, str(skript), str(REPO / "docs/produktionsreife/befunde-und-wellen.md")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ok.returncode == 0 and "101 Punkte" in ok.stderr
+    leer = subprocess.run(
+        [sys.executable, str(skript), str(REPO / "docs/produktionsreife/UEBERGABE.md")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert leer.returncode != 0 and "befunde-und-wellen.md" in leer.stderr

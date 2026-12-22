@@ -1,4 +1,4 @@
-# scripts/checkliste_punkte.py, Aufruf: uv run python scripts/checkliste_punkte.py docs/produktionsreife/UEBERGABE.md
+# scripts/checkliste_punkte.py, Aufruf: uv run python scripts/checkliste_punkte.py docs/produktionsreife/befunde-und-wellen.md
 import json
 import re
 import sys
@@ -26,5 +26,7 @@ for block in re.split(r"\n#### ", sec)[1:]:
             "notiz": ("mit " + ", ".join(ids[1:])) if len(ids) > 1 else "",
         }
     )
+if not items:
+    sys.exit("keine Befunde gefunden - Befundkatalog steht in docs/produktionsreife/befunde-und-wellen.md")
 print(json.dumps(items, ensure_ascii=False, indent=1))
 print(len(items), "Punkte", file=sys.stderr)
