@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Doku: Barrierefreiheit (D-4)
+
+- **Fix (CI):** pip-audit meldete CVE-2026-137940 (pillow <13.1.0, ImageMath-Integer-Overflow → SIGFPE, CVSS 5.7 medium, lokaler DoS, kein bekannter Exploit). Fix (pillow 13.1.0) noch nicht auf PyPI – daher dokumentierte Ausnahme in `[tool.pip-audit]`; nach Release von 13.1.0 entfernen und Lock heben
+
+- Neu: `docs/08-barrierefreiheit.md` + `.en.md` – rechtlicher Rahmen (BITV 2.0 → EN 301 549 V3.2.1 → WCAG 2.1 AA; Ausblick V4.1.1/WCAG 2.2, online geprüft 2026-12-24), Umsetzungsstand (Anforderung 15, test_a11y_css.py, ARIA/Skip-Link/Tastatur) und offene Punkte (Screenreader-Test, BITV-Erklärung/Feedback)
+
 ## [2.8.3] – 2026-12-17
 
 ### Fixed
@@ -590,7 +596,7 @@ Produktionsreife Welle 7 (Struktur + Typen, siehe docs/produktionsreife/UEBERGAB
 - Q-2: `validate_settings` als `validation.validate_patch(data)` mit einzelnen Check-Helfern; Meldungen woertlich gleich
 - TL-5: `app/types.py` mit `DeviceRow`/`Device`/`DeviceDetail` (TypedDict) + `response_model=` an devices/device/meta/health/categories/sites/scan-status/tokens/rooms; `uv run mypy --strict app` gruen (war 162 Fehler), neuer Gate-Schritt
 - Q-16: DB-Alt-Aliase `subnet`/`fritz_url` werden beim Start auf `subnets`/`fritz_urls` migriert (`db._migrate_setting_aliases`, Tests `test_legacy_alias_migrated*`); env-Aliase bleiben deprecated (docs/entscheidungen.md)
-- Q-13: nur als Entscheidungsvermerk in `docs/entscheidungen.md` (Kategorienamen, Logger, NETZ_-Praefix bleiben in dieser Kampagne)
+- Q-13: nur als Entscheidungsvermerk in `docs/entscheidungen.md` (Kategorienamen, Logger, NETZ\_-Praefix bleiben in dieser Kampagne)
 - Stand nach W7: 416 pytest, `mypy --strict app` 0 Fehler, ruff C90 ohne Ausnahmen, gate gruen
 
 Produktionsreife Welle 8 (Doku, siehe docs/produktionsreife/UEBERGABE.md) - kein Laufzeitverhalten geaendert ausser D-3:
