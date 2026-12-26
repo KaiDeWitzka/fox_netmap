@@ -9,6 +9,8 @@ Offline-Geraets geleert (blank_stale_ip).
 
 import sqlite3
 
+from . import netutil
+
 # Tabellen, deren Zeilen beim Zusammenfuehren umgebucht werden
 DEVICE_CHILD_TABLES = ("device_ports", "device_ports6", "device_layout", "device_history", "device_events")
 
@@ -46,6 +48,29 @@ def merge_placeholders(conn: sqlite3.Connection) -> int:
             "UPDATE devices SET source = ?, status = ?, last_seen = ? WHERE mac = ?",
             (",".join(sorted(sources)), status, last_seen, real_mac),
         )
+        conn.execute("DELETE FROM devices WHERE mac = ?", (r["mac"],))
+        moved += 1
+    return moved
+
+
+def merge_eui64_ghosts(conn: sqlite3.Connection) -> int:
+    """Entfernt `ip:<IPv6>`-Geister, deren EUI-64-Adresse die MAC eines bekannten Geraets enthaelt.
+
+    Bis 2.8.3 entstand je IPv6-Praefix ein solcher Eintrag, wenn die NDP-Tabelle waehrend des Scans die MAC
+    verlor. Ports, Verlauf und "neues Geraet"-Ereignisse des Geists beschreiben das bekannte Geraet doppelt und
+    entfallen; Notiz und Raum gehen ueber, wenn dort noch nichts steht. Ohne passendes Geraet bleibt der Eintrag.
+    """
+    moved = 0
+    for r in conn.execute("SELECT mac, note, room FROM devices WHERE mac LIKE 'ip:%:%'").fetchall():
+        real = netutil.mac_from_eui64(r["mac"].removeprefix("ip:"))
+        if not real or not conn.execute("SELECT 1 FROM devices WHERE mac = ?", (real,)).fetchone():
+            continue
+        conn.execute(
+            "UPDATE devices SET note = COALESCE(NULLIF(note, ''), ?), room = COALESCE(NULLIF(room, ''), ?) WHERE mac = ?",
+            (r["note"], r["room"], real),
+        )
+        for table in DEVICE_CHILD_TABLES:
+            conn.execute(f"DELETE FROM {table} WHERE mac = ?", (r["mac"],))  # noqa: S608 - Tabellenname aus interner Konstante DEVICE_CHILD_TABLES
         conn.execute("DELETE FROM devices WHERE mac = ?", (r["mac"],))
         moved += 1
     return moved

@@ -1,5 +1,6 @@
 """Gemeinsame Netz-/MAC-Hilfen (Q-9): eine Normalisierung statt vieler Kopien."""
 
+import ipaddress
 import os
 import re
 import shutil
@@ -47,6 +48,18 @@ def normalize_mac_key(value: str) -> str:
 
 def is_mac(value: str) -> bool:
     return normalize_mac(value) is not None
+
+
+def mac_from_eui64(addr: str) -> str:
+    """MAC aus einer IPv6-Adresse mit EUI-64-Interface-ID (…ff:fe…), sonst ''."""
+    try:
+        iid = ipaddress.IPv6Address(addr).packed[8:]
+    except ValueError:
+        return ""
+    first = iid[0] ^ 0x02
+    if iid[3:5] != b"\xff\xfe" or first & 0x01:  # Multicast-Bit gesetzt: keine Geraete-MAC
+        return ""
+    return ":".join(f"{b:02x}" for b in (first, iid[1], iid[2], iid[5], iid[6], iid[7]))
 
 
 def oui_prefix(mac: str) -> str:

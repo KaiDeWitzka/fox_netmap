@@ -276,6 +276,10 @@ def _migrate_inner(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE devices ADD COLUMN ports6_target TEXT NOT NULL DEFAULT ''")
         conn.execute("ALTER TABLE devices ADD COLUMN ports6_fwd TEXT NOT NULL DEFAULT ''")
         log.info("Migration: Spalten devices.ports6_ts/ports6_target/ports6_fwd ergaenzt")
+    if "ip_hint" not in cols:
+        # W39: warum ein laufender Proxmox-Gast keine IP hat (Hinweis im Geraetedetail)
+        conn.execute("ALTER TABLE devices ADD COLUMN ip_hint TEXT NOT NULL DEFAULT ''")
+        log.info("Migration: Spalte devices.ip_hint ergaenzt")
     if not conn.execute("SELECT 1 FROM settings WHERE key = 'migr_w30_ip6'").fetchone():
         # W30: Geraete nur mit IPv6 hatten als IP die erstbeste (evtl. temporaere) Adresse - einmalig leeren,
         # der naechste Scan setzt die stabile Hauptadresse
@@ -379,7 +383,7 @@ def init_db(conn: sqlite3.Connection) -> None:
     # Schema/Migration/scan_state dauerhaft sichern, bevor die Dedupe fehlschlagen darf (K-12)
     conn.commit()
     try:
-        removed = dedupe.merge_placeholders(conn)
+        removed = dedupe.merge_placeholders(conn) + dedupe.merge_eui64_ghosts(conn)
     except sqlite3.OperationalError as exc:
         # Cleanup darf den Start nicht toeten (z. B. I/O-Fehler auf ungeeignetem Mount)
         log.error("Dedupe fehlgeschlagen (%s) - wird uebersprungen", exc)
@@ -394,8 +398,8 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
     row = conn.execute("SELECT first_seen, category_override FROM devices WHERE mac = ?", (dev["mac"],)).fetchone()
     if row is None:
         conn.execute(
-            "INSERT INTO devices (mac, ip, ip6, ip6_addrs, ip6_temp, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, note, first_seen, last_seen)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO devices (mac, ip, ip6, ip6_addrs, ip6_temp, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, ip_hint, note, first_seen, last_seen)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 dev["mac"],
                 dev.get("ip", ""),
@@ -413,6 +417,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("link_port", ""),
                 dev.get("category_reason", ""),
                 dev.get("wlan", ""),
+                dev.get("ip_hint", ""),
                 "",
                 now,
                 # C-5: last_seen nur setzen, wenn das Geraet online ist (sonst greift die Aufbewahrung nie)
@@ -431,7 +436,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
             "ip6_addrs=CASE WHEN ? THEN ? ELSE ip6_addrs END, ip6_temp=CASE WHEN ? THEN ? ELSE ip6_temp END, vpn=?, "
             "hostname=COALESCE(NULLIF(?, ''), hostname), vendor=COALESCE(NULLIF(?, ''), vendor), category=?, status=?, "
             "subnet=?, source=?, connection=?, link_port=?, category_reason=?, "
-            "wlan=COALESCE(NULLIF(?, ''), wlan), "
+            "wlan=COALESCE(NULLIF(?, ''), wlan), ip_hint=?, "
             # C-5: last_seen nur bei online aktualisieren, sonst Aufbewahrungsfrist nie erreicht
             "last_seen=CASE WHEN ? = 'online' THEN ? ELSE last_seen END WHERE mac=?",
             (
@@ -454,6 +459,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("link_port", ""),
                 dev.get("category_reason", ""),
                 dev.get("wlan", ""),
+                dev.get("ip_hint", ""),
                 dev.get("status", "online"),
                 now,
                 dev["mac"],

@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Proxmox-Gäste ohne IP (W39, Kai 2026-12-26):**
+  - Die Antwort des QEMU Guest Agent wurde falsch gelesen (echtes PVE liefert `data.result`). Agent-IPs kamen deshalb
+    nie an, auch bei laufendem Agent. Die Karte aus der VM-Konfiguration hat jetzt Vorrang vor einer Docker-Bridge.
+  - Der Rückfall auf die ARP-Tabelle suchte in der falschen Richtung und fand nie etwas.
+  - Neue Quellen: Laufzeit-IP von Containern (DHCP), feste IP aus Cloud-Init, PVE-IPAM bei SDN mit DHCP.
+- **Proxmox-Name statt FRITZ!Box-Platzhalter (W39):** Ein Gast, den die FRITZ!Box nur als `PC-<IP>` kennt, bekommt
+  seinen Namen aus Proxmox. Ein echter DNS-Name hat weiterhin Vorrang.
+- **Geister-Geräte `ip:<IPv6>` (W39):** Verlor die Nachbartabelle während des Scans eine MAC, entstand je IPv6-Präfix
+  ein namenloses Doppel eines bekannten Geräts. Die MAC bleibt jetzt erhalten bzw. wird aus der EUI-64-Adresse
+  gelesen; vorhandene Doppel entfernt der nächste Start (Notiz und Raum gehen auf das echte Gerät über).
+
+### Changed
+
+- **Tests ohne echtes Netz (W39):** Die Testsuite kann nur noch localhost erreichen. Bisher gingen in sieben Tests
+  TR-064-Abfragen an `192.168.178.1`.
+
+### Added
+
+- **Grund für fehlende IP (W39):** Läuft ein Proxmox-Gast ohne bekannte IP, nennt das Gerätedetail den Grund (Agent
+  ausgeschaltet, antwortet nicht, Recht fehlt, keine IPv4-Adresse), in allen 6 Sprachen. Neues API-Feld `ip_hint`.
+
 ### Doku: Barrierefreiheit (D-4)
 
 - **Fix (CI):** pip-audit meldete CVE-2026-137940 (pillow <13.1.0, ImageMath-Integer-Overflow → SIGFPE, CVSS 5.7 medium, lokaler DoS, kein bekannter Exploit). Fix (pillow 13.1.0) noch nicht auf PyPI – daher dokumentierte Ausnahme in `[tool.pip-audit]`; nach Release von 13.1.0 entfernen und Lock heben

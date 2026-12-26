@@ -74,6 +74,7 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
 - **Entscheidung:** Anbindung über die PVE-REST-API (`https://host:8006/api2/json`), ausschließlich read-only GETs
   (`nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`, `nodes/{n}/{qemu|lxc}/{vmid}/config` fuer MAC/IP aus `net0`,
   `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` fuer die IP via QEMU-Guest-Agent, Fallback ARP-Tabelle;
+  seit W39 auch `nodes/{n}/lxc/{vmid}/interfaces`, Cloud-Init `ipconfigN` und `cluster/sdn/ipams/pve/status`;
   SDN: `cluster/sdn/vnets` + `cluster/sdn/vnets/{vnet}/subnets` (Subnetz-CIDRs inkl. Gateway/SNAT - Rolle braucht
   ggf. zusaetzlich `SDN.Audit`; ohne SDN-Rechte fail-safe mit warn_once),
   Authentifizierung per API-Token im `PVEAPIToken`-Header.

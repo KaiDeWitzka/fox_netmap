@@ -3,13 +3,16 @@
 Nur lesende GET-Endpunkte auf https://host:8006/api2/json:
   /nodes, /nodes/{node}/qemu, /nodes/{node}/lxc,
   /nodes/{node}/{qemu|lxc}/{vmid}/config          (MAC/IP aus net0),
-  /nodes/{node}/qemu/{vmid}/agent/network-get-interfaces  (IP, falls der QEMU-Guest-Agent laeuft).
+  /nodes/{node}/qemu/{vmid}/agent/network-get-interfaces  (IP, falls der QEMU-Guest-Agent laeuft),
+  /nodes/{node}/lxc/{vmid}/interfaces             (Laufzeit-IP eines Containers, z. B. per DHCP),
+  /cluster/sdn/ipams/pve/status                   (IPs, die PVE selbst per SDN-DHCP vergibt).
 
 Authentifizierung ausschliesslich per API-Token im Header
 `Authorization: PVEAPIToken=<user@realm!token-id>=<secret>` - das Secret wird nur in diesem
 Header gesendet und nie geloggt (S-12). Es wird kein Passwort gespeichert oder uebertragen.
 """
 
+import ipaddress
 import json
 import logging
 import re
@@ -160,6 +163,26 @@ def parse_nics(config: dict[str, Any]) -> list[dict[str, str]]:
     return nics
 
 
+def cloudinit_ip(config: dict[str, Any], net: str) -> str:
+    """Feste IPv4 aus Cloud-Init: ipconfigN gehoert zu netN ('ip=10.0.0.5/24,gw=...') - '' bei dhcp/fehlend."""
+    return parse_net_ip(str(config.get("ipconfig" + net.removeprefix("net")) or ""))
+
+
+def agent_enabled(config: dict[str, Any]) -> bool:
+    """VM-Option "QEMU Guest Agent" ('1', '1,fstrim_cloned_disks=1' oder 'enabled=1,...')."""
+    parts = [p.strip() for p in str(config.get("agent") or "").split(",")]
+    return "1" in parts or "enabled=1" in parts
+
+
+def _ipv4(value: Any) -> str:
+    """IPv4 ohne Praefixlaenge; '' bei IPv6, Loopback, Link-Local, 0.0.0.0 oder ungueltigem Wert."""
+    try:
+        a = ipaddress.ip_address(str(value or "").split("/", 1)[0])
+    except ValueError:
+        return ""
+    return str(a) if a.version == 4 and not (a.is_loopback or a.is_link_local or a.is_unspecified) else ""
+
+
 def fetch_nodes(base: str, auth: str, verify: bool, timeout: float) -> list[dict[str, Any]]:
     data = api_get(base, "/nodes", auth, verify, timeout)
     if not isinstance(data, dict) or not isinstance(data.get("data"), list):
@@ -201,26 +224,69 @@ def fetch_guest_config(
     return {}
 
 
-def fetch_agent_ips(base: str, node: str, vmid: str, auth: str, verify: bool, timeout: float) -> list[str]:
-    """IPs aus dem QEMU-Guest-Agent; ohne laufenden Agent (HTTP 500/501/...) leer."""
+def interface_ips(items: Any, mac: str = "") -> list[str]:
+    """IPv4-Adressen einer Schnittstellenliste (Guest-Agent oder LXC), Schnittstelle mit `mac` zuerst.
+
+    Ohne diese Reihenfolge koennte eine Docker-Bridge im Gast (172.17.0.1) als Geraete-IP erscheinen.
+    LXC liefert je nach PVE-Version `hwaddr`/`inet` oder das Format des Agents.
+    """
+    own: list[str] = []
+    other: list[str] = []
+    for iface in items if isinstance(items, list) else []:
+        if not isinstance(iface, dict) or iface.get("name") == "lo":
+            continue
+        hw = str(iface.get("hardware-address") or iface.get("hwaddr") or "").lower()
+        target = own if mac and hw == mac else other
+        addrs = [a.get("ip-address") for a in iface.get("ip-addresses") or [] if isinstance(a, dict)]
+        for raw in [*addrs, iface.get("inet")]:
+            ip = _ipv4(raw)
+            if ip and ip not in target:
+                target.append(ip)
+    return own + [ip for ip in other if ip not in own]
+
+
+def fetch_agent_ips(
+    base: str, node: str, vmid: str, auth: str, verify: bool, timeout: float, mac: str = ""
+) -> list[str] | None:
+    """IPs aus dem QEMU-Guest-Agent; None, wenn der Agent nicht antwortet (HTTP 500/501/...)."""
     try:
         data = api_get(base, f"/nodes/{node}/qemu/{vmid}/agent/network-get-interfaces", auth, verify, timeout)
     except PveError as exc:
         if "HTTP 5" in str(exc):
-            return []  # Agent nicht aktiv/installiert - kein Fehler
+            return None  # Agent nicht aktiv/installiert - kein Fehler, die Oberflaeche nennt den Grund
         raise
-    ips: list[str] = []
     items = data.get("data") if isinstance(data, dict) else None
-    if not isinstance(items, list):
-        return ips
-    for iface in items:
-        if not isinstance(iface, dict) or iface.get("name") == "lo":
+    if isinstance(items, dict):  # echtes PVE verpackt die Agent-Antwort in {"result": [...]}
+        items = items.get("result")
+    return interface_ips(items, mac)
+
+
+def fetch_lxc_ips(base: str, node: str, vmid: str, auth: str, verify: bool, timeout: float, mac: str = "") -> list[str]:
+    """Laufzeit-IPs eines Containers (z. B. per DHCP), Recht VM.Audit; aeltere PVE ohne Endpunkt -> leer."""
+    try:
+        data = api_get(base, f"/nodes/{node}/lxc/{vmid}/interfaces", auth, verify, timeout)
+    except PveError as exc:
+        log.debug("PVE: Schnittstellen von CT %s nicht lesbar: %s", vmid, exc)
+        return []
+    return interface_ips(data.get("data") if isinstance(data, dict) else None, mac)
+
+
+def fetch_ipam(base: str, auth: str, verify: bool, timeout: float = DEFAULT_TIMEOUT) -> dict[str, str]:
+    """{MAC: IPv4} aus dem PVE-IPAM (SDN mit DHCP, ab PVE 8.1), Recht SDN.Audit; nicht verfuegbar -> leer."""
+    try:
+        data = api_get(base, "/cluster/sdn/ipams/pve/status", auth, verify, timeout)
+    except PveError as exc:
+        log.debug("PVE: IPAM nicht lesbar: %s", exc)
+        return {}
+    items = data.get("data") if isinstance(data, dict) else None
+    out: dict[str, str] = {}
+    for e in items if isinstance(items, list) else []:
+        if not isinstance(e, dict) or e.get("gateway"):
             continue
-        for addr in iface.get("ip-addresses") or []:
-            ip = addr.get("ip-address") if isinstance(addr, dict) else None
-            if ip and "." in ip and ip != "0.0.0.0" and ip not in ips:  # noqa: S104 - Stringvergleich, kein Bind
-                ips.append(ip)
-    return ips
+        mac, ip = str(e.get("mac") or "").lower(), _ipv4(e.get("ip"))
+        if mac and ip:
+            out.setdefault(mac, ip)
+    return out
 
 
 def to_device(
@@ -298,8 +364,6 @@ def fetch_sdn_subnets(base: str, auth: str, verify: bool, timeout: float = DEFAU
 
 def sdn_subnet_cidrs(subnets: list[dict[str, Any]]) -> list[str]:
     """Nur gueltige CIDRs uebernehmen (ipaddress), Rest mit warn_once melden."""
-    import ipaddress
-
     out: list[str] = []
     for s in subnets:
         cidr = s.get("subnet", "")
@@ -323,6 +387,24 @@ def _host_mac_for(host: str, node_name: str, live: list[dict[str, Any]]) -> str:
     return ""
 
 
+def _runtime_ip(
+    base: str, node_name: str, guest: dict[str, Any], config: dict[str, Any], mac: str, auth: str, verify: bool
+) -> tuple[str, str]:
+    """Laufzeit-IP vom Gast selbst und - falls keine - der Grund (Codes siehe ip_hint in app/types.py)."""
+    vmid = guest["vmid"]
+    if guest["type"] == "lxc":
+        ips = fetch_lxc_ips(base, node_name, vmid, auth, verify, DEFAULT_TIMEOUT, mac)
+        return (ips[0], "") if ips else ("", "no_ip")
+    try:
+        agent_ips = fetch_agent_ips(base, node_name, vmid, auth, verify, DEFAULT_TIMEOUT, mac)
+    except PveError as exc:
+        warn_once(f"pve:{base}:{node_name}:agent:{vmid}", "PVE-Agent nicht lesbar: %s%s", exc, pve_agent_hint(exc))
+        return "", "agent_forbidden" if "HTTP 403" in str(exc) else "agent_off"
+    if agent_ips is None:
+        return "", "agent_off" if agent_enabled(config) else "agent_disabled"
+    return (agent_ips[0], "") if agent_ips else ("", "no_ip")
+
+
 def _guests_for_node(
     base: str,
     node_name: str,
@@ -330,7 +412,8 @@ def _guests_for_node(
     verify: bool,
     url_host: str,
     host_mac: str,
-    arp: dict[str, str],
+    arp_by_mac: dict[str, str],
+    ipam: dict[str, str],
 ) -> list[Device]:
     """Alle VMs/CTs eines Knotens als Devices (Template werden in fetch_guests uebersprungen)."""
     out: list[Device] = []
@@ -344,28 +427,31 @@ def _guests_for_node(
         )
         mac = primary["mac"]
         ip = primary["ip"]
-        if not ip and guest["type"] == "qemu":
-            try:
-                agent_ips = fetch_agent_ips(base, node_name, guest["vmid"], auth, verify, DEFAULT_TIMEOUT)
-            except PveError as exc:
-                warn_once(
-                    f"pve:{base}:{node_name}:agent:{guest['vmid']}",
-                    "PVE-Agent nicht lesbar: %s%s",
-                    exc,
-                    pve_agent_hint(exc),
-                )
-                agent_ips = []
-            ip = agent_ips[0] if agent_ips else ""
-        if not ip and mac:
-            ip = arp.get(mac, "")  # ARP-Tabelle des Hosts als Fallback
+        hint = ""
+        if not ip and guest["status"] != "stopped":
+            ip, hint = _runtime_ip(base, node_name, guest, config, mac, auth, verify)
+        if not ip:  # ohne Auskunft des Gasts: feste Cloud-Init-IP, SDN-IPAM, ARP-Tabelle des Scanner-Hosts
+            ip = cloudinit_ip(config, primary["net"]) or ipam.get(mac, "") or arp_by_mac.get(mac, "")
         extra: dict[str, Any] = {
             "nics": nics,
             "cores": str(config.get("cores") or ""),
             "memory": str(config.get("memory") or ""),
             "ostype": str(config.get("ostype") or ""),
         }
-        out.append(to_device(guest, mac, ip, url_host, host_mac, extra))
+        dev = to_device(guest, mac, ip, url_host, host_mac, extra)
+        dev["ip_hint"] = "" if ip else hint
+        out.append(dev)
     return out
+
+
+def _sdn_stage(base: str, auth: str, verify: bool) -> tuple[list[str], dict[str, str]]:
+    """SDN-Subnetze (CIDRs) und - nur wenn es welche gibt - die vom PVE-IPAM vergebenen Adressen {MAC: IPv4}."""
+    try:
+        raw = fetch_sdn_subnets(base, auth, verify, DEFAULT_TIMEOUT)
+    except PveError as exc:
+        warn_once(f"pve:{base}:sdn", "SDN-Subnetze nicht lesbar (%s): %s", base, exc)
+        return [], {}
+    return sdn_subnet_cidrs(raw), fetch_ipam(base, auth, verify, DEFAULT_TIMEOUT) if raw else {}
 
 
 def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], dict[str, str], list[str]]:
@@ -393,15 +479,14 @@ def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], 
 
     from . import discover
 
-    arp = discover.arp_table()
+    # arp_table() liefert {ip: mac}; gesucht wird hier die IP zur MAC des Gasts
+    arp_by_mac = {mac: ip for ip, mac in discover.arp_table().items()}
     devices: list[Device] = []
     parent: dict[str, str] = {}
     sdn_subnets: list[str] = []
     for base in bases:
-        try:
-            sdn_subnets += sdn_subnet_cidrs(fetch_sdn_subnets(base, auth, verify, DEFAULT_TIMEOUT))
-        except PveError as exc:
-            warn_once(f"pve:{base}:sdn", "SDN-Subnetze nicht lesbar (%s): %s", base, exc)
+        subnets, ipam = _sdn_stage(base, auth, verify)
+        sdn_subnets += subnets
         url_host = base.partition("://")[2].split(":")[0].strip("[]")
         try:
             nodes = fetch_nodes(base, auth, verify, DEFAULT_TIMEOUT)
@@ -415,7 +500,7 @@ def pve_stage(settings: Any, live: list[dict[str, Any]]) -> tuple[list[Device], 
                 continue
             host_mac = _host_mac_for(url_host, node_name, live)
             try:
-                guests = _guests_for_node(base, node_name, auth, verify, url_host, host_mac, arp)
+                guests = _guests_for_node(base, node_name, auth, verify, url_host, host_mac, arp_by_mac, ipam)
             except PveError as exc:
                 warn_once(
                     f"pve:{base}:{node_name}", "PVE-Gäste nicht lesbar (%s): %s%s", node_name, exc, pve_http_hint(exc)

@@ -42,11 +42,23 @@ CFG_VM100 = {
 }
 CFG_VM102 = {"data": {"net0": "virtio=52:54:00:00:00:66,bridge=vmbr0"}}  # kein Agent, keine IP
 CFG_CT200 = {"data": {"net0": "name=eth0,bridge=vmbr0,hwaddr=52:54:00:AA:BB:CC,ip=192.0.2.20/24"}}
+# echtes PVE verpackt die Agent-Antwort in data.result (bis 2.8.3 bildete diese Fixture data=[...] nach)
 AGENT_100 = {
-    "data": [
-        {"name": "lo"},
-        {"name": "eth0", "ip-addresses": [{"ip-address": "192.0.2.10"}, {"ip-address": "fe80::1"}]},
-    ]
+    "data": {
+        "result": [
+            {"name": "lo", "ip-addresses": [{"ip-address": "127.0.0.1"}]},
+            {
+                "name": "docker0",
+                "hardware-address": "02:42:00:00:00:01",
+                "ip-addresses": [{"ip-address": "172.17.0.1"}],
+            },
+            {
+                "name": "eth0",
+                "hardware-address": "52:54:00:12:34:56",
+                "ip-addresses": [{"ip-address": "192.0.2.10"}, {"ip-address": "fe80::1"}],
+            },
+        ]
+    }
 }
 SDN_VNETS = {"data": [{"vnet": "vlan10", "zone": "simple"}]}
 SDN_SUBNETS = {"data": [{"subnet": "192.0.2.0/26", "gateway": "192.0.2.1", "snat": 0}, {"subnet": "kaputt"}]}
@@ -233,7 +245,9 @@ def test_stage_agent_down_falls_back_to_arp(pve_server: int, monkeypatch: pytest
     from app.scanner import discover
 
     PveHandler.agent_http = 500  # vm-web-Agent antwortet 500 -> ARP-Fallback
-    monkeypatch.setattr(discover, "arp_table", lambda: {"52:54:00:12:34:56": "192.0.2.99"})
+    monkeypatch.setattr(
+        discover, "arp_table", lambda: {"192.0.2.99": "52:54:00:12:34:56"}
+    )  # {ip: mac} wie /proc/net/arp
     devs, _parent, _sdn = pve.pve_stage(full_settings(f"http://127.0.0.1:{pve_server}"), [])
     by_mac = {d["mac"]: d for d in devs}
     assert by_mac["52:54:00:12:34:56"]["ip"] == "192.0.2.99"

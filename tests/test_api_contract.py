@@ -34,6 +34,7 @@ DEVICE_ROW_KEYS = {
     "wlan",
     "ip6_addrs",  # W29
     "ip6_temp",  # W29
+    "ip_hint",  # W39
     "port_count",
     "ports6_str",  # W29
     "ports6_ts",  # W29 (ports6_target/ports6_fwd bleiben intern)

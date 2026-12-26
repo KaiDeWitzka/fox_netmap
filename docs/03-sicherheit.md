@@ -234,9 +234,11 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
   (`https://host:8006/api2/json`): `nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`,
   `nodes/{n}/{qemu|lxc}/{vmid}/config` (MAC/statische IP aus `net0`),
   `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` (IP via QEMU-Guest-Agent, optional),
+  `nodes/{n}/lxc/{vmid}/interfaces` (Laufzeit-IP eines Containers, `VM.Audit`), `cluster/sdn/ipams/pve/status`
+  (von PVE per SDN-DHCP vergebene IPs, `SDN.Audit`, nur bei vorhandenem SDN),
   `cluster/sdn/vnets` + `cluster/sdn/vnets/{vnet}/subnets` (SDN-Subnetze; Rolle braucht ggf. zusätzlich `SDN.Audit`).
-- MACs und IPs der Gäste kommen aus der VM/CT-Config bzw. dem Guest-Agent; ohne Agent/Config-IP als Fallback
-  die ARP-Tabelle des Scanner-Hosts (MAC -> IP).
+- MACs und IPs der Gäste kommen aus der VM/CT-Config (auch Cloud-Init), dem Guest-Agent bzw. den
+  Container-Schnittstellen; danach aus dem PVE-IPAM und der ARP-Tabelle des Scanner-Hosts.
 - Authentifizierung ausschließlich per **API-Token** (`Authorization: PVEAPIToken=<user>@<realm>!<token-id>=<secret>`)
   - es wird **kein Passwort** gespeichert oder übertragen. URLs mit Zugangsdaten (`user:pass@host`) werden in der
     Validierung abgelehnt (S-8).
