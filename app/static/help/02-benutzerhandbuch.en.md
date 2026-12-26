@@ -143,6 +143,9 @@ A click on a device – on the map or in the table – opens the **details**:
   assigned this category (for example "open port 8006").
 - **Network:** IP and IPv6 address, MAC address, network range, connection type (for example `LAN · LAN 2` or
   `WLAN · 5 GHz`), **Connected to** and whether the device is connected via VPN.
+- **No IP?** If a virtual machine or container is running on Proxmox but fox_netmap cannot learn its IP address,
+  the **IP** field states the reason, for example "the QEMU guest agent does not respond". This is fixed in Proxmox
+  or inside the virtual machine itself.
 - **IPv6:** the device's stable IPv6 addresses, each with its kind: **global** (addressable from the internet)
   or **local (ULA)** (home network only). Many devices also change **temporary addresses** daily; these are
   only counted ("+2 temporary address(es)") and not stored.

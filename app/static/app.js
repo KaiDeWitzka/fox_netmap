@@ -1166,7 +1166,7 @@ async function showDetail(mac) {
   })();
   const sections = [
     [t("d.sec.net"), [
-      ["IP", mono(d.ip)], ["IPv6", ip6Cell(d)],
+      ["IP", !d.ip && d.ip_hint ? `<span class="muted">${esc(t("ipHint." + d.ip_hint))}</span>` : mono(d.ip)], ["IPv6", ip6Cell(d)],
       [t("d.mac"), (d.mac || "").startsWith("ip:") ? esc(t("d.macUnknown")) : mono(d.mac)], [t("d.subnet"), mono(d.subnet)],
       [t("d.connection"), esc(connectionText(d))], [t("d.connected"), (() => {
         const to = d.layout.connected_to;
