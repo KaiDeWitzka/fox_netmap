@@ -1,4 +1,5 @@
 import os
+import socket
 import sys
 
 import pytest
@@ -33,6 +34,22 @@ def clean_auth_state():
     yield
     auth.SESSIONS.clear()
     auth._last_prune = 0.0
+
+
+@pytest.fixture(autouse=True)
+def no_real_network(monkeypatch):
+    """W39: Tests erreichen nur localhost. Ungemockte TR-064-Abfragen gingen an 192.168.178.1 (20 je
+    Pipeline-Test) - gegen die Regel "kein echtes Netz" und in der CI jeweils bis zum Timeout."""
+    real = socket.socket.connect
+
+    def connect(self, address):
+        if self.family in (socket.AF_INET, socket.AF_INET6):
+            host = str(address[0])
+            if not (host.startswith("127.") or host in ("::1", "localhost")):
+                raise ConnectionRefusedError(f"Test-Sperre: keine Verbindung zu {host}")
+        return real(self, address)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture()

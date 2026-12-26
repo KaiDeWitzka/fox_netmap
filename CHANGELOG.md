@@ -15,6 +15,11 @@
   ein namenloses Doppel eines bekannten Geräts. Die MAC bleibt jetzt erhalten bzw. wird aus der EUI-64-Adresse
   gelesen; vorhandene Doppel entfernt der nächste Start (Notiz und Raum gehen auf das echte Gerät über).
 
+### Changed
+
+- **Tests ohne echtes Netz (W39):** Die Testsuite kann nur noch localhost erreichen. Bisher gingen in sieben Tests
+  TR-064-Abfragen an `192.168.178.1`.
+
 ### Added
 
 - **Grund für fehlende IP (W39):** Läuft ein Proxmox-Gast ohne bekannte IP, nennt das Gerätedetail den Grund (Agent

@@ -1,3 +1,4 @@
+import pytest
 """Tests für die Härtung v1.5.0: Passwort-Hash, Sessions, Cookie, Startpasswort, Privacy by Default, Healthcheck."""
 
 import os
@@ -192,3 +193,13 @@ def test_entrypoint_reports_chown_probe_failure(tmp_path):
     assert r.returncode == 0
     assert "WARN" in r.stderr
     assert "simulated I/O error" in r.stderr
+
+
+def test_tests_cannot_reach_real_hosts():
+    """W39: Waechter fuer conftest.no_real_network (TEST-NET-Adresse, Verbindung wird sofort abgelehnt)."""
+    import socket
+
+    with socket.socket() as sock:
+        sock.settimeout(0.5)
+        with pytest.raises(ConnectionRefusedError, match="Test-Sperre"):
+            sock.connect(("192.0.2.1", 80))
