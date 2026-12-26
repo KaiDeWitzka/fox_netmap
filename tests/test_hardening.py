@@ -1,4 +1,5 @@
 import pytest
+
 """Tests für die Härtung v1.5.0: Passwort-Hash, Sessions, Cookie, Startpasswort, Privacy by Default, Healthcheck."""
 
 import os
