@@ -2508,3 +2508,44 @@ const I18N_EXTRA26 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA26[lang] || {});
+
+// W39: warum ein laufender Proxmox-Gast keine IP hat (Geraetedetail, Codes aus app/scanner/pve.py)
+const I18N_EXTRA27 = {
+  "de": {
+    "ipHint.agent_disabled": "Keine IP: In Proxmox ist für diese VM die Option „QEMU Guest Agent“ nicht eingeschaltet.",
+    "ipHint.agent_off": "Keine IP: Der QEMU Guest Agent antwortet nicht. Ist er in der VM installiert und gestartet?",
+    "ipHint.agent_forbidden": "Keine IP: Dem Proxmox-Token fehlt das Recht, den QEMU Guest Agent abzufragen.",
+    "ipHint.no_ip": "Keine IP: Der Gast läuft, meldet aber keine IPv4-Adresse."
+  },
+  "en": {
+    "ipHint.agent_disabled": "No IP: the option \"QEMU Guest Agent\" is not enabled for this VM in Proxmox.",
+    "ipHint.agent_off": "No IP: the QEMU guest agent does not respond. Is it installed and running in the VM?",
+    "ipHint.agent_forbidden": "No IP: the Proxmox token lacks the right to query the QEMU guest agent.",
+    "ipHint.no_ip": "No IP: the guest is running but reports no IPv4 address."
+  },
+  "fr": {
+    "ipHint.agent_disabled": "Pas d'IP : l'option « QEMU Guest Agent » n'est pas activée pour cette VM dans Proxmox.",
+    "ipHint.agent_off": "Pas d'IP : l'agent invité QEMU ne répond pas. Est-il installé et démarré dans la VM ?",
+    "ipHint.agent_forbidden": "Pas d'IP : le jeton Proxmox n'a pas le droit d'interroger l'agent invité QEMU.",
+    "ipHint.no_ip": "Pas d'IP : l'invité fonctionne mais n'indique aucune adresse IPv4."
+  },
+  "es": {
+    "ipHint.agent_disabled": "Sin IP: la opción «QEMU Guest Agent» no está activada para esta VM en Proxmox.",
+    "ipHint.agent_off": "Sin IP: el agente invitado QEMU no responde. ¿Está instalado e iniciado en la VM?",
+    "ipHint.agent_forbidden": "Sin IP: al token de Proxmox le falta el permiso para consultar el agente invitado QEMU.",
+    "ipHint.no_ip": "Sin IP: el invitado está en marcha, pero no comunica ninguna dirección IPv4."
+  },
+  "it": {
+    "ipHint.agent_disabled": "Nessun IP: l'opzione «QEMU Guest Agent» non è attiva per questa VM in Proxmox.",
+    "ipHint.agent_off": "Nessun IP: l'agente guest QEMU non risponde. È installato e avviato nella VM?",
+    "ipHint.agent_forbidden": "Nessun IP: al token Proxmox manca il diritto di interrogare l'agente guest QEMU.",
+    "ipHint.no_ip": "Nessun IP: il guest è in funzione ma non comunica alcun indirizzo IPv4."
+  },
+  "pt": {
+    "ipHint.agent_disabled": "Sem IP: a opção «QEMU Guest Agent» não está ativada para esta VM no Proxmox.",
+    "ipHint.agent_off": "Sem IP: o agente convidado QEMU não responde. Está instalado e iniciado na VM?",
+    "ipHint.agent_forbidden": "Sem IP: falta ao token do Proxmox a permissão para consultar o agente convidado QEMU.",
+    "ipHint.no_ip": "Sem IP: o convidado está em execução, mas não comunica nenhum endereço IPv4."
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA27[lang] || {});

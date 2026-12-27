@@ -146,6 +146,9 @@ Ein Klick auf ein Gerät – auf der Karte oder in der Tabelle – öffnet die *
   fox_netmap das Gerät dieser Kategorie zugeordnet hat (zum Beispiel „offener Port 8006“).
 - **Netz:** IP- und IPv6-Adresse, MAC-Adresse, Netzbereich, Verbindungsart (zum Beispiel `LAN · LAN 2` oder
   `WLAN · 5 GHz`), **Verbunden mit** und ob das Gerät per VPN verbunden ist.
+- **Keine IP?** Läuft eine virtuelle Maschine oder ein Container auf Proxmox, ohne dass fox_netmap die IP-Adresse
+  erfährt, steht im Feld **IP** der Grund, zum Beispiel „Der QEMU Guest Agent antwortet nicht“. Beheben lässt sich
+  das in Proxmox oder in der virtuellen Maschine selbst.
 - **IPv6:** die stabilen IPv6-Adressen des Geräts, jeweils mit Art: **global** (aus dem Internet adressierbar)
   oder **lokal (ULA)** (nur im Heimnetz). Viele Geräte wechseln zusätzlich täglich **temporäre Adressen**; sie
   werden nur gezählt („+2 temporäre Adresse(n)“) und nicht gespeichert.

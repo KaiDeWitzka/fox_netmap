@@ -1,5 +1,8 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **W39 (Kai-Go 2026-12-26)** auf `vibe/pve-gast-ips-dnf9`, Basis `main` d0c121a (v2.8.3): IPs und Namen der
+  Proxmox-Gäste, Grund für fehlende IP, Geister-Geräte `ip:<IPv6>`, Kategorie der PVE-Gäste
+  (Kai-Go 2026-12-27), Testsuite nur noch gegen localhost. PR #262. W38 ist durch #260 belegt.
 - **Stand:** 2026-12-14, `main` e3e65b8 (v2.8.1 + W32 #240, W33 #242, Dependabot #243–#245). **W34 in Arbeit** auf
   `vibe/w34-doku-hygiene-4981f3` (Kai-Go 2026-12-14): Konfliktreste aus #242 in `STAND.md`/`CHANGELOG.md`
   entfernt + Gate-Test, `STAND.md` gekürzt (Verlauf nach `ARCHIV.md`), Checkliste und `review.md` nachgezogen.

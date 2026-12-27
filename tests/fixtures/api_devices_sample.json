@@ -28,7 +28,8 @@
   "ip6_addrs": "[]",
   "ip6_temp": 0,
   "ports6_str": null,
-  "ports6_ts": ""
+  "ports6_ts": "",
+  "ip_hint": ""
  },
  {
   "category": "Client",
@@ -59,7 +60,8 @@
   "ip6_addrs": "[]",
   "ip6_temp": 0,
   "ports6_str": null,
-  "ports6_ts": ""
+  "ports6_ts": "",
+  "ip_hint": ""
  },
  {
   "category": "Smart-Home/IoT",
@@ -90,7 +92,8 @@
   "ip6_addrs": "[]",
   "ip6_temp": 0,
   "ports6_str": null,
-  "ports6_ts": ""
+  "ports6_ts": "",
+  "ip_hint": ""
  },
  {
   "category": "Switch",
@@ -121,7 +124,8 @@
   "ip6_addrs": "[]",
   "ip6_temp": 0,
   "ports6_str": null,
-  "ports6_ts": ""
+  "ports6_ts": "",
+  "ip_hint": ""
  },
  {
   "category": "Smart-Home/IoT",
@@ -152,6 +156,7 @@
   "ip6_addrs": "[]",
   "ip6_temp": 0,
   "ports6_str": null,
-  "ports6_ts": ""
+  "ports6_ts": "",
+  "ip_hint": ""
  }
 ]
