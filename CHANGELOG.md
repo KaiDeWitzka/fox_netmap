@@ -11,6 +11,8 @@
   - Neue Quellen: Laufzeit-IP von Containern (DHCP), feste IP aus Cloud-Init, PVE-IPAM bei SDN mit DHCP.
 - **Proxmox-Name statt FRITZ!Box-Platzhalter (W39):** Ein Gast, den die FRITZ!Box nur als `PC-<IP>` kennt, bekommt
   seinen Namen aus Proxmox. Ein echter DNS-Name hat weiterhin Vorrang.
+- **Kategorie der Proxmox-Gäste (W39):** VMs erscheinen jetzt als `Server/NAS`, Container als `Container`, wie im
+  Handbuch beschrieben. Bisher blieb die Erkennung wirkungslos. Von Hand gesetzte Kategorien bleiben erhalten.
 - **Geister-Geräte `ip:<IPv6>` (W39):** Verlor die Nachbartabelle während des Scans eine MAC, entstand je IPv6-Präfix
   ein namenloses Doppel eines bekannten Geräts. Die MAC bleibt jetzt erhalten bzw. wird aus der EUI-64-Adresse
   gelesen; vorhandene Doppel entfernt der nächste Start (Notiz und Raum gehen auf das echte Gerät über).

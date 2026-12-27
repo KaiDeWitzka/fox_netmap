@@ -172,6 +172,25 @@ def test_pve_name_keeps_real_name(patched_scan, monkeypatch):  # noqa: F811
     assert dev["hostname"] == "nas"
 
 
+@pytest.mark.parametrize(("gtype", "expected"), [("qemu", ("Server/NAS", "pve:vm")), ("lxc", ("Container", "pve:ct"))])
+def test_pve_guest_gets_its_category(patched_scan, monkeypatch, gtype, expected):  # noqa: F811
+    # vorher: die Pipeline uebergab "qemu"/"lxc", classify() kannte nur "vm"/"ct" - Gaeste blieben "Unbekannt"
+    settings, conn = patched_scan
+    guest = _pve_guest(MAC, pve={"type": gtype, "vmid": "100", "node": "pve1", "status": "running"})
+    monkeypatch.setattr(pipeline, "pve_stage", lambda *a: ([guest], {}, []))
+    dev = next(d for d in pipeline.collect_devices(settings, conn) if d["mac"] == MAC)
+    assert (dev["category"], dev["category_reason"]) == expected
+
+
+def test_manual_category_of_a_guest_is_kept(tmp_path):
+    conn = db.connect(str(tmp_path / "t.db"))
+    db.init_db(conn)
+    db.upsert_device(conn, {"mac": MAC}, db.utcnow())
+    db.update_device(conn, MAC, category="Client")
+    db.upsert_device(conn, {"mac": MAC, "category": "Server/NAS"}, db.utcnow())
+    assert db.list_devices(conn)[0]["category"] == "Client"
+
+
 def test_ip_hint_is_stored_and_cleared(tmp_path):
     conn = db.connect(str(tmp_path / "t.db"))
     db.init_db(conn)
