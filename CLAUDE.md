@@ -12,11 +12,12 @@ Session-Brief (`AGENT-UEBERGABE.md`).
 
 ## Beim Start
 
-1. `UEBERGABE.md` hat über 2300 Zeilen und wird nicht komplett geladen. Mit `grep -n '^## '` die
+1. `UEBERGABE.md` hat rund 1000 Zeilen und wird nicht komplett geladen. Mit `grep -n '^## '` die
    Abschnitte finden und per Zeilenbereich lesen. **Abschnitt 9** ist das Arbeitsprotokoll,
    **Abschnitt 13** die Rahmenbedingungen. Die Nummerierung weicht hier von der Vorlage ab
    (Abschnitt 11 ist „Grenzen dieses Reviews“). Befundkatalog (Abschnitt 7) und Wellenplan
-   (Abschnitt 8) nur lesen, wenn die Aufgabe sie betrifft.
+   (Abschnitt 8) stehen in `befunde-und-wellen.md` und werden nur gelesen, wenn die Aufgabe sie
+   betrifft.
 2. `docs/produktionsreife/STAND.md` lesen.
 3. Stand-Angaben (Version, `main`-Commit, Checklisten-Zähler) in `STAND.md` und `AGENT-UEBERGABE.md`
    können veraltet sein. Vor Nutzung gegen `git log` und `app/__init__.py` prüfen. Widersprechen sich
