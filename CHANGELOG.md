@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.8.4] – 2026-12-26
+
 ### Fixed
 
 - **Proxmox-Gäste ohne IP (W39, Kai 2026-12-26):**
