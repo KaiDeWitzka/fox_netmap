@@ -278,7 +278,7 @@ erscheinen als Kategorie `Container`, VMs als `Server/NAS`. SDN-Netze werden als
 
 1. **Datacenter → Permissions → Roles → Create:** Role `fox_netmap` mit `VM.Audit` und `Sys.Audit`. Mit SDN
    zusätzlich `SDN.Audit`. Für IPs aus dem QEMU Guest Agent `VM.GuestAgent.Audit` (PVE 9); unter PVE 8 heißt das
-   Recht `VM.Monitor` und ist nicht rein lesend – ohne es ermittelt fox_netmap die IPs per ARP.
+   Recht `VM.Monitor` und ist nicht rein lesend – ohne es bleiben die übrigen Quellen (siehe unten).
 2. **Datacenter → Permissions → API Tokens → Add:** User `root@pam`, Token-ID `fox_netmap`, **Privilege
    Separation eingeschaltet lassen**. Das Secret wird nur einmal angezeigt.
 3. **Datacenter → Permissions → Add → API Token Permission:** Path `/`, Token `root@pam!fox_netmap`, Role
@@ -302,6 +302,22 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
 HTTP 401 = Token-ID oder Secret falsch bzw. Token gelöscht. HTTP 403 oder „0 Knoten“ = angemeldet, aber die Role
 fehlt (Schritt 3 als _API Token Permission_). Im Log: `Proxmox VE: <url> erreichbar, N Knoten` und
 `Proxmox VE: N VMs/CTs erkannt`.
+
+**Woher die IP eines Gasts kommt** (erster Treffer gewinnt, nur IPv4):
+
+| Quelle                                 | gilt für                       | Voraussetzung                                                                                           |
+| -------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| feste IP in der Netzwerkkarte (`net0`) | Container                      | `VM.Audit`                                                                                              |
+| QEMU Guest Agent                       | laufende VMs                   | Agent im Gast installiert, VM-Option „QEMU Guest Agent“ an, `VM.GuestAgent.Audit` (PVE 8: `VM.Monitor`) |
+| Schnittstellen des Containers          | laufende Container, z. B. DHCP | `VM.Audit`, neueres PVE 8 oder PVE 9                                                                    |
+| feste IP aus Cloud-Init (`ipconfigN`)  | VMs                            | `VM.Audit`                                                                                              |
+| PVE-IPAM                               | SDN-Netze mit DHCP             | `SDN.Audit`, PVE ab 8.1                                                                                 |
+| ARP-Tabelle des fox_netmap-Servers     | alle                           | Gast im selben Netz wie der Server                                                                      |
+
+Der Agent liefert zuerst die Adresse der Karte, deren MAC in der VM-Konfiguration steht, nicht die einer
+Docker-Bridge im Gast. Bleibt ein laufender Gast ohne IP, nennt das Gerätedetail den Grund (Option aus, Agent
+antwortet nicht, Recht fehlt, keine IPv4-Adresse). Auf dem Knoten prüfen: `qm config <vmid> | grep agent` und
+`qm agent <vmid> ping`. Gäste in Netzen, die der Server nicht erreicht, bekommen eine IP, aber keinen Portscan.
 
 ---
 
