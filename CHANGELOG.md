@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Übergabedokument verschlankt (W38):** Befundkatalog (Abschnitt 7) und Wellenplan (Abschnitt 8) aus `docs/produktionsreife/UEBERGABE.md` nach `docs/produktionsreife/befunde-und-wellen.md` verschoben, Nummern unverändert. `UEBERGABE.md` schrumpft von 2358 auf rund 1030 Zeilen; `scripts/checkliste_punkte.py` liest den Katalog von dort und bricht ab, wenn es keine Befunde findet. Guard `test_uebergabe_bleibt_schlank`.
+
+## [2.8.4] – 2026-12-26
+
 ### Fixed
 
 - **Proxmox-Gäste ohne IP (W39, Kai 2026-12-26):**
