@@ -34,6 +34,10 @@ class K8sError(Exception):
 
 def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
     """kubeconfig laden -> {server, token, ca_file|None, insecure_ok}. Wirft K8sError bei Problemen."""
+    import os
+
+    if os.path.isdir(path):
+        raise K8sError(f"kubeconfig {path}: ist ein Verzeichnis - Datei angeben (z. B. {path.rstrip('/')}/config)")
     try:
         with open(path, encoding="utf-8") as fh:
             cfg = yaml.safe_load(fh)

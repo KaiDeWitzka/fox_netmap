@@ -140,6 +140,12 @@ def test_stage_missing_kubeconfig_warns_and_skips() -> None:
     assert k8s.k8s_stage(s) == ([], [])
 
 
+def test_load_kubeconfig_directory_gives_clear_error(tmp_path: Any) -> None:
+    # W40 Live-Test: Pfad zeigte auf ein Verzeichnis (Volume falsch gemountet) -> klare Meldung
+    with pytest.raises(k8s.K8sError, match="ist ein Verzeichnis"):
+        k8s.load_kubeconfig(str(tmp_path))
+
+
 def test_stage_reads_cluster(kubeconfig_file: str, k8s_server: int) -> None:
     s = make_settings(k8s_kubeconfig=kubeconfig_file)
     devs, nodeports = k8s.k8s_stage(s)
