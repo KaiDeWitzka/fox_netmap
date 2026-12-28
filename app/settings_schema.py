@@ -84,6 +84,11 @@ FIELDS: dict[str, SettingField] = {
     "pve_token_id": SettingField(*_STR),
     "pve_token_secret": SettingField(*_STR, secret=True),
     "pve_insecure_tls": SettingField(*_BOOL),
+    # Kubernetes (Backlog #112 #15, W40)
+    "k8s_enabled": SettingField(*_BOOL),
+    "k8s_kubeconfig": SettingField(*_STR),
+    "k8s_context": SettingField(*_STR),
+    "k8s_insecure_tls": SettingField(*_BOOL),
     # Alarm
     "notify_webhook": SettingField(*_STR),
     "notify_gotify": SettingField(*_STR),

@@ -143,6 +143,10 @@ uv run python scripts/gen_env_table.py --check  # prueft die Aktualitaet (Gate/T
 | `NETZ_PVE_TOKEN_ID` | str | (leer) | - | - |  |
 | `NETZ_PVE_TOKEN_SECRET` | str | (leer) | - | Secret (GET nur `configured`) | Secret des API-Tokens; wird nur einmal in PVE angezeigt - Anleitung: Technikerhandbuch 07, Abschnitt 7 'Proxmox VE anbinden' |
 | `NETZ_PVE_INSECURE_TLS` | bool | `false` | - | - |  |
+| `NETZ_K8S_ENABLED` | bool | `false` | - | - |  |
+| `NETZ_K8S_KUBECONFIG` | str | (leer) | - | - |  |
+| `NETZ_K8S_CONTEXT` | str | (leer) | - | - |  |
+| `NETZ_K8S_INSECURE_TLS` | bool | `false` | - | - |  |
 | `NETZ_NOTIFY_WEBHOOK` | str | (leer) | - | - |  |
 | `NETZ_NOTIFY_GOTIFY` | str | (leer) | - | - |  |
 | `NETZ_NOTIFY_NTFY` | str | (leer) | - | - |  |

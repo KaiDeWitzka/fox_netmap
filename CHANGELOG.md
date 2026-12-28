@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Kubernetes-Cluster erkennen (W40, Backlog #112 #15):** Neuer read-only Scan gegen die
+  Kubernetes-API aus einer kubeconfig (`NETZ_K8S_ENABLED`, `NETZ_K8S_KUBECONFIG`, optional
+  `NETZ_K8S_CONTEXT`, `NETZ_K8S_INSECURE_TLS`). Endpunkte: `/api/v1/nodes`, `/api/v1/pods`,
+  `/api/v1/services`. Pods erscheinen als Geräte (synthetische MAC `k8s:<ns>/<pod>`, Kategorie
+  `Container`, Ports aus der Pod-Spec); hostNetwork-Pods und Pods ohne IP werden übersprungen.
+  NodePort-Services werden protokolliert. Rechte des kubeconfig-Tokens bestimmen die Sichtbarkeit.
+
 ### Changed
 
 - **Übergabedokument verschlankt (W38):** Befundkatalog (Abschnitt 7) und Wellenplan (Abschnitt 8) aus `docs/produktionsreife/UEBERGABE.md` nach `docs/produktionsreife/befunde-und-wellen.md` verschoben, Nummern unverändert. `UEBERGABE.md` schrumpft von 2358 auf rund 1030 Zeilen; `scripts/checkliste_punkte.py` liest den Katalog von dort und bricht ab, wenn es keine Befunde findet. Guard `test_uebergabe_bleibt_schlank`.

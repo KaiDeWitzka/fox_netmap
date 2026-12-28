@@ -72,6 +72,12 @@ class Settings(BaseSettings):
         False  # TLS-Zertifikatspruefung abschalten (selbstsigniert); nur im eigenen LAN (MITM-Risiko)
     )
     pve_token_secret: str = ""  # Secret des API-Tokens (PVEAPIToken-Header); secret, nie geloggt
+    # Kubernetes API (Backlog #112 #15, W40): default AUS. Read-only GETs gegen den API-Server
+    # aus der kubeconfig; Rechte des kubeconfig-Tokens bestimmen die Sichtbarkeit.
+    k8s_enabled: bool = False
+    k8s_kubeconfig: str = ""  # Pfad zur kubeconfig, z. B. /config/kubeconfig
+    k8s_context: str = ""  # optional: Context; sonst current-context der kubeconfig
+    k8s_insecure_tls: bool = False  # TLS-Pruefung abschalten (selbstsignierte Cluster-CA); nur eigenes LAN
     auth_enabled: bool = True
     auth_user: str = "admin"
     auth_pass: str = ""

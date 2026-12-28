@@ -1,0 +1,210 @@
+"""Kubernetes API (read-only) fuer die Cluster-Erkennung (Backlog #112 #15, W40).
+
+Nur lesende Endpunkte gegen den API-Server aus der kubeconfig:
+  GET /api/v1/nodes, /api/v1/pods, /api/v1/services
+Authentifizierung ueber das Bearer-Token des kubeconfig-Users - die Rechte des
+Tokens bestimmen, was sichtbar ist (read-only-User sieht nur, was er lesen darf).
+Die kubeconfig liegt als Datei vor (NETZ_K8S_KUBECONFIG); ihr Inhalt wird nie geloggt.
+"""
+
+import base64
+import contextlib
+import json
+import logging
+import os
+import ssl
+import tempfile
+import urllib.error
+import urllib.request
+from typing import Any
+
+import yaml
+
+from ..logsetup import warn_once
+from ..types import Device
+
+log = logging.getLogger("fox_netmap")
+
+DEFAULT_TIMEOUT = 10.0
+
+
+class K8sError(Exception):
+    """API nicht erreichbar oder Antwort nicht als JSON lesbar."""
+
+
+def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
+    """kubeconfig laden -> {server, token, ca_file|None, insecure_ok}. Wirft K8sError bei Problemen."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            cfg = yaml.safe_load(fh)
+    except (OSError, yaml.YAMLError) as exc:
+        raise K8sError(f"kubeconfig {path}: {type(exc).__name__}") from exc
+    if not isinstance(cfg, dict):
+        raise K8sError(f"kubeconfig {path}: kein YAML-Objekt")
+    ctx_name = context or cfg.get("current-context") or ""
+    contexts = {c.get("name"): c.get("context", {}) for c in cfg.get("contexts") or []}
+    if ctx_name not in contexts:
+        raise K8sError(f"kubeconfig {path}: Context '{ctx_name}' nicht gefunden")
+    ctx = contexts[ctx_name]
+    clusters = {c.get("name"): c.get("cluster", {}) for c in cfg.get("clusters") or []}
+    users = {u.get("name"): u.get("user", {}) for u in cfg.get("users") or []}
+    cluster = clusters.get(ctx.get("cluster", ""), {})
+    user = users.get(ctx.get("user", ""), {})
+    server = cluster.get("server") or ""
+    if not server:
+        raise K8sError(f"kubeconfig {path}: Context '{ctx_name}' hat keine server-URL")
+    token = user.get("token") or ""
+    ca_file = None
+    ca_data = cluster.get("certificate-authority-data")
+    if ca_data:
+        # CA als temporaere Datei - ssl.create_default_context(cafile=...) braucht einen Pfad
+        fd, ca_file = tempfile.mkstemp(prefix="fox-k8s-ca-", suffix=".pem")
+        with open(fd, "wb") as fh:
+            fh.write(base64.b64decode(ca_data))
+    elif cluster.get("certificate-authority"):
+        ca_file = cluster["certificate-authority"]
+    return {
+        "server": server.rstrip("/"),
+        "token": token,
+        "ca_file": ca_file,
+        "insecure_skip": bool(cluster.get("insecure-skip-tls-verify")),
+    }
+
+
+def api_get(server: str, path: str, token: str, ca_file: str | None, verify: bool, timeout: float) -> Any:
+    """GET <server><path> als JSON. Read-only: der Aufrufer fragt nur lesende Pfade ab."""
+    req = urllib.request.Request(server + path, headers={"Accept": "application/json"})  # noqa: S310 - server kommt aus der kubeconfig des Betreibers
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    ctx = ssl.create_default_context(cafile=ca_file)
+    if not verify:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:  # noqa: S310 - siehe Request oben
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise K8sError(f"{server}{path}: {type(exc).__name__}") from exc
+
+
+def pod_ports(pod: dict[str, Any]) -> list[int]:
+    """Container-Ports aus der Pod-Spec (containerPort), dedupliziert und sortiert."""
+    ports: set[int] = set()
+    for c in (pod.get("spec") or {}).get("containers") or []:
+        for p in c.get("ports") or []:
+            cp = p.get("containerPort")
+            if isinstance(cp, int):
+                ports.add(cp)
+    return sorted(ports)
+
+
+def parse_pods(pods: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """/api/v1/pods-Eintraege -> normalisierte Pod-Dicts.
+
+    hostNetwork-Pods teilen die IP des Nodes und werden uebersprungen (sonst Duplikat
+    des Node-Geraets); Pods ohne Pod-IP (Pending) ebenfalls.
+    """
+    out: list[dict[str, Any]] = []
+    for pod in pods:
+        meta = pod.get("metadata") or {}
+        spec = pod.get("spec") or {}
+        status = pod.get("status") or {}
+        name = meta.get("name") or ""
+        ns = meta.get("namespace") or "default"
+        ip = status.get("podIP") or ""
+        if spec.get("hostNetwork") or not ip or not name:
+            continue
+        out.append(
+            {
+                "name": name,
+                "namespace": ns,
+                "ip": ip,
+                "node": spec.get("nodeName") or "",
+                "phase": status.get("phase") or "",
+                "ports": pod_ports(pod),
+            }
+        )
+    return out
+
+
+def parse_services(services: list[dict[str, Any]]) -> dict[str, list[int]]:
+    """NodePort-Services: {namespace/name: [nodePort, ...]} - die Ports, die auf jedem Node offen sind."""
+    out: dict[str, list[int]] = {}
+    for svc in services:
+        meta = svc.get("metadata") or {}
+        spec = svc.get("spec") or {}
+        if spec.get("type") != "NodePort":
+            continue
+        key = f"{meta.get('namespace') or 'default'}/{meta.get('name') or ''}"
+        ports = sorted({int(p.get("nodePort")) for p in spec.get("ports") or [] if isinstance(p.get("nodePort"), int)})
+        if key and ports:
+            out[key] = ports
+    return out
+
+
+def to_device(pod: dict[str, Any], cluster_server: str) -> Device:
+    """Pod -> Geraete-Dict (synthetische MAC wie beim Docker-Container, Kategorie setzt classify)."""
+    return {
+        "ip": pod["ip"],
+        "mac": f"k8s:{pod['namespace']}/{pod['name']}",
+        "hostname": f"{pod['name']}.{pod['namespace']}",
+        "ports": [{"port": p} for p in pod["ports"]],
+        "is_container": True,
+        "subnet": "",
+        "source": "kubernetes",
+        "k8s": {
+            "cluster": cluster_server,
+            "namespace": pod["namespace"],
+            "pod": pod["name"],
+            "node": pod["node"],
+            "phase": pod["phase"],
+        },
+    }
+
+
+def k8s_stage(settings: Any) -> tuple[list[Device], list[str]]:
+    """K8s-Cluster aus kubeconfig read-only abfragen, Pods als Geraete liefern.
+
+    Rueckgabe: (Pod-Devices, NodePort-Liste zur Protokollierung).
+    """
+    if not getattr(settings, "k8s_enabled", False):
+        return [], []
+    kubeconfig = getattr(settings, "k8s_kubeconfig", "") or ""
+    if not kubeconfig:
+        warn_once("k8s:incomplete", "Kubernetes aktiv, aber NETZ_K8S_KUBECONFIG fehlt - Stage uebersprungen")
+        return [], []
+    verify = not getattr(settings, "k8s_insecure_tls", False)
+    try:
+        kc = load_kubeconfig(kubeconfig, getattr(settings, "k8s_context", "") or "")
+    except K8sError as exc:
+        warn_once("k8s:kubeconfig", "kubeconfig nicht lesbar (%s)", exc)
+        return [], []
+    if kc["insecure_skip"]:
+        verify = False
+    if not verify:
+        log.warning(
+            "Kubernetes: TLS-Zertifikatspruefung deaktiviert (NETZ_K8S_INSECURE_TLS=1 oder insecure-skip-tls-verify in kubeconfig); nur im eigenen LAN verwenden (MITM-Risiko)"
+        )
+    server, token, ca_file = kc["server"], kc["token"], kc["ca_file"]
+    try:
+        nodes = api_get(server, "/api/v1/nodes", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
+        pods = api_get(server, "/api/v1/pods", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
+        services = api_get(server, "/api/v1/services", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
+    except K8sError as exc:
+        warn_once(f"k8s:{server}", "K8s-API nicht erreichbar (%s)", exc)
+        return [], []
+    finally:
+        if ca_file:
+            with contextlib.suppress(OSError):
+                os.unlink(ca_file)
+    parsed = parse_pods(pods)
+    node_ports = parse_services(services)
+    devices = [to_device(p, server) for p in parsed]
+    log.info(
+        "Kubernetes: %s erreichbar, %s Nodes, %s Pods als Geraete uebernommen, %s NodePort-Services",
+        server,
+        len(nodes),
+        len(devices),
+        len(node_ports),
+    )
+    return devices, [f"{k}:{','.join(map(str, v))}" for k, v in sorted(node_ports.items())]

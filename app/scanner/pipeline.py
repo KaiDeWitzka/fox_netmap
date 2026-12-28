@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 from .. import db, netutil
 from ..config import Settings
 from ..types import Device
-from . import categorize, discover, docker, fritz_web, ipv6, mdns, names, oui, ports, pve, snmp, topology, tr064
+from . import categorize, discover, docker, fritz_web, ipv6, k8s, mdns, names, oui, ports, pve, snmp, topology, tr064
 
 SEED_OUI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "oui_seed.txt")
 
@@ -843,6 +843,17 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     pve_devs, pve_parent, pve_subnets = pve_stage(settings, live)
     check_cancel(conn)
     _merge_pve_guests(devices, pve_devs, hostnames)
+    # W40 (Backlog #112 #15): Kubernetes-Cluster read-only abfragen, Pods als Geraete
+    k8s_devs, k8s_nodeports = k8s.k8s_stage(settings)
+    if k8s_devs:
+        existing_ips = {d.get("ip") for d in devices if d.get("ip")}
+        added = [dict(d) for d in k8s_devs if d.get("ip") not in existing_ips]
+        if added:
+            log.info("Kubernetes: %s Pods als Geraete uebernommen", len(added))
+        devices.extend(added)
+    if k8s_nodeports:
+        log.info("Kubernetes: NodePort-Services: %s", ", ".join(k8s_nodeports))
+    check_cancel(conn)
     extra_subnets = [s for s in docker_subnets + pve_subnets + bridge_subs if s and s not in subnets]
     ctx: Ctx = {
         "settings": settings,
