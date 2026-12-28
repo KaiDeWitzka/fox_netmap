@@ -1,9 +1,15 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
+- **W39 (Kai-Go 2026-12-26)** auf `vibe/pve-gast-ips-dnf9`, Basis `main` d0c121a (v2.8.3): IPs und Namen der
+  Proxmox-Gäste, Grund für fehlende IP, Geister-Geräte `ip:<IPv6>`, Kategorie der PVE-Gäste
+  (Kai-Go 2026-12-27), Testsuite nur noch gegen localhost. PR #262. W38 ist durch #260 belegt.
 - **Stand:** 2026-12-14, `main` e3e65b8 (v2.8.1 + W32 #240, W33 #242, Dependabot #243–#245). **W34 in Arbeit** auf
   `vibe/w34-doku-hygiene-4981f3` (Kai-Go 2026-12-14): Konfliktreste aus #242 in `STAND.md`/`CHANGELOG.md`
   entfernt + Gate-Test, `STAND.md` gekürzt (Verlauf nach `ARCHIV.md`), Checkliste und `review.md` nachgezogen.
   Review-Runde 20 (W33) beantwortet (Kai-Go): `Nacharbeit`, drei Soll-Punkte.
+- **W38 (Kai-Go 2026-12-22):** Befundkatalog und Wellenplan aus `UEBERGABE.md` nach
+  `befunde-und-wellen.md` ausgelagert (2358 → rund 1030 Zeilen), Draft-PR. Abschnitt 10 folgt per
+  Sync aus `coding_vorlage`, sobald Kai ihn anweist.
 - **Nächste Welle:** keine ohne Go von Kai. Vorschlag **W35** = Nacharbeit Runde 20 (Test der Fokusfalle, ESC mit
   Fokus auf `body`, `update_vendor.mjs`-Regexe + `vendor_version.mjs` für `marked`).
 - **Dependabot:** #244 uv 0.13.15 im Image und #245 setup-uv 10.4.2 am 2026-12-14 gemerged (`e3e65b8`); nach dem

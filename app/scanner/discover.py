@@ -431,7 +431,9 @@ def _probe_subnet_v6(
             live.setdefault(ip, "tcp")
     else:
         replies = ping6_all_nodes(max(2.0, timeout))
-        neigh6 = neigh6_table()  # nach dem Multicast-Ping aktualisierte NDP-Tabelle
+        # nach dem Multicast-Ping aktualisierte NDP-Tabelle; Eintraege, die inzwischen auf FAILED stehen, behalten
+        # ihre MAC aus der ersten Abfrage - sonst wuerde aus ihnen ein Geraet ohne MAC (ip:2001:db8::...)
+        neigh6 = {**neigh6, **neigh6_table()}
         ndp = [ip for ip in neigh6 if in_net(ip, net)]
         # C-8: die nach dem Multicast-Ping neu berechneten NDP-Eintraege ins Ergebnis uebernehmen
         for ip in ndp:

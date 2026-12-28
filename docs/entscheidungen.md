@@ -74,6 +74,7 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
 - **Entscheidung:** Anbindung über die PVE-REST-API (`https://host:8006/api2/json`), ausschließlich read-only GETs
   (`nodes`, `nodes/{n}/qemu`, `nodes/{n}/lxc`, `nodes/{n}/{qemu|lxc}/{vmid}/config` fuer MAC/IP aus `net0`,
   `nodes/{n}/qemu/{vmid}/agent/network-get-interfaces` fuer die IP via QEMU-Guest-Agent, Fallback ARP-Tabelle;
+  seit W39 auch `nodes/{n}/lxc/{vmid}/interfaces`, Cloud-Init `ipconfigN` und `cluster/sdn/ipams/pve/status`;
   SDN: `cluster/sdn/vnets` + `cluster/sdn/vnets/{vnet}/subnets` (Subnetz-CIDRs inkl. Gateway/SNAT - Rolle braucht
   ggf. zusaetzlich `SDN.Audit`; ohne SDN-Rechte fail-safe mit warn_once),
   Authentifizierung per API-Token im `PVEAPIToken`-Header.
@@ -119,3 +120,8 @@ Q-13/Q-12/Q-16). Verhalten aendert sich dadurch nicht.
   MAC, wenn per DHCP kein Name kommt) gilt als Platzhalter. Weil der DNS der FRITZ!Box diese Namen auch als PTR
   liefert, fragt `names.resolve_all` bei einem Platzhalter-PTR zusätzlich mDNS; ein Platzhalter ersetzt nie einen
   anderen. Nachweis: `tests/test_w26_pc_mac_names.py`.
+
+## D-4 – Barrierefreiheits-Doku für fox_netmap und fox_orgtool (2026-12-24, Kai: „eigenes Dokument, auch prüfen und ggf. verfassen“)
+
+- **Verhalten:** eigenes Dokument je Repo (`docs/08-barrierefreiheit.md`/`.en.md` hier, `docs/12-barrierefreiheit.*` in fox_orgtool); Rechtsstand online geprüft (BITV 2.0 → EN 301 549 V3.2.1 → WCAG 2.1 AA verbindlich; EN 301 549 V4.1.1 mit WCAG 2.2 ab Sep 2026, Amtsblatt expected Dez 2026)
+- **Umsetzungsstand netmap:** Anforderung 15 in 01-anforderungen.md; test_a11y_css.py (7 Tests), ARIA/Skip-Link/Tastatur in app/static/index.html; offen: Screenreader-Test, BITV-Erklärung/Feedback-Mechanismus

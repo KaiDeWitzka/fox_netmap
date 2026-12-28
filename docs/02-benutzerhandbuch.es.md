@@ -146,6 +146,9 @@ Un clic en un dispositivo – en el mapa o en la tabla – abre los **detalles**
   fox_netmap asignó esta categoría (por ejemplo «puerto abierto 8006»).
 - **Red:** dirección IP e IPv6, dirección MAC, rango de red, tipo de conexión (por ejemplo `LAN · LAN 2` o
   `WLAN · 5 GHz`), **Conectado a** y si el dispositivo está conectado por VPN.
+- **¿Sin IP?** Si una máquina virtual o un contenedor está en marcha en Proxmox, pero fox_netmap no puede averiguar
+  su dirección IP, el campo **IP** indica el motivo, por ejemplo «el agente invitado QEMU no responde». Se corrige
+  en Proxmox o en la propia máquina virtual.
 - **IPv6:** las direcciones IPv6 estables del dispositivo, cada una con su tipo: **global** (accesible desde
   Internet) o **local (ULA)** (solo red doméstica). Muchos dispositivos cambian además cada día de **direcciones
   temporales**; solo se cuentan («+2 dirección(es) temporal(es)») y no se guardan.

@@ -39,6 +39,8 @@ class Device(TypedDict, total=False):
     pve_host: str
     pve_host_mac: str
     pve: dict[str, Any]
+    # Warum ein laufender PVE-Gast keine IP hat: agent_disabled, agent_off, agent_forbidden, no_ip ('' = IP bekannt)
+    ip_hint: str
 
 
 class PortRow(TypedDict, total=False):
@@ -94,6 +96,7 @@ class DeviceRow(TypedDict, total=False):
     ip6_addrs: Any  # W29: JSON-Text in der Liste, im Detail die aufgeloeste Liste
     ip6_temp: int
     ports6_str: str | None
+    ip_hint: str  # Grund fuer fehlende IP eines PVE-Gasts (Codes siehe Device)
     ports6_ts: str  # W29: letzte IPv6-Portpruefung ('' = noch nie); Ziel/Signatur bleiben intern
     x: float | None
     y: float | None
