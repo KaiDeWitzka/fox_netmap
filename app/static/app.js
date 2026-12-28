@@ -2150,6 +2150,10 @@ function bindSidebar() {
       pve_user: document.getElementById("st-pveuser").value,
       pve_token_id: document.getElementById("st-pvetokenid").value,
       pve_insecure_tls: document.getElementById("st-pveinsecuretls").checked,
+      k8s_enabled: document.getElementById("st-k8s").checked,
+      k8s_kubeconfig: document.getElementById("st-k8skubeconfig").value,
+      k8s_context: document.getElementById("st-k8scontext").value,
+      k8s_insecure_tls: document.getElementById("st-k8sinsecuretls").checked,
     };
     const fritzPassVal = document.getElementById("st-fritzpass").value;
     if (fritzPassVal) body.fritz_pass = fritzPassVal;
@@ -2485,6 +2489,10 @@ async function loadSettings() {
   document.getElementById("st-pveuser").value = s.pve_user || "";
   document.getElementById("st-pvetokenid").value = s.pve_token_id || "";
   document.getElementById("st-pveinsecuretls").checked = String(s.pve_insecure_tls) === "true" || s.pve_insecure_tls === true;
+  document.getElementById("st-k8s").checked = s.k8s_enabled === true || s.k8s_enabled === "true";
+  document.getElementById("st-k8skubeconfig").value = s.k8s_kubeconfig || "";
+  document.getElementById("st-k8scontext").value = s.k8s_context || "";
+  document.getElementById("st-k8sinsecuretls").checked = String(s.k8s_insecure_tls) === "true" || s.k8s_insecure_tls === true;
   loadTokens();
 }
 

@@ -363,14 +363,27 @@ def fetch_sdn_subnets(base: str, auth: str, verify: bool, timeout: float = DEFAU
 
 
 def sdn_subnet_cidrs(subnets: list[dict[str, Any]]) -> list[str]:
-    """Nur gueltige CIDRs uebernehmen (ipaddress), Rest mit warn_once melden."""
+    """Nur gueltige CIDRs uebernehmen (ipaddress), Rest mit warn_once melden.
+
+    PVE 9 liefert das Subnetz teils als kombinierten Schluessel "<zone>-<ip>-<prefix>"
+    (z. B. "orgtest-10.99.0.0-24") - daraus wird der CIDR per Regex extrahiert.
+    """
     out: list[str] = []
     for s in subnets:
-        cidr = s.get("subnet", "")
+        cidr = str(s.get("subnet", ""))
         try:
             out.append(str(ipaddress.ip_network(cidr, strict=False)))
+            continue
         except ValueError:
-            warn_once(f"pve:sdn:cidr:{cidr}", "ungueltiges SDN-Subnetz wird uebersprungen: %s", cidr)
+            pass
+        m = re.search(r"(\d{1,3}(?:\.\d{1,3}){3})[-/](\d{1,2})", cidr)
+        if m:
+            try:
+                out.append(str(ipaddress.ip_network(f"{m.group(1)}/{m.group(2)}", strict=False)))
+                continue
+            except ValueError:
+                pass
+        warn_once(f"pve:sdn:cidr:{cidr}", "ungueltiges SDN-Subnetz wird uebersprungen: %s", cidr)
     return sorted(set(out))
 
 

@@ -270,6 +270,13 @@ def test_sdn_subnet_cidrs_filters_invalid(caplog: pytest.LogCaptureFixture) -> N
     assert "kaputt" in caplog.text
 
 
+def test_sdn_subnet_cidrs_pve9_zone_key() -> None:
+    # PVE 9: Subnetz als kombinierter Schluessel "<zone>-<ip>-<prefix>" (z. B. orgtest-10.99.0.0-24)
+    logsetup.reset_run_warnings()
+    out = pve.sdn_subnet_cidrs([{"subnet": "orgtest-10.99.0.0-24"}, {"subnet": "10.10.0.0/24"}])
+    assert out == ["10.10.0.0/24", "10.99.0.0/24"]
+
+
 def test_fetch_sdn_subnets_ok(pve_server: int) -> None:
     base = f"http://127.0.0.1:{pve_server}/api2/json"
     subs = pve.fetch_sdn_subnets(base, auth=f"{TOKEN_ID}={SECRET}", verify=True, timeout=5)
