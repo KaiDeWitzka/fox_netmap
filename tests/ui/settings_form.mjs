@@ -39,6 +39,8 @@ export async function run() {
     h.doc.getElementById("st-snmpcommunity").value === "" && !h.doc.getElementById("st-snmpcommunity-clear").hidden);
   h.check("E-9: PVE-Abschnitt vorhanden, Token-Secret nicht konfiguriert -> Loeschen-Button versteckt",
     !!h.doc.getElementById("st-pve") && !!h.doc.getElementById("st-pvetokensecret") && h.doc.getElementById("st-pvetokensecret-clear").hidden);
+  h.check("W40: K8s-Abschnitt vorhanden (Checkbox + kubeconfig/context + insecure-TLS)",
+    !!h.doc.getElementById("st-k8s") && !!h.doc.getElementById("st-k8skubeconfig") && !!h.doc.getElementById("st-k8scontext") && !!h.doc.getElementById("st-k8sinsecuretls"));
   h.doc.getElementById("st-snmpcommunity-clear").click();
   await sleep(100);
   const patch = [...h.calls].reverse().find((c) => c.url.includes("/api/settings") && c.method === "PATCH");
