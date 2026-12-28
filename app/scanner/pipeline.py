@@ -69,6 +69,11 @@ def _merge_addr(target: dict[str, Any], ip: str) -> None:
 
 def _adopt_history_mac(d: dict[str, Any], conn: sqlite3.Connection | None) -> None:
     """Ohne ARP-MAC: bekannte MAC zur IP aus der Historie, sonst Platzhalter ip:<ip>."""
+    # W39: eine EUI-64-Adresse enthaelt die MAC selbst - sonst entstuende je IPv6-Praefix ein Geister-Geraet
+    own = netutil.mac_from_eui64(d["ip"])
+    if own:
+        d["mac"] = own
+        return
     hist = known_mac(conn, d["ip"])
     d["mac"] = hist or f"ip:{d['ip']}"
     if hist:
@@ -747,6 +752,34 @@ def check_cancel(conn: sqlite3.Connection | None) -> None:
         raise ScanCancelled()
 
 
+def _merge_pve_guests(devices: list[dict[str, Any]], pve_devs: list[Device], hostnames: dict[str, str]) -> None:
+    """PVE-Gaeste in die Geraeteliste uebernehmen: bekannte MAC anreichern, sonst als neues Geraet anhaengen."""
+    by_mac = {d.get("mac"): d for d in devices if d.get("mac")}
+    existing_ips = {d.get("ip") for d in devices if d.get("ip")}
+    added = 0
+    for pd in pve_devs:
+        cur = by_mac.get(pd.get("mac", ""))
+        if cur is None:
+            if not pd.get("ip") or pd["ip"] not in existing_ips:
+                devices.append(dict(pd))
+                added += 1
+            continue
+        # MAC schon per ARP/Scan bekannt: vorhandenes Geraet anreichern statt Duplikat
+        ip, known = cur.get("ip", ""), cur.get("hostname", "")
+        ptr = hostnames.get(ip, "")
+        if (not known or _is_default_hostname(known, ip)) and (not ptr or _is_default_hostname(ptr, ip)):
+            # W39: Name aus Proxmox statt FRITZ!Box-Platzhalter; ein echter DNS-Name gewinnt weiterhin (W19)
+            cur["hostname"] = pd.get("hostname", "") or known
+        cur["pve"] = pd["pve"]
+        cur["pve_host"] = pd.get("pve_host", "")
+        cur["pve_host_mac"] = pd.get("pve_host_mac", "")
+        if not ip:
+            cur["ip"] = pd.get("ip", "")
+            cur["ip_hint"] = pd.get("ip_hint", "")
+    if added:
+        log.info("Proxmox VE: %s VMs/CTs als Geraete uebernommen", added)
+
+
 def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Pipeline: sammeln -> zusammenfuehren -> anreichern -> finalisieren (Q-3).
 
@@ -809,27 +842,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     check_cancel(conn)
     pve_devs, pve_parent, pve_subnets = pve_stage(settings, live)
     check_cancel(conn)
-    if pve_devs:
-        by_mac = {d.get("mac"): d for d in devices if d.get("mac")}
-        existing_ips = {d.get("ip") for d in devices if d.get("ip")}
-        added_pve = 0
-        for pd in pve_devs:
-            mac = pd.get("mac", "")
-            if mac in by_mac:
-                # MAC schon per ARP/Scan bekannt: vorhandenes Geraet anreichern statt Duplikat
-                by_mac[mac].setdefault("hostname", pd.get("hostname", ""))
-                by_mac[mac]["pve"] = pd["pve"]
-                by_mac[mac]["pve_host"] = pd.get("pve_host", "")
-                by_mac[mac]["pve_host_mac"] = pd.get("pve_host_mac", "")
-                if not by_mac[mac].get("ip") and pd.get("ip"):
-                    by_mac[mac]["ip"] = pd["ip"]
-                continue
-            if pd.get("ip") and pd["ip"] in existing_ips:
-                continue
-            devices.append(dict(pd))
-            added_pve += 1
-        if added_pve:
-            log.info("Proxmox VE: %s VMs/CTs als Geraete uebernommen", added_pve)
+    _merge_pve_guests(devices, pve_devs, hostnames)
     extra_subnets = [s for s in docker_subnets + pve_subnets + bridge_subs if s and s not in subnets]
     ctx: Ctx = {
         "settings": settings,

@@ -2,6 +2,43 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Übergabedokument verschlankt (W38):** Befundkatalog (Abschnitt 7) und Wellenplan (Abschnitt 8) aus `docs/produktionsreife/UEBERGABE.md` nach `docs/produktionsreife/befunde-und-wellen.md` verschoben, Nummern unverändert. `UEBERGABE.md` schrumpft von 2358 auf rund 1030 Zeilen; `scripts/checkliste_punkte.py` liest den Katalog von dort und bricht ab, wenn es keine Befunde findet. Guard `test_uebergabe_bleibt_schlank`.
+
+## [2.8.4] – 2026-12-26
+
+### Fixed
+
+- **Proxmox-Gäste ohne IP (W39, Kai 2026-12-26):**
+  - Die Antwort des QEMU Guest Agent wurde falsch gelesen (echtes PVE liefert `data.result`). Agent-IPs kamen deshalb
+    nie an, auch bei laufendem Agent. Die Karte aus der VM-Konfiguration hat jetzt Vorrang vor einer Docker-Bridge.
+  - Der Rückfall auf die ARP-Tabelle suchte in der falschen Richtung und fand nie etwas.
+  - Neue Quellen: Laufzeit-IP von Containern (DHCP), feste IP aus Cloud-Init, PVE-IPAM bei SDN mit DHCP.
+- **Proxmox-Name statt FRITZ!Box-Platzhalter (W39):** Ein Gast, den die FRITZ!Box nur als `PC-<IP>` kennt, bekommt
+  seinen Namen aus Proxmox. Ein echter DNS-Name hat weiterhin Vorrang.
+- **Kategorie der Proxmox-Gäste (W39):** VMs erscheinen jetzt als `Server/NAS`, Container als `Container`, wie im
+  Handbuch beschrieben. Bisher blieb die Erkennung wirkungslos. Von Hand gesetzte Kategorien bleiben erhalten.
+- **Geister-Geräte `ip:<IPv6>` (W39):** Verlor die Nachbartabelle während des Scans eine MAC, entstand je IPv6-Präfix
+  ein namenloses Doppel eines bekannten Geräts. Die MAC bleibt jetzt erhalten bzw. wird aus der EUI-64-Adresse
+  gelesen; vorhandene Doppel entfernt der nächste Start (Notiz und Raum gehen auf das echte Gerät über).
+
+### Changed
+
+- **Tests ohne echtes Netz (W39):** Die Testsuite kann nur noch localhost erreichen. Bisher gingen in sieben Tests
+  TR-064-Abfragen an `192.168.178.1`.
+
+### Added
+
+- **Grund für fehlende IP (W39):** Läuft ein Proxmox-Gast ohne bekannte IP, nennt das Gerätedetail den Grund (Agent
+  ausgeschaltet, antwortet nicht, Recht fehlt, keine IPv4-Adresse), in allen 6 Sprachen. Neues API-Feld `ip_hint`.
+
+### Doku: Barrierefreiheit (D-4)
+
+- **Fix (CI):** pip-audit meldete CVE-2026-137940 (pillow <13.1.0, ImageMath-Integer-Overflow → SIGFPE, CVSS 5.7 medium, lokaler DoS, kein bekannter Exploit). Fix (pillow 13.1.0) noch nicht auf PyPI – daher dokumentierte Ausnahme in `[tool.pip-audit]`; nach Release von 13.1.0 entfernen und Lock heben
+
+- Neu: `docs/08-barrierefreiheit.md` + `.en.md` – rechtlicher Rahmen (BITV 2.0 → EN 301 549 V3.2.1 → WCAG 2.1 AA; Ausblick V4.1.1/WCAG 2.2, online geprüft 2026-12-24), Umsetzungsstand (Anforderung 15, test_a11y_css.py, ARIA/Skip-Link/Tastatur) und offene Punkte (Screenreader-Test, BITV-Erklärung/Feedback)
+
 ## [2.8.3] – 2026-12-17
 
 ### Fixed
@@ -590,7 +627,7 @@ Produktionsreife Welle 7 (Struktur + Typen, siehe docs/produktionsreife/UEBERGAB
 - Q-2: `validate_settings` als `validation.validate_patch(data)` mit einzelnen Check-Helfern; Meldungen woertlich gleich
 - TL-5: `app/types.py` mit `DeviceRow`/`Device`/`DeviceDetail` (TypedDict) + `response_model=` an devices/device/meta/health/categories/sites/scan-status/tokens/rooms; `uv run mypy --strict app` gruen (war 162 Fehler), neuer Gate-Schritt
 - Q-16: DB-Alt-Aliase `subnet`/`fritz_url` werden beim Start auf `subnets`/`fritz_urls` migriert (`db._migrate_setting_aliases`, Tests `test_legacy_alias_migrated*`); env-Aliase bleiben deprecated (docs/entscheidungen.md)
-- Q-13: nur als Entscheidungsvermerk in `docs/entscheidungen.md` (Kategorienamen, Logger, NETZ_-Praefix bleiben in dieser Kampagne)
+- Q-13: nur als Entscheidungsvermerk in `docs/entscheidungen.md` (Kategorienamen, Logger, NETZ\_-Praefix bleiben in dieser Kampagne)
 - Stand nach W7: 416 pytest, `mypy --strict app` 0 Fehler, ruff C90 ohne Ausnahmen, gate gruen
 
 Produktionsreife Welle 8 (Doku, siehe docs/produktionsreife/UEBERGABE.md) - kein Laufzeitverhalten geaendert ausser D-3:
