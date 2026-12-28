@@ -58,6 +58,10 @@ strict_optional = true
 module = "reportlab.*"
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = "yaml"
+ignore_missing_imports = true  # types-PyYAML nicht in der dev-Gruppe; yaml.safe_load ist untyped-ok
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

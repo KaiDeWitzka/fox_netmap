@@ -38,6 +38,8 @@ class Device(TypedDict, total=False):
     # Proxmox VE (E-9): VM/CT als Geraet; pve_host(_mac) ist die Anbindung an den PVE-Host
     pve_host: str
     pve_host_mac: str
+    # Kubernetes (Backlog #112 #15, W40): Pod als Geraet; k8s-Dict mit Cluster/Namespace/Node/Phase
+    k8s: dict[str, Any]
     pve: dict[str, Any]
     # Warum ein laufender PVE-Gast keine IP hat: agent_disabled, agent_off, agent_forbidden, no_ip ('' = IP bekannt)
     ip_hint: str

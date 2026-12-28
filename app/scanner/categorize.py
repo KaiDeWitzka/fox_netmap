@@ -480,6 +480,9 @@ def classify(
     bei Gleichstand die CATEGORIES-Reihenfolge (Q-14).
     guest: PVE-Gast (E-9), "vm"/"ct" oder der Typ der PVE-API "qemu"/"lxc" (W39)."""
     if is_container:
+        # W40: K8s-Pods tragen die synthetische MAC "k8s:<ns>/<pod>"
+        if mac.startswith("k8s:"):
+            return CONTAINER, "k8s:pod"
         return CONTAINER, "docker:container"
     if guest in ("ct", "lxc"):
         return CONTAINER, "pve:ct"

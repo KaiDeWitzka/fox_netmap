@@ -1,0 +1,147 @@
+"""Tests fuer die Kubernetes-Cluster-Erkennung ueber die API (Backlog #112 #15, W40).
+
+Fixture: lokaler HTTP-Server (127.0.0.1, ephemerer Port), der die read-only Endpunkte
+/api/v1/nodes, /api/v1/pods, /api/v1/services answered, plus eine kubeconfig im tmp_path.
+Kein Cluster noetig.
+"""
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+import pytest
+import yaml
+
+from app.config import Settings
+from app.scanner import categorize, k8s
+from app.settings_schema import FIELDS
+
+NODES = {
+    "items": [{"metadata": {"name": "node1"}, "status": {"addresses": [{"type": "InternalIP", "address": "10.0.0.5"}]}}]
+}
+
+PODS = {
+    "items": [
+        {
+            "metadata": {"name": "web-abc", "namespace": "shop"},
+            "spec": {
+                "nodeName": "node1",
+                "containers": [{"name": "web", "ports": [{"containerPort": 80}, {"containerPort": 443}]}],
+            },
+            "status": {"phase": "Running", "podIP": "10.244.0.11"},
+        },
+        {
+            "metadata": {"name": "hostnet-agent", "namespace": "kube-system"},
+            "spec": {"nodeName": "node1", "hostNetwork": True, "containers": []},
+            "status": {"phase": "Running", "podIP": "10.0.0.5"},  # Node-IP -> uebersprungen
+        },
+        {
+            "metadata": {"name": "pending-pod", "namespace": "default"},
+            "spec": {"nodeName": "node1", "containers": []},
+            "status": {"phase": "Pending"},  # keine podIP -> uebersprungen
+        },
+    ]
+}
+
+SERVICES = {
+    "items": [
+        {
+            "metadata": {"name": "web", "namespace": "shop"},
+            "spec": {"type": "NodePort", "ports": [{"nodePort": 30080, "port": 80}]},
+        },
+        {
+            "metadata": {"name": "internal", "namespace": "default"},
+            "spec": {"type": "ClusterIP", "ports": [{"port": 5432}]},
+        },
+    ]
+}
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        payload = {"/api/v1/nodes": NODES, "/api/v1/pods": PODS, "/api/v1/services": SERVICES}.get(self.path)
+        body = json.dumps(payload or {"items": []}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args: Any) -> None:
+        pass
+
+
+@pytest.fixture()
+def k8s_server() -> int:
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv.server_address[1]
+    srv.shutdown()
+
+
+@pytest.fixture()
+def kubeconfig_file(tmp_path: Any, k8s_server: int) -> str:
+    cfg = {
+        "apiVersion": "v1",
+        "kind": "Config",
+        "current-context": "test",
+        "clusters": [{"name": "test", "cluster": {"server": f"http://127.0.0.1:{k8s_server}"}}],
+        "contexts": [{"name": "test", "context": {"cluster": "test", "user": "test"}}],
+        "users": [{"name": "test", "user": {"token": "secret-token"}}],
+    }
+    p = tmp_path / "kubeconfig"
+    p.write_text(yaml.safe_dump(cfg))
+    return str(p)
+
+
+def make_settings(**kw: Any) -> Settings:
+    base = dict(auth_enabled=False, k8s_enabled=True, k8s_insecure_tls=True)
+    base.update(kw)
+    return Settings(**base)
+
+
+def test_fields_im_schema() -> None:
+    for f in ("k8s_enabled", "k8s_kubeconfig", "k8s_context", "k8s_insecure_tls"):
+        assert f in FIELDS, f
+
+
+def test_parse_pods_skips_hostnetwork_and_pending() -> None:
+    parsed = k8s.parse_pods(PODS["items"])
+    assert [p["name"] for p in parsed] == ["web-abc"]
+    assert parsed[0]["ports"] == [80, 443]
+    assert parsed[0]["namespace"] == "shop"
+
+
+def test_parse_services_nodeport_only() -> None:
+    assert k8s.parse_services(SERVICES["items"]) == {"shop/web": [30080]}
+
+
+def test_to_device_shape() -> None:
+    dev = k8s.to_device(k8s.parse_pods(PODS["items"])[0], "https://k8s:6443")
+    assert dev["ip"] == "10.244.0.11"
+    assert dev["mac"] == "k8s:shop/web-abc"
+    assert dev["hostname"] == "web-abc.shop"
+    assert dev["is_container"] is True
+    assert dev["source"] == "kubernetes"
+    assert dev["ports"] == [{"port": 80}, {"port": 443}]
+    assert dev["k8s"]["node"] == "node1"
+    cat, reason = categorize.classify(dev["hostname"], mac=dev["mac"], is_container=True)
+    assert cat == categorize.CONTAINER and reason == "k8s:pod"
+
+
+def test_stage_disabled_by_default() -> None:
+    s = Settings(auth_enabled=False)  # k8s_enabled default False
+    assert k8s.k8s_stage(s) == ([], [])
+
+
+def test_stage_missing_kubeconfig_warns_and_skips() -> None:
+    s = make_settings(k8s_kubeconfig="/nonexistent/kubeconfig")
+    assert k8s.k8s_stage(s) == ([], [])
+
+
+def test_stage_reads_cluster(kubeconfig_file: str, k8s_server: int) -> None:
+    s = make_settings(k8s_kubeconfig=kubeconfig_file)
+    devs, nodeports = k8s.k8s_stage(s)
+    assert [d["hostname"] for d in devs] == ["web-abc.shop"]
+    assert nodeports == ["shop/web:30080"]

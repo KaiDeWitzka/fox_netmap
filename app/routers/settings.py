@@ -72,6 +72,10 @@ class SettingsPatch(BaseModel):
     pve_token_id: str | None = None
     pve_token_secret: str | None = None
     pve_insecure_tls: bool | None = None
+    k8s_enabled: bool | None = None
+    k8s_kubeconfig: str | None = None
+    k8s_context: str | None = None
+    k8s_insecure_tls: bool | None = None
     notify_webhook: str | None = None
     notify_gotify: str | None = None
     notify_gotify_token: str | None = None
