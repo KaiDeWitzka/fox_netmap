@@ -18,6 +18,10 @@
 ### Fixed
 
 - **K8s-Pods unter ihrem Node einsortieren (W41, Follow-up zu W40/#271, Kai 2026-12-29):** Die Node-Zuordnung aus #271 griff in der Praxis nicht – Pods blieben flache Zeilen am Gateway statt Unterzeilen unter dem k3s-Host. Drei Ursachen behoben: Bei Dual-Stack-Nodes ging die IPv4-Adresse verloren (nur die letzte `InternalIP` wurde behalten, jetzt alle Adressen je Node); alle Pods wurden dem zuletzt gefundenen Node zugeordnet statt ihrem eigenen (`spec.nodeName`); und der Adressabgleich lief gegen eine veraltete Geräteliste (Snapshot vor dem Proxmox-Merge) und nur gegen das primäre `ip`-Feld – jetzt gegen den aktuellen Gerätestand inklusive `ip6`/`ip6_addrs`. Die Parent-MAC wird normalisiert, damit UI und Datenbank sie auflösen. Ohne Adress-Treffer im Scan bleibt der Pod wie bisher flach.
+- **Keine Neugerät-Alarme für Pods (W43, Review-Runde 21 Punkt 4, Vorgabe Kai 2026-12-29):** Neue Pods
+  (`k8s:<ns>/<pod>`) lösen keinen Neugerät-Alarm mehr aus – wie bei VPN-Geräten werden sie beim Bilden
+  der Alarm-Liste ausgenommen, da jeder Rollout neue Pod-Namen erzeugt. Pods erscheinen weiterhin als
+  Geräte in Tabelle und Karte; der Scan protokolliert „neuer Pod (kein Alarm)“.
 
 ## [2.8.4] – 2026-12-26
 
