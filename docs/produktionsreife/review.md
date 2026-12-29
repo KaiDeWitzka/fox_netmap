@@ -670,8 +670,10 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
    API (Schreibzugriffe abgelehnt) und UI (Pod-Zeile ohne Eingabefelder, Klick ohne Fehlermeldung).
 4. **Soll (mittel) – beendete Pods erscheinen als online und lösen Alarme aus.** `parse_pods` übernimmt auch `Succeeded` und
    `Failed`. Drei Läufe eines CronJobs ergaben drei „neue“ Geräte mit je einem Alarm; der beendete Pod steht auf `online`,
-   die alten bleiben bis zur Aufbewahrungsfrist (30 Tage) offline liegen. Fix: beide Phasen überspringen. Weil jeder
-   Rollout neue Pod-Namen erzeugt, zusätzlich entscheiden, ob Pods überhaupt Neugerät-Alarme auslösen. Offene Frage an Kai; Empfehlung: nein.
+   die alten bleiben bis zur Aufbewahrungsfrist (30 Tage) offline liegen. Fix: beide Phasen überspringen. Vorgabe
+   Kai (2026-12-29): **Pods lösen keinen Neugerät-Alarm aus**, auch laufende nicht (jeder Rollout erzeugt neue Pod-Namen).
+   In `app/scanner/run.py` beim Bilden von `alarm_list` ausnehmen, wie bei VPN-Geräten. Test: neuer Pod im Scan, kein Alarm;
+   neues LAN-Gerät im selben Scan, Alarm nur dafür.
 5. **Soll (mittel) – Pod-Namen gehen an den DNS-Server.** `_assign_ip6` fragt für jeden Pod ohne IPv6 `<pod>.<namespace>` per
    AAAA ab (nachgestellt: `web-abc.shop`). Das sieht wie ein öffentlicher Name aus und kann beim Provider landen. Fix: für
    `k8s:`-Geräte keine AAAA-Abfrage; Test.

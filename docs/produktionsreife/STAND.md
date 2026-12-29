@@ -17,8 +17,8 @@
   `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 - **Review-Runde 21 beantwortet (Claude, 2026-12-29): `Nacharbeit`.** W41 ist bestätigt; 2 Muss- und 4 Soll-Punkte betreffen
-  den W40-Code, Details in `review.md`. Vorgabe Kai: Pods werden nur angezeigt, nicht bearbeitet. Empfehlung: v2.9.0 erst nach
-  den Punkten 1 bis 3.
+  den W40-Code, Details in `review.md`. Vorgaben Kai: Pods werden nur angezeigt, nicht bearbeitet, und lösen keinen
+  Neugerät-Alarm aus. Empfehlung: v2.9.0 erst nach den Punkten 1 bis 3.
 
 ## Offene Fragen
 
@@ -30,7 +30,6 @@
   MyFRITZ-IPv6-Freigaben ohne Beispieldaten), #15 Kubernetes. Die Tabelle im Issue ist seit W29/W30 nicht
   nachgezogen.
 - Lokal: Der UI-DOM-Check braucht Node ≥ 22 (jsdom 31/undici); mit Node 20 scheitert `undici` beim Laden.
-- **Runde 21, an Kai:** Sollen neue Pods einen Neugerät-Alarm auslösen? Jeder Rollout erzeugt neue Pod-Namen (Empfehlung: nein).
 
 ## Entscheidungen (Kurzform)
 
