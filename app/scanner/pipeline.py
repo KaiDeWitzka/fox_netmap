@@ -322,6 +322,7 @@ class Ctx(TypedDict):
     snmp_map: dict[str, str]
     docker_parent: NotRequired[dict[str, str]]
     pve_parent: NotRequired[dict[str, str]]
+    k8s_parent: NotRequired[dict[str, str]]
 
 
 def _persist_gateways(conn: sqlite3.Connection, gateway: str, gateway6: str) -> None:
@@ -659,8 +660,10 @@ def _finalize_device(
     )
     layout = db.get_layout(ctx["conn"], d["mac"]) or {}
     manual = (
-        layout.get("connected_to") if layout.get("connected_manual") else ctx.get("docker_parent", {}).get(d["mac"])
-    ) or ctx.get("pve_parent", {}).get(d["mac"])
+        (layout.get("connected_to") if layout.get("connected_manual") else ctx.get("docker_parent", {}).get(d["mac"]))
+        or ctx.get("pve_parent", {}).get(d["mac"])
+        or ctx.get("k8s_parent", {}).get(d["mac"])
+    )
     d["layout"] = {
         "connected_to": topology.resolve_connected_to(
             d["mac"],
@@ -844,7 +847,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     check_cancel(conn)
     _merge_pve_guests(devices, pve_devs, hostnames)
     # W40 (Backlog #112 #15): Kubernetes-Cluster read-only abfragen, Pods als Geraete
-    k8s_devs, k8s_nodeports = k8s.k8s_stage(settings)
+    k8s_devs, k8s_parent, k8s_nodeports = k8s.k8s_stage(settings, live)
     if k8s_devs:
         existing_ips = {d.get("ip") for d in devices if d.get("ip")}
         added = [dict(d) for d in k8s_devs if d.get("ip") not in existing_ips]
@@ -873,6 +876,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         "snmp_map": snmp_map,
         "docker_parent": docker_parent,
         "pve_parent": pve_parent,
+        "k8s_parent": k8s_parent,
     }
     ipv6.prune(conn)
     out = finalize(devices, ctx)

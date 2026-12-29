@@ -132,12 +132,12 @@ def test_to_device_shape() -> None:
 
 def test_stage_disabled_by_default() -> None:
     s = Settings(auth_enabled=False)  # k8s_enabled default False
-    assert k8s.k8s_stage(s) == ([], [])
+    assert k8s.k8s_stage(s) == ([], {}, [])
 
 
 def test_stage_missing_kubeconfig_warns_and_skips() -> None:
     s = make_settings(k8s_kubeconfig="/nonexistent/kubeconfig")
-    assert k8s.k8s_stage(s) == ([], [])
+    assert k8s.k8s_stage(s) == ([], {}, [])
 
 
 def test_load_kubeconfig_directory_gives_clear_error(tmp_path: Any) -> None:
@@ -146,8 +146,60 @@ def test_load_kubeconfig_directory_gives_clear_error(tmp_path: Any) -> None:
         k8s.load_kubeconfig(str(tmp_path))
 
 
+def test_load_kubeconfig_directory_autoresolves_config(tmp_path: Any) -> None:
+    # W40 Live-Test 2: Verzeichnis gemountet, Datei heißt "config" -> wird automatisch gefunden
+    d = tmp_path / "kcdir"
+    d.mkdir()
+    (d / "config").write_text(
+        yaml.safe_dump(
+            {
+                "current-context": "t",
+                "clusters": [{"name": "t", "cluster": {"server": "https://10.0.0.1:6443"}}],
+                "contexts": [{"name": "t", "context": {"cluster": "t", "user": "t"}}],
+                "users": [{"name": "t", "user": {"token": "x"}}],
+            }
+        )
+    )
+    kc = k8s.load_kubeconfig(str(d))
+    assert kc["server"] == "https://10.0.0.1:6443"
+
+
 def test_stage_reads_cluster(kubeconfig_file: str, k8s_server: int) -> None:
     s = make_settings(k8s_kubeconfig=kubeconfig_file)
-    devs, nodeports = k8s.k8s_stage(s)
+    devs, parent, nodeports = k8s.k8s_stage(s)
     assert [d["hostname"] for d in devs] == ["web-abc.shop"]
     assert nodeports == ["shop/web:30080"]
+    assert parent == {}  # Node-IP 10.0.0.5 nicht im Live-Scan
+
+
+def test_stage_maps_pods_to_node_in_live_scan(kubeconfig_file: str) -> None:
+    s = make_settings(k8s_kubeconfig=kubeconfig_file)
+    live = [{"ip": "10.0.0.5", "mac": "aa:bb:cc:dd:ee:ff", "ports": []}]
+    devs, parent, _ = k8s.k8s_stage(s, live)
+    assert parent == {"k8s:shop/web-abc": "aa:bb:cc:dd:ee:ff"}
+    assert devs[0]["k8s"]["node"] == "node1"
+
+
+def test_node_internal_ips() -> None:
+    assert k8s.node_internal_ips(NODES["items"]) == {"node1": "10.0.0.5"}
+
+
+def test_api_get_http_error_shows_status() -> None:
+    import urllib.error
+
+    class _Resp:
+        code = 403
+
+        def read(self):
+            return b"{}"
+
+    def fake_urlopen(*a: Any, **kw: Any) -> Any:
+        raise urllib.error.HTTPError("https://x/api/v1/nodes", 403, "Forbidden", {}, None)  # type: ignore[arg-type]
+
+    orig = urllib.request.urlopen
+    urllib.request.urlopen = fake_urlopen  # type: ignore[assignment]
+    try:
+        with pytest.raises(k8s.K8sError, match="HTTP 403"):
+            k8s.api_get("https://x", "/api/v1/nodes", "t", None, True, 5.0)
+    finally:
+        urllib.request.urlopen = orig  # type: ignore[assignment]

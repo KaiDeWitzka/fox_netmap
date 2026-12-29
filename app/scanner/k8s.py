@@ -37,7 +37,16 @@ def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
     import os
 
     if os.path.isdir(path):
-        raise K8sError(f"kubeconfig {path}: ist ein Verzeichnis - Datei angeben (z. B. {path.rstrip('/')}/config)")
+        # Volume als Verzeichnis gemountet: Standard-Dateinamen probieren, sonst erste YAML-Datei
+        candidates = [os.path.join(path, "config"), os.path.join(path, "kubeconfig")]
+        candidates += sorted(os.path.join(path, f) for f in os.listdir(path) if f.endswith((".yaml", ".yml")))
+        for cand in candidates:
+            if os.path.isfile(cand):
+                log.info("kubeconfig: Verzeichnis %s -> Datei %s verwendet", path, cand)
+                path = cand
+                break
+        else:
+            raise K8sError(f"kubeconfig {path}: ist ein Verzeichnis ohne kubeconfig-Datei (config/kubeconfig/*.yaml)")
     try:
         with open(path, encoding="utf-8") as fh:
             cfg = yaml.safe_load(fh)
@@ -87,8 +96,13 @@ def api_get(server: str, path: str, token: str, ca_file: str | None, verify: boo
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:  # noqa: S310 - siehe Request oben
             return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        hint = {401: "Token ungueltig/abgelaufen", 403: "Token hat keine Rechte (ClusterRole/Binding fehlt)"}.get(
+            exc.code, ""
+        )
+        raise K8sError(f"{server}{path}: HTTP {exc.code}" + (f" ({hint})" if hint else "")) from exc
     except (urllib.error.URLError, OSError, ValueError) as exc:
-        raise K8sError(f"{server}{path}: {type(exc).__name__}") from exc
+        raise K8sError(f"{server}{path}: {type(exc).__name__} (Verbindung/TLS - ggf. NETZ_K8S_INSECURE_TLS=1)") from exc
 
 
 def pod_ports(pod: dict[str, Any]) -> list[int]:
@@ -166,23 +180,37 @@ def to_device(pod: dict[str, Any], cluster_server: str) -> Device:
     }
 
 
-def k8s_stage(settings: Any) -> tuple[list[Device], list[str]]:
+def node_internal_ips(nodes: list[dict[str, Any]]) -> dict[str, str]:
+    """Node-Name -> InternalIP (fuer die Anbindung der Pods an den Node im LAN-Scan)."""
+    out: dict[str, str] = {}
+    for n in nodes:
+        name = (n.get("metadata") or {}).get("name") or ""
+        for a in (n.get("status") or {}).get("addresses") or []:
+            if a.get("type") == "InternalIP" and a.get("address") and name:
+                out[name] = str(a["address"])
+    return out
+
+
+def k8s_stage(
+    settings: Any, live: list[dict[str, Any]] | None = None
+) -> tuple[list[Device], dict[str, str], list[str]]:
     """K8s-Cluster aus kubeconfig read-only abfragen, Pods als Geraete liefern.
 
-    Rueckgabe: (Pod-Devices, NodePort-Liste zur Protokollierung).
+    Rueckgabe: (Pod-Devices, {Pod-MAC: Node-MAC} fuer die Anzeige unter dem Node,
+    NodePort-Liste zur Protokollierung).
     """
     if not getattr(settings, "k8s_enabled", False):
-        return [], []
+        return [], {}, []
     kubeconfig = getattr(settings, "k8s_kubeconfig", "") or ""
     if not kubeconfig:
         warn_once("k8s:incomplete", "Kubernetes aktiv, aber NETZ_K8S_KUBECONFIG fehlt - Stage uebersprungen")
-        return [], []
+        return [], {}, []
     verify = not getattr(settings, "k8s_insecure_tls", False)
     try:
         kc = load_kubeconfig(kubeconfig, getattr(settings, "k8s_context", "") or "")
     except K8sError as exc:
         warn_once("k8s:kubeconfig", "kubeconfig nicht lesbar (%s)", exc)
-        return [], []
+        return [], {}, []
     if kc["insecure_skip"]:
         verify = False
     if not verify:
@@ -196,7 +224,7 @@ def k8s_stage(settings: Any) -> tuple[list[Device], list[str]]:
         services = api_get(server, "/api/v1/services", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
     except K8sError as exc:
         warn_once(f"k8s:{server}", "K8s-API nicht erreichbar (%s)", exc)
-        return [], []
+        return [], {}, []
     finally:
         if ca_file:
             with contextlib.suppress(OSError):
@@ -204,6 +232,14 @@ def k8s_stage(settings: Any) -> tuple[list[Device], list[str]]:
     parsed = parse_pods(pods)
     node_ports = parse_services(services)
     devices = [to_device(p, server) for p in parsed]
+    # Pods dem Node zuordnen, wenn dessen InternalIP im LAN-Scan als Geraet vorkommt
+    parent: dict[str, str] = {}
+    if live:
+        ip_to_mac = {str(d.get("ip")): str(d.get("mac")) for d in live if d.get("ip") and d.get("mac")}
+        for ip in node_internal_ips(nodes).values():
+            if ip in ip_to_mac:
+                for p in parsed:
+                    parent[f"k8s:{p['namespace']}/{p['name']}"] = ip_to_mac[ip]
     log.info(
         "Kubernetes: %s erreichbar, %s Nodes, %s Pods als Geraete uebernommen, %s NodePort-Services",
         server,
@@ -211,4 +247,4 @@ def k8s_stage(settings: Any) -> tuple[list[Device], list[str]]:
         len(devices),
         len(node_ports),
     )
-    return devices, [f"{k}:{','.join(map(str, v))}" for k, v in sorted(node_ports.items())]
+    return devices, parent, [f"{k}:{','.join(map(str, v))}" for k, v in sorted(node_ports.items())]
