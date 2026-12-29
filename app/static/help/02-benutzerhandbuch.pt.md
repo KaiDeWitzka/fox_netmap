@@ -263,6 +263,11 @@ foi a última varredura e quando será a próxima.
   Consoante a configuração, o fox_netmap envia também uma notificação push para dispositivos novos.
 - Dispositivos offline há muito tempo (30 dias por predefinição) são removidos automaticamente.
 
+- **Cluster Kubernetes (opcional):** se a varredura do cluster estiver ativada nas configurações, os pods
+  do cluster aparecem como dispositivos (categoria «Container») e são ordenados sob o seu nó. Os pods são
+  apenas de leitura e não geram alertas. A configuração está descrita no
+  [manual técnico](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.en.md#18-connect-a-kubernetes-cluster-w40).
+
 ---
 
 ## 10. Exportar e imprimir

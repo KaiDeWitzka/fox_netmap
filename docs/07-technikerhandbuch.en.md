@@ -529,3 +529,31 @@ Short list for operation; reasoning in the [security concept](03-sicherheit.md) 
 - fox_netmap processes personal data (who is on the network when). Inform housemates or users, keep retention
   short; individual devices can be deleted with their history.
 - Update images regularly; Trivy report and SBOM are attached to every release.
+
+## 18. Connect a Kubernetes cluster (W40)
+
+fox_netmap can query a Kubernetes cluster **read-only** (backlog #112 #15). Pods appear as devices
+(category "Container", synthetic MAC `k8s:<namespace>/<pod>`) and are sorted as sub-rows under their
+node (W41). In the UI pods are read-only (W42), do not trigger new-device alerts (W43), and finished
+pods (`Succeeded`/`Failed`) are skipped (W44).
+
+- **Mount the kubeconfig:** place the file into the container via a volume (e.g. `./k8s:/config:ro`) and
+  set `NETZ_K8S_KUBECONFIG=/config/config`; `NETZ_K8S_ENABLED=1` enables the stage. If a directory is
+  given, `config`/`kubeconfig`/`*.yaml` inside it are tried automatically. `NETZ_K8S_CONTEXT` optionally
+  selects a different context of the kubeconfig.
+- **ServiceAccount with read rights:** ServiceAccount plus ClusterRole and binding with `get`, `list`,
+  `watch` exclusively on `nodes`, `pods`, `services` (core apiGroup); put the token from the matching
+  secret into the kubeconfig. Only `GET /api/v1/nodes`, `GET /api/v1/pods` and `GET /api/v1/services`
+  are queried – no write access, no other resources.
+- **Authentication:** bearer token only; client certificates are not supported (W45). If a token is
+  missing, the scan warns once clearly instead of later reporting "token invalid". HTTP 401 means the
+  token is invalid/expired, HTTP 403 means missing rights (ClusterRole/binding).
+- **TLS:** by default the cluster certificate is verified against the CA from the kubeconfig
+  (`certificate-authority-data` or `certificate-authority`; relative paths resolve against the
+  kubeconfig directory, W44). `NETZ_K8S_INSECURE_TLS=1` disables verification (WARN during the scan,
+  only in your own LAN – MITM risk). The operator's CA file is only read, never modified or deleted (W44).
+- **Robustness (W44):** a broken kubeconfig (missing CA file, invalid base64, CA data without PEM, file
+  without UTF-8) does not abort the network scan – the stage reports the problem via WARN and returns
+  empty.
+- **Privacy (W43/W44):** no DNS AAAA record is queried for pod names; pods do not trigger push
+  notifications, so pod names do not go to webhook/Gotify/ntfy.

@@ -38,6 +38,7 @@ der Software.
 | Kategorie, Notiz, Kartenposition, Verbindung                                                  | Manuelle Eingabe                                                           | Je nach Inhalt der Notiz                                                                                                                           |
 | Benutzername, Passwort-Hash (PBKDF2-SHA256)                                                   | Login-Verwaltung                                                           | Ja (Admin-Konto)                                                                                                                                   |
 | Login-Protokoll: Benutzername, Client-IP, Erfolg/Fehlschlag                                   | Anwendungslog                                                              | Ja                                                                                                                                                 |
+| Pod-Name, Namespace, Pod-IP, Knoten (W40)                                                     | Kubernetes-API (nur lesend)                                                | Indirekt: Workloads, i. d. R. kein Personenbezug                                                                                                   |
 | Embed-Tokens mit Filter und Ablaufdatum                                                       | Einstellungen                                                              | Nein                                                                                                                                               |
 
 **Nicht** erhoben werden: Inhalte des Datenverkehrs, besuchte Webseiten, DNS-Anfragen der Geräte,
@@ -90,8 +91,12 @@ davon aktiv.
 | Gotify / ntfy (`NETZ_NOTIFY_GOTIFY`, `NETZ_NOTIFY_NTFY`) | Hostname bzw. IP und MAC neuer Geräte                                                               | eigener oder öffentlicher Push-Dienst | aus                                     |
 | OUI-Datenbank aktualisieren (`scripts/update_oui.py`)    | nur ein Download, keine Gerätedaten                                                                 | `standards-oui.ieee.org`              | manuell                                 |
 | Kartensymbole (seit v1.6.1)                              | nichts – die Symbole sind in `app/static/icons.js` enthalten, kein Abruf von CDN oder Schriftdienst | –                                     | –                                       |
+| Kubernetes-API (`NETZ_K8S_ENABLED`, W40)                 | lesende Abfragen (Pod-Namen, IPs, Ports) an den eigenen Cluster-API-Server                          | eigener Cluster, i. d. R. lokal       | aus                                     |
 | TR-064 / SNMP (inkl. FRITZ!Box-Mesh-Liste seit v1.6.0)   | Abfragen an eigene Router und Switche im lokalen Netz                                               | lokal                                 | TR-064 aus, SNMP an (nur lokale Geräte) |
 
+**Kubernetes (W40/W43/W44):** Die Cluster-Abfrage bleibt beim eigenen API-Server (i. d. R. lokal). Für
+Pod-Namen wird **kein** DNS-AAAA-Record abgefragt (W44), und Pods lösen **keine** Alarm-Benachrichtigungen
+aus (W43) – Pod-Namen gelangen so weder an DNS-Server noch an Webhook/Gotify/ntfy.
 **TR-064-Fallback (S-2, E-3=C):** Schlägt HTTPS (Port 49443) fehl, sendet der TR-064-Client bei
 jedem betroffenen Lauf Digest-Anmeldedaten unverschlüsselt über HTTP — das bleibt im lokalen
 Netz, ist dort aber ein Mitschnitt-Risiko (WARN je Lauf + Port-Hinweis 49443; Restrisiko siehe

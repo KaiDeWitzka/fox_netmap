@@ -14,10 +14,18 @@
 ### Changed
 
 - **Übergabedokument verschlankt (W38):** Befundkatalog (Abschnitt 7) und Wellenplan (Abschnitt 8) aus `docs/produktionsreife/UEBERGABE.md` nach `docs/produktionsreife/befunde-und-wellen.md` verschoben, Nummern unverändert. `UEBERGABE.md` schrumpft von 2358 auf rund 1030 Zeilen; `scripts/checkliste_punkte.py` liest den Katalog von dort und bricht ab, wenn es keine Befunde findet. Guard `test_uebergabe_bleibt_schlank`.
+- **Kubernetes-Doku ergänzt (W45, Review-Runde 21 Punkt 6):** Neuer Abschnitt 18 im Technikerhandbuch
+  (de + en: kubeconfig mounten, read-only ServiceAccount, TLS, Fehlermeldungen), Kubernetes-Hinweis in
+  allen 6 Benutzerhandbüchern samt Onlinehilfe-Spiegel, neuer Abschnitt 2.22 im Sicherheitskonzept und
+  Ergänzungen im Datenschutzdokument (erhobene Daten, Datenflüsse).
 
 ### Fixed
 
 - **K8s-Pods unter ihrem Node einsortieren (W41, Follow-up zu W40/#271, Kai 2026-12-29):** Die Node-Zuordnung aus #271 griff in der Praxis nicht – Pods blieben flache Zeilen am Gateway statt Unterzeilen unter dem k3s-Host. Drei Ursachen behoben: Bei Dual-Stack-Nodes ging die IPv4-Adresse verloren (nur die letzte `InternalIP` wurde behalten, jetzt alle Adressen je Node); alle Pods wurden dem zuletzt gefundenen Node zugeordnet statt ihrem eigenen (`spec.nodeName`); und der Adressabgleich lief gegen eine veraltete Geräteliste (Snapshot vor dem Proxmox-Merge) und nur gegen das primäre `ip`-Feld – jetzt gegen den aktuellen Gerätestand inklusive `ip6`/`ip6_addrs`. Die Parent-MAC wird normalisiert, damit UI und Datenbank sie auflösen. Ohne Adress-Treffer im Scan bleibt der Pod wie bisher flach.
+- **K8s-Details (W45, Review-Runde 21, Nits):** Fehlt das Token in der kubeconfig, warnt der Scan jetzt
+  einmal klar („kein Token gefunden, Client-Zertifikate werden nicht unterstützt“), statt später
+  irreführend „Token ungültig“ zu melden. Der Hinweistext zu Kubernetes in den Einstellungen ist an die
+  Sprachdateien angeglichen, und PyYAML ist als direkte Abhängigkeit deklariert (vorher nur transitiv).
 
 ## [2.8.4] – 2026-12-26
 

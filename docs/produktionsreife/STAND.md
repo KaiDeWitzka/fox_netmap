@@ -44,39 +44,40 @@
 
 ## Wellen (je eine Zeile; Details in `ARCHIV.md`)
 
-| Welle   | Ergebnis                                                                                                       | Commit                                   |
-| ------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| W0–W8   | Kampagne Produktionsreife, 114/114 Punkte, ZK-13 APPROVED                                                      | `1d633f1` (#115)                         |
-| W9      | OUI-Online-Treffer lokal in `data/oui.txt`                                                                     | `8d9a105` (#145)                         |
-| W10     | Doku-Backlog, Issue #112 nachgezogen                                                                           | PR #148 geschlossen, in W11              |
-| W11     | TR-064-Hostliste per Bulk-Call                                                                                 | `87d1abc` (#149)                         |
-| W12     | TR-064 Router-Detail Pack 1                                                                                    | `f25a2b7` (#151)                         |
-| W13     | WLAN pro Gerät                                                                                                 | `863ba1b` (#152)                         |
-| W14     | `NETZ_LOG_LEVEL`-Schalter                                                                                      | `92ce4ab` (#156)                         |
-| W15     | Scan abbrechen                                                                                                 | `df0ce0e` (#157)                         |
-| W16     | Regressionstests Settings-Persistenz                                                                           | `4a31096` (#158)                         |
-| W17     | Container-Unterzeilen + `NETZ_DOCKER_BRIDGE_SCAN`                                                              | `9d13d4d` (#160)                         |
-| W18     | Scan-Cancel ohne ERROR/Traceback                                                                               | `1e059a3` (#161)                         |
-| W19     | Platzhalternamen gegen PTR/mDNS, ping schlägt TR-064 `Active=0`                                                | `98d690c` (#197)                         |
-| W20     | Router-Ports lokal/Internet, FRITZ!Box-Dienste                                                                 | `5250457` (#214)                         |
-| W21/21b | `release.yml` idempotent / Portfreigaben aus der Box-Oberfläche                                                | `d708e7f` / `8d87a73`                    |
-| W22     | Internet-Ports als Tabelle                                                                                     | `c3af3da` (#220)                         |
-| W23     | Nacharbeit Runde 14                                                                                            | `4a1543a` (#222)                         |
-| W24     | Regressionstest `release.yml`                                                                                  | `e481f03` (#223)                         |
-| W25     | pf-table ohne Überlauf                                                                                         | `6b3688a` (#225)                         |
-| W26/26b | Platzhalter `PC-<MAC>` / Onlinehilfe                                                                           | `79276f6` / `6b3ab48`                    |
-| W27     | einheitliche Port-Tabelle Internet/Router                                                                      | `6b3ab48` (#229)                         |
-| W28/28b | Web-Freigaben als pf-table / Benutzer- und Technikerhandbuch                                                   | `ef40fcc` / `d071d78`                    |
-| W29     | IPv6-Adressen je Gerät + IPv6-Portscan                                                                         | `208c3e1` (#233)                         |
-| W30     | IPv6 am Anschluss, Präfix automatisch, Geräte nur mit IPv6                                                     | `21a5506` (#234)                         |
-| W31     | Hotfix „database is locked“ (v2.8.1)                                                                           | `09afda6` (#236)                         |
-| W32     | W19-Teilfixe abgesichert, Handbücher: eine Sitzung je Kennung                                                  | `baaf0f3` (#240)                         |
-| W33     | Nacharbeit Runde 18 (Fokusfalle, marked, Screenreader-Text)                                                    | `3776d82` (#242)                         |
-| W34     | Doku-Hygiene: Konfliktreste + Gate-Test, STAND/ARCHIV/Checkliste                                               | #247 (Draft-PR)                          |
-| W35     | UI-DOM-Check: Module ohne run()-Export fallen nicht mehr durch                                                 | `f422110` (#250)                         |
-| W36     | Nacharbeit Runde 20: Fokusfallen-Test beweist, ESC bei Fokus auf body, update_vendor/vendor_version für marked | `142c3b9` (#253)                         |
-| W37     | UI-Nits: Kopfzeile 1440 px, Theme persistiert, Sprachwahl lokal                                                | `7cb476d` (#255)                         |
-| W38     | Befundkatalog/Wellenplan nach `befunde-und-wellen.md` ausgelagert                                              | `9d94df6` (#260)                         |
-| W39     | PVE-Gast-IPs/Namen, Geister-Geraete, Kategorien; Release v2.8.4                                                | `1fa060e` (#262), `5e7afad` (#263)       |
-| W40     | Kubernetes-Erkennung (#269), K8s-Settings (#270), Pods→Node-Mapping (#271)                                     | `521e993`/`e0ead96`/`f7c6d0e`            |
-| W41     | Fix K8s-Node-Zuordnung: Dual-Stack, pod-eigener Node, aktueller Geraetestand                                   | Branch `vibe/w41-k8s-node-parent-fbf092` |
+| Welle   | Ergebnis                                                                                                                                | Commit                                   |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| W0–W8   | Kampagne Produktionsreife, 114/114 Punkte, ZK-13 APPROVED                                                                               | `1d633f1` (#115)                         |
+| W9      | OUI-Online-Treffer lokal in `data/oui.txt`                                                                                              | `8d9a105` (#145)                         |
+| W10     | Doku-Backlog, Issue #112 nachgezogen                                                                                                    | PR #148 geschlossen, in W11              |
+| W11     | TR-064-Hostliste per Bulk-Call                                                                                                          | `87d1abc` (#149)                         |
+| W12     | TR-064 Router-Detail Pack 1                                                                                                             | `f25a2b7` (#151)                         |
+| W13     | WLAN pro Gerät                                                                                                                          | `863ba1b` (#152)                         |
+| W14     | `NETZ_LOG_LEVEL`-Schalter                                                                                                               | `92ce4ab` (#156)                         |
+| W15     | Scan abbrechen                                                                                                                          | `df0ce0e` (#157)                         |
+| W16     | Regressionstests Settings-Persistenz                                                                                                    | `4a31096` (#158)                         |
+| W17     | Container-Unterzeilen + `NETZ_DOCKER_BRIDGE_SCAN`                                                                                       | `9d13d4d` (#160)                         |
+| W18     | Scan-Cancel ohne ERROR/Traceback                                                                                                        | `1e059a3` (#161)                         |
+| W19     | Platzhalternamen gegen PTR/mDNS, ping schlägt TR-064 `Active=0`                                                                         | `98d690c` (#197)                         |
+| W20     | Router-Ports lokal/Internet, FRITZ!Box-Dienste                                                                                          | `5250457` (#214)                         |
+| W21/21b | `release.yml` idempotent / Portfreigaben aus der Box-Oberfläche                                                                         | `d708e7f` / `8d87a73`                    |
+| W22     | Internet-Ports als Tabelle                                                                                                              | `c3af3da` (#220)                         |
+| W23     | Nacharbeit Runde 14                                                                                                                     | `4a1543a` (#222)                         |
+| W24     | Regressionstest `release.yml`                                                                                                           | `e481f03` (#223)                         |
+| W25     | pf-table ohne Überlauf                                                                                                                  | `6b3688a` (#225)                         |
+| W26/26b | Platzhalter `PC-<MAC>` / Onlinehilfe                                                                                                    | `79276f6` / `6b3ab48`                    |
+| W27     | einheitliche Port-Tabelle Internet/Router                                                                                               | `6b3ab48` (#229)                         |
+| W28/28b | Web-Freigaben als pf-table / Benutzer- und Technikerhandbuch                                                                            | `ef40fcc` / `d071d78`                    |
+| W29     | IPv6-Adressen je Gerät + IPv6-Portscan                                                                                                  | `208c3e1` (#233)                         |
+| W30     | IPv6 am Anschluss, Präfix automatisch, Geräte nur mit IPv6                                                                              | `21a5506` (#234)                         |
+| W31     | Hotfix „database is locked“ (v2.8.1)                                                                                                    | `09afda6` (#236)                         |
+| W32     | W19-Teilfixe abgesichert, Handbücher: eine Sitzung je Kennung                                                                           | `baaf0f3` (#240)                         |
+| W33     | Nacharbeit Runde 18 (Fokusfalle, marked, Screenreader-Text)                                                                             | `3776d82` (#242)                         |
+| W34     | Doku-Hygiene: Konfliktreste + Gate-Test, STAND/ARCHIV/Checkliste                                                                        | #247 (Draft-PR)                          |
+| W35     | UI-DOM-Check: Module ohne run()-Export fallen nicht mehr durch                                                                          | `f422110` (#250)                         |
+| W36     | Nacharbeit Runde 20: Fokusfallen-Test beweist, ESC bei Fokus auf body, update_vendor/vendor_version für marked                          | `142c3b9` (#253)                         |
+| W37     | UI-Nits: Kopfzeile 1440 px, Theme persistiert, Sprachwahl lokal                                                                         | `7cb476d` (#255)                         |
+| W38     | Befundkatalog/Wellenplan nach `befunde-und-wellen.md` ausgelagert                                                                       | `9d94df6` (#260)                         |
+| W39     | PVE-Gast-IPs/Namen, Geister-Geraete, Kategorien; Release v2.8.4                                                                         | `1fa060e` (#262), `5e7afad` (#263)       |
+| W40     | Kubernetes-Erkennung (#269), K8s-Settings (#270), Pods→Node-Mapping (#271)                                                              | `521e993`/`e0ead96`/`f7c6d0e`            |
+| W41     | Fix K8s-Node-Zuordnung: Dual-Stack, pod-eigener Node, aktueller Geraetestand                                                            | Branch `vibe/w41-k8s-node-parent-fbf092` |
+| W45     | K8s-Doku (Runde 21 P.6) + Nits: Technikerhandbuch §18 de/en, 6 Handbuecher + Help, Sicherheit/Datenschutz, Token-Warnung, PyYAML direkt | Branch `vibe/w45-k8s-doku-fbf092`        |

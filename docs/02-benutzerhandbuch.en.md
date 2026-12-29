@@ -252,6 +252,11 @@ and when the next one is due.
   fox_netmap also sends a push message for new devices.
 - Devices that have been offline for a long time (30 days by default) are removed automatically.
 
+- **Kubernetes cluster (optional):** if the cluster scan is enabled in the settings, the cluster's pods
+  appear as devices (category "Container") and are sorted under their node. Pods are read-only and do not
+  trigger alerts. Setup is described in the
+  [technician manual](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.en.md#18-connect-a-kubernetes-cluster-w40).
+
 ---
 
 ## 10. Export and print

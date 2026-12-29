@@ -268,6 +268,11 @@ dernier scan et quand aura lieu le prochain.
   appareils.
 - Les appareils hors ligne depuis longtemps (30 jours par défaut) sont supprimés automatiquement.
 
+- **Cluster Kubernetes (optionnel) :** si l'analyse du cluster est activée dans les paramètres, les pods
+  du cluster apparaissent comme des appareils (catégorie « Container ») et sont rangés sous leur nœud.
+  Les pods sont en lecture seule et ne déclenchent aucune alerte. La configuration est décrite dans le
+  [manuel technique](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.en.md#18-connect-a-kubernetes-cluster-w40).
+
 ---
 
 ## 10. Exporter et imprimer

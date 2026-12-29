@@ -268,6 +268,11 @@ escaneo y cuándo será el siguiente.
   nuevos.
 - Los dispositivos sin conexión durante mucho tiempo (30 días por defecto) se eliminan automáticamente.
 
+- **Clúster de Kubernetes (opcional):** si el análisis del clúster está activado en los ajustes, los pods
+  del clúster aparecen como dispositivos (categoría «Container») y se ordenan bajo su nodo. Los pods son
+  de solo lectura y no generan alertas. La configuración está descrita en el
+  [manual técnico](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.en.md#18-connect-a-kubernetes-cluster-w40).
+
 ---
 
 ## 10. Exportar e imprimir
