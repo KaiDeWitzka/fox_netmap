@@ -18,10 +18,11 @@
 
 ## Offene Fragen
 
-- **W41, an Kai:** Zur Bestaetigung der Ursache im eigenen Cluster: `kubectl get nodes -o wide` (Spalte
-  INTERNAL-IP) — welche Adresse(n) meldet der Node? Der Fix greift, sobald eine Node-Adresse irgendwo im
-  Geraetestand auftaucht; kommt sie nirgends vor, bleiben Pods flach (dann waere ein Hostname-Abgleich der
-  naechste Schritt).
+- **W41, beantwortet (Kai 2026-12-29):** `kubectl get nodes -o wide` meldet am Node `k3s01` genau eine
+  INTERNAL-IP `192.168.178.74` (Single-Stack) — dieselbe IP, die der Scan als Geraet `k3s01` fuehrt. Damit
+  matcht #272 die Pods nach Merge + Deploy + neuem Scan unter k3s01 ein. Nachweis im Log ueber die Zeile
+  „Kubernetes: … Pods einem Node im Geraetestand zugeordnet“ — die existiert nur im W41-Code und dient
+  zugleich als Deploy-Marker, solange die Versionsnummer noch 2.8.4 zeigt.
 - Backlog #112: #14 IPv6-Reste (Alarme bei geänderten IPv6-Ports, IPv6 aus PVE/Docker, Namen per IPv6,
   MyFRITZ-IPv6-Freigaben ohne Beispieldaten), #15 Kubernetes. Die Tabelle im Issue ist seit W29/W30 nicht
   nachgezogen.
