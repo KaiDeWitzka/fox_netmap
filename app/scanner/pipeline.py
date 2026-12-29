@@ -700,7 +700,8 @@ def _assign_ip6(d: dict[str, Any], ctx: Ctx) -> None:
         return discover.ping_host(a, timeout)
 
     stable, temp = ipv6.classify(ctx["conn"], mac, observed, stored, ping=ping)
-    if not stable and d.get("hostname"):
+    # W44 (Review-Runde 21, Punkt 5): fuer Pods keine DNS-AAAA-Abfrage des Pod-Namens (Privacy)
+    if not stable and d.get("hostname") and not mac.startswith("k8s:"):
         # Fallback: DNS-AAAA des Hostnamens (z. B. FRITZ!Box-DNS), per ping6 verifizieren
         cand = names.resolve_aaaa(d["hostname"])
         if (

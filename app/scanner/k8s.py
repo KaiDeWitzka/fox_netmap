@@ -8,12 +8,10 @@ Die kubeconfig liegt als Datei vor (NETZ_K8S_KUBECONFIG); ihr Inhalt wird nie ge
 """
 
 import base64
-import contextlib
 import json
 import logging
 import os
 import ssl
-import tempfile
 import urllib.error
 import urllib.request
 from typing import Any
@@ -33,10 +31,16 @@ class K8sError(Exception):
     """API nicht erreichbar oder Antwort nicht als JSON lesbar."""
 
 
-def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
-    """kubeconfig laden -> {server, token, ca_file|None, insecure_ok}. Wirft K8sError bei Problemen."""
-    import os
+def _pem_or_der(raw: bytes) -> str | bytes:
+    """CA-Daten fuer ssl cadata: PEM als ASCII-Text, sonst DER als Bytes."""
+    try:
+        return raw.decode("ascii")
+    except UnicodeDecodeError:
+        return raw
 
+
+def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
+    """kubeconfig laden -> {server, token, cadata|None, insecure_ok}. Wirft K8sError bei Problemen."""
     if os.path.isdir(path):
         # Volume als Verzeichnis gemountet: Standard-Dateinamen probieren, sonst erste YAML-Datei
         candidates = [os.path.join(path, "config"), os.path.join(path, "kubeconfig")]
@@ -51,7 +55,7 @@ def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
     try:
         with open(path, encoding="utf-8") as fh:
             cfg = yaml.safe_load(fh)
-    except (OSError, yaml.YAMLError) as exc:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         raise K8sError(f"kubeconfig {path}: {type(exc).__name__}") from exc
     if not isinstance(cfg, dict):
         raise K8sError(f"kubeconfig {path}: kein YAML-Objekt")
@@ -68,33 +72,43 @@ def load_kubeconfig(path: str, context: str = "") -> dict[str, Any]:
     if not server:
         raise K8sError(f"kubeconfig {path}: Context '{ctx_name}' hat keine server-URL")
     token = user.get("token") or ""
-    ca_file = None
-    ca_data = cluster.get("certificate-authority-data")
-    if ca_data:
-        # CA als temporaere Datei - ssl.create_default_context(cafile=...) braucht einen Pfad
-        fd, ca_file = tempfile.mkstemp(prefix="fox-k8s-ca-", suffix=".pem")
-        with open(fd, "wb") as fh:
-            fh.write(base64.b64decode(ca_data))
+    # W44 (Review-Runde 21, Punkte 1+2): CA als cadata statt Temp-Datei - die Datei des
+    # Betreibers wird nie angefasst/geloescht, relative Pfade gegen das kubeconfig-Verzeichnis.
+    cadata: str | bytes | None = None
+    raw_data = cluster.get("certificate-authority-data")
+    if raw_data:
+        try:
+            cadata = _pem_or_der(base64.b64decode(raw_data))
+        except (ValueError, TypeError) as exc:
+            raise K8sError(f"kubeconfig {path}: certificate-authority-data ist kein gueltiges Base64") from exc
     elif cluster.get("certificate-authority"):
-        ca_file = cluster["certificate-authority"]
+        ca_path = str(cluster["certificate-authority"])
+        if not os.path.isabs(ca_path):
+            ca_path = os.path.join(os.path.dirname(os.path.abspath(path)), ca_path)
+        try:
+            with open(ca_path, "rb") as fh:
+                cadata = _pem_or_der(fh.read())
+        except OSError as exc:
+            raise K8sError(f"kubeconfig {path}: CA-Datei {ca_path} nicht lesbar ({type(exc).__name__})") from exc
     return {
         "server": server.rstrip("/"),
         "token": token,
-        "ca_file": ca_file,
+        "cadata": cadata,
         "insecure_skip": bool(cluster.get("insecure-skip-tls-verify")),
     }
 
 
-def api_get(server: str, path: str, token: str, ca_file: str | None, verify: bool, timeout: float) -> Any:
+def api_get(server: str, path: str, token: str, cadata: str | bytes | None, verify: bool, timeout: float) -> Any:
     """GET <server><path> als JSON. Read-only: der Aufrufer fragt nur lesende Pfade ab."""
     req = urllib.request.Request(server + path, headers={"Accept": "application/json"})  # noqa: S310 - server kommt aus der kubeconfig des Betreibers
     if token:
         req.add_header("Authorization", "Bearer " + token)
-    ctx = ssl.create_default_context(cafile=ca_file)
-    if not verify:
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
     try:
+        # W44 (Punkt 2): Kontextbau in den try - ssl.SSLError/FileNotFoundError werden zu K8sError
+        ctx = ssl.create_default_context(cadata=cadata)
+        if not verify:
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:  # noqa: S310 - siehe Request oben
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
@@ -102,6 +116,8 @@ def api_get(server: str, path: str, token: str, ca_file: str | None, verify: boo
             exc.code, ""
         )
         raise K8sError(f"{server}{path}: HTTP {exc.code}" + (f" ({hint})" if hint else "")) from exc
+    except ssl.SSLError as exc:
+        raise K8sError(f"{server}{path}: TLS/CA-Fehler ({exc})") from exc
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise K8sError(f"{server}{path}: {type(exc).__name__} (Verbindung/TLS - ggf. NETZ_K8S_INSECURE_TLS=1)") from exc
 
@@ -121,7 +137,8 @@ def parse_pods(pods: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """/api/v1/pods-Eintraege -> normalisierte Pod-Dicts.
 
     hostNetwork-Pods teilen die IP des Nodes und werden uebersprungen (sonst Duplikat
-    des Node-Geraets); Pods ohne Pod-IP (Pending) ebenfalls.
+    des Node-Geraets); Pods ohne Pod-IP (Pending) sowie beendete Pods (Succeeded/Failed,
+    W44 Review-Runde 21 Punkt 4) ebenfalls.
     """
     out: list[dict[str, Any]] = []
     for pod in pods:
@@ -131,7 +148,10 @@ def parse_pods(pods: list[dict[str, Any]]) -> list[dict[str, Any]]:
         name = meta.get("name") or ""
         ns = meta.get("namespace") or "default"
         ip = status.get("podIP") or ""
+        phase = status.get("phase") or ""
         if spec.get("hostNetwork") or not ip or not name:
+            continue
+        if phase in ("Succeeded", "Failed"):
             continue
         out.append(
             {
@@ -139,7 +159,7 @@ def parse_pods(pods: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "namespace": ns,
                 "ip": ip,
                 "node": spec.get("nodeName") or "",
-                "phase": status.get("phase") or "",
+                "phase": phase,
                 "ports": pod_ports(pod),
             }
         )
@@ -255,7 +275,7 @@ def k8s_stage(
         log.warning(
             "Kubernetes: TLS-Zertifikatspruefung deaktiviert (NETZ_K8S_INSECURE_TLS=1 oder insecure-skip-tls-verify in kubeconfig); nur im eigenen LAN verwenden (MITM-Risiko)"
         )
-    server, token, ca_file = kc["server"], kc["token"], kc["ca_file"]
+    server, token, cadata = kc["server"], kc["token"], kc["cadata"]
     if not token:
         # W45 (Review-Runde 21, Nit): Standard-kubeconfigs (z. B. k3s) nutzen oft Client-Zertifikate
         # statt Token - ohne Token geht die Anfrage unauthentifiziert raus und wird mit 401/403
@@ -266,16 +286,12 @@ def k8s_stage(
             "API-Zugriffe werden voraussichtlich mit HTTP 401/403 abgelehnt",
         )
     try:
-        nodes = api_get(server, "/api/v1/nodes", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
-        pods = api_get(server, "/api/v1/pods", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
-        services = api_get(server, "/api/v1/services", token, ca_file, verify, DEFAULT_TIMEOUT).get("items") or []
+        nodes = api_get(server, "/api/v1/nodes", token, cadata, verify, DEFAULT_TIMEOUT).get("items") or []
+        pods = api_get(server, "/api/v1/pods", token, cadata, verify, DEFAULT_TIMEOUT).get("items") or []
+        services = api_get(server, "/api/v1/services", token, cadata, verify, DEFAULT_TIMEOUT).get("items") or []
     except K8sError as exc:
         warn_once(f"k8s:{server}", "K8s-API nicht erreichbar (%s)", exc)
         return [], {}, []
-    finally:
-        if ca_file:
-            with contextlib.suppress(OSError):
-                os.unlink(ca_file)
     parsed = parse_pods(pods)
     node_ports = parse_services(services)
     devices = [to_device(p, server) for p in parsed]

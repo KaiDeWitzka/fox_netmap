@@ -58,5 +58,5 @@ def test_jede_schreibende_api_route_traegt_require_auth(app):
         assert any(d in guards for d in deps), f"{sorted(methods)} {path} ohne require_auth-Dependency"
         seen.add((path, tuple(sorted(methods))))
     assert ("/api/devices/connect", ("POST",)) in seen
-    assert ("/api/device/{mac}", ("PATCH",)) in seen
+    assert ("/api/device/{mac:path}", ("PATCH",)) in seen
     assert ("/api/export/pdf", ("POST",)) in seen
