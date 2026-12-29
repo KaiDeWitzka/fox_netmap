@@ -276,6 +276,15 @@ def k8s_stage(
             "Kubernetes: TLS-Zertifikatspruefung deaktiviert (NETZ_K8S_INSECURE_TLS=1 oder insecure-skip-tls-verify in kubeconfig); nur im eigenen LAN verwenden (MITM-Risiko)"
         )
     server, token, cadata = kc["server"], kc["token"], kc["cadata"]
+    if not token:
+        # W45 (Review-Runde 21, Nit): Standard-kubeconfigs (z. B. k3s) nutzen oft Client-Zertifikate
+        # statt Token - ohne Token geht die Anfrage unauthentifiziert raus und wird mit 401/403
+        # abgelehnt; die Meldung "Token ungueltig" waere dann irrefuehrend.
+        warn_once(
+            "k8s:notoken",
+            "Kubernetes: kein Token in der kubeconfig gefunden (Client-Zertifikate werden nicht unterstuetzt) - "
+            "API-Zugriffe werden voraussichtlich mit HTTP 401/403 abgelehnt",
+        )
     try:
         nodes = api_get(server, "/api/v1/nodes", token, cadata, verify, DEFAULT_TIMEOUT).get("items") or []
         pods = api_get(server, "/api/v1/pods", token, cadata, verify, DEFAULT_TIMEOUT).get("items") or []

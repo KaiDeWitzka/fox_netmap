@@ -258,6 +258,11 @@ nächste kommt, steht in der Kopfzeile.
   Einrichtung meldet fox_netmap neue Geräte zusätzlich per Push-Nachricht.
 - Geräte, die lange offline waren (standardmäßig 30 Tage), werden automatisch entfernt.
 
+- **Kubernetes-Cluster (optional):** Ist in den Einstellungen der Cluster-Scan aktiviert, erscheinen die
+  Pods des Clusters als Geräte (Kategorie „Container“) und werden unter ihrem Knoten einsortiert. Pods
+  sind nur lesend sichtbar und lösen keinen Alarm aus. Die Einrichtung steht im
+  [Technikerhandbuch](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.md#18-kubernetes-cluster-anbinden-w40).
+
 ---
 
 ## 10. Exportieren und Drucken

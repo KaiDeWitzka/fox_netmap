@@ -540,3 +540,31 @@ Kurzliste für den Betrieb; Begründungen im [Sicherheitskonzept](03-sicherheit.
 - fox_netmap verarbeitet personenbeziehbare Daten (wer wann im Netz ist). Mitbewohner bzw. Nutzer informieren,
   Aufbewahrungsfristen knapp halten; einzelne Geräte lassen sich samt Verlauf löschen.
 - Images regelmäßig aktualisieren; Trivy-Bericht und SBOM liegen jedem Release bei.
+
+## 18. Kubernetes-Cluster anbinden (W40)
+
+fox_netmap kann einen Kubernetes-Cluster **read-only** abfragen (Backlog #112 #15). Pods erscheinen als
+Geräte (Kategorie „Container“, synthetische MAC `k8s:<namespace>/<pod>`) und werden als Unterzeilen unter
+ihrem Knoten einsortiert (W41). In der Oberfläche sind Pods nur lesend (W42), lösen keine Neugerät-Alarme
+aus (W43), beendete Pods (`Succeeded`/`Failed`) werden übersprungen (W44).
+
+- **kubeconfig mounten:** die Datei per Volume in den Container legen (z. B. `./k8s:/config:ro`) und
+  `NETZ_K8S_KUBECONFIG=/config/config` setzen; `NETZ_K8S_ENABLED=1` aktiviert die Stufe. Wird ein
+  Verzeichnis angegeben, wird automatisch `config`/`kubeconfig`/`*.yaml` darin gesucht.
+  `NETZ_K8S_CONTEXT` wählt optional einen anderen Context der kubeconfig.
+- **ServiceAccount mit Leserechten:** ServiceAccount plus ClusterRole und Binding mit `get`, `list`,
+  `watch` ausschließlich auf `nodes`, `pods`, `services` (core apiGroup); das Token aus dem zugehörigen
+  Secret in die kubeconfig eintragen. Abgefragt werden ausschließlich `GET /api/v1/nodes`,
+  `GET /api/v1/pods` und `GET /api/v1/services` – kein Schreibzugriff, keine anderen Ressourcen.
+- **Authentifizierung:** nur Bearer-Token; Client-Zertifikate werden nicht unterstützt (W45). Fehlt ein
+  Token, warnt der Scan einmal deutlich, statt später „Token ungültig“ zu melden. HTTP 401 bedeutet
+  Token ungültig/abgelaufen, HTTP 403 fehlende Rechte (ClusterRole/Binding).
+- **TLS:** standardmäßig wird das Cluster-Zertifikat gegen die CA aus der kubeconfig geprüft
+  (`certificate-authority-data` oder `certificate-authority`; relative Pfade relativ zur kubeconfig,
+  W44). `NETZ_K8S_INSECURE_TLS=1` schaltet die Prüfung ab (WARN beim Scan, nur eigenes LAN –
+  MITM-Risiko). Die CA-Datei des Betreibers wird nur gelesen, nie verändert oder gelöscht (W44).
+- **Robustheit (W44):** eine fehlerhafte kubeconfig (fehlende CA-Datei, ungültiges Base64, CA-Daten ohne
+  PEM, Datei ohne UTF-8) bricht den Netzscan nicht ab – die Stufe meldet das Problem per WARN und
+  liefert leer.
+- **Privacy (W43/W44):** für Pod-Namen wird kein DNS-AAAA-Record abgefragt; Pods lösen keine
+  Push-Benachrichtigungen aus, damit Pod-Namen nicht an Webhook/Gotify/ntfy gehen.

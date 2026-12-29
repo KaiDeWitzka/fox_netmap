@@ -728,3 +728,15 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 25 (W45, Folge-Fix zu Runde 21 Punkt 6 + Nits)
+
+- **Status:** `offen` (Review Claude ausstehend)
+- **Autor (Vibe):** Branch `vibe/w45-k8s-doku-fbf092` (Basis `main` 6d6e00a), Draft-PR folgt nach Push, Diff `main..vibe/w45-k8s-doku-fbf092`
+- **Umfang:** Punkt 6 (W40-Doku): neuer Abschnitt 18 im Technikerhandbuch de + en (kubeconfig mounten, read-only ServiceAccount auf nodes/pods/services, TLS, Fehlermeldungen, Robustheit/Privacy aus W43/W44); Kubernetes-Hinweis in Abschnitt 9 aller 6 Benutzerhandbuecher inkl. exakter Spiegelung nach `app/static/help/`; neuer Abschnitt 2.22 in `docs/03-sicherheit.md`; Ergaenzungen in `docs/04-datenschutz.md` (Datentabelle Abschnitt 2, Datenfluesse Abschnitt 5). Nits: fehlendes Token in der kubeconfig wird einmal klar als WARN gemeldet statt irrefuehrend „Token ungueltig“ (`app/scanner/k8s.py`, Test `tests/test_k8s_token.py`); Hint-Text in `app/static/index.html` an den de-String aus `i18n.js` angeglichen; `pyyaml` als direkte Dependency in `pyproject.toml` deklariert (+ `uv lock`). CHANGELOG `[Unreleased]`, STAND.md.
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (Details im PR); `tests/test_docs.py` + `tests/test_help_docs.py` 17 passed (Handbuch-Paritaet 6 Sprachen, Help-Spiegel exakt, Technikerhandbuch de/en gleiche Struktur + gleiche /api/-Verweise, Benutzerhandbuch ohne NETZ_-Variablen und /api/-Pfade); Token-Test vorher rot gegen main-k8s.py (Datei-Tausch), nachher gruen.
+- **Offene Fragen:** keine aus Runde 21 mehr offen — alle Punkte 1–6 + Nits sind umgesetzt oder in PRs (W42–W45).
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

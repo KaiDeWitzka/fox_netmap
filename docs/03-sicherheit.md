@@ -330,6 +330,30 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 - Der volle Gerätename als Tooltip wird über die Eigenschaft `title` gesetzt, nicht als HTML.
 - Lizenzhinweise der Fremdkomponenten: [THIRD_PARTY.md](../THIRD_PARTY.md) (CON.8.A6, APP.6).
 
+### 2.22 Kubernetes API: read-only, default aus, Betreiber-CA bleibt unangetastet (W40, Backlog #112 #15)
+
+- `NETZ_K8S_ENABLED` ist default **aus**. Aktiv nur mit konfigurierter kubeconfig (`NETZ_K8S_KUBECONFIG`),
+  sonst WARN + Überspringen beim Scan.
+- Es werden **nur lesende** Endpunkte (GET) gegen den API-Server aus der kubeconfig abgefragt:
+  `/api/v1/nodes`, `/api/v1/pods`, `/api/v1/services` – kein Schreibzugriff, keine anderen Ressourcen.
+- Authentifizierung ausschließlich per **Bearer-Token** aus der kubeconfig; Client-Zertifikate werden
+  nicht unterstützt (W45: fehlendes Token wird einmal klar als WARN gemeldet). Das Token steht in der
+  kubeconfig-Datei: Volume **read-only** mounten und Dateirechte restriktiv setzen; das Token wird nie
+  geloggt (S-12-Redaction greift auch hier).
+- `NETZ_K8S_INSECURE_TLS=1` schaltet die Zertifikatsprüfung ab (selbstsignierte Cluster-Zertifikate) und
+  wird beim Scan als WARN geloggt – nur im eigenen LAN aktivieren (MITM-Risiko), analog
+  `NETZ_PVE_INSECURE_TLS`.
+- **W44:** CA-Daten gehen als `cadata` direkt an den TLS-Kontext; die CA-Datei des Betreibers wird nur
+  gelesen, **nie verändert oder gelöscht** (vorher löschte ein `finally`-Block sie). Relative
+  `certificate-authority`-Pfade werden gegen das kubeconfig-Verzeichnis aufgelöst.
+- **W44:** eine fehlerhafte kubeconfig (fehlende CA-Datei, ungültiges Base64, CA-Daten ohne PEM, Datei
+  ohne UTF-8) bricht den Netzscan nicht mehr ab – die Stufe meldet das Problem per WARN und liefert leer.
+- Pods erscheinen als Geräte (Kategorie „Container“), sind in der Oberfläche nur lesend (W42) und lösen
+  keine Neugerät-Alarme aus (W43); beendete Pods werden übersprungen und für Pod-Namen wird kein
+  DNS-AAAA-Record abgefragt (W44, Privacy).
+- Anleitung zum Anlegen eines read-only-ServiceAccounts:
+  [Technikerhandbuch §18](07-technikerhandbuch.md#18-kubernetes-cluster-anbinden-w40) (de + en).
+
 ## 3. Bezug zum IT-Grundschutz
 
 | Baustein / Anforderung                                                                                   | Umsetzung                                                                                               |

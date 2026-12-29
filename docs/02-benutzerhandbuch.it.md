@@ -263,6 +263,11 @@ indica quando c'è stata l'ultima scansione e quando ci sarà la prossima.
 - I dispositivi offline da molto tempo (30 giorni per impostazione predefinita) vengono rimossi
   automaticamente.
 
+- **Cluster Kubernetes (opzionale):** se l'analisi del cluster è attivata nelle impostazioni, i pod del
+  cluster compaiono come dispositivi (categoria «Container») e vengono ordinati sotto il loro nodo. I pod
+  sono solo in lettura e non generano allarmi. La configurazione è descritta nel
+  [manuale tecnico](https://github.com/KaiDeWitzka/fox_netmap/blob/main/docs/07-technikerhandbuch.en.md#18-connect-a-kubernetes-cluster-w40).
+
 ---
 
 ## 10. Esportare e stampare

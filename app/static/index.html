@@ -158,7 +158,7 @@
               <label><span data-i18n="st.k8sKubeconfig">Pfad zur kubeconfig im Container</span> <input id="st-k8skubeconfig" type="text" data-i18n-ph="st.k8sKubeconfigPh" placeholder="/config/kubeconfig"></label>
               <label><span data-i18n="st.k8sContext">Context (leer = current-context)</span> <input id="st-k8scontext" type="text" data-i18n-ph="st.k8sContextPh" placeholder=""></label>
               <label><input id="st-k8sinsecuretls" type="checkbox"> <span data-i18n="st.k8sInsecureTls">TLS-Zertifikatsprüfung abschalten (nur eigenes LAN)</span></label>
-              <p class="muted" data-i18n="st.k8sHint">Nur lesende API-Abfragen (GET /api/v1/nodes|pods|services) gegen den API-Server aus der kubeconfig; Pods erscheinen als Geräte (Kategorie Container). Die kubeconfig-Datei muss per Volume in den Container gemountet werden - der Pfad allein genügt nicht. Default: aus.</p>
+              <p class="muted" data-i18n="st.k8sHint">Nur lesende API-Abfragen (GET /api/v1/nodes|pods|services) gegen den API-Server aus der kubeconfig; Pods erscheinen als Geräte (Kategorie Container). Die kubeconfig-Datei muss per Volume in den Container gemountet werden. Default: aus.</p>
             </fieldset>
             <fieldset class="st-group"><legend data-i18n="st.g.alarms">Alarme</legend>
               <label><span data-i18n="st.notifyWebhook">Alarm-Webhook-URL</span> <input id="st-notifywebhook" type="url" placeholder="https://…"></label>
