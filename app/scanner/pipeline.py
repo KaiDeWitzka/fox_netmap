@@ -847,7 +847,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
     check_cancel(conn)
     _merge_pve_guests(devices, pve_devs, hostnames)
     # W40 (Backlog #112 #15): Kubernetes-Cluster read-only abfragen, Pods als Geraete
-    k8s_devs, k8s_parent, k8s_nodeports = k8s.k8s_stage(settings, live)
+    k8s_devs, k8s_parent, k8s_nodeports = k8s.k8s_stage(settings, devices)
     if k8s_devs:
         existing_ips = {d.get("ip") for d in devices if d.get("ip")}
         added = [dict(d) for d in k8s_devs if d.get("ip") not in existing_ips]

@@ -627,3 +627,15 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6); Claude reviewt diese Runde.
+
+# review.md — Review-Runde 21 (W41)
+
+- **Status:** `offen` (Review Claude ausstehend)
+- **Autor (Vibe):** Branch `vibe/w41-k8s-node-parent-fbf092` (Basis `main` f7c6d0e), Draft-PR folgt nach Push, Diff `main..vibe/w41-k8s-node-parent-fbf092`
+- **Umfang:** Fix der K8s-Pod→Node-Zuordnung aus #271 (Kai-Meldung 2026-12-29 mit Screenshot/Export: Pods nicht unter k3s einsortiert, `connected_to` = Gateway). `app/scanner/k8s.py`: `node_internal_ips` liefert alle InternalIPs je Node (statt nur der letzten), neue Funktion `pod_parent_map` (Pod-eigener Node via `spec.nodeName`, Adressabgleich gegen `ip`/`ip6`/`ip6_addrs` des Geraetestands, Parent-MAC normalisiert via `netutil.normalize_mac_key`); `app/scanner/pipeline.py`: `k8s_stage` bekommt den aktuellen Geraetestand (`devices` nach PVE-Merge) statt des veralteten `live`-Snapshots. 6 Regressionstests in `tests/test_k8s.py`, CHANGELOG `[Unreleased]`, STAND.md.
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (ruff check/format, mypy + `mypy --strict app`, 704 pytest, Coverage 91,23 % ≥ 84, UI-DOM, eslint 0 errors, prettier, pip-audit); Vorher-rot-Nachweis: 6 Tests schlugen auf `main` fehl (u. a. Ende-zu-Ende ueber `collect_devices`: Pod-`connected_to` = `192.168.178.1` statt Node-MAC), nach Fix gruen.
+- **Offene Fragen:** an Kai: `kubectl get nodes -o wide` (INTERNAL-IP) zur Bestaetigung, welche Node-Adresse(n) das Cluster meldet; der Fix greift, sobald eine Node-Adresse irgendwo im Geraetestand vorkommt.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
