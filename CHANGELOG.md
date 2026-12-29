@@ -18,6 +18,13 @@
 ### Fixed
 
 - **K8s-Pods unter ihrem Node einsortieren (W41, Follow-up zu W40/#271, Kai 2026-12-29):** Die Node-Zuordnung aus #271 griff in der Praxis nicht – Pods blieben flache Zeilen am Gateway statt Unterzeilen unter dem k3s-Host. Drei Ursachen behoben: Bei Dual-Stack-Nodes ging die IPv4-Adresse verloren (nur die letzte `InternalIP` wurde behalten, jetzt alle Adressen je Node); alle Pods wurden dem zuletzt gefundenen Node zugeordnet statt ihrem eigenen (`spec.nodeName`); und der Adressabgleich lief gegen eine veraltete Geräteliste (Snapshot vor dem Proxmox-Merge) und nur gegen das primäre `ip`-Feld – jetzt gegen den aktuellen Gerätestand inklusive `ip6`/`ip6_addrs`. Die Parent-MAC wird normalisiert, damit UI und Datenbank sie auflösen. Ohne Adress-Treffer im Scan bleibt der Pod wie bisher flach.
+- **Kubernetes-Erkennung robuster (W44, Review-Runde 21 Punkte 1+2+4+5):** Der Scan löscht nie mehr
+  die CA-Datei des Betreibers – CA-Daten gehen als `cadata` direkt an den TLS-Kontext statt über eine
+  Temp-Datei, relative `certificate-authority`-Pfade werden gegen das kubeconfig-Verzeichnis aufgelöst.
+  Eine fehlerhafte kubeconfig (fehlende CA-Datei, ungültiges Base64, CA-Daten ohne PEM, Datei ohne
+  UTF-8) bricht den Netzscan nicht mehr ab – die Kubernetes-Stufe meldet das Problem und liefert leer.
+  Beendete Pods (Phase `Succeeded`/`Failed`) werden nicht mehr als Geräte übernommen, und für Pods
+  wird kein DNS-AAAA-Record des Pod-Namens mehr abgefragt (Privacy).
 
 ## [2.8.4] – 2026-12-26
 
