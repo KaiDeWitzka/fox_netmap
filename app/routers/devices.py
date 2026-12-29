@@ -38,7 +38,13 @@ def list_rooms(conn: sqlite3.Connection = Depends(get_conn), _: None = Depends(r
     return db.list_rooms(conn)
 
 
-@router.get("/api/device/{mac}", response_model=DeviceDetail)
+def _reject_pod_write(mac: str) -> None:
+    """W42 (Review-Runde 21, Punkt 3, Vorgabe Kai): Pods sind nur lesend sichtbar - schreiben ablehnen."""
+    if mac.startswith("k8s:"):
+        raise HTTPException(status_code=403, detail="Pods (k8s:) sind nur lesend sichtbar - Schreibzugriffe abgelehnt")
+
+
+@router.get("/api/device/{mac:path}", response_model=DeviceDetail)
 def device_detail(
     mac: str, request: Request, token: str = "", conn: sqlite3.Connection = Depends(get_conn)
 ) -> DeviceDetail:
@@ -78,11 +84,12 @@ class BulkConnect(BaseModel):
     connected_to: str = Field(default="", max_length=64)
 
 
-@router.delete("/api/device/{mac}")
+@router.delete("/api/device/{mac:path}")
 def delete_device(
     mac: str, request: Request, conn: sqlite3.Connection = Depends(get_conn), _: None = Depends(require_auth)
 ) -> dict[str, Any]:
     mac = normalize_mac_key(mac)  # C-15/Q-9: Pfad-MAC case-insensitive, ip:-Platzhalter unveraendert
+    _reject_pod_write(mac)
     """Loescht ein Geraet samt Verlauf (Recht auf Loeschung). Ist es noch im Netz, erscheint es beim naechsten Scan neu."""
     if not db.device_exists(conn, mac):
         raise HTTPException(status_code=404, detail="device not found")
@@ -94,7 +101,7 @@ def delete_device(
     return {"ok": True}
 
 
-@router.patch("/api/device/{mac}", response_model=DeviceDetail)
+@router.patch("/api/device/{mac:path}", response_model=DeviceDetail)
 def patch_device(
     mac: str,
     body: DevicePatch,
@@ -103,6 +110,7 @@ def patch_device(
     _: None = Depends(require_auth),
 ) -> DeviceDetail:
     mac = normalize_mac_key(mac)  # C-15/Q-9: Pfad-MAC case-insensitive, ip:-Platzhalter unveraendert
+    _reject_pod_write(mac)
     if not db.device_exists(conn, mac):
         raise HTTPException(status_code=404, detail="device not found")
     if body.category is not None and body.category not in CATEGORIES:
@@ -133,6 +141,8 @@ def bulk_connect(
     import logging
 
     macs = list(dict.fromkeys(body.macs))
+    for m in macs:
+        _reject_pod_write(m.lower())
     unknown = [m for m in macs if not db.device_exists(conn, m)]
     if unknown:
         raise HTTPException(status_code=404, detail=f"{len(unknown)} device(s) not found")

@@ -779,6 +779,12 @@ function parentId(d) {
   return isIpLike(ct) ? ct : null;
 }
 
+// W42 (Review-Runde 21, Punkt 3, Vorgabe Kai): Pods (k8s:) nur anzeigen - keine Eingabefelder,
+// kein Loeschen, keine manuelle Zuordnung, in der Karte nicht verschiebbar.
+function isPod(d) {
+  return typeof (d && d.mac) === "string" && d.mac.startsWith("k8s:");
+}
+
 // Ziel der Internet-Kante: zuerst das Geraet mit der Gateway-IP, sonst den TR-064-Endpunkt
 // (z. B. "fritz.box", kann auch mehrere kommasepariert sein) per IP / Hostname auf ein Geraet
 // abbilden, sonst virtueller Gateway-Knoten ueber die Gateway-IP (bzw. Endpunkt-IP).
@@ -898,6 +904,7 @@ function buildElements() {
       },
       position: { x, y },
     };
+    if (isPod(d)) nd.grabbable = false; // W42: Pods in der Karte nicht verschiebbar
     if (grouping) {
       const gid = groupIdOf(groupKeyOf(d));
       if (groupPos[gid]) nd.data.parent = gid;
@@ -1103,7 +1110,7 @@ function renderMap() {
     });
     cy.on("tap", (e) => { if (e.target === cy) clearSpotlight(); });
     cy.on("dragfree", "node", (e) => {
-      if (EMBED || e.target.data("virtual")) return;
+      if (EMBED || e.target.data("virtual") || String(e.target.data("id")).startsWith("k8s:")) return;
       const p = e.target.position();
       apiJson("/api/device/" + e.target.data("id"), { method: "PATCH", body: JSON.stringify({ x: p.x, y: p.y }) }).catch((err) =>
         showAlert(t("msg.rejected") + (err.detail || err.message))
@@ -1246,7 +1253,7 @@ async function showDetail(mac) {
   if (children.length) {
     html += `<h3>${t("d.children", { n: children.length })}</h3><ul>` + children.map((c) => `<li><button type="button" class="dev-link" data-mac="${esc(c.mac)}">${esc(c.hostname || c.ip)}</button> (${esc(t("cat." + c.category))})</li>`).join("") + "</ul>";
   }
-  if (!EMBED) {
+  if (!EMBED && !isPod(d)) {
     html += `<h3>${t("d.edit")}</h3><div class="edit-row"><select id="ed-cat" aria-label="${esc(t("d.category"))}">` + categories.map((c) => `<option value="${esc(c)}"${c === d.category ? " selected" : ""}>${esc(t("cat." + c))}</option>`).join("") + `</select><input id="ed-note" type="text" placeholder="${esc(t("cols.note"))}" value="${esc(d.note)}" aria-label="${esc(t("cols.note"))}"><input id="ed-room" type="text" maxlength="64" placeholder="${esc(t("det.roomPh"))}" value="${esc(d.room || "")}" aria-label="${esc(t("d.room"))}"><button id="ed-save">${t("btn.save")}</button></div>`;
     const parents = devices.filter((x) => isNetCategory(x.category));
     const cur = d.layout.connected_to || "";
@@ -1259,7 +1266,7 @@ async function showDetail(mac) {
   html += `<h3>${t("d.history")}</h3><ul>` + d.history.slice(0, 20).map((h) => `<li>${esc(fmtTs(h.ts))} – ${esc(h.status)}</li>`).join("") + "</ul>";
   html += `<h3>${t("d.events")}</h3><ul>` + d.events.map((e) => `<li>${esc(fmtTs(e.ts))} – ${esc(e.type)}${e.detail ? " " + esc(e.detail) : ""}</li>`).join("") + "</ul>";
   // Endgültige Aktion bewusst am Ende des Panels, getrennt von den Bearbeiten-Funktionen
-  if (!EMBED) {
+  if (!EMBED && !isPod(d)) {
     html += `<h3>${t("d.deleteTitle")}</h3><p class="muted" id="ed-delete-hint">${t("d.deleteHint")}</p><div class="edit-row"><button id="ed-delete" class="danger" aria-describedby="ed-delete-hint">${t("btn.deleteDevice")}</button></div>`;
   }
   el.innerHTML = html;
@@ -1588,17 +1595,19 @@ function renderTable() {
     if (!EMBED) {
       const td = document.createElement("td");
       td.className = "sel-col";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = selectedMacs.has(d.mac);
-      cb.setAttribute("aria-label", t("bulk.row", { v: d.hostname || d.ip || d.mac }));
-      cb.addEventListener("change", () => {
-        if (cb.checked) selectedMacs.add(d.mac); else selectedMacs.delete(d.mac);
+      if (!isPod(d)) {
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = selectedMacs.has(d.mac);
+        cb.setAttribute("aria-label", t("bulk.row", { v: d.hostname || d.ip || d.mac }));
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedMacs.add(d.mac); else selectedMacs.delete(d.mac);
+          tr.classList.toggle("selected", cb.checked);
+          updateBulkBar();
+        });
         tr.classList.toggle("selected", cb.checked);
-        updateBulkBar();
-      });
-      tr.classList.toggle("selected", cb.checked);
-      td.appendChild(cb);
+        td.appendChild(cb);
+      }
       tr.appendChild(td);
     }
     for (const key of vis) {
@@ -1635,7 +1644,7 @@ function renderTable() {
   const all = document.getElementById("sel-all");
   if (all) {
     all.addEventListener("change", () => {
-      if (all.checked) devices.forEach((d) => selectedMacs.add(d.mac)); else selectedMacs.clear();
+      if (all.checked) devices.forEach((d) => { if (!isPod(d)) selectedMacs.add(d.mac); }); else selectedMacs.clear();
       renderTable();
       document.getElementById("sel-all")?.focus();
     });
@@ -1654,8 +1663,9 @@ function updateBulkBar() {
   document.getElementById("bulk-clear").disabled = n === 0;
   const all = document.getElementById("sel-all");
   if (all) {
-    all.checked = n > 0 && n === devices.length;
-    all.indeterminate = n > 0 && n < devices.length;
+    const selectable = devices.filter((d) => !isPod(d)).length;
+    all.checked = n > 0 && n === selectable;
+    all.indeterminate = n > 0 && n < selectable;
   }
   const sel = document.getElementById("bulk-parent");
   const prev = sel.value;
@@ -1675,7 +1685,7 @@ function bindBulk() {
     renderTable();
   });
   document.getElementById("bulk-apply").addEventListener("click", async () => {
-    const macs = [...selectedMacs];
+    const macs = [...selectedMacs].filter((m) => !m.startsWith("k8s:"));
     if (!macs.length) return;
     const target = document.getElementById("bulk-parent").value;
     try {
@@ -1802,7 +1812,7 @@ function buildCell(d, key) {
     td.title = m.startsWith("ip:") ? t("d.native_ip_only", { ip: m.slice(3) }) : m; // F-13: kein fester deutscher Text
   } else if (key === "category") {
     // Designvorschlag: Kategorie als Pille; das Symbol steht jetzt in der Geraetezelle
-    if (EMBED || !editMode) {
+    if (EMBED || !editMode || isPod(d)) {
       const pill = document.createElement("span");
       pill.className = "cat-pill";
       pill.textContent = t("cat." + d.category);
@@ -1824,7 +1834,7 @@ function buildCell(d, key) {
       }
     });
     td.appendChild(sel);
-  } else if (key === "note" && editMode && !EMBED) {
+  } else if (key === "note" && editMode && !EMBED && !isPod(d)) {
     const inp = document.createElement("input");
     inp.value = d.note || "";
     inp.placeholder = t("cols.note");
@@ -1840,7 +1850,7 @@ function buildCell(d, key) {
       }
     });
     td.appendChild(inp);
-  } else if (key === "room" && editMode && !EMBED) {
+  } else if (key === "room" && editMode && !EMBED && !isPod(d)) {
     const inp = document.createElement("input");
     inp.value = d.room || "";
     inp.maxLength = 64;

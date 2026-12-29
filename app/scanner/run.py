@@ -183,10 +183,20 @@ def run_once(settings: Settings, conn: sqlite3.Connection) -> dict[str, Any]:
         for d in summary["new_online"]:
             if d.get("vpn"):
                 log.info("neues VPN-Geraet (kein Alarm): %s %s %s", d.get("mac"), d.get("ip"), d.get("hostname") or "-")
-        alarm_list = [d for d in summary["new_online"] if not d.get("vpn") and not notify.is_whitelisted(settings, d)]
+        # W43 (Review-Runde 21, Punkt 4, Vorgabe Kai): Pods kommen und gehen mit Rollouts -> kein Alarm
+        for d in summary["new_online"]:
+            if str(d.get("mac") or "").startswith("k8s:"):
+                log.info("neuer Pod (kein Alarm): %s %s %s", d.get("mac"), d.get("ip"), d.get("hostname") or "-")
+        alarm_list = [
+            d
+            for d in summary["new_online"]
+            if not d.get("vpn")
+            and not str(d.get("mac") or "").startswith("k8s:")
+            and not notify.is_whitelisted(settings, d)
+        ]
         skipped = len(summary["new_online"]) - len(alarm_list)
         if skipped:
-            log.info("Alarm unterdrueckt (Whitelist): %s Geraet(e)", skipped)
+            log.info("Alarm unterdrueckt (VPN/Pod/Whitelist): %s Geraet(e)", skipped)
         notify_ok = notify.notify_new_devices(settings, alarm_list)
         if alarm_list:
             # SF-5: Zustellstatus persistent speichern (Anzeige in der Oberflaeche folgt in W5)
