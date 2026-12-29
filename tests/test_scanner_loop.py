@@ -97,6 +97,25 @@ def test_run_once_notifies_only_new_non_vpn_devices(tmp_path, monkeypatch):
     conn.close()
 
 
+def test_run_once_notifies_no_pods(tmp_path, monkeypatch):
+    """W43 (Review-Runde 21, Punkt 4, Vorgabe Kai 2026-12-29): Pods loesen keinen Neugeraet-Alarm aus,
+    auch laufende nicht - jeder Rollout erzeugt neue Pod-Namen. Wie bei VPN-Geraeten ausnehmen."""
+    conn = db.connect(str(tmp_path / "t.db"))
+    db.init_db(conn)
+    settings = Settings(data_dir=str(tmp_path), history_hours=1, subnets="10.0.0.0/24")
+    devices = [
+        dev("aa:aa:aa:aa:aa:01", "10.0.0.2"),
+        dev("k8s:shop/web-abc", "10.244.0.10", hostname="web-abc.shop", source="kubernetes", category="Container"),
+    ]
+    monkeypatch.setattr(run, "collect_devices", lambda s, c: devices)
+    sent = []
+    monkeypatch.setattr(run.notify, "notify_new_devices", lambda s, ds: sent.append([d["mac"] for d in ds]) or True)
+    summary = run.run_once(settings, conn)
+    assert summary["new"] == 2
+    assert sent == [["aa:aa:aa:aa:aa:01"]]
+    conn.close()
+
+
 def test_run_once_resets_scanning_after_exception(tmp_path, monkeypatch):
     conn, settings = make(tmp_path)
 

@@ -704,3 +704,15 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 23 (W43, Folge-Fix zu Runde 21 Punkt 4, Alarm-Teil)
+
+- **Status:** `offen` (Review Claude ausstehend)
+- **Autor (Vibe):** Branch `vibe/w43-pod-alarm-fbf092` (Basis `main` 6d6e00a), Draft-PR folgt nach Push, Diff `main..vibe/w43-pod-alarm-fbf092`
+- **Umfang:** Vorgabe Kai 2026-12-29 (in #274 festgehalten): Pods loesen keinen Neugerät-Alarm aus, auch laufende nicht. `app/scanner/run.py`: beim Bilden von `alarm_list` werden `k8s:`-Geraete ausgenommen, analog zum VPN-Muster inkl. Log-Zeile „neuer Pod (kein Alarm)”; Hinweis-Log „Alarm unterdrueckt” nennt jetzt VPN/Pod/Whitelist. Test `tests/test_scanner_loop.py::test_run_once_notifies_no_pods` nach Claudes Spezifikation: neuer Pod im Scan -> kein Alarm, neues LAN-Geraet im selben Scan -> Alarm nur dafuer. CHANGELOG `[Unreleased]`, STAND.md.
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (Details im PR); Vorher-rot-Nachweis: neuer Test schlug auf `main` fehl (Pod wurde alarmiert), nach Fix gruen; VPN-Kontrolltest unveraendert gruen.
+- **Offene Fragen:** Rest aus Runde 21 (Punkte 1+2 Muss, 4-Rest: Succeeded/Failed ueberspringen, 5, 6 + Nits) — Go von Kai ausstehend.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
