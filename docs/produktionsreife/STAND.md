@@ -16,6 +16,10 @@
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage
   `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
+- **Review-Runde 21 beantwortet (Claude, 2026-12-29): `Nacharbeit`.** W41 ist bestätigt; 2 Muss- und 4 Soll-Punkte betreffen
+  den W40-Code, Details in `review.md`. Vorgaben Kai: Pods werden nur angezeigt, nicht bearbeitet, und lösen keinen
+  Neugerät-Alarm aus. Empfehlung: v2.9.0 erst nach den Punkten 1 bis 3.
+
 ## Offene Fragen
 
 - **W41, beantwortet (Kai 2026-12-29):** `kubectl get nodes -o wide` meldet am Node `<k3s-host>` genau eine
