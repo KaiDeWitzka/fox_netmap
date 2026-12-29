@@ -630,11 +630,62 @@ gegen `release.yml` von `d708e7f^` („kein Existenz-Check“). Zusätzlich zwei
 
 # review.md — Review-Runde 21 (W41)
 
-- **Status:** `offen` (Review Claude ausstehend)
+- **Status:** `Nacharbeit` (Review Claude 2026-12-29, `main` 6d6e00a; PR #272 gemerged -> Befunde als Folge-Fix)
 - **Autor (Vibe):** Branch `vibe/w41-k8s-node-parent-fbf092` (Basis `main` f7c6d0e), Draft-PR folgt nach Push, Diff `main..vibe/w41-k8s-node-parent-fbf092`
 - **Umfang:** Fix der K8s-Pod→Node-Zuordnung aus #271 (Kai-Meldung 2026-12-29 mit Screenshot/Export: Pods nicht unter k3s einsortiert, `connected_to` = Gateway). `app/scanner/k8s.py`: `node_internal_ips` liefert alle InternalIPs je Node (statt nur der letzten), neue Funktion `pod_parent_map` (Pod-eigener Node via `spec.nodeName`, Adressabgleich gegen `ip`/`ip6`/`ip6_addrs` des Geraetestands, Parent-MAC normalisiert via `netutil.normalize_mac_key`); `app/scanner/pipeline.py`: `k8s_stage` bekommt den aktuellen Geraetestand (`devices` nach PVE-Merge) statt des veralteten `live`-Snapshots. 6 Regressionstests in `tests/test_k8s.py`, CHANGELOG `[Unreleased]`, STAND.md.
 - **Prüfbefehle:** `bash scripts/gate.sh` gruen (ruff check/format, mypy + `mypy --strict app`, 704 pytest, Coverage 91,23 % ≥ 84, UI-DOM, eslint 0 errors, prettier, pip-audit); Vorher-rot-Nachweis: 6 Tests schlugen auf `main` fehl (u. a. Ende-zu-Ende ueber `collect_devices`: Pod-`connected_to` = `192.168.178.1` statt Node-MAC), nach Fix gruen.
 - **Offene Fragen:** an Kai: `kubectl get nodes -o wide` (INTERNAL-IP) zur Bestaetigung, welche Node-Adresse(n) das Cluster meldet; der Fix greift, sobald eine Node-Adresse irgendwo im Geraetestand vorkommt.
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit (Folge-Fix).** Geprüft auf `main` 6d6e00a (PR #272 gemerged). Der W41-Fix selbst ist richtig; die Befunde
+stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen wurde.
+
+- **W41 bestätigt:** Die 6 Tests sind gegen `f7c6d0e` rot und auf `main` grün. Rückbau von `devices` auf `live` in
+  `pipeline.py` macht den Ende-zu-Ende-Test rot. Die Tabelle rückt rekursiv ein, Pods unter einer PVE-VM passen dort hinein.
+- **Gate:** Alle Schritte grün bis auf `test_oui_online_url_rejects_loopback`. Der löst `api.macvendors.com` echt per DNS
+  auf, was die Prüfumgebung nicht zulässt; kein Befund zu W40/W41.
+
+1. **Muss (hoch) – der Scan löscht die CA-Datei des Betreibers.** `app/scanner/k8s.py:266-269` entfernt `ca_file` immer,
+   auch wenn der Pfad aus `certificate-authority` der kubeconfig stammt (Zeile 78-79) und keine Temp-Datei ist.
+   _Auslöser:_ kubeconfig mit `certificate-authority: <pfad>`, Datei für den Prozess löschbar. _Folge:_ Nach dem ersten
+   Scan ist die Datei weg, der zweite bricht mit `FileNotFoundError` ab (über `run_once` nachgestellt).
+   _Schutz greift nicht:_ `suppress(OSError)` hilft nur bei schreibgeschütztem Mount. Fix: nur selbst angelegte
+   Temp-Dateien löschen, besser `cadata=` von `ssl.create_default_context` nutzen. Relative CA-Pfade gegen das
+   Verzeichnis der kubeconfig auflösen. Test: Datei existiert nach `k8s_stage` noch.
+2. **Muss (hoch) – eine fehlerhafte kubeconfig bricht den ganzen Netzscan ab.** _Auslöser:_ CA-Datei fehlt
+   (`FileNotFoundError`), CA-Daten sind kein PEM (`ssl.SSLError`) oder kein Base64 (`binascii.Error`), Datei ist kein UTF-8
+   (`UnicodeDecodeError`); alle vier nachgestellt. _Folge:_ Jeder Scan scheitert, die Karte bleibt stehen. _Schutz greift
+   nicht:_ `k8s_stage` fängt nur `K8sError`, der SSL-Kontext entsteht in `api_get` vor dem `try` (Zeile 93), das Dekodieren
+   in `load_kubeconfig` liegt außerhalb (Zeile 77). Fix: diese Fehler in `K8sError` übersetzen; je Fall ein Test, dass
+   `k8s_stage` leer zurückkehrt.
+3. **Soll (mittel) – die Oberfläche bietet Pods zum Bearbeiten an, jeder Zugriff scheitert.** Vorgabe Kai (2026-12-29): Pods
+   werden **nur angezeigt**; netmap kartografiert das LAN und steuert nichts. Heute behandelt die UI Pods wie jedes andere
+   Gerät: Die MAC `k8s:<ns>/<pod>` enthält `/`, die Routen `/api/device/{mac}` nehmen keinen Schrägstrich an, also liefern
+   GET, PATCH und DELETE 404 (auch mit `%2F`). Klick auf die Zeile oder den Knoten, Kategorie, Notiz, Raum und Verschieben in
+   der Karte enden deshalb in einer Fehlermeldung. Fix: für `k8s:`-Geräte keine Eingabefelder in Tabelle und
+   Detailansicht, kein Löschen, keine manuelle Zuordnung (auch nicht über die Mehrfachauswahl, `/api/devices/connect`),
+   Knoten nicht verschiebbar. Ein Klick darf keinen Fehler zeigen: Detailansicht rein lesend (dafür muss GET die
+   Kennung annehmen, z. B. `{mac:path}`) oder gar keine. PATCH und DELETE für Pods serverseitig weiter ablehnen. Tests:
+   API (Schreibzugriffe abgelehnt) und UI (Pod-Zeile ohne Eingabefelder, Klick ohne Fehlermeldung).
+4. **Soll (mittel) – beendete Pods erscheinen als online und lösen Alarme aus.** `parse_pods` übernimmt auch `Succeeded` und
+   `Failed`. Drei Läufe eines CronJobs ergaben drei „neue“ Geräte mit je einem Alarm; der beendete Pod steht auf `online`,
+   die alten bleiben bis zur Aufbewahrungsfrist (30 Tage) offline liegen. Fix: beide Phasen überspringen. Weil jeder
+   Rollout neue Pod-Namen erzeugt, zusätzlich entscheiden, ob Pods überhaupt Neugerät-Alarme auslösen. Offene Frage an Kai; Empfehlung: nein.
+5. **Soll (mittel) – Pod-Namen gehen an den DNS-Server.** `_assign_ip6` fragt für jeden Pod ohne IPv6 `<pod>.<namespace>` per
+   AAAA ab (nachgestellt: `web-abc.shop`). Das sieht wie ein öffentlicher Name aus und kann beim Provider landen. Fix: für
+   `k8s:`-Geräte keine AAAA-Abfrage; Test.
+6. **Soll – Doku zu W40 fehlt.** Kubernetes steht nur in der Env-Tabelle und im CHANGELOG. Es fehlen die 6
+   Benutzerhandbücher samt Kopie nach `app/static/help/`, das Technikerhandbuch de/en (kubeconfig mounten, ServiceAccount mit
+   reinen Leserechten auf nodes/pods/services) sowie `03-sicherheit.md` und `04-datenschutz.md`.
+
+- Nit: Nur Bearer-Token werden unterstützt. Die Standard-kubeconfig von k3s nutzt Client-Zertifikate; dann geht die Anfrage
+  ohne Anmeldung raus und die Meldung lautet „Token ungueltig/abgelaufen“. Klar melden, dass kein Token gefunden wurde.
+- Nit: `yaml` wird direkt importiert, PyYAML kommt aber nur transitiv über `uvicorn[standard]`. In `pyproject.toml`
+  eintragen (gleicher Fall wie `pillow`, N-4).
+- Nit: Der Hinweistext in `index.html` („der Pfad allein genügt nicht“) weicht von `st.k8sHint` in `i18n.js` ab.
+
+**Empfehlung:** v2.9.0 erst nach den Punkten 1 bis 3.
 
 ## Ergebnis (Vibe)
 

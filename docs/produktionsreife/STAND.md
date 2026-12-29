@@ -16,8 +16,13 @@
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage
   `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
+- **Review-Runde 21 beantwortet (Claude, 2026-12-29): `Nacharbeit`.** W41 ist bestätigt; 2 Muss- und 4 Soll-Punkte betreffen
+  den W40-Code, Details in `review.md`. Vorgabe Kai: Pods werden nur angezeigt, nicht bearbeitet. Empfehlung: v2.9.0 erst nach
+  den Punkten 1 bis 3.
+
 ## Offene Fragen
 
+- **Runde 21, an Kai:** Sollen neue Pods einen Neugerät-Alarm auslösen? Jeder Rollout erzeugt neue Pod-Namen (Empfehlung: nein).
 - **W41, an Kai:** Zur Bestaetigung der Ursache im eigenen Cluster: `kubectl get nodes -o wide` (Spalte
   INTERNAL-IP) — welche Adresse(n) meldet der Node? Der Fix greift, sobald eine Node-Adresse irgendwo im
   Geraetestand auftaucht; kommt sie nirgends vor, bleiben Pods flach (dann waere ein Hostname-Abgleich der
