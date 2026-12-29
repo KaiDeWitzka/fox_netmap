@@ -20,6 +20,7 @@ from typing import Any
 
 import yaml
 
+from .. import netutil
 from ..logsetup import warn_once
 from ..types import Device
 
@@ -180,24 +181,61 @@ def to_device(pod: dict[str, Any], cluster_server: str) -> Device:
     }
 
 
-def node_internal_ips(nodes: list[dict[str, Any]]) -> dict[str, str]:
-    """Node-Name -> InternalIP (fuer die Anbindung der Pods an den Node im LAN-Scan)."""
-    out: dict[str, str] = {}
+def node_internal_ips(nodes: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Node-Name -> alle InternalIPs (IPv4 und IPv6, fuer die Anbindung der Pods an den Node im Scan)."""
+    out: dict[str, list[str]] = {}
     for n in nodes:
         name = (n.get("metadata") or {}).get("name") or ""
         for a in (n.get("status") or {}).get("addresses") or []:
             if a.get("type") == "InternalIP" and a.get("address") and name:
-                out[name] = str(a["address"])
+                ips = out.setdefault(name, [])
+                addr = str(a["address"])
+                if addr not in ips:
+                    ips.append(addr)
     return out
 
 
+def pod_parent_map(
+    pods: list[dict[str, Any]], nodes: list[dict[str, Any]], scan_devices: list[dict[str, Any]] | None
+) -> dict[str, str]:
+    """{Pod-MAC: Node-MAC}: jeden Pod seinem eigenen Node (spec.nodeName) zuordnen, sobald eine
+    Node-Adresse (IPv4/IPv6) im Geraetestand vorkommt; sonst bleibt der Pod flach."""
+    parent: dict[str, str] = {}
+    if not scan_devices:
+        return parent
+    ip_to_mac: dict[str, str] = {}
+    for d in scan_devices:
+        mac = str(d.get("mac") or "")
+        if not mac:
+            continue
+        addrs = [d.get("ip"), d.get("ip6")]
+        extra = d.get("ip6_addrs")
+        if isinstance(extra, list):
+            addrs.extend(extra)
+        for addr in addrs:
+            if addr:
+                ip_to_mac.setdefault(str(addr), mac)
+    node_ips = node_internal_ips(nodes)
+    for p in pods:
+        mac = ""
+        for ip in node_ips.get(p["node"], []):
+            if ip in ip_to_mac:
+                mac = ip_to_mac[ip]
+                break
+        if mac:
+            parent[f"k8s:{p['namespace']}/{p['name']}"] = netutil.normalize_mac_key(mac)
+    return parent
+
+
 def k8s_stage(
-    settings: Any, live: list[dict[str, Any]] | None = None
+    settings: Any, scan_devices: list[dict[str, Any]] | None = None
 ) -> tuple[list[Device], dict[str, str], list[str]]:
     """K8s-Cluster aus kubeconfig read-only abfragen, Pods als Geraete liefern.
 
     Rueckgabe: (Pod-Devices, {Pod-MAC: Node-MAC} fuer die Anzeige unter dem Node,
-    NodePort-Liste zur Protokollierung).
+    NodePort-Liste zur Protokollierung). scan_devices ist der aktuelle Geraetestand
+    des Scans - inklusive Geraete, die erst nach dem Live-Snapshot dazukamen
+    (z. B. Proxmox-Gaeste mit IP aus der PVE-API).
     """
     if not getattr(settings, "k8s_enabled", False):
         return [], {}, []
@@ -232,14 +270,9 @@ def k8s_stage(
     parsed = parse_pods(pods)
     node_ports = parse_services(services)
     devices = [to_device(p, server) for p in parsed]
-    # Pods dem Node zuordnen, wenn dessen InternalIP im LAN-Scan als Geraet vorkommt
-    parent: dict[str, str] = {}
-    if live:
-        ip_to_mac = {str(d.get("ip")): str(d.get("mac")) for d in live if d.get("ip") and d.get("mac")}
-        for ip in node_internal_ips(nodes).values():
-            if ip in ip_to_mac:
-                for p in parsed:
-                    parent[f"k8s:{p['namespace']}/{p['name']}"] = ip_to_mac[ip]
+    parent = pod_parent_map(parsed, nodes, scan_devices)
+    if parent:
+        log.info("Kubernetes: %s von %s Pods einem Node im Geraetestand zugeordnet", len(parent), len(devices))
     log.info(
         "Kubernetes: %s erreichbar, %s Nodes, %s Pods als Geraete uebernommen, %s NodePort-Services",
         server,

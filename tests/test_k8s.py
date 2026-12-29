@@ -6,6 +6,7 @@ Kein Cluster noetig.
 """
 
 import json
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -14,8 +15,9 @@ import pytest
 import yaml
 
 from app.config import Settings
-from app.scanner import categorize, k8s
+from app.scanner import categorize, k8s, pipeline
 from app.settings_schema import FIELDS
+from tests.test_pipeline import patched_scan  # noqa: F401 - Fixture wird per Name genutzt
 
 NODES = {
     "items": [{"metadata": {"name": "node1"}, "status": {"addresses": [{"type": "InternalIP", "address": "10.0.0.5"}]}}]
@@ -169,19 +171,19 @@ def test_stage_reads_cluster(kubeconfig_file: str, k8s_server: int) -> None:
     devs, parent, nodeports = k8s.k8s_stage(s)
     assert [d["hostname"] for d in devs] == ["web-abc.shop"]
     assert nodeports == ["shop/web:30080"]
-    assert parent == {}  # Node-IP 10.0.0.5 nicht im Live-Scan
+    assert parent == {}  # Node-IP 10.0.0.5 nicht im Geraetestand
 
 
-def test_stage_maps_pods_to_node_in_live_scan(kubeconfig_file: str) -> None:
+def test_stage_maps_pods_to_node_in_scan(kubeconfig_file: str) -> None:
     s = make_settings(k8s_kubeconfig=kubeconfig_file)
-    live = [{"ip": "10.0.0.5", "mac": "aa:bb:cc:dd:ee:ff", "ports": []}]
-    devs, parent, _ = k8s.k8s_stage(s, live)
+    scan = [{"ip": "10.0.0.5", "mac": "aa:bb:cc:dd:ee:ff", "ports": []}]
+    devs, parent, _ = k8s.k8s_stage(s, scan)
     assert parent == {"k8s:shop/web-abc": "aa:bb:cc:dd:ee:ff"}
     assert devs[0]["k8s"]["node"] == "node1"
 
 
 def test_node_internal_ips() -> None:
-    assert k8s.node_internal_ips(NODES["items"]) == {"node1": "10.0.0.5"}
+    assert k8s.node_internal_ips(NODES["items"]) == {"node1": ["10.0.0.5"]}
 
 
 def test_api_get_http_error_shows_status() -> None:
@@ -203,3 +205,139 @@ def test_api_get_http_error_shows_status() -> None:
             k8s.api_get("https://x", "/api/v1/nodes", "t", None, True, 5.0)
     finally:
         urllib.request.urlopen = orig  # type: ignore[assignment]
+
+
+def test_node_internal_ips_keeps_all_dual_stack_addresses() -> None:
+    # W41: vorher blieb nur die LETZTE InternalIP uebrig - bei Dual-Stack ging die IPv4 verloren
+    nodes = [
+        {
+            "metadata": {"name": "node1"},
+            "status": {
+                "addresses": [
+                    {"type": "InternalIP", "address": "10.0.0.5"},
+                    {"type": "InternalIP", "address": "2001:db8::5"},
+                    {"type": "Hostname", "address": "node1"},
+                ]
+            },
+        }
+    ]
+    assert k8s.node_internal_ips(nodes) == {"node1": ["10.0.0.5", "2001:db8::5"]}
+
+
+def test_stage_maps_pods_to_dual_stack_node(monkeypatch: pytest.MonkeyPatch, kubeconfig_file: str) -> None:
+    # W41: Node meldet IPv4 und IPv6, im Scan ist nur die IPv4 - Zuordnung muss trotzdem greifen
+    dual = {
+        "items": [
+            {
+                "metadata": {"name": "node1"},
+                "status": {
+                    "addresses": [
+                        {"type": "InternalIP", "address": "10.0.0.5"},
+                        {"type": "InternalIP", "address": "2001:db8::5"},
+                    ]
+                },
+            }
+        ]
+    }
+    monkeypatch.setattr(sys.modules[__name__], "NODES", dual)
+    s = make_settings(k8s_kubeconfig=kubeconfig_file)
+    scan = [{"ip": "10.0.0.5", "mac": "aa:bb:cc:dd:ee:ff", "ports": []}]
+    _devs, parent, _ = k8s.k8s_stage(s, scan)
+    assert parent == {"k8s:shop/web-abc": "aa:bb:cc:dd:ee:ff"}
+
+
+def test_stage_normalizes_parent_mac(kubeconfig_file: str) -> None:
+    # W41: Parent-MAC wie die Geraete-MACs normalisieren (UI/DB vergleichen normalisiert)
+    s = make_settings(k8s_kubeconfig=kubeconfig_file)
+    scan = [{"ip": "10.0.0.5", "mac": "AA:BB:CC:DD:EE:FF", "ports": []}]
+    _devs, parent, _ = k8s.k8s_stage(s, scan)
+    assert parent == {"k8s:shop/web-abc": "aa:bb:cc:dd:ee:ff"}
+
+
+def test_stage_maps_each_pod_to_its_own_node(monkeypatch: pytest.MonkeyPatch, kubeconfig_file: str) -> None:
+    # W41: vorher wurden ALLE Pods dem zuletzt gefundenen Node zugeordnet (spec.nodeName ignoriert)
+    monkeypatch.setattr(
+        sys.modules[__name__],
+        "NODES",
+        {
+            "items": [
+                {
+                    "metadata": {"name": "node1"},
+                    "status": {"addresses": [{"type": "InternalIP", "address": "10.0.0.5"}]},
+                },
+                {
+                    "metadata": {"name": "node2"},
+                    "status": {"addresses": [{"type": "InternalIP", "address": "10.0.0.6"}]},
+                },
+            ]
+        },
+    )
+    monkeypatch.setattr(
+        sys.modules[__name__],
+        "PODS",
+        {
+            "items": [
+                {
+                    "metadata": {"name": "web-abc", "namespace": "shop"},
+                    "spec": {"nodeName": "node1", "containers": []},
+                    "status": {"phase": "Running", "podIP": "10.244.0.11"},
+                },
+                {
+                    "metadata": {"name": "api-def", "namespace": "shop"},
+                    "spec": {"nodeName": "node2", "containers": []},
+                    "status": {"phase": "Running", "podIP": "10.244.0.12"},
+                },
+            ]
+        },
+    )
+    s = make_settings(k8s_kubeconfig=kubeconfig_file)
+    scan = [
+        {"ip": "10.0.0.5", "mac": "aa:bb:cc:dd:ee:01", "ports": []},
+        {"ip": "10.0.0.6", "mac": "aa:bb:cc:dd:ee:02", "ports": []},
+    ]
+    _devs, parent, _ = k8s.k8s_stage(s, scan)
+    assert parent == {"k8s:shop/web-abc": "aa:bb:cc:dd:ee:01", "k8s:shop/api-def": "aa:bb:cc:dd:ee:02"}
+
+
+def test_collect_devices_looks_up_nodes_in_current_device_list(
+    patched_scan: Any,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # W41: Node-IP erst NACH dem Live-Snapshot bekannt (PVE-Gast) - Zuordnung muss trotzdem greifen.
+    # Vorher lief der Abgleich gegen die veraltete live-Liste, der Gast fehlte darin.
+    settings, conn = patched_scan
+    guest_mac = "aa:aa:aa:00:00:09"
+    guest = {
+        "mac": guest_mac,
+        "ip": "198.51.100.9",
+        "hostname": "k3s01",
+        "source": "pve",
+        "pve": {"type": "qemu", "vmid": "100", "node": "pve1", "status": "running"},
+        "ip_hint": "",
+    }
+    monkeypatch.setattr(pipeline, "pve_stage", lambda *a: ([dict(guest)], {}, []))
+
+    def fake_k8s_stage(s: Any, scan_devices: list[dict[str, Any]] | None = None) -> Any:
+        known_ips = {str(d.get("ip")) for d in (scan_devices or []) if d.get("ip")}
+        parent = {"k8s:shop/web-abc": guest_mac} if "198.51.100.9" in known_ips else {}
+        pod = {
+            "ip": "10.42.0.10",
+            "mac": "k8s:shop/web-abc",
+            "hostname": "web-abc.shop",
+            "ports": [],
+            "is_container": True,
+            "source": "kubernetes",
+            "k8s": {
+                "cluster": "https://k8s:6443",
+                "namespace": "shop",
+                "pod": "web-abc",
+                "node": "k3s01",
+                "phase": "Running",
+            },
+        }
+        return [pod], parent, []
+
+    monkeypatch.setattr(pipeline.k8s, "k8s_stage", fake_k8s_stage)
+    out = pipeline.collect_devices(settings, conn)
+    pod = next(d for d in out if d["mac"] == "k8s:shop/web-abc")
+    assert pod["layout"]["connected_to"] == guest_mac
