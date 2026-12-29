@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.9.0] – 2026-12-29
+
 ### Added
 
 - **Kubernetes-Cluster erkennen (W40, Backlog #112 #15):** Neuer read-only Scan gegen die
