@@ -22,7 +22,6 @@
 
 ## Offene Fragen
 
-- **Runde 21, an Kai:** Sollen neue Pods einen Neugerät-Alarm auslösen? Jeder Rollout erzeugt neue Pod-Namen (Empfehlung: nein).
 - **W41, an Kai:** Zur Bestaetigung der Ursache im eigenen Cluster: `kubectl get nodes -o wide` (Spalte
   INTERNAL-IP) — welche Adresse(n) meldet der Node? Der Fix greift, sobald eine Node-Adresse irgendwo im
   Geraetestand auftaucht; kommt sie nirgends vor, bleiben Pods flach (dann waere ein Hostname-Abgleich der
@@ -31,6 +30,7 @@
   MyFRITZ-IPv6-Freigaben ohne Beispieldaten), #15 Kubernetes. Die Tabelle im Issue ist seit W29/W30 nicht
   nachgezogen.
 - Lokal: Der UI-DOM-Check braucht Node ≥ 22 (jsdom 31/undici); mit Node 20 scheitert `undici` beim Laden.
+- **Runde 21, an Kai:** Sollen neue Pods einen Neugerät-Alarm auslösen? Jeder Rollout erzeugt neue Pod-Namen (Empfehlung: nein).
 
 ## Entscheidungen (Kurzform)
 
