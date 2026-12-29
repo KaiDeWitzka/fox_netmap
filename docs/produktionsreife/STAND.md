@@ -88,6 +88,5 @@
 | W39     | PVE-Gast-IPs/Namen, Geister-Geraete, Kategorien; Release v2.8.4                                                | `1fa060e` (#262), `5e7afad` (#263)    |
 | W40     | Kubernetes-Erkennung (#269), K8s-Settings (#270), Pods→Node-Mapping (#271)                                     | `521e993`/`e0ead96`/`f7c6d0e`         |
 | W41     | Fix K8s-Node-Zuordnung: Dual-Stack, pod-eigener Node, aktueller Geraetestand                                   | `6d6e00a` (#272)                      |
-| W42     | Pods nur lesend (Runde 21 Punkt 3): UI ohne Edit/Loeschen/Zuordnung, Karte fix, Server 403 
-| W43     | Keine Neugeraet-Alarme fuer Pods (Runde 21 Punkt 4, Vorgabe Kai)     
-| Branch `vibe/w42-pod-readonly-fbf092` |
+| W42     | Pods nur lesend (Runde 21 Punkt 3): UI ohne Edit/Loeschen/Zuordnung, Karte fix, Server 403                     | Branch `vibe/w42-pod-readonly-fbf092` |
+| W43     | Keine Neugeraet-Alarme fuer Pods (Runde 21 Punkt 4, Vorgabe Kai)                                               | Branch `vibe/w43-pod-alarm-fbf092`    |
