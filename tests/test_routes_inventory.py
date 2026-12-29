@@ -13,9 +13,9 @@ REPO = Path(__file__).resolve().parents[1]
 # Ersatz fuer die Raumliste im Frontend bzw. Entfernung in einer groesseren Version dokumentiert)
 EXPECTED_ROUTES = {
     ("/api/categories", ("GET",)),
-    ("/api/device/{mac}", ("DELETE",)),
-    ("/api/device/{mac}", ("GET",)),
-    ("/api/device/{mac}", ("PATCH",)),
+    ("/api/device/{mac:path}", ("DELETE",)),
+    ("/api/device/{mac:path}", ("GET",)),
+    ("/api/device/{mac:path}", ("PATCH",)),
     ("/api/devices", ("GET",)),
     ("/api/devices/connect", ("POST",)),
     ("/api/export/csv", ("GET",)),
