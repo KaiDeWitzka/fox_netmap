@@ -29,6 +29,13 @@
   (`k8s:<ns>/<pod>`) lösen keinen Neugerät-Alarm mehr aus – wie bei VPN-Geräten werden sie beim Bilden
   der Alarm-Liste ausgenommen, da jeder Rollout neue Pod-Namen erzeugt. Pods erscheinen weiterhin als
   Geräte in Tabelle und Karte; der Scan protokolliert „neuer Pod (kein Alarm)“.
+- **Kubernetes-Erkennung robuster (W44, Review-Runde 21 Punkte 1+2+4+5):** Der Scan löscht nie mehr
+  die CA-Datei des Betreibers – CA-Daten gehen als `cadata` direkt an den TLS-Kontext statt über eine
+  Temp-Datei, relative `certificate-authority`-Pfade werden gegen das kubeconfig-Verzeichnis aufgelöst.
+  Eine fehlerhafte kubeconfig (fehlende CA-Datei, ungültiges Base64, CA-Daten ohne PEM, Datei ohne
+  UTF-8) bricht den Netzscan nicht mehr ab – die Kubernetes-Stufe meldet das Problem und liefert leer.
+  Beendete Pods (Phase `Succeeded`/`Failed`) werden nicht mehr als Geräte übernommen, und für Pods
+  wird kein DNS-AAAA-Record des Pod-Namens mehr abgefragt (Privacy).
 
 ## [2.8.4] – 2026-12-26
 

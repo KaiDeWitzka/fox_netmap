@@ -716,3 +716,15 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 24 (W44, Folge-Fix zu Runde 21 Punkte 1+2+4+5)
+
+- **Status:** `offen` (Review Claude ausstehend)
+- **Autor (Vibe):** Branch `vibe/w44-k8s-robustheit-fbf092` (Basis `main` 6d6e00a), Draft-PR folgt nach Push, Diff `main..vibe/w44-k8s-robustheit-fbf092`
+- **Umfang:** `app/scanner/k8s.py`: CA-Behandlung auf `cadata` umgestellt (Punkt 1: kein Temp-File mehr, die CA-Datei des Betreibers wird nie geloescht; Helper `_pem_or_der`; relative `certificate-authority`-Pfade gegen das kubeconfig-Verzeichnis; Base64-/Lesefehler als K8sError), `api_get` baut den SSL-Kontext jetzt im try und uebersetzt `ssl.SSLError` in K8sError (Punkt 2), `load_kubeconfig` faengt zusaetzlich UnicodeDecodeError, der `finally`-Loeschblock ist entfernt. `parse_pods` ueberspringt Pods in Phase Succeeded/Failed (Punkt 4). `app/scanner/pipeline.py`: `_assign_ip6` fragt fuer `k8s:`-Geraete keinen DNS-AAAA-Record des Pod-Namens mehr ab (Punkt 5, Privacy). Tests: neue Datei `tests/test_k8s_robustness.py` (8 Tests; Fixtures aus `tests/test_k8s.py` und `tests/test_pipeline.py` importiert, damit keine Konflikte mit parallelen Wellen an `tests/test_k8s.py` entstehen). CHANGELOG `[Unreleased]`, STAND.md.
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (ruff check/format, mypy + `mypy --strict app`, 712 pytest, Coverage >= 84, UI-DOM, eslint 0 errors, prettier, pip-audit); Vorher-rot-Nachweis: alle 8 neuen Tests schlugen auf `main` fehl (FileNotFoundError, binascii.Error, ssl.SSLError, UnicodeDecodeError, Assertions), nach Fix gruen; bestehende k8s-Tests unveraendert gruen.
+- **Offene Fragen:** Rest aus Runde 21: Punkt 6 (W40-Doku) + Nits — als W45 geplant, Go von Kai erteilt.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
