@@ -692,3 +692,15 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 22 (W42, Folge-Fix zu Runde 21 Punkt 3)
+
+- **Status:** `offen` (Review Claude ausstehend)
+- **Autor (Vibe):** Branch `vibe/w42-pod-readonly-fbf092` (Basis `main` 6d6e00a), Draft-PR folgt nach Push, Diff `main..vibe/w42-pod-readonly-fbf092`
+- **Umfang:** Punkt 3 aus Runde 21 (Vorgabe Kai 2026-12-29: Pods nur anzeigen, netmap steuert nichts). Server `app/routers/devices.py`: Device-Routen auf `{mac:path}` umgestellt (Kennung `k8s:<ns>/<pod>` enthaelt einen Schrägstrich), neuer Guard `_reject_pod_write` mit HTTP 403 in PATCH, DELETE und `/api/devices/connect` (auch gemischte Listen, alles-oder-nichts). UI `app/static/app.js`: Helfer `isPod()`; Tabelle fuer Pods ohne Eingabefelder (Kategorie/Notiz/Raum) und ohne Auswahl-Checkbox; Alles-auswaehlen und Bulk-Apply schliessen Pods aus; Detailansicht ohne Bearbeiten-/Zuordnungs-/Loesch-Bloecke (rein lesend); Kartenknoten `grabbable=false`, dragfree persistiert fuer Pods nicht. Tests: `tests/test_pod_readonly.py` (6 Tests), `tests/ui/pod_readonly.mjs` (neu, läuft im ui_dom_check), Routen-Inventar und Public-Surface an `{mac:path}` angepasst. CHANGELOG `[Unreleased]`, STAND.md.
+- **Prüfbefehle:** `bash scripts/gate.sh` gruen (ruff check/format, mypy + `mypy --strict app`, 710 pytest, Coverage >= 84, UI-DOM inkl. pod_readonly.mjs, eslint 0 errors, prettier, pip-audit); Vorher-rot-Nachweis: 5 Server-Tests rot auf `main` (GET 404, PATCH/DELETE 404 statt 403, Bulk-Connect 200 statt 403), UI-Test 8 Failures gegen die alte `app.js` (Datei-Tausch, kein Stash), nach Fix gruen.
+- **Offene Fragen:** Rest aus Runde 21 (Punkte 1, 2, 4, 5, 6 + Nits) — Go von Kai ausstehend; Neugerät-Alarm fuer neue Pods (Empfehlung Claude: nein) — Entscheidung Kai.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.

@@ -17,7 +17,14 @@
 
 ### Fixed
 
-- **K8s-Pods unter ihrem Node einsortieren (W41, Follow-up zu W40/#271, Kai 2026-12-29):** Die Node-Zuordnung aus #271 griff in der Praxis nicht – Pods blieben flache Zeilen am Gateway statt Unterzeilen unter dem k3s-Host. Drei Ursachen behoben: Bei Dual-Stack-Nodes ging die IPv4-Adresse verloren (nur die letzte `InternalIP` wurde behalten, jetzt alle Adressen je Node); alle Pods wurden dem zuletzt gefundenen Node zugeordnet statt ihrem eigenen (`spec.nodeName`); und der Adressabgleich lief gegen eine veraltete Geräteliste (Snapshot vor dem Proxmox-Merge) und nur gegen das primäre `ip`-Feld – jetzt gegen den aktuellen Gerätestand inklusive `ip6`/`ip6_addrs`. Die Parent-MAC wird normalisiert, damit UI und Datenbank sie auflösen. Ohne Adress-Treffer im Scan bleibt der Pod wie bisher flach.
+- **Pods nur lesend anzeigen (W42, Review-Runde 21 Punkt 3, Vorgabe Kai 2026-12-29):** Pods
+  (`k8s:<ns>/<pod>`) haben in der Oberfläche keine Eingabefelder mehr (Kategorie, Notiz, Raum), kein
+  Löschen und keine manuelle Zuordnung (auch nicht über die Mehrfachauswahl); in der Karte lassen sie
+  sich nicht verschieben. Ein Klick auf einen Pod zeigt eine rein lesende Detailansicht statt einer
+  Fehlermeldung – die Device-Routen nehmen die Kennung mit Schrägstrich jetzt über `{mac:path}` an.
+  Schreibzugriffe auf Pods lehnt der Server weiterhin ab, jetzt explizit mit HTTP 403 (PATCH, DELETE,
+  `/api/devices/connect`).
+- **K8s-Pods unter ihrem Node einsortieren (W41, Follow-up zu W40/#271, Kai 2026-12-29):** Die Node-Zuordnung aus #271 griff in der Praxis nicht – Pods blieben flache Zeilen am Gateway statt Unterzeilen unter dem Kubernetes-Host. Drei Ursachen behoben: Bei Dual-Stack-Nodes ging die IPv4-Adresse verloren (nur die letzte `InternalIP` wurde behalten, jetzt alle Adressen je Node); alle Pods wurden dem zuletzt gefundenen Node zugeordnet statt ihrem eigenen (`spec.nodeName`); und der Adressabgleich lief gegen eine veraltete Geräteliste (Snapshot vor dem Proxmox-Merge) und nur gegen das primäre `ip`-Feld – jetzt gegen den aktuellen Gerätestand inklusive `ip6`/`ip6_addrs`. Die Parent-MAC wird normalisiert, damit UI und Datenbank sie auflösen. Ohne Adress-Treffer im Scan bleibt der Pod wie bisher flach.
 
 ## [2.8.4] – 2026-12-26
 
