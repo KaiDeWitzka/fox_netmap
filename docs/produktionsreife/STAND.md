@@ -11,16 +11,16 @@
   `live`), Parent-MAC normalisiert. 6 Regressionstests vorher rot (u. a. Ende-zu-Ende: Pod am Gateway statt am
   Node), Gate gruen (704 pytest, Coverage 91,2 %). Review-Runde 21 in `review.md` offen (Claude).
 - **Nächste Welle:** keine ohne Go von Kai. Nach Merge von W41: Kai prueft nach einem Scan die Log-Zeile
-  „Kubernetes: … Pods einem Node im Geraetestand zugeordnet“ und die Tabelle (Pods als Unterzeilen unter k3s01);
+  „Kubernetes: … Pods einem Node im Geraetestand zugeordnet“ und die Tabelle (Pods als Unterzeilen unter `<k3s-host>`);
   Release v2.9.0 (W40 + W41) nur auf Anweisung von Kai.
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage
   `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 ## Offene Fragen
 
-- **W41, beantwortet (Kai 2026-12-29):** `kubectl get nodes -o wide` meldet am Node `k3s01` genau eine
-  INTERNAL-IP `192.168.178.74` (Single-Stack) — dieselbe IP, die der Scan als Geraet `k3s01` fuehrt. Damit
-  matcht #272 die Pods nach Merge + Deploy + neuem Scan unter k3s01 ein. Nachweis im Log ueber die Zeile
+- **W41, beantwortet (Kai 2026-12-29):** `kubectl get nodes -o wide` meldet am Node `<k3s-host>` genau eine
+  INTERNAL-IP `<k3s-ip>` (Single-Stack) — dieselbe IP, die der Scan als Geraet `<k3s-host>` fuehrt. Damit
+  matcht #272 die Pods nach Merge + Deploy + neuem Scan unter `<k3s-host>` ein. Nachweis im Log ueber die Zeile
   „Kubernetes: … Pods einem Node im Geraetestand zugeordnet“ — die existiert nur im W41-Code und dient
   zugleich als Deploy-Marker, solange die Versionsnummer noch 2.8.4 zeigt.
 - Backlog #112: #14 IPv6-Reste (Alarme bei geänderten IPv6-Ports, IPv6 aus PVE/Docker, Namen per IPv6,
