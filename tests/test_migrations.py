@@ -47,7 +47,7 @@ def test_v10_db_upgrade_keeps_rows_and_tokens(tmp_path):
     assert row["note"] == "wichtig"
     assert row["status"] == "online"
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(devices)")}
-    assert {"connection", "ip6", "link_port", "category_reason", "vpn", "room"} <= cols
+    assert {"connection", "ip6", "link_port", "category_reason", "vpn", "room", "mesh"} <= cols
     tok = conn.execute("SELECT token, hint, expires FROM embed_tokens").fetchone()
     assert tok["token"] == db.token_key("geheimertoken123")
     assert tok["token"].startswith("sha256:")

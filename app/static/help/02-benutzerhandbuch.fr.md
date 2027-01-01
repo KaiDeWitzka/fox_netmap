@@ -156,6 +156,10 @@ Un clic sur un appareil – sur la carte ou dans le tableau – ouvre les **dét
   d'**adresses temporaires** ; elles sont seulement comptées (« +2 adresse(s) temporaire(s) ») et non enregistrées.
 - **Wi-Fi :** pour les appareils Wi-Fi, en plus la bande, la qualité du signal en pour cent, le débit et s'il est
   sur le réseau invité – si le routeur fournit ces valeurs.
+- **Détails mesh :** si la FRITZ!Box les fournit, le panneau affiche les débits RX/TX actuels et maximaux, les
+  signaux en dBm, la bande et la norme Wi-Fi prise en charge, ainsi que le modèle, le fabricant et le firmware des
+  nœuds mesh. Pour les répéteurs, tous les uplinks connus sont classés par état actif, LAN et débit maximal. La
+  norme déduite de `phymodes` indique les capacités prises en charge, pas nécessairement la connexion négociée.
 - **Appareil :** nom, fabricant, site, pièce, source (d'où fox_netmap connaît l'appareil) et note.
 - **Dates :** quand l'appareil a été vu pour la première et la dernière fois.
 - **Ports ouverts (local) :** services proposés par l'appareil sur le réseau domestique, par exemple `22 ssh`.

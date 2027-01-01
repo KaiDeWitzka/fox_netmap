@@ -740,3 +740,23 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 26 (W46, Mesh-Linkdetails)
+
+- **Status:** `offen` (Review Claude ausstehend)
+- **Autor (Vibe):** Branch `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Diff `main..vibe/mesh-details-d2a6c3`
+- **Umfang:** Eigener Mesh-Parser ohne neue Dependency: aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm,
+  `current_channel_info.primary_freq`, gemeinsame bekannte `phymodes`, Modell/Hersteller/Firmware und bis zu 32
+  Uplink-Kandidaten nach aktiv/LAN/maximaler Rate. `devices.mesh` → Detail-API als Objekt → escaped Panel in 6
+  Sprachen. `/api/devices` entfernt `mesh`; bestehende `parents`-Struktur und Topologiepriorität bleiben erhalten.
+  README, 6 Benutzerhandbücher plus Help-Spiegel, Technikerhandbuch de/en, Architektur, Sicherheit, Datenschutz,
+  CHANGELOG, STAND, ARCHIV und Checklisten-Datenblock aktualisiert.
+- **Prüfbefehle:** Vorher 7 Python- und 5 UI-Fehlschläge; Master-Fallback/Uplink-Cap/PHY-Filter ebenfalls vorher rot.
+  Danach `bash scripts/gate.sh` vollständig grün: 726 pytest, Coverage 91,42 %, `mypy` und `mypy --strict app`,
+  UI-DOM inklusive `mesh_detail.mjs`, eslint 0 Errors, prettier und pip-audit.
+- **Offene Fragen:** Praxisvalidierung an echter FRITZ!Box durch Kai nach Merge; keine echten Netzscans durch den Agenten.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhängige Prüfung
+  durch einen frischen Agenten möglich — Claude reviewt diese Runde über die Datei.

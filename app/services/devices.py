@@ -32,6 +32,7 @@ def filtered_devices(
     rows = db.list_devices(conn, q=q, categories=cats, status=status, subnets=subs)
     settings = request.app.state.settings
     for r in rows:
+        r.pop("mesh", None)
         r["site"] = site_of(r.get("subnet", ""), settings)
     if site:
         rows = [r for r in rows if r["site"] == site]

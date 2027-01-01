@@ -55,6 +55,8 @@ Bei `HTTP 401` von TR-064 trotz korrektem Passwort: Die FRITZ!Box sperrt den Ben
 
 **Topologie („Verbunden mit“), Priorität:** manuelles Mapping in der Karte (Detail-Panel → „Verbunden mit“) > SNMP CAM-Tabelle + LLDP-MIB verwalteter Switche > TR-064-Endpunkt (z. B. Repeater, an dem der Client hängt) > TR-064 WLAN/LAN (WLAN-Geräte hängen an einem virtuellen WLAN-Knoten) > Gateway. Unmanaged Switche (z. B. TL-SG108E ohne SNMP) sind nicht automatisch sichtbar — dort manuell zuordnen.
 
+Die Gerätedetails zeigen zusätzlich die vom Mesh gelieferten aktuellen und maximalen RX/TX-Raten, Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten. Bei Repeatern werden alle bekannten Uplink-Kandidaten nach aktiv, LAN und maximaler Rate sortiert. Der aus `phymodes` abgeleitete Standard beschreibt die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung.
+
 OUI-Datenbank aktualisieren: `python scripts/update_oui.py ./data` (lädt die IEEE-OUI-Datei nach `data/oui.txt`).
 
 ## Releases

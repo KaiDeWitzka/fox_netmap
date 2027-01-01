@@ -18,6 +18,13 @@ GitHub-Release.
 Die vollständigen Lizenztexte stehen jeweils im Kopf der Datei (`cytoscape.min.js`, `icons.js`) bzw. für die Schriften
 in `app/static/fonts/LICENSE-*.txt`.
 
+## Fachliche Referenz (nicht mitgeliefert)
+
+- [homeassistant-fritzmesh](https://github.com/werthdavid/homeassistant-fritzmesh), David Werth, Apache-2.0:
+  Referenz für die AVM-Mesh-Feldsemantik und die Uplink-Bewertung. Es wurden keine Dateien oder Codeblöcke
+  übernommen; Parser, Speicherung und Oberfläche sind eigenständig implementiert. Es besteht keine zusätzliche
+  Laufzeitabhängigkeit.
+
 ## Verwendete Lucide-Symbole
 
 globe (Internet), router (Router, Gateway), wifi (Repeater/AP, WLAN), network (Switch), server (Server/NAS),

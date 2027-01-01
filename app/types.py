@@ -23,6 +23,7 @@ class Device(TypedDict, total=False):
     source: str
     connection: str
     link_port: str
+    mesh: str
     note: str
     vpn: bool
     tr064_type: str
@@ -107,10 +108,10 @@ class DeviceRow(TypedDict, total=False):
 
 
 class DeviceDetail(DeviceRow, total=False):
-    """GET /api/device/{mac}: Zeile + verschachtelte Tabellen. wlan ist hier das geparste JSON-Objekt
-    (in device_detail aus der Spalte aufgeloest; Any, weil DeviceRow.wlan str ist)."""
+    """GET /api/device/{mac}: Zeile + verschachtelte Tabellen und geparste JSON-Details."""
 
     wlan: Any
+    mesh: Any
     ports: list[PortRow]
     ports6: list[PortRow]
     layout: LayoutRow

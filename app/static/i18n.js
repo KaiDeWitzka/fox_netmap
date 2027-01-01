@@ -2597,3 +2597,55 @@ const I18N_EXTRA27 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA27[lang] || {});
+
+const I18N_EXTRA28 = {
+  "de": {
+    "d.meshLink": "Mesh-Link (Port/Gegenstelle)",
+    "d.meshRateCurrent": "Mesh-Rate aktuell (↓/↑)",
+    "d.meshRateMax": "Mesh-Rate maximal (↓/↑)",
+    "d.meshSignal": "Mesh-Signal (RX/TX)",
+    "d.meshWifi": "Mesh-WLAN (max. unterstützt)",
+    "d.meshUplinks": "Mesh-Uplinks (aktiv/LAN/Rate)"
+  },
+  "en": {
+    "d.meshLink": "Mesh link (port/peer)",
+    "d.meshRateCurrent": "Current mesh rate (↓/↑)",
+    "d.meshRateMax": "Maximum mesh rate (↓/↑)",
+    "d.meshSignal": "Mesh signal (RX/TX)",
+    "d.meshWifi": "Mesh Wi-Fi (maximum supported)",
+    "d.meshUplinks": "Mesh uplinks (active/LAN/rate)"
+  },
+  "fr": {
+    "d.meshLink": "Liaison mesh (port/pair)",
+    "d.meshRateCurrent": "Débit mesh actuel (↓/↑)",
+    "d.meshRateMax": "Débit mesh maximal (↓/↑)",
+    "d.meshSignal": "Signal mesh (RX/TX)",
+    "d.meshWifi": "Wi-Fi mesh (max. pris en charge)",
+    "d.meshUplinks": "Liaisons montantes mesh (actif/LAN/débit)"
+  },
+  "es": {
+    "d.meshLink": "Enlace mesh (puerto/par)",
+    "d.meshRateCurrent": "Tasa mesh actual (↓/↑)",
+    "d.meshRateMax": "Tasa mesh máxima (↓/↑)",
+    "d.meshSignal": "Señal mesh (RX/TX)",
+    "d.meshWifi": "Wi-Fi mesh (máx. compatible)",
+    "d.meshUplinks": "Enlaces ascendentes mesh (activo/LAN/tasa)"
+  },
+  "it": {
+    "d.meshLink": "Collegamento mesh (porta/pari)",
+    "d.meshRateCurrent": "Velocità mesh attuale (↓/↑)",
+    "d.meshRateMax": "Velocità mesh massima (↓/↑)",
+    "d.meshSignal": "Segnale mesh (RX/TX)",
+    "d.meshWifi": "Wi-Fi mesh (max. supportato)",
+    "d.meshUplinks": "Uplink mesh (attivo/LAN/velocità)"
+  },
+  "pt": {
+    "d.meshLink": "Ligação mesh (porta/par)",
+    "d.meshRateCurrent": "Taxa mesh atual (↓/↑)",
+    "d.meshRateMax": "Taxa mesh máxima (↓/↑)",
+    "d.meshSignal": "Sinal mesh (RX/TX)",
+    "d.meshWifi": "Wi-Fi mesh (máx. suportado)",
+    "d.meshUplinks": "Uplinks mesh (ativo/LAN/taxa)"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA28[lang] || {});

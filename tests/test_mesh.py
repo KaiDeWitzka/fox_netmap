@@ -1,5 +1,7 @@
 """Mesh-Topologie der FRITZ!Box (TR-064 X_AVM-DE_GetMeshListPath), v1.6.0."""
 
+import json
+
 import pytest
 
 from app import db
@@ -56,12 +58,29 @@ def mesh_json():
     l_tv = _link("nl-7", "WLAN", "n-rep", "ni-rep-ap2", "n-tv", "ni-tv")
     l_pr = _link("nl-8", "LAN", "n-rep", "ni-rep-lan1", "n-pr", "ni-pr")
     l_gone = _link("nl-9", "WLAN", "n-box", "ni-box-5g", "n-gone", "ni-gone", state="DISCONNECTED")
+    l_rep5.update(
+        cur_data_rate_rx=866000,
+        cur_data_rate_tx=733000,
+        max_data_rate_rx=1200000,
+        max_data_rate_tx=1200000,
+        rx_rcpi=-52,
+        tx_rcpi=-61,
+    )
+    l_rep2.update(
+        cur_data_rate_rx=100000,
+        cur_data_rate_tx=90000,
+        max_data_rate_rx=300000,
+        max_data_rate_tx=200000,
+    )
     box = {
         "uid": "n-box",
         "device_name": "fritz.box",
         "device_mac_address": BOX,
         "is_meshed": True,
         "mesh_role": "master",
+        "device_model": "FRITZ!Box 7590 AX",
+        "device_manufacturer": "AVM",
+        "device_firmware_version": "8.01",
         "node_interfaces": [
             _iface("ni-box-lan1", "n-box", "LAN:1", "LAN", BOX_LAN, [l_sw, l_pc, l_nas]),
             _iface("ni-box-5g", "n-box", "AP:5G:0", "WLAN", "3c:a6:2f:00:00:03", [l_rep5, l_phone, l_gone]),
@@ -75,6 +94,9 @@ def mesh_json():
         "device_mac_address": REP,
         "is_meshed": True,
         "mesh_role": "slave",
+        "device_model": "FRITZ!Repeater 6000",
+        "device_manufacturer": "AVM",
+        "device_firmware_version": "8.00",
         "node_interfaces": [
             _iface("ni-rep-up5", "n-rep", "UPLINK:5G:0", "WLAN", "3c:a6:2f:00:00:21", [l_rep5]),
             _iface("ni-rep-up2", "n-rep", "UPLINK:2G:0", "WLAN", "3c:a6:2f:00:00:22", [l_rep2]),
@@ -129,7 +151,7 @@ def test_parse_mesh_robust_gegen_schleifen_und_muell():
     )
     m = tr064.parse_mesh(data)
     assert m["parents"][TV]["parent"] == REP
-    assert tr064.parse_mesh({"nodes": []}) == {"parents": {}, "nodes": {}, "master": ""}
+    assert tr064.parse_mesh({"nodes": []}) == {"parents": {}, "nodes": {}, "master": "", "links": {}}
 
 
 def test_parse_mesh_ohne_master_nimmt_knoten_mit_meisten_links():
@@ -318,6 +340,12 @@ def test_collect_devices_mit_mesh(tmp_path, monkeypatch):
     assert ct[PC] == SWITCH and ct[NAS] == SWITCH  # hinter dem Switch am selben LAN-Port
     assert ct[PHONE] == BOX
     assert ct[TV] == REP and ct[PRINTER] == REP
+    by_mac = {d["mac"]: d for d in devices}
+    mesh_rep = json.loads(by_mac[REP]["mesh"])
+    assert mesh_rep["node"] == {"model": "FRITZ!Repeater 6000", "manufacturer": "AVM", "firmware": "8.00"}
+    assert mesh_rep["link"]["cur_rx_kbps"] == 866000
+    assert [uplink["uid"] for uplink in mesh_rep["link"]["uplinks"]] == ["nl-1", "nl-2"]
+    assert json.loads(by_mac[PC]["mesh"])["link"]["parent"] == BOX
     conn_type = {d["mac"]: d["connection"] for d in devices}
     assert conn_type[REP] == "wlan" and conn_type[PHONE] == "wlan"
     assert conn_type[TV] == "wlan"  # Mesh schlaegt den TR-064-Host-Typ (Hosts melden hier "LAN")

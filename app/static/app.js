@@ -1171,6 +1171,31 @@ async function showDetail(mac) {
     else if (w.speed) extra.push([t("d.wlanRate"), esc(String(w.speed) + " Mbit/s")]);
     return extra;
   })();
+  const mesh = typeof d.mesh === "string" ? (() => { try { return JSON.parse(d.mesh || "{}"); } catch { return {}; } })() : d.mesh || {};
+  const meshNode = mesh.node || {};
+  const meshLink = mesh.link || {};
+  const meshRatePair = (rx, tx) => Number(rx) || Number(tx) ? fmtRate((Number(rx) || 0) * 1000) + " ↓ / " + fmtRate((Number(tx) || 0) * 1000) + " ↑" : "";
+  const meshRows = [];
+  if (meshLink.port || meshLink.peer_port || meshLink.conn) {
+    meshRows.push([t("d.meshLink"), esc([String(meshLink.conn || "").toUpperCase(), meshLink.port, meshLink.peer_port].filter(Boolean).join(" · "))]);
+  }
+  const meshCurrent = meshRatePair(meshLink.cur_rx_kbps, meshLink.cur_tx_kbps);
+  const meshMaximum = meshRatePair(meshLink.max_rx_kbps, meshLink.max_tx_kbps);
+  if (meshCurrent) meshRows.push([t("d.meshRateCurrent"), esc(meshCurrent)]);
+  if (meshMaximum) meshRows.push([t("d.meshRateMax"), esc(meshMaximum)]);
+  const meshSignals = [["RX", meshLink.rx_dbm], ["TX", meshLink.tx_dbm]].filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => k + " " + v + " dBm");
+  if (meshSignals.length) meshRows.push([t("d.meshSignal"), esc(meshSignals.join(" · "))]);
+  if (meshLink.wifi_standard || meshLink.band) meshRows.push([t("d.meshWifi"), esc([meshLink.wifi_standard, meshLink.band].filter(Boolean).join(" · "))]);
+  const meshUplinks = Array.isArray(meshLink.uplinks) ? meshLink.uplinks : [];
+  if (meshUplinks.length) {
+    const items = meshUplinks.map((u) => {
+      const rates = [meshRatePair(u.cur_rx_kbps, u.cur_tx_kbps), meshRatePair(u.max_rx_kbps, u.max_tx_kbps)].filter(Boolean).join(" | ");
+      return [u.state, String(u.conn || "").toUpperCase(), u.port, u.band, rates].filter(Boolean).join(" · ");
+    });
+    meshRows.push([t("d.meshUplinks"), `<div>${items.map((item) => `<div>${esc(item)}</div>`).join("")}</div>`]);
+  }
+  const meshNodeRows = [["model", "router.model"], ["manufacturer", "router.manufacturer"], ["firmware", "router.sw"]]
+    .filter(([key]) => meshNode[key]).map(([key, label]) => [t(label), esc(meshNode[key])]);
   const sections = [
     [t("d.sec.net"), [
       ["IP", !d.ip && d.ip_hint ? `<span class="muted">${esc(t("ipHint." + d.ip_hint))}</span>` : mono(d.ip)], ["IPv6", ip6Cell(d)],
@@ -1181,10 +1206,11 @@ async function showDetail(mac) {
         const par = devices.find((x) => x.mac === to);
         return par && (par.hostname || par.ip) ? `${esc(par.hostname || par.ip)} (${mono(to)})` : mono(to);
       })()],
-      ...wlanRows, [t("d.vpn"), d.vpn ? t("d.yes") : "–"],
+      ...wlanRows, ...meshRows, [t("d.vpn"), d.vpn ? t("d.yes") : "–"],
     ]],
     [t("d.sec.device"), [
       [t("d.hostname"), esc(d.hostname || d.ip || "") + (hostLinks ? ` (${hostLinks})` : "")], [t("d.vendor"), esc(d.vendor)],
+      ...meshNodeRows,
       [t("d.site"), esc(d.site || "–")], [t("d.room"), esc(d.room || "–")], [t("d.source"), esc(d.source)], [t("d.note"), esc(d.note)],
     ]],
     [t("d.sec.time"), [[t("d.firstSeen"), esc(fmtTs(d.first_seen))], [t("d.lastSeen"), esc(fmtTs(d.last_seen))]]],

@@ -143,3 +143,14 @@ Stand-Zeilen stehen in der Reihenfolge, in der sie in `STAND.md` standen (neuest
 - **W17 (2026-11-30, Branch `vibe/docker-subrows-bridge-2c98f8`):** in Arbeit. Backlog #112 #16: Container (Kategorie `Container` mit connected_to) als eingerueckte Unterzeilen (sub-row, row.subOf 6 Sprachen) unter ihrem Host in der Tabelle. #17: `NETZ_DOCKER_BRIDGE_SCAN` (Default aus) - bei geschlossener Docker-API Bridge-Netze des lokalen Hosts (172.17.0.0/24-172.31.0.0/24) per ARP/Ping scannen. Tests (test_docker.py + UI-Check), Doku; gate.sh gruen. Review-Runde 8 in review.md offen (Claude).
 - **W14 (2026-11-29, Commit `c77dbdb`, PR #156):** erledigt (lokal). NETZ_LOG_LEVEL/log_level (info|debug, Default info; Env + Settings-UI + PATCH sofort wirksam), TR-064-Fallback-Meldungen auf DEBUG. Tests + Doku; gate.sh gruen (489 pytest). Review-Runde 5 in review.md offen (Claude).
 - **W20 (2026-12-10, PR #214 gemerged, `main` 5250457):** erledigt. Kai meldete: Internet-Knoten zeigte keine Ports, MyFRITZ!-Port 41453 fehlt, Port-Forwards sollen als „Offene Ports (Internet)“ markiert werden. Umsetzung: `box_services` in `router_detail` via `X_AVM-DE_MyFritz` (`/upnp/control/x_myfritz`) + `X_AVM-DE_RemoteAccess` (`/upnp/control/x_remote`); UI-Markierung lokal/Internet in Internet-Knoten und Router-Gerät; Debug-Log je WAN-Service bei Port-Forwards; i18n 6 Sprachen; 2 Regressionstests (vorher rot) + UI-Check; IPv6-Freigaben dokumentierter Ausschluss. Zusaetzlich im selben PR: CodeQL-High-Alert gefixt (echter MyFRITZ!-Host aus Test-Fixture entfernt) und Basis-Image-Digest auf `38252129…` erneuert (CVE-2026-136270, libc-bin deb13u6). gate.sh lokal gruen; main-CI nach Merge gruen inkl. docker/Trivy. Review-Runde 12 in review.md (Claude-Antwort offen).
+
+## W46 – Mesh-Linkdetails (2027-01-01)
+
+- **Branch:** `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Go von Kai.
+- **Ergebnis:** Mesh-JSON liefert aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm, Frequenzband und unterstützten
+  WLAN-Standard sowie Modell/Hersteller/Firmware. Repeater-Uplinks werden nach aktiv/LAN/maximaler Rate sortiert
+  und auf 32 begrenzt. Speicherung als `devices.mesh`, Ausgabe nur in Detail-API und escaped Panel; Liste bleibt kompakt.
+- **Tests:** Vorher 7 Python- und 5 UI-Fehlschläge; Zusatztests für connected-Grad des Master-Fallbacks,
+  Uplink-Cap und PHY-Filter vorher rot. Danach vollständiges Gate grün: 726 pytest, Coverage 91,42 %, mypy strict,
+  UI-DOM, eslint, prettier und pip-audit.
+- **Review:** Runde 26 offen in `review.md`; kein unabhängiger Advisor, Diff kalt selbst gelesen.
