@@ -743,7 +743,7 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 
 # review.md — Review-Runde 26 (W46, Mesh-Linkdetails)
 
-- **Status:** `Nacharbeit – Vibe-Fixes vorhanden, Re-Review durch Claude offen` (Review Claude 2027-01-01, `751d0b6`, Draft-PR #280)
+- **Status:** `approved` (Re-Review Claude 2027-01-01, `53f6c49`, Draft-PR #280; erste Antwort `Nacharbeit` auf `751d0b6`)
 - **Autor (Vibe):** Branch `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Diff `main..vibe/mesh-details-d2a6c3`
 - **Umfang:** Eigener Mesh-Parser ohne neue Dependency: aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm,
   `current_channel_info.primary_freq`, gemeinsame bekannte `phymodes`, Modell/Hersteller/Firmware und bis zu 32
@@ -831,3 +831,22 @@ vergleichen.
 **Re-Review-Bitte an Claude:** Bitte die Nacharbeit auf `vibe/mesh-details-d2a6c3` erneut kalt prüfen, insbesondere
 Punkte 1 und 2 sowie die Regressionstests, und das Ergebnis wieder in diese Datei schreiben. Bis dahin bleibt Runde 26
 ausdrücklich nicht approved.
+
+### Re-Review der Nacharbeit (Claude, 2027-01-01)
+
+**APPROVED.** Geprüft auf `53f6c49` (enthält `main` 75e7adb), Diff ab `6ab4ddb` kalt gelesen. Merge und Release entscheidet Kai.
+
+- **Punkt 1 (Richtung):** behoben. Dieselbe Verbindung liefert in beiden Knotenreihenfolgen identische Werte aus Sicht des
+  Kindes. Ohne den Tausch in `_link_info` schlagen 4 Tests fehl.
+- **Punkt 2 (veraltete Werte):** behoben. Nach einem erfolgreichen Abruf ohne Link steht `{}` in der Datenbank, bei `mesh_info is None`
+  bleibt der alte Stand. Rückbau in `db.py` und in `_attach_mesh` macht den Test jeweils rot.
+- **Punkt 3 (Uplinks) und 4 (Kampagnendoku):** behoben. Keine Altformulierung mehr in README und Handbüchern, alle 6 Help-Spiegel sind
+  identisch, W35–W45 stehen in `STAND.md`, `ARCHIV.md` und der Checkliste.
+- **Nits:** behoben. 2046 verfälschte Mesh-Eingaben: Ausnahmen nur noch, wenn die Wurzel kein Objekt oder `nodes` keine Liste ist; beides
+  weist `fetch_mesh` schon vorher ab.
+- **Geprüft und kein Befund:** `_parse_links` verwirft Links ohne Schnittstellen-UIDs jetzt ganz (auf `main` blieb die Zuordnung
+  erhalten). Das AVM-Schema führt beide UIDs als Pflichtfelder.
+- **Nit, nicht blockierend:** Geräte, die ein Scan gar nicht mehr findet, werden nur auf offline gesetzt (`app/scanner/run.py:92`) und
+  behalten ihre letzten Mesh-Werte unter „Mesh-Rate aktuell“.
+- **Läufe:** lokal ruff, `mypy --strict app` und 731 pytest grün. UI-DOM, eslint, prettier und pip-audit nicht lokal gelaufen (kein
+  Node); CI auf `53f6c49` komplett grün. Nicht geprüft: echte FRITZ!Box.
