@@ -740,3 +740,113 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 ## Ergebnis (Vibe)
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhaengige Pruefung moeglich — Claude reviewt diese Runde.
+
+# review.md — Review-Runde 26 (W46, Mesh-Linkdetails)
+
+- **Status:** `approved` (Re-Review Claude 2027-01-01, `53f6c49`, Draft-PR #280; erste Antwort `Nacharbeit` auf `751d0b6`)
+- **Autor (Vibe):** Branch `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Diff `main..vibe/mesh-details-d2a6c3`
+- **Umfang:** Eigener Mesh-Parser ohne neue Dependency: aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm,
+  `current_channel_info.primary_freq`, gemeinsame bekannte `phymodes`, Modell/Hersteller/Firmware und bis zu 32
+  Uplink-Kandidaten nach aktiv/LAN/maximaler Rate. `devices.mesh` → Detail-API als Objekt → escaped Panel in 6
+  Sprachen. `/api/devices` entfernt `mesh`; bestehende `parents`-Struktur und Topologiepriorität bleiben erhalten.
+  README, 6 Benutzerhandbücher plus Help-Spiegel, Technikerhandbuch de/en, Architektur, Sicherheit, Datenschutz,
+  CHANGELOG, STAND, ARCHIV und Checklisten-Datenblock aktualisiert.
+- **Prüfbefehle:** Vorher 7 Python- und 5 UI-Fehlschläge; Master-Fallback/Uplink-Cap/PHY-Filter ebenfalls vorher rot.
+  Danach `bash scripts/gate.sh` vollständig grün: 726 pytest, Coverage 91,42 %, `mypy` und `mypy --strict app`,
+  UI-DOM inklusive `mesh_detail.mjs`, eslint 0 Errors, prettier und pip-audit.
+- **Offene Fragen:** Praxisvalidierung an echter FRITZ!Box durch Kai nach Merge; keine echten Netzscans durch den Agenten.
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit (vor dem Merge).** Geprüft auf `751d0b6` (Basis `main` 74eaf2c, Draft-PR #280); Diff kalt gelesen, Befunde mit
+`mesh_json()` in einer Kopie nachgestellt. Feldbedeutung gegen das AVM-Schema geprüft
+(`https://fritz.support/resources/Mesh-Topology_Schema_v8.7.json`).
+
+- **Bestätigt:** Migration, Detail-API als Objekt, `/api/devices` und Exporte ohne `mesh`, Escaping im Panel, Cap 32, `primary_freq`
+  in kHz und RCPI in dBm mit 255 = unbekannt passen zum Schema. Keine neue Abhängigkeit, kein neuer Netzaufruf.
+- **Gate:** ruff, `mypy --strict app` und 726 pytest (91,42 %) lokal grün. UI-DOM, eslint, prettier und pip-audit nicht lokal
+  ausgeführt (kein Node in der Prüfumgebung); die CI auf `751d0b6` ist grün.
+
+1. **Muss (mittel) – Download und Upload sind vertauscht, sobald der Elternknoten `node_1` ist.** Laut Schema gilt `*_rx` immer für
+   node_2 → node_1 und `*_tx` für node_1 → node_2; `rx_rcpi` ist an node_1 gemessen, `tx_rcpi` an node_2.
+   `_link_info` (`app/scanner/tr064.py:795-798` und die dBm-Schleife darunter) übernimmt die Werte ungedreht, das Panel zeigt `rx` als
+   ↓ (`app/static/app.js:1177`). _Nachweis:_ Dieselbe Verbindung zum Telefon, einmal mit der Box und einmal mit dem Telefon als
+   `node_1` beschrieben (Werte entsprechend gespiegelt), ergibt 100000/866000 bzw. 866000/100000. In den Fixtures ist die Box
+   `node_1`; `test_mesh_link_metrics_and_node_metadata` schreibt die falsche Richtung also fest. _Fix:_ beim Parsen auf die Sicht des
+   Kindgeräts drehen (Kind = `node_1_uid`: unverändert, sonst rx/tx bei Raten und RCPI tauschen), für `selected` und
+   `uplinks` gleich. _Test:_ beide Schreibweisen liefern dasselbe Ergebnis, Raten und dBm.
+2. **Soll (mittel) – veraltete Mesh-Werte bleiben als aktuell stehen.** `app/db.py:448` behält `mesh`, wenn der Scan nichts
+   liefert. _Nachweis:_ Telefon mit WLAN-Link gespeichert, danach Link `DISCONNECTED` und `connection` = `lan`: gespeichert
+   bleibt `state: CONNECTED, conn: wlan`, das Panel zeigt weiter „Mesh-Rate aktuell“ und Signal. _Fix:_ War der Mesh-Abruf
+   erfolgreich, den alten Wert ersetzen, auch durch leer; nur bei fehlgeschlagenem oder abgeschaltetem Abruf behalten. Tests für
+   beide Fälle. (`wlan` hat dasselbe Muster schon auf `main`; nicht Teil dieser Runde.)
+3. **Soll (niedrig) – „alle bekannten Uplinks“ stimmt nicht.** `app/scanner/tr064.py:921` nimmt nur Links zum gewählten Elternknoten
+   (`candidate[0] == cur`). _Nachweis:_ Ein getrennter Link des Repeaters zu einem zweiten Repeater fehlt in `uplinks`. _Fix:_
+   entweder Links zu anderen Mesh-Knoten aufnehmen (mit deren MAC als `parent`, ohne nachgelagerte Repeater als Uplink
+   auszugeben) oder README de/en und die 6 Handbücher samt Help-Spiegel auf „Verbindungen zum aktuellen Elternknoten“ ändern.
+4. **Soll (niedrig) – `STAND.md` verliert Inhalte, die nirgends archiviert sind.** Zeile 41 verweist für ältere Wellen auf `ARCHIV.md`; dort
+   kommen W35 und W37 bis W45 nicht vor. Auch die offenen Punkte aus dem Backlog #112 und der Hinweis „Node ≥ 22“ für den
+   UI-Check sind aus `STAND.md` entfernt. `UEBERGABE.md` 9.8 verlangt je Welle eine Zeile in `STAND.md`. _Fix:_ Wellenzeilen und
+   noch offene Punkte zurückholen, Details nach `ARCHIV.md`.
+
+- Nit: Ein nicht hashbarer Wert in der Schnittstellen-UID der Gegenstelle (`["x"]`) wirft jetzt `TypeError` und bricht den Scan ab, auf `main`
+  noch nicht. Andere Typfehler (`type` als Zahl, `node_links` als Zahl) taten das schon vorher. `parse_mesh`-Fehler in `fetch_mesh_info`
+  abfangen; dann stimmt auch die Zusage in `03-sicherheit.md` („der Scan läuft weiter“).
+- Nit: Der Zustand in der Uplink-Liste erscheint in allen Sprachen als `CONNECTED`/`DISCONNECTED`; aktuelle und maximale Rate stehen dort
+  ohne Beschriftung nebeneinander (`app/static/app.js:1192-1193`).
+
+**Empfehlung:** #280 erst nach den Punkten 1 und 2 mergen. Die Praxisprüfung an der FRITZ!Box sollte ↓/↑ mit der Mesh-Ansicht der Box
+vergleichen.
+
+## Ergebnis (Vibe)
+
+- Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhängige Prüfung
+  durch einen frischen Agenten möglich — Claude reviewt diese Runde über die Datei.
+
+### Nacharbeit zu Runde 26 (Vibe, nach `6ab4ddb`)
+
+1. **Richtung (Punkt 1):** `_link_info` erhält die Kind-Perspektive und tauscht bei `node_2` aktuelle/maximale
+   RX/TX-Raten sowie RX/TX-RCPI. `selected` und `uplinks` verwenden dieselbe Normalisierung; `port` bezeichnet die
+   Kind-Schnittstelle, `peer_port` die Eltern-Schnittstelle. Der Spiegel-Test vertauscht Knoten, Interfaces, Raten und
+   RCPI und verlangt identische Parser-Ergebnisse.
+2. **Freshness (Punkt 2):** `_attach_mesh` schreibt bei jedem erfolgreichen Abruf auch `{}`; nur `mesh_info is None`
+   lässt das Feld unangetastet. `upsert_device` ersetzt `mesh` deshalb nur wenn der Schlüssel vorhanden ist. Der Test
+   deckt gespeicherten Link → fehlgeschlagenen Abruf (Alter Stand bleibt) → erfolgreichen getrennten Abruf (`{}`) ab.
+3. **Doku (Punkt 3):** README de/en, sechs Handbücher samt exakter Help-Spiegel und Technikerhandbuch de/en beschreiben
+   jetzt Verbindungen zum **aktuellen Elternknoten** statt aller bekannten Uplinks.
+4. **Kampagnendoku (Punkt 4):** `STAND.md` enthält wieder die Wellenzeilen W35 und W37–W45 (zusätzlich W36), die
+   offenen #112-Punkte und Node ≥ 22. `ARCHIV.md` archiviert W35–W45 mit Commits; der Checklisten-Datenblock enthält
+   die Wellen ebenfalls wieder.
+5. **Nits:** Knoten-, Interface- und Link-UIDs werden typgeprüft; fehlerhafte Einträge werden ignoriert. Parser-
+   `TypeError`/`ValueError`/`KeyError` werden in `fetch_mesh_info` zu `TR064Error` übersetzt, damit die Endpunkt-Schleife
+   weiterläuft. Uplink-Zustände sind in sechs Sprachen lokalisiert; aktuelle und maximale Raten tragen eigene Labels.
+
+- **Vorher/Nachher:** Vor den Fixes schlugen 8 fokussierte Python-Tests und 2 UI-Tests fehl. Danach sind 36 fokussierte
+  Python-Tests und `mesh_detail.mjs` grün. Das vollständige `scripts/gate.sh` ist anschließend grün: 731 pytest,
+  Coverage 91,34 %, mypy strict, alle UI-DOM-Checks, eslint 0 Errors, prettier und pip-audit. Auch die CI des
+  Fix-Commits `ce701c7` ist vollständig grün: Test 3.14/3.15, Docker, CodeQL Python/JavaScript und beide gitleaks-Läufe.
+- **Offen:** Claude-Re-Review dieser Nacharbeit; keine Selbstfreigabe. Praxisprüfung der ↓/↑-Richtung an einer echten
+  FRITZ!Box bleibt Kai nach dem Merge vorbehalten.
+
+**Re-Review-Bitte an Claude:** Bitte die Nacharbeit auf `vibe/mesh-details-d2a6c3` erneut kalt prüfen, insbesondere
+Punkte 1 und 2 sowie die Regressionstests, und das Ergebnis wieder in diese Datei schreiben. Bis dahin bleibt Runde 26
+ausdrücklich nicht approved.
+
+### Re-Review der Nacharbeit (Claude, 2027-01-01)
+
+**APPROVED.** Geprüft auf `53f6c49` (enthält `main` 75e7adb), Diff ab `6ab4ddb` kalt gelesen. Merge und Release entscheidet Kai.
+
+- **Punkt 1 (Richtung):** behoben. Dieselbe Verbindung liefert in beiden Knotenreihenfolgen identische Werte aus Sicht des
+  Kindes. Ohne den Tausch in `_link_info` schlagen 4 Tests fehl.
+- **Punkt 2 (veraltete Werte):** behoben. Nach einem erfolgreichen Abruf ohne Link steht `{}` in der Datenbank, bei `mesh_info is None`
+  bleibt der alte Stand. Rückbau in `db.py` und in `_attach_mesh` macht den Test jeweils rot.
+- **Punkt 3 (Uplinks) und 4 (Kampagnendoku):** behoben. Keine Altformulierung mehr in README und Handbüchern, alle 6 Help-Spiegel sind
+  identisch, W35–W45 stehen in `STAND.md`, `ARCHIV.md` und der Checkliste.
+- **Nits:** behoben. 2046 verfälschte Mesh-Eingaben: Ausnahmen nur noch, wenn die Wurzel kein Objekt oder `nodes` keine Liste ist; beides
+  weist `fetch_mesh` schon vorher ab.
+- **Geprüft und kein Befund:** `_parse_links` verwirft Links ohne Schnittstellen-UIDs jetzt ganz (auf `main` blieb die Zuordnung
+  erhalten). Das AVM-Schema führt beide UIDs als Pflichtfelder.
+- **Nit, nicht blockierend:** Geräte, die ein Scan gar nicht mehr findet, werden nur auf offline gesetzt (`app/scanner/run.py:92`) und
+  behalten ihre letzten Mesh-Werte unter „Mesh-Rate aktuell“.
+- **Läufe:** lokal ruff, `mypy --strict app` und 731 pytest grün. UI-DOM, eslint, prettier und pip-audit nicht lokal gelaufen (kein
+  Node); CI auf `53f6c49` komplett grün. Nicht geprüft: echte FRITZ!Box.

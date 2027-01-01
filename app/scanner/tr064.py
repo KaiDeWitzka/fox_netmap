@@ -667,8 +667,11 @@ def fetch_wlan_devices_with_fallback(
 # Breitensuche ab dem Mesh-Master bestimmt.
 
 MESH_MAX_BYTES = 5 * 1024 * 1024
+MESH_UPLINK_CAP = 32
 _ZERO_MAC = "00:00:00:00:00:00"
 _LINK_PRIO = {"LAN": 0, "WLAN": 1, "PLC": 2}
+_WIFI_GENERATIONS = (("be", "Wi-Fi 7"), ("ax", "Wi-Fi 6"), ("ac", "Wi-Fi 5"), ("n", "Wi-Fi 4"))
+_WIFI_MODES = {mode for mode, _ in _WIFI_GENERATIONS}
 
 
 def _mesh_url(base_url: str, path: str) -> str:
@@ -714,11 +717,112 @@ def _band(iface_name: str) -> str:
     return ""
 
 
+def _freq_band(iface: dict[str, Any]) -> str:
+    info = iface.get("current_channel_info")
+    freq = info.get("primary_freq") if isinstance(info, dict) else None
+    if isinstance(freq, bool) or not isinstance(freq, (int, float)):
+        return ""
+    if 2_400_000 <= freq < 2_500_000:
+        return "2,4 GHz"
+    if 4_900_000 <= freq < 5_925_000:
+        return "5 GHz"
+    if 5_925_000 <= freq <= 7_125_000:
+        return "6 GHz"
+    return ""
+
+
+def _link_band(own: dict[str, Any], peer: dict[str, Any]) -> str:
+    return (
+        _freq_band(own) or _freq_band(peer) or _band(str(own.get("name") or "")) or _band(str(peer.get("name") or ""))
+    )
+
+
+def _phymodes(iface: dict[str, Any]) -> set[str]:
+    modes = iface.get("phymodes")
+    if not isinstance(modes, list):
+        return set()
+    return {mode.lower() for mode in modes if isinstance(mode, str)}
+
+
+def _wifi_capabilities(own: dict[str, Any], peer: dict[str, Any], band: str) -> tuple[str, list[str]]:
+    common = _phymodes(own) & _phymodes(peer) & _WIFI_MODES
+    for mode, label in _WIFI_GENERATIONS:
+        if mode in common:
+            return ("Wi-Fi 6E" if mode == "ax" and band == "6 GHz" else label), sorted(common)
+    return "", []
+
+
+def _link_number(link: dict[str, Any], key: str) -> int:
+    value = link.get(key, 0)
+    if isinstance(value, bool):
+        return 0
+    try:
+        return max(0, int(str(value).strip()))
+    except TypeError, ValueError:
+        return 0
+
+
+def _rcpi_dbm(value: Any) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return int(value) if -120 <= value < 0 else None
+
+
+def _link_rank(link: dict[str, Any], ltype: str) -> tuple[bool, bool, int]:
+    speed = min(_link_number(link, "max_data_rate_rx"), _link_number(link, "max_data_rate_tx"))
+    return link.get("state") == "CONNECTED", ltype == "LAN", speed
+
+
+def _uplink_rank(link: dict[str, Any]) -> tuple[bool, bool, int]:
+    speed = min(int(link.get("max_rx_kbps") or 0), int(link.get("max_tx_kbps") or 0))
+    return link.get("state") == "CONNECTED", link.get("conn") == "lan", speed
+
+
+def _link_info(
+    entry: tuple[Any, ...], iface: dict[str, dict[str, Any]], parent_mac: str, child_uid: str
+) -> dict[str, Any]:
+    _, ltype, own_uid, peer_uid, raw = entry
+    own = iface.get(own_uid, {})
+    peer = iface.get(peer_uid, {})
+    band = _link_band(own, peer) if ltype == "WLAN" else ""
+    standard, modes = _wifi_capabilities(own, peer, band) if ltype == "WLAN" else ("", [])
+    swap = child_uid == raw.get("node_2_uid")
+    cur_rx, cur_tx = ("cur_data_rate_tx", "cur_data_rate_rx") if swap else ("cur_data_rate_rx", "cur_data_rate_tx")
+    max_rx, max_tx = ("max_data_rate_tx", "max_data_rate_rx") if swap else ("max_data_rate_rx", "max_data_rate_tx")
+    info = {
+        "uid": str(raw.get("uid") or ""),
+        "parent": parent_mac,
+        "state": str(raw.get("state") or ""),
+        "conn": ltype.lower() if ltype in _LINK_PRIO else "",
+        "port": str(own.get("name") or ""),
+        "peer_port": str(peer.get("name") or ""),
+        "band": band,
+        "cur_rx_kbps": _link_number(raw, cur_rx),
+        "cur_tx_kbps": _link_number(raw, cur_tx),
+        "max_rx_kbps": _link_number(raw, max_rx),
+        "max_tx_kbps": _link_number(raw, max_tx),
+    }
+    rx_source, tx_source = ("tx_rcpi", "rx_rcpi") if swap else ("rx_rcpi", "tx_rcpi")
+    for key, source in (("rx_dbm", rx_source), ("tx_dbm", tx_source)):
+        value = _rcpi_dbm(raw.get(source))
+        if value is not None:
+            info[key] = value
+    if standard:
+        info["wifi_standard"] = standard
+    if modes:
+        info["phymodes"] = modes
+    return info
+
+
+def _valid_uid(value: Any) -> bool:
+    return isinstance(value, str) and bool(value)
+
+
 def _parse_nodes(
     data: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, str], dict[str, list[str]]]:
     """Knoten, Schnittstellen und MAC-Zuordnung aus dem Mesh-JSON."""
-    nodes = [n for n in data.get("nodes", []) if isinstance(n, dict) and n.get("uid")]
+    nodes = [n for n in data.get("nodes", []) if isinstance(n, dict) and _valid_uid(n.get("uid"))]
     iface = {}
     node_mac = {}
     node_macs = {}
@@ -727,10 +831,18 @@ def _parse_nodes(
         dm = _mac(n.get("device_mac_address"))
         if dm:
             macs.append(dm)
-        for i in n.get("node_interfaces") or []:
-            if not isinstance(i, dict) or not i.get("uid"):
+        interfaces = n.get("node_interfaces") or []
+        if not isinstance(interfaces, list):
+            interfaces = []
+        for i in interfaces:
+            if not isinstance(i, dict) or not _valid_uid(i.get("uid")):
                 continue
-            iface[i["uid"]] = {"node": n["uid"], "name": i.get("name") or "", "type": (i.get("type") or "").upper()}
+            iface[i["uid"]] = {
+                **i,
+                "node": n["uid"],
+                "name": i.get("name") or "",
+                "type": str(i.get("type") or "").upper(),
+            }
             im = _mac(i.get("mac_address"))
             if im and im not in macs:
                 macs.append(im)
@@ -742,27 +854,44 @@ def _parse_nodes(
 
 
 def _parse_links(nodes: list[dict[str, Any]]) -> dict[str, list[Any]]:
-    """Adjazenzliste aus den CONNECTED-Links (jede Kante nur einmal)."""
+    """Adjazenzliste aller Links; die Elternauflösung berücksichtigt nur CONNECTED."""
     adj: dict[str, list[Any]] = {n["uid"]: [] for n in nodes}
     seen_links = set()
     for n in nodes:
-        for i in n.get("node_interfaces") or []:
-            for link in (i.get("node_links") or []) if isinstance(i, dict) else []:
-                if not isinstance(link, dict) or link.get("state") != "CONNECTED":
+        interfaces = n.get("node_interfaces") or []
+        if not isinstance(interfaces, list):
+            continue
+        for i in interfaces:
+            if not isinstance(i, dict) or not _valid_uid(i.get("uid")):
+                continue
+            links = i.get("node_links") or []
+            if not isinstance(links, list):
+                continue
+            for link in links:
+                if not isinstance(link, dict):
                     continue
                 uid = link.get("uid")
-                if uid in seen_links:
+                if uid is not None and not isinstance(uid, str):
                     continue
-                seen_links.add(uid)
+                if uid and uid in seen_links:
+                    continue
                 a, b = link.get("node_1_uid"), link.get("node_2_uid")
+                ia, ib = link.get("node_interface_1_uid"), link.get("node_interface_2_uid")
+                if not all(_valid_uid(value) for value in (a, b, ia, ib)):
+                    continue
                 if a not in adj or b not in adj or a == b:
                     continue
-                ltype = (link.get("type") or "").upper()
-                ia, ib = link.get("node_interface_1_uid"), link.get("node_interface_2_uid")
-                adj[a].append((b, ltype, ia))
-                adj[b].append((a, ltype, ib))
+                if uid:
+                    seen_links.add(uid)
+                ltype = str(link.get("type") or i.get("type") or "").upper()
+                adj[a].append((b, ltype, ia, ib, link))
+                adj[b].append((a, ltype, ib, ia, link))
 
     return adj
+
+
+def _connected_degree(entries: list[Any]) -> int:
+    return sum(1 for entry in entries if entry[4].get("state") == "CONNECTED")
 
 
 def _resolve_attachment(
@@ -771,12 +900,13 @@ def _resolve_attachment(
     node_mac: dict[str, str],
     node_macs: dict[str, list[str]],
     iface: dict[str, dict[str, Any]],
-) -> tuple[dict[str, Any], str]:
+) -> tuple[dict[str, Any], str, dict[str, Any]]:
     """Breitensuche ab dem Mesh-Master: Eltern je Knoten bestimmen (AVM: Topologie darf Schleifen enthalten)."""
     masters = [u for u in role if role[u] == "master"]
-    root = masters[0] if masters else (max(adj, key=lambda u: len(adj[u])) if adj else "")
+    root = masters[0] if masters else (max(adj, key=lambda u: _connected_degree(adj[u])) if adj else "")
 
     parents = {}
+    links = {}
     if root:
         from collections import deque
 
@@ -784,29 +914,47 @@ def _resolve_attachment(
         queue = deque([root])
         while queue:
             cur = queue.popleft()
-            # Mesh-Knoten (Repeater) zuerst, damit Clients nicht ueber einen Nachbar-Client "verbunden" werden
-            for other, ltype, own_iface in sorted(
-                adj[cur], key=lambda x: (role.get(x[0]) == "unknown", _LINK_PRIO.get(x[1], 9))
+            for entry in sorted(
+                adj[cur],
+                key=lambda x: (
+                    role.get(x[0]) == "unknown",
+                    not _link_rank(x[4], x[1])[0],
+                    _LINK_PRIO.get(x[1], 9),
+                    -_link_rank(x[4], x[1])[2],
+                ),
             ):
-                if other in visited:
+                other, ltype, own_iface, peer_iface, raw = entry
+                if other in visited or raw.get("state") != "CONNECTED":
                     continue
                 visited.add(other)
                 queue.append(other)
                 child_mac, parent_mac = node_mac.get(other), node_mac.get(cur)
                 if not child_mac or not parent_mac:
                     continue
-                port = iface.get(own_iface, {}).get("name", "")
+                own = iface.get(own_iface, {})
+                peer = iface.get(peer_iface, {})
+                port = str(own.get("name") or "")
                 info = {
                     "parent": parent_mac,
                     "conn": ltype.lower() if ltype in _LINK_PRIO else "",
                     "port": port,
-                    "band": _band(port) if ltype == "WLAN" else "",
+                    "band": _link_band(own, peer) if ltype == "WLAN" else "",
                     "role": role.get(cur, "unknown"),
                 }
+                selected_entry = (cur, ltype, peer_iface, own_iface, raw)
+                selected = _link_info(selected_entry, iface, parent_mac, other)
+                candidates = [
+                    _link_info(candidate, iface, parent_mac, other) for candidate in adj[other] if candidate[0] == cur
+                ]
+                candidates.sort(key=_uplink_rank, reverse=True)
+                candidates = candidates[:MESH_UPLINK_CAP]
+                if role.get(other) == "slave":
+                    selected["uplinks"] = candidates
                 for m in node_macs.get(other, [child_mac]):
                     parents[m] = info
+                    links[m] = selected
 
-    return parents, root
+    return parents, root, links
 
 
 def _node_summary(
@@ -821,24 +969,18 @@ def _node_summary(
                 "role": role[n["uid"]],
                 "meshed": bool(n.get("is_meshed")),
                 "macs": node_macs[n["uid"]],
+                "model": str(n.get("device_model") or ""),
+                "manufacturer": str(n.get("device_manufacturer") or ""),
+                "firmware": str(n.get("device_firmware_version") or ""),
             }
     return out_nodes
 
 
 def parse_mesh(data: dict[str, Any]) -> dict[str, Any]:
-    """Wertet das Mesh-JSON aus (Q-14: in parse_nodes/parse_links/resolve_attachment zerlegt).
-
-    Rueckgabe:
-      parents: {mac: {"parent": mac, "conn": "lan"|"wlan"|"plc", "port": Schnittstelle am Elternknoten,
-                      "band": "5 GHz"|..., "role": Rolle des Elternknotens}}
-      nodes:   {mac: {"name", "role", "meshed", "macs"}}  (alle Knoten, macs = Geraete- und Schnittstellen-MACs)
-      master:  MAC des Mesh-Masters oder ""
-    """
+    """Wertet Mesh-Knoten, Eltern, Link-Metriken und Uplink-Kandidaten aus."""
     nodes, iface, node_mac, node_macs = _parse_nodes(data)
     adj = _parse_links(nodes)
-    parents, root = _resolve_attachment(
-        adj, {n["uid"]: (n.get("mesh_role") or "unknown") for n in nodes}, node_mac, node_macs, iface
-    )
     role = {n["uid"]: (n.get("mesh_role") or "unknown") for n in nodes}
+    parents, root, links = _resolve_attachment(adj, role, node_mac, node_macs, iface)
     out_nodes = _node_summary(nodes, role, node_mac, node_macs)
-    return {"parents": parents, "nodes": out_nodes, "master": node_mac.get(root, "") if root else ""}
+    return {"parents": parents, "nodes": out_nodes, "master": node_mac.get(root, "") if root else "", "links": links}

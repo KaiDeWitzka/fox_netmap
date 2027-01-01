@@ -154,6 +154,10 @@ Un clic en un dispositivo – en el mapa o en la tabla – abre los **detalles**
   temporales**; solo se cuentan («+2 dirección(es) temporal(es)») y no se guardan.
 - **Wi-Fi:** en dispositivos Wi-Fi, además la banda, la calidad de señal en porcentaje, la velocidad y si está en
   la red de invitados – si el router facilita estos valores.
+- **Detalles mesh:** si la FRITZ!Box los proporciona, el panel muestra las tasas RX/TX actuales y máximas, las
+  señales en dBm, la banda y el estándar Wi-Fi compatible, además del modelo, fabricante y firmware de los nodos
+  mesh. En los repetidores, las conexiones con el nodo padre actual se ordenan por estado activo, LAN y tasa máxima. El
+  estándar derivado de `phymodes` indica capacidades compatibles, no necesariamente la conexión negociada.
 - **Dispositivo:** nombre, fabricante, sede, habitación, origen (de dónde conoce fox_netmap el dispositivo) y
   nota.
 - **Tiempo:** cuándo se vio el dispositivo por primera y por última vez.

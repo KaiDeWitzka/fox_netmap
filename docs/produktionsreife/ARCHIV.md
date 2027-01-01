@@ -143,3 +143,30 @@ Stand-Zeilen stehen in der Reihenfolge, in der sie in `STAND.md` standen (neuest
 - **W17 (2026-11-30, Branch `vibe/docker-subrows-bridge-2c98f8`):** in Arbeit. Backlog #112 #16: Container (Kategorie `Container` mit connected_to) als eingerueckte Unterzeilen (sub-row, row.subOf 6 Sprachen) unter ihrem Host in der Tabelle. #17: `NETZ_DOCKER_BRIDGE_SCAN` (Default aus) - bei geschlossener Docker-API Bridge-Netze des lokalen Hosts (172.17.0.0/24-172.31.0.0/24) per ARP/Ping scannen. Tests (test_docker.py + UI-Check), Doku; gate.sh gruen. Review-Runde 8 in review.md offen (Claude).
 - **W14 (2026-11-29, Commit `c77dbdb`, PR #156):** erledigt (lokal). NETZ_LOG_LEVEL/log_level (info|debug, Default info; Env + Settings-UI + PATCH sofort wirksam), TR-064-Fallback-Meldungen auf DEBUG. Tests + Doku; gate.sh gruen (489 pytest). Review-Runde 5 in review.md offen (Claude).
 - **W20 (2026-12-10, PR #214 gemerged, `main` 5250457):** erledigt. Kai meldete: Internet-Knoten zeigte keine Ports, MyFRITZ!-Port 41453 fehlt, Port-Forwards sollen als „Offene Ports (Internet)“ markiert werden. Umsetzung: `box_services` in `router_detail` via `X_AVM-DE_MyFritz` (`/upnp/control/x_myfritz`) + `X_AVM-DE_RemoteAccess` (`/upnp/control/x_remote`); UI-Markierung lokal/Internet in Internet-Knoten und Router-Gerät; Debug-Log je WAN-Service bei Port-Forwards; i18n 6 Sprachen; 2 Regressionstests (vorher rot) + UI-Check; IPv6-Freigaben dokumentierter Ausschluss. Zusaetzlich im selben PR: CodeQL-High-Alert gefixt (echter MyFRITZ!-Host aus Test-Fixture entfernt) und Basis-Image-Digest auf `38252129…` erneuert (CVE-2026-136270, libc-bin deb13u6). gate.sh lokal gruen; main-CI nach Merge gruen inkl. docker/Trivy. Review-Runde 12 in review.md (Claude-Antwort offen).
+
+## Wellen W35–W45 – Archivnachzug (2027-01-01)
+
+Die folgenden Zeilen waren zuvor nur in `STAND.md` erhalten und werden hiermit vollständig archiviert.
+
+- **W35 (`f422110`, #250):** `ui_dom_check.mjs` meldet Testmodule ohne `run()`-Export jetzt als Fehler statt sie still zu überspringen; `harness.mjs` und `devs_fixture.mjs` bleiben ausgenommen. Regression mit einer Probe ohne Export vorher rot.
+- **W36 (`142c3b9`, #253):** Review-Runde 20 nachgearbeitet: Fokusfallen-Test mit Tab/Shift+Tab, ESC auch bei Fokus auf `body`, tolerante marked-Zeilen in `update_vendor.mjs` sowie Versions-/SHA-Prüfung in `vendor_version.mjs`.
+- **W37 (`7cb476d`, #255):** Kopfzeile bei 1440 px ohne Umbruch, Theme über `/api/settings` persistent, Sprachwahl im Kopf lokal statt global; UI-Regressionstests vorher rot.
+- **W38 (`9d94df6`, #260):** Befundkatalog und Wellenplan aus `UEBERGABE.md` nach `befunde-und-wellen.md` ausgelagert; `checkliste_punkte.py` und Doku-Guards lesen die neue Quelle.
+- **W39 (`1fa060e` #262, `5e7afad` #263):** Proxmox-Gast-IPs aus Gast-Agent/Konfiguration/IPAM, Namen und `ip_hint`, EUI-64-/NDP-Korrekturen, Kategorien und Duplikatbereinigung; keine ungemockten Netzwerkzugriffe in Tests. Release v2.8.4.
+- **W40 (`521e993` #269, `e0ead96` #270, `f7c6d0e` #271):** Kubernetes read-only über kubeconfig, Settings-Oberfläche, Pods als Geräte und Zuordnung zu Nodes; lokale API-Fixtures und Regressionstests.
+- **W41 (`6d6e00a`, #272):** Pod-Zuordnung korrigiert: alle InternalIPs statt nur der letzten, eigener Node über `spec.nodeName`, aktueller Gerätestand inklusive IPv6 und normalisierte Parent-MAC. Sechs Regressionstests vorher rot. Kai bestätigte am 2026-12-29 per `kubectl get nodes -o wide` genau eine INTERNAL-IP am `<k3s-host>`, die der Scan als Gerät führt.
+- **W42 (`2a952fc`, #275):** Pods ausschließlich lesend: keine Editier-/Lösch-/Zuordnungsfunktionen und keine verschiebbaren Kartenknoten; Server-Guards antworten mit 403. Sechs Server- und UI-Regressionstests.
+- **W43 (`7d5dad9`, #276):** `k8s:`-Pods lösen keine Neugerät-Alarme aus; gewöhnliche neue LAN-Geräte alarmieren weiterhin.
+- **W44 (`2d2a6f9`, #277):** Kubernetes-CA-Daten ohne temporäre Datei und ohne Löschen der Betreiberdatei, kubeconfig-/TLS-Fehler enthalten statt Scan-Abbruch, beendete Pods auslassen, keine AAAA-Abfrage für Pod-Namen. Acht Regressionstests vorher rot.
+- **W45 (`d0d6782`, #278):** Kubernetes-Doku in sechs Handbüchern samt exakten Help-Spiegeln und Technikerhandbuch de/en, Sicherheits-/Datenschutz-Ergänzungen; PyYAML direkt deklariert und fehlendes kubeconfig-Token klar gemeldet.
+
+## W46 – Mesh-Linkdetails (2027-01-01)
+
+- **Branch:** `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Go von Kai.
+- **Ergebnis:** Mesh-JSON liefert aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm, Frequenzband und unterstützten
+  WLAN-Standard sowie Modell/Hersteller/Firmware. Repeater-Uplinks werden nach aktiv/LAN/maximaler Rate sortiert
+  und auf 32 begrenzt. Speicherung als `devices.mesh`, Ausgabe nur in Detail-API und escaped Panel; Liste bleibt kompakt.
+- **Tests:** Vorher 7 Python- und 5 UI-Fehlschläge; Zusatztests für connected-Grad des Master-Fallbacks,
+  Uplink-Cap und PHY-Filter vorher rot. Danach vollständiges Gate grün: 726 pytest, Coverage 91,42 %, mypy strict,
+  UI-DOM, eslint, prettier und pip-audit.
+- **Review:** Runde 26 in `review.md`; Claude verlangte Nacharbeit, Vibe hat Richtung, Freshness, Doku, Robustheit und UI nachgezogen. Re-Review durch Claude weiterhin offen; kein Self-Approval. Vor den Fixes 8 Python- und 2 UI-Fehlschläge, danach 36 fokussierte Python-Tests und `mesh_detail.mjs` grün. Vollständiges Gate nach den Fixes grün: 731 pytest, Coverage 91,34 %. Auch die CI des Fix-Commits `ce701c7` ist vollständig grün (Test 3.14/3.15, Docker, CodeQL und gitleaks).

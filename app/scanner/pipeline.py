@@ -238,14 +238,16 @@ def fetch_mesh_info(settings: Settings, endpoints: list[str]) -> dict[str, Any] 
         return None
     for ep in endpoints:
         try:
-            info = tr064.parse_mesh(
-                tr064.fetch_mesh_with_fallback(
-                    ep,
-                    settings.fritz_user,
-                    settings.fritz_pass,
-                    verify=not getattr(settings, "tr064_insecure_tls", False),
-                )
+            raw = tr064.fetch_mesh_with_fallback(
+                ep,
+                settings.fritz_user,
+                settings.fritz_pass,
+                verify=not getattr(settings, "tr064_insecure_tls", False),
             )
+            try:
+                info = tr064.parse_mesh(raw)
+            except (TypeError, ValueError, KeyError) as exc:
+                raise tr064.TR064Error(f"Mesh: ungueltige Daten ({type(exc).__name__})") from exc
         except tr064.TR064Error as exc:
             log.warning(
                 "Mesh-Topologie nicht abrufbar (%s): %s%s%s",
@@ -270,6 +272,14 @@ def mesh_role_map(mesh_info: dict[str, Any] | None) -> dict[str, str]:
             continue
         for m in [mac, *node.get("macs", [])]:
             out.setdefault(netutil.normalize_mac_key(m), role)
+    return out
+
+
+def mesh_node_map(mesh_info: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for mac, node in ((mesh_info or {}).get("nodes") or {}).items():
+        for m in [mac, *node.get("macs", [])]:
+            out.setdefault(netutil.normalize_mac_key(m), node)
     return out
 
 
@@ -583,6 +593,21 @@ def _attach_wlan(d: dict[str, Any], ctx: Ctx) -> None:
         d["wlan"] = json.dumps(ctx["wlan_by_mac"][d["mac"]], ensure_ascii=False)
 
 
+def _attach_mesh(d: dict[str, Any], ctx: Ctx, mesh_nodes: dict[str, dict[str, Any]]) -> None:
+    if ctx["mesh_info"] is None:
+        return
+    mac = d.get("mac", "")
+    node = mesh_nodes.get(mac, {})
+    link = (ctx["mesh_info"].get("links") or {}).get(mac)
+    payload: dict[str, Any] = {}
+    metadata = {key: node.get(key, "") for key in ("model", "manufacturer", "firmware") if node.get(key)}
+    if metadata:
+        payload["node"] = metadata
+    if link:
+        payload["link"] = link
+    d["mesh"] = json.dumps(payload, ensure_ascii=False)
+
+
 def _reachable_now(d: dict[str, Any]) -> bool:
     """W19: im aktuellen Scan per ping/TCP erreicht (unabhaengig vom TR-064-Active-Flag)."""
     src = str(d.get("source", ""))
@@ -617,6 +642,7 @@ def _finalize_device(
     mesh_roles: dict[str, str],
     fixed: set[str],
     lan_ports: dict[str, tuple[str, str]],
+    mesh_nodes: dict[str, dict[str, Any]],
 ) -> None:
     """Pro Geraet: MAC normalisieren, IPv6/Hersteller/Hostname/Status/VPN/Kategorie/Layout setzen."""
     if not d.get("mac"):
@@ -627,6 +653,7 @@ def _finalize_device(
     if not d["vendor"]:
         d["vendor"] = oui.lookup_online(d["mac"], ctx["settings"], ctx["conn"], ctx["oui_budget"])
     _attach_wlan(d, ctx)  # W13: WLAN-Details (TR-064) als JSON an das Geraet haengen
+    _attach_mesh(d, ctx, mesh_nodes)
     _resolve_name_and_status(d, ctx)
     if d.get("pve"):
         # E-9: Status kommt aus der PVE-API (running/stopped), nicht aus dem lokalen Scan
@@ -722,10 +749,11 @@ def finalize(devices: list[dict[str, Any]], ctx: Ctx) -> list[dict[str, Any]]:
     """Stufe 6: alle Geraete finalisieren, dann Geraete hinter gemeinsamem Switch-Port umhaengen."""
     mesh_parents = mesh_parent_map(ctx["mesh_info"], devices, ctx["gateway"]) if ctx["mesh_info"] else {}
     mesh_roles = mesh_role_map(ctx["mesh_info"])
+    mesh_nodes = mesh_node_map(ctx["mesh_info"])
     fixed: set[str] = set()
     lan_ports: dict[str, tuple[str, str]] = {}
     for d in devices:
-        _finalize_device(d, ctx, mesh_parents, mesh_roles, fixed, lan_ports)
+        _finalize_device(d, ctx, mesh_parents, mesh_roles, fixed, lan_ports, mesh_nodes)
     if lan_ports:
         moved = topology.assign_behind_switch(devices, lan_ports, fixed)
         if moved:

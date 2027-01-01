@@ -229,7 +229,14 @@ the map stays flat (all devices on the gateway).
   never sent to a changed host. A password entered in the interface takes precedence over `NETZ_FRITZ_PASS`; if
   you change it in the FRITZ!Box, change it here too.
 - **Mesh** (`NETZ_FRITZ_MESH`, default on): the box reports which device is attached to which repeater or LAN
-  port. Log: `Mesh: X Knoten, Y Repeater, Z Zuordnungen`.
+  port. Log: `Mesh: X Knoten, Y Repeater, Z Zuordnungen`. Device details also show current/maximum RX/TX rates
+  (kbit/s in JSON), RX/TX dBm, band and supported Wi-Fi standard, plus model, manufacturer and firmware of mesh
+  nodes. RX/TX and RCPI values are normalized from the child device's perspective, independent of node order. A
+  successful fetch replaces old mesh values even with `{}`; a failed or disabled fetch retains the last values.
+  `current_channel_info.primary_freq` (kHz) takes precedence over the interface name; `phymodes` describe
+  supported capabilities, not necessarily the negotiated connection. Uplink candidates to the current parent node are ranked by active state,
+  LAN and the lower maximum RX/TX rate, capped at 32. `GET /api/device/{mac}` returns them as the object `mesh`;
+  the `/api/devices` list omits the field to keep responses small.
 - **Placeholder names:** the box calls nameless devices `PC-<IP>` or `PC-<MAC>`. fox_netmap then prefers the DNS
   or mDNS name; a placeholder never replaces another one. A name set in the box (Home Network → Network) is the
   lasting fix. Rules: [Operations §8](05-betrieb.md#8-status--und-namensregeln-beim-scan-w19).

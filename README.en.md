@@ -55,6 +55,8 @@ On TR-064 `HTTP 401` despite the correct password: the FRITZ!Box briefly locks t
 
 **Topology ("Connected to"), priority:** manual mapping in the map (detail panel → "Connected to") > SNMP CAM table + LLDP MIB of managed switches > TR-064 endpoint (e.g. repeater the client is attached to) > TR-064 WLAN/LAN (WLAN devices hang on a virtual WLAN node) > gateway. Unmanaged switches (e.g. TL-SG108E without SNMP) are not visible automatically — assign them manually.
 
+Device details also show the mesh-provided current and maximum RX/TX rates, signal values in dBm, Wi-Fi band and supported standard, plus model, manufacturer and firmware of mesh nodes. For repeaters, connections to the current parent node are sorted by active state, LAN and maximum rate. The standard derived from `phymodes` describes supported capability, not necessarily the negotiated connection.
+
 Update the OUI database: `python scripts/update_oui.py ./data` (downloads the IEEE OUI file to `data/oui.txt`).
 
 ## Releases
