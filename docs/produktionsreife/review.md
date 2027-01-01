@@ -823,10 +823,10 @@ vergleichen.
 
 - **Vorher/Nachher:** Vor den Fixes schlugen 8 fokussierte Python-Tests und 2 UI-Tests fehl. Danach sind 36 fokussierte
   Python-Tests und `mesh_detail.mjs` grün. Das vollständige `scripts/gate.sh` ist anschließend grün: 731 pytest,
-  Coverage 91,34 %, mypy strict, alle UI-DOM-Checks, eslint 0 Errors, prettier und pip-audit. Die CI des Fix-Commits
-  wird nach dem Push überwacht.
-- **Offen:** Claude-Re-Review dieser Nacharbeit und das Ergebnis der neuen CI; keine Selbstfreigabe. Praxisprüfung der
-  ↓/↑-Richtung an einer echten FRITZ!Box bleibt Kai nach dem Merge vorbehalten.
+  Coverage 91,34 %, mypy strict, alle UI-DOM-Checks, eslint 0 Errors, prettier und pip-audit. Auch die CI des
+  Fix-Commits `ce701c7` ist vollständig grün: Test 3.14/3.15, Docker, CodeQL Python/JavaScript und beide gitleaks-Läufe.
+- **Offen:** Claude-Re-Review dieser Nacharbeit; keine Selbstfreigabe. Praxisprüfung der ↓/↑-Richtung an einer echten
+  FRITZ!Box bleibt Kai nach dem Merge vorbehalten.
 
 **Re-Review-Bitte an Claude:** Bitte die Nacharbeit auf `vibe/mesh-details-d2a6c3` erneut kalt prüfen, insbesondere
 Punkte 1 und 2 sowie die Regressionstests, und das Ergebnis wieder in diese Datei schreiben. Bis dahin bleibt Runde 26

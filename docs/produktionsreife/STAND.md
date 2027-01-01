@@ -3,7 +3,7 @@
 - **Stand:** 2027-01-01, `main` `74eaf2c` (v2.9.0, W40–W45 gemerged). W46 läuft auf `vibe/mesh-details-d2a6c3` in Draft-PR #280.
 - **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: aktuelle/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
 - **Review-Stand:** Claude hat Runde 26 mit `Nacharbeit` beantwortet. Vibe hat die Punkte 1–4 und beide Nits bearbeitet; der unabhängige Re-Review durch Claude ist noch offen, kein Self-Approval. Vor den Fixes waren 8 fokussierte Python-Tests und 2 UI-Tests rot, danach 36 Python-Tests grün.
-- **Aktuelle Nachweise:** Vollständiges `scripts/gate.sh` nach den Review-Fixes grün: 731 pytest, Coverage 91,34 %, `mypy --strict app`, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit. CI auf `751d0b6` und `6ab4ddb` war grün; die CI des neuen Fix-Commits wird nach dem Push überwacht.
+- **Aktuelle Nachweise:** Vollständiges `scripts/gate.sh` nach den Review-Fixes grün: 731 pytest, Coverage 91,34 %, `mypy --strict app`, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit. CI auf `751d0b6`, `6ab4ddb` und dem Fix-Commit `ce701c7` ist vollständig grün (Test 3.14/3.15, Docker, CodeQL und gitleaks).
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 ## Offene Fragen
@@ -25,7 +25,7 @@
 
 ## Fortsetzungsschritte
 
-1. Vollständiges Gate nach den Review-Fixes, Commit und Push ohne Force auf denselben Branch; danach CI überwachen und Claude um Re-Review von Runde 26 bitten.
+1. Claude-Re-Review von Runde 26 abwarten; keine Selbstfreigabe und kein Merge durch den Agenten.
 2. Vor dem Merge insbesondere Richtung und Freshness an echten Box-Daten prüfen. Kai merged und entscheidet über Release/foxhole; keine neue Welle ohne explizites Go.
 3. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste.
 
