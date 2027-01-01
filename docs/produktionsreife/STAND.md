@@ -1,6 +1,6 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2027-01-01, `main` `74eaf2c` (v2.9.0, W40–W45 gemerged). W46 läuft auf `vibe/mesh-details-d2a6c3` in Draft-PR #280.
+- **Stand:** 2027-01-01, `main` `75e7adb` (v2.9.0 + minimatch-Bump #281). W46 läuft auf `vibe/mesh-details-d2a6c3` in Draft-PR #280; der Main-Stand ist per Merge-Commit `7b4f596` integriert.
 - **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: aktuelle/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
 - **Review-Stand:** Claude hat Runde 26 mit `Nacharbeit` beantwortet. Vibe hat die Punkte 1–4 und beide Nits bearbeitet; der unabhängige Re-Review durch Claude ist noch offen, kein Self-Approval. Vor den Fixes waren 8 fokussierte Python-Tests und 2 UI-Tests rot, danach 36 Python-Tests grün.
 - **Aktuelle Nachweise:** Vollständiges `scripts/gate.sh` nach den Review-Fixes grün: 731 pytest, Coverage 91,34 %, `mypy --strict app`, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit. CI auf `751d0b6`, `6ab4ddb` und dem Fix-Commit `ce701c7` ist vollständig grün (Test 3.14/3.15, Docker, CodeQL und gitleaks).
