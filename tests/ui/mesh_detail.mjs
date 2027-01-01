@@ -18,8 +18,8 @@ export async function run() {
       tx_dbm: -61,
       wifi_standard: "Wi-Fi 6",
       uplinks: [
-        { uid: "nl-1", state: "CONNECTED", conn: "wlan", port: "UPLINK:5G:0", band: "5 GHz", max_rx_kbps: 1200000, max_tx_kbps: 1200000 },
-        { uid: "nl-2", state: "DISCONNECTED", conn: "wlan", port: "UPLINK:2G:0", band: "2,4 GHz", max_rx_kbps: 300000, max_tx_kbps: 200000 },
+        { uid: "nl-1", state: "CONNECTED", conn: "wlan", port: "UPLINK:5G:0", band: "5 GHz", cur_rx_kbps: 733000, cur_tx_kbps: 866000, max_rx_kbps: 1200000, max_tx_kbps: 1200000 },
+        { uid: "nl-2", state: "DISCONNECTED", conn: "wlan", port: "UPLINK:2G:0", band: "2,4 GHz", cur_rx_kbps: 90000, cur_tx_kbps: 100000, max_rx_kbps: 300000, max_tx_kbps: 200000 },
       ],
     },
   };
@@ -33,6 +33,7 @@ export async function run() {
   h.check("mesh_detail: aktuelle und maximale Raten", html.includes("866.0 Mbit/s") && html.includes("733.0 Mbit/s") && html.includes("1200.0 Mbit/s"));
   h.check("mesh_detail: dBm-Werte", html.includes("-52 dBm") && html.includes("-61 dBm"));
   h.check("mesh_detail: Band und unterstützter Standard", html.includes("5 GHz") && html.includes("Wi-Fi 6"));
-  h.check("mesh_detail: mehrere Uplinks mit Zustand", html.includes("UPLINK:5G:0") && html.includes("UPLINK:2G:0") && html.includes("DISCONNECTED"));
+  h.check("mesh_detail: mehrere Uplinks mit lokalisiertem Zustand", html.includes("UPLINK:5G:0") && html.includes("UPLINK:2G:0") && html.includes("Getrennt") && !html.includes("DISCONNECTED"));
+  h.check("mesh_detail: Uplink-Raten mit Beschriftung", (html.match(/Mesh-Rate aktuell/g) || []).length >= 2 && (html.match(/Mesh-Rate maximal/g) || []).length >= 2);
   return h.failures;
 }

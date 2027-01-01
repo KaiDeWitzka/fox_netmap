@@ -445,7 +445,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
             "ip6_addrs=CASE WHEN ? THEN ? ELSE ip6_addrs END, ip6_temp=CASE WHEN ? THEN ? ELSE ip6_temp END, vpn=?, "
             "hostname=COALESCE(NULLIF(?, ''), hostname), vendor=COALESCE(NULLIF(?, ''), vendor), category=?, status=?, "
             "subnet=?, source=?, connection=?, link_port=?, category_reason=?, "
-            "wlan=COALESCE(NULLIF(?, ''), wlan), mesh=COALESCE(NULLIF(?, ''), mesh), ip_hint=?, "
+            "wlan=COALESCE(NULLIF(?, ''), wlan), mesh=CASE WHEN ? THEN ? ELSE mesh END, ip_hint=?, "
             # C-5: last_seen nur bei online aktualisieren, sonst Aufbewahrungsfrist nie erreicht
             "last_seen=CASE WHEN ? = 'online' THEN ? ELSE last_seen END WHERE mac=?",
             (
@@ -468,6 +468,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("link_port", ""),
                 dev.get("category_reason", ""),
                 dev.get("wlan", ""),
+                "mesh" in dev,
                 dev.get("mesh", ""),
                 dev.get("ip_hint", ""),
                 dev.get("status", "online"),

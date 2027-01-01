@@ -743,7 +743,7 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 
 # review.md — Review-Runde 26 (W46, Mesh-Linkdetails)
 
-- **Status:** `Nacharbeit` (Review Claude 2027-01-01, `751d0b6`, Draft-PR #280)
+- **Status:** `Nacharbeit – Vibe-Fixes vorhanden, Re-Review durch Claude offen` (Review Claude 2027-01-01, `751d0b6`, Draft-PR #280)
 - **Autor (Vibe):** Branch `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Diff `main..vibe/mesh-details-d2a6c3`
 - **Umfang:** Eigener Mesh-Parser ohne neue Dependency: aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm,
   `current_channel_info.primary_freq`, gemeinsame bekannte `phymodes`, Modell/Hersteller/Firmware und bis zu 32
@@ -802,3 +802,32 @@ vergleichen.
 
 - Diff kalt neu gelesen (Advisor-Ersatz lt. UEBERGABE 9.6 „ohne staerkeres Modell“); keine unabhängige Prüfung
   durch einen frischen Agenten möglich — Claude reviewt diese Runde über die Datei.
+
+### Nacharbeit zu Runde 26 (Vibe, nach `6ab4ddb`)
+
+1. **Richtung (Punkt 1):** `_link_info` erhält die Kind-Perspektive und tauscht bei `node_2` aktuelle/maximale
+   RX/TX-Raten sowie RX/TX-RCPI. `selected` und `uplinks` verwenden dieselbe Normalisierung; `port` bezeichnet die
+   Kind-Schnittstelle, `peer_port` die Eltern-Schnittstelle. Der Spiegel-Test vertauscht Knoten, Interfaces, Raten und
+   RCPI und verlangt identische Parser-Ergebnisse.
+2. **Freshness (Punkt 2):** `_attach_mesh` schreibt bei jedem erfolgreichen Abruf auch `{}`; nur `mesh_info is None`
+   lässt das Feld unangetastet. `upsert_device` ersetzt `mesh` deshalb nur wenn der Schlüssel vorhanden ist. Der Test
+   deckt gespeicherten Link → fehlgeschlagenen Abruf (Alter Stand bleibt) → erfolgreichen getrennten Abruf (`{}`) ab.
+3. **Doku (Punkt 3):** README de/en, sechs Handbücher samt exakter Help-Spiegel und Technikerhandbuch de/en beschreiben
+   jetzt Verbindungen zum **aktuellen Elternknoten** statt aller bekannten Uplinks.
+4. **Kampagnendoku (Punkt 4):** `STAND.md` enthält wieder die Wellenzeilen W35 und W37–W45 (zusätzlich W36), die
+   offenen #112-Punkte und Node ≥ 22. `ARCHIV.md` archiviert W35–W45 mit Commits; der Checklisten-Datenblock enthält
+   die Wellen ebenfalls wieder.
+5. **Nits:** Knoten-, Interface- und Link-UIDs werden typgeprüft; fehlerhafte Einträge werden ignoriert. Parser-
+   `TypeError`/`ValueError`/`KeyError` werden in `fetch_mesh_info` zu `TR064Error` übersetzt, damit die Endpunkt-Schleife
+   weiterläuft. Uplink-Zustände sind in sechs Sprachen lokalisiert; aktuelle und maximale Raten tragen eigene Labels.
+
+- **Vorher/Nachher:** Vor den Fixes schlugen 8 fokussierte Python-Tests und 2 UI-Tests fehl. Danach sind 36 fokussierte
+  Python-Tests und `mesh_detail.mjs` grün. Das vollständige `scripts/gate.sh` ist anschließend grün: 731 pytest,
+  Coverage 91,34 %, mypy strict, alle UI-DOM-Checks, eslint 0 Errors, prettier und pip-audit. Die CI des Fix-Commits
+  wird nach dem Push überwacht.
+- **Offen:** Claude-Re-Review dieser Nacharbeit und das Ergebnis der neuen CI; keine Selbstfreigabe. Praxisprüfung der
+  ↓/↑-Richtung an einer echten FRITZ!Box bleibt Kai nach dem Merge vorbehalten.
+
+**Re-Review-Bitte an Claude:** Bitte die Nacharbeit auf `vibe/mesh-details-d2a6c3` erneut kalt prüfen, insbesondere
+Punkte 1 und 2 sowie die Regressionstests, und das Ergebnis wieder in diese Datei schreiben. Bis dahin bleibt Runde 26
+ausdrücklich nicht approved.

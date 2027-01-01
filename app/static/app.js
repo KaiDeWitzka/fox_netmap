@@ -1189,8 +1189,13 @@ async function showDetail(mac) {
   const meshUplinks = Array.isArray(meshLink.uplinks) ? meshLink.uplinks : [];
   if (meshUplinks.length) {
     const items = meshUplinks.map((u) => {
-      const rates = [meshRatePair(u.cur_rx_kbps, u.cur_tx_kbps), meshRatePair(u.max_rx_kbps, u.max_tx_kbps)].filter(Boolean).join(" | ");
-      return [u.state, String(u.conn || "").toUpperCase(), u.port, u.band, rates].filter(Boolean).join(" · ");
+      const state = String(u.state || "").toUpperCase();
+      const stateText = state === "CONNECTED" ? t("d.meshConnected") : state === "DISCONNECTED" ? t("d.meshDisconnected") : t("d.meshStateUnknown");
+      const rates = [
+        [t("d.meshRateCurrent"), meshRatePair(u.cur_rx_kbps, u.cur_tx_kbps)],
+        [t("d.meshRateMax"), meshRatePair(u.max_rx_kbps, u.max_tx_kbps)],
+      ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join(" | ");
+      return [stateText, String(u.conn || "").toUpperCase(), u.port, u.band, rates].filter(Boolean).join(" · ");
     });
     meshRows.push([t("d.meshUplinks"), `<div>${items.map((item) => `<div>${esc(item)}</div>`).join("")}</div>`]);
   }

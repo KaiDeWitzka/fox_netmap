@@ -238,14 +238,16 @@ def fetch_mesh_info(settings: Settings, endpoints: list[str]) -> dict[str, Any] 
         return None
     for ep in endpoints:
         try:
-            info = tr064.parse_mesh(
-                tr064.fetch_mesh_with_fallback(
-                    ep,
-                    settings.fritz_user,
-                    settings.fritz_pass,
-                    verify=not getattr(settings, "tr064_insecure_tls", False),
-                )
+            raw = tr064.fetch_mesh_with_fallback(
+                ep,
+                settings.fritz_user,
+                settings.fritz_pass,
+                verify=not getattr(settings, "tr064_insecure_tls", False),
             )
+            try:
+                info = tr064.parse_mesh(raw)
+            except (TypeError, ValueError, KeyError) as exc:
+                raise tr064.TR064Error(f"Mesh: ungueltige Daten ({type(exc).__name__})") from exc
         except tr064.TR064Error as exc:
             log.warning(
                 "Mesh-Topologie nicht abrufbar (%s): %s%s%s",
@@ -592,17 +594,18 @@ def _attach_wlan(d: dict[str, Any], ctx: Ctx) -> None:
 
 
 def _attach_mesh(d: dict[str, Any], ctx: Ctx, mesh_nodes: dict[str, dict[str, Any]]) -> None:
+    if ctx["mesh_info"] is None:
+        return
     mac = d.get("mac", "")
     node = mesh_nodes.get(mac, {})
-    link = ((ctx["mesh_info"] or {}).get("links") or {}).get(mac)
+    link = (ctx["mesh_info"].get("links") or {}).get(mac)
     payload: dict[str, Any] = {}
     metadata = {key: node.get(key, "") for key in ("model", "manufacturer", "firmware") if node.get(key)}
     if metadata:
         payload["node"] = metadata
     if link:
         payload["link"] = link
-    if payload:
-        d["mesh"] = json.dumps(payload, ensure_ascii=False)
+    d["mesh"] = json.dumps(payload, ensure_ascii=False)
 
 
 def _reachable_now(d: dict[str, Any]) -> bool:

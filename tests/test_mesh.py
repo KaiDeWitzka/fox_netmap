@@ -343,7 +343,10 @@ def test_collect_devices_mit_mesh(tmp_path, monkeypatch):
     by_mac = {d["mac"]: d for d in devices}
     mesh_rep = json.loads(by_mac[REP]["mesh"])
     assert mesh_rep["node"] == {"model": "FRITZ!Repeater 6000", "manufacturer": "AVM", "firmware": "8.00"}
-    assert mesh_rep["link"]["cur_rx_kbps"] == 866000
+    assert mesh_rep["link"]["cur_rx_kbps"] == 733000
+    assert mesh_rep["link"]["cur_tx_kbps"] == 866000
+    assert mesh_rep["link"]["rx_dbm"] == -61
+    assert mesh_rep["link"]["tx_dbm"] == -52
     assert [uplink["uid"] for uplink in mesh_rep["link"]["uplinks"]] == ["nl-1", "nl-2"]
     assert json.loads(by_mac[PC]["mesh"])["link"]["parent"] == BOX
     conn_type = {d["mac"]: d["connection"] for d in devices}

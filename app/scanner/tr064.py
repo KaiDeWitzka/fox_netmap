@@ -778,12 +778,17 @@ def _uplink_rank(link: dict[str, Any]) -> tuple[bool, bool, int]:
     return link.get("state") == "CONNECTED", link.get("conn") == "lan", speed
 
 
-def _link_info(entry: tuple[Any, ...], iface: dict[str, dict[str, Any]], parent_mac: str) -> dict[str, Any]:
+def _link_info(
+    entry: tuple[Any, ...], iface: dict[str, dict[str, Any]], parent_mac: str, child_uid: str
+) -> dict[str, Any]:
     _, ltype, own_uid, peer_uid, raw = entry
     own = iface.get(own_uid, {})
     peer = iface.get(peer_uid, {})
     band = _link_band(own, peer) if ltype == "WLAN" else ""
     standard, modes = _wifi_capabilities(own, peer, band) if ltype == "WLAN" else ("", [])
+    swap = child_uid == raw.get("node_2_uid")
+    cur_rx, cur_tx = ("cur_data_rate_tx", "cur_data_rate_rx") if swap else ("cur_data_rate_rx", "cur_data_rate_tx")
+    max_rx, max_tx = ("max_data_rate_tx", "max_data_rate_rx") if swap else ("max_data_rate_rx", "max_data_rate_tx")
     info = {
         "uid": str(raw.get("uid") or ""),
         "parent": parent_mac,
@@ -792,12 +797,13 @@ def _link_info(entry: tuple[Any, ...], iface: dict[str, dict[str, Any]], parent_
         "port": str(own.get("name") or ""),
         "peer_port": str(peer.get("name") or ""),
         "band": band,
-        "cur_rx_kbps": _link_number(raw, "cur_data_rate_rx"),
-        "cur_tx_kbps": _link_number(raw, "cur_data_rate_tx"),
-        "max_rx_kbps": _link_number(raw, "max_data_rate_rx"),
-        "max_tx_kbps": _link_number(raw, "max_data_rate_tx"),
+        "cur_rx_kbps": _link_number(raw, cur_rx),
+        "cur_tx_kbps": _link_number(raw, cur_tx),
+        "max_rx_kbps": _link_number(raw, max_rx),
+        "max_tx_kbps": _link_number(raw, max_tx),
     }
-    for key, source in (("rx_dbm", "rx_rcpi"), ("tx_dbm", "tx_rcpi")):
+    rx_source, tx_source = ("tx_rcpi", "rx_rcpi") if swap else ("rx_rcpi", "tx_rcpi")
+    for key, source in (("rx_dbm", rx_source), ("tx_dbm", tx_source)):
         value = _rcpi_dbm(raw.get(source))
         if value is not None:
             info[key] = value
@@ -808,11 +814,15 @@ def _link_info(entry: tuple[Any, ...], iface: dict[str, dict[str, Any]], parent_
     return info
 
 
+def _valid_uid(value: Any) -> bool:
+    return isinstance(value, str) and bool(value)
+
+
 def _parse_nodes(
     data: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, str], dict[str, list[str]]]:
     """Knoten, Schnittstellen und MAC-Zuordnung aus dem Mesh-JSON."""
-    nodes = [n for n in data.get("nodes", []) if isinstance(n, dict) and n.get("uid")]
+    nodes = [n for n in data.get("nodes", []) if isinstance(n, dict) and _valid_uid(n.get("uid"))]
     iface = {}
     node_mac = {}
     node_macs = {}
@@ -821,14 +831,17 @@ def _parse_nodes(
         dm = _mac(n.get("device_mac_address"))
         if dm:
             macs.append(dm)
-        for i in n.get("node_interfaces") or []:
-            if not isinstance(i, dict) or not i.get("uid"):
+        interfaces = n.get("node_interfaces") or []
+        if not isinstance(interfaces, list):
+            interfaces = []
+        for i in interfaces:
+            if not isinstance(i, dict) or not _valid_uid(i.get("uid")):
                 continue
             iface[i["uid"]] = {
                 **i,
                 "node": n["uid"],
                 "name": i.get("name") or "",
-                "type": (i.get("type") or "").upper(),
+                "type": str(i.get("type") or "").upper(),
             }
             im = _mac(i.get("mac_address"))
             if im and im not in macs:
@@ -845,20 +858,32 @@ def _parse_links(nodes: list[dict[str, Any]]) -> dict[str, list[Any]]:
     adj: dict[str, list[Any]] = {n["uid"]: [] for n in nodes}
     seen_links = set()
     for n in nodes:
-        for i in n.get("node_interfaces") or []:
-            for link in (i.get("node_links") or []) if isinstance(i, dict) else []:
+        interfaces = n.get("node_interfaces") or []
+        if not isinstance(interfaces, list):
+            continue
+        for i in interfaces:
+            if not isinstance(i, dict) or not _valid_uid(i.get("uid")):
+                continue
+            links = i.get("node_links") or []
+            if not isinstance(links, list):
+                continue
+            for link in links:
                 if not isinstance(link, dict):
                     continue
                 uid = link.get("uid")
+                if uid is not None and not isinstance(uid, str):
+                    continue
                 if uid and uid in seen_links:
+                    continue
+                a, b = link.get("node_1_uid"), link.get("node_2_uid")
+                ia, ib = link.get("node_interface_1_uid"), link.get("node_interface_2_uid")
+                if not all(_valid_uid(value) for value in (a, b, ia, ib)):
+                    continue
+                if a not in adj or b not in adj or a == b:
                     continue
                 if uid:
                     seen_links.add(uid)
-                a, b = link.get("node_1_uid"), link.get("node_2_uid")
-                if a not in adj or b not in adj or a == b:
-                    continue
                 ltype = str(link.get("type") or i.get("type") or "").upper()
-                ia, ib = link.get("node_interface_1_uid"), link.get("node_interface_2_uid")
                 adj[a].append((b, ltype, ia, ib, link))
                 adj[b].append((a, ltype, ib, ia, link))
 
@@ -916,9 +941,10 @@ def _resolve_attachment(
                     "band": _link_band(own, peer) if ltype == "WLAN" else "",
                     "role": role.get(cur, "unknown"),
                 }
-                selected = _link_info(entry, iface, parent_mac)
+                selected_entry = (cur, ltype, peer_iface, own_iface, raw)
+                selected = _link_info(selected_entry, iface, parent_mac, other)
                 candidates = [
-                    _link_info(candidate, iface, parent_mac) for candidate in adj[other] if candidate[0] == cur
+                    _link_info(candidate, iface, parent_mac, other) for candidate in adj[other] if candidate[0] == cur
                 ]
                 candidates.sort(key=_uplink_rank, reverse=True)
                 candidates = candidates[:MESH_UPLINK_CAP]

@@ -157,7 +157,7 @@ Um clique num dispositivo – no mapa ou na tabela – abre os **detalhes**:
   de convidados – se o router fornecer estes valores.
 - **Detalhes mesh:** quando fornecidos pela FRITZ!Box, o painel mostra as taxas RX/TX atuais e máximas, os sinais
   em dBm, a banda e o padrão Wi-Fi suportado, além do modelo, fabricante e firmware dos nós mesh. Nos repetidores,
-  todos os uplinks conhecidos são ordenados por estado ativo, LAN e taxa máxima. O padrão derivado de `phymodes`
+  as ligações ao nó pai atual são ordenadas por estado ativo, LAN e taxa máxima. O padrão derivado de `phymodes`
   indica capacidades suportadas, não necessariamente a ligação negociada.
 - **Dispositivo:** nome, fabricante, local, divisão, origem (de onde o fox_netmap conhece o dispositivo) e nota.
 - **Tempo:** quando o dispositivo foi visto pela primeira e pela última vez.

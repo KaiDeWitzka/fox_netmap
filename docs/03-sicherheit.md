@@ -173,7 +173,7 @@ Nicht genutzt, weil im privaten Repository ohne GitHub Advanced Security nicht v
 - Abruf nur von der konfigurierten Box, ohne Weiterleitungen, mit Zeitlimit und Größenlimit 5 MB (gestreamt).
 - Der Pfad enthält eine Session-ID. Sie wird weder protokolliert noch gespeichert; Fehlermeldungen nennen nur den Statuscode.
 - Ungültiges JSON oder ein Fehler führt nur zum Rückfall auf die bisherige Topologie, der Scan läuft weiter.
-- Zusatzfelder werden nur geparst und als `mesh`-JSON in `devices.mesh` gespeichert; Roh-JSON wird nicht protokolliert. RCPI-Werte werden nur als plausible negative dBm-Werte übernommen, Raten als nichtnegative kbit/s. Pro Repeater werden höchstens 32 bewertete Uplink-Kandidaten gespeichert; nur bekannte PHY-Modi (`n`, `ac`, `ax`, `be`) gelangen in die Detaildaten. Die Ausgabe im Panel ist escaped.
+- Zusatzfelder werden nur geparst und als `mesh`-JSON in `devices.mesh` gespeichert; Roh-JSON wird nicht protokolliert. RCPI-Werte werden nur als plausible negative dBm-Werte übernommen, Raten als nichtnegative kbit/s. Pro Repeater werden höchstens 32 bewertete Verbindungen zum aktuellen Elternknoten gespeichert; nur bekannte PHY-Modi (`n`, `ac`, `ax`, `be`) gelangen in die Detaildaten. Die Ausgabe im Panel ist escaped.
 
 ### 2.11 mDNS-Dienstsuche und Einordnung (seit v1.6.0)
 

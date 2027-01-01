@@ -2605,7 +2605,10 @@ const I18N_EXTRA28 = {
     "d.meshRateMax": "Mesh-Rate maximal (↓/↑)",
     "d.meshSignal": "Mesh-Signal (RX/TX)",
     "d.meshWifi": "Mesh-WLAN (max. unterstützt)",
-    "d.meshUplinks": "Mesh-Uplinks (aktiv/LAN/Rate)"
+    "d.meshUplinks": "Mesh-Uplinks (aktiv/LAN/Rate)",
+    "d.meshConnected": "Verbunden",
+    "d.meshDisconnected": "Getrennt",
+    "d.meshStateUnknown": "Status unbekannt"
   },
   "en": {
     "d.meshLink": "Mesh link (port/peer)",
@@ -2613,7 +2616,10 @@ const I18N_EXTRA28 = {
     "d.meshRateMax": "Maximum mesh rate (↓/↑)",
     "d.meshSignal": "Mesh signal (RX/TX)",
     "d.meshWifi": "Mesh Wi-Fi (maximum supported)",
-    "d.meshUplinks": "Mesh uplinks (active/LAN/rate)"
+    "d.meshUplinks": "Mesh uplinks (active/LAN/rate)",
+    "d.meshConnected": "Connected",
+    "d.meshDisconnected": "Disconnected",
+    "d.meshStateUnknown": "Unknown status"
   },
   "fr": {
     "d.meshLink": "Liaison mesh (port/pair)",
@@ -2621,7 +2627,10 @@ const I18N_EXTRA28 = {
     "d.meshRateMax": "Débit mesh maximal (↓/↑)",
     "d.meshSignal": "Signal mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (max. pris en charge)",
-    "d.meshUplinks": "Liaisons montantes mesh (actif/LAN/débit)"
+    "d.meshUplinks": "Liaisons montantes mesh (actif/LAN/débit)",
+    "d.meshConnected": "Connecté",
+    "d.meshDisconnected": "Déconnecté",
+    "d.meshStateUnknown": "Statut inconnu"
   },
   "es": {
     "d.meshLink": "Enlace mesh (puerto/par)",
@@ -2629,7 +2638,10 @@ const I18N_EXTRA28 = {
     "d.meshRateMax": "Tasa mesh máxima (↓/↑)",
     "d.meshSignal": "Señal mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (máx. compatible)",
-    "d.meshUplinks": "Enlaces ascendentes mesh (activo/LAN/tasa)"
+    "d.meshUplinks": "Enlaces ascendentes mesh (activo/LAN/tasa)",
+    "d.meshConnected": "Conectado",
+    "d.meshDisconnected": "Desconectado",
+    "d.meshStateUnknown": "Estado desconocido"
   },
   "it": {
     "d.meshLink": "Collegamento mesh (porta/pari)",
@@ -2637,7 +2649,10 @@ const I18N_EXTRA28 = {
     "d.meshRateMax": "Velocità mesh massima (↓/↑)",
     "d.meshSignal": "Segnale mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (max. supportato)",
-    "d.meshUplinks": "Uplink mesh (attivo/LAN/velocità)"
+    "d.meshUplinks": "Uplink mesh (attivo/LAN/velocità)",
+    "d.meshConnected": "Connesso",
+    "d.meshDisconnected": "Disconnesso",
+    "d.meshStateUnknown": "Stato sconosciuto"
   },
   "pt": {
     "d.meshLink": "Ligação mesh (porta/par)",
@@ -2645,7 +2660,10 @@ const I18N_EXTRA28 = {
     "d.meshRateMax": "Taxa mesh máxima (↓/↑)",
     "d.meshSignal": "Sinal mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (máx. suportado)",
-    "d.meshUplinks": "Uplinks mesh (ativo/LAN/taxa)"
+    "d.meshUplinks": "Uplinks mesh (ativo/LAN/taxa)",
+    "d.meshConnected": "Conectado",
+    "d.meshDisconnected": "Desconectado",
+    "d.meshStateUnknown": "Estado desconhecido"
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA28[lang] || {});

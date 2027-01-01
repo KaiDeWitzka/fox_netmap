@@ -1,7 +1,8 @@
 import json
 
 from app import db
-from app.scanner import tr064
+from app.config import Settings
+from app.scanner import pipeline, tr064
 from tests.test_mesh import BOX, PHONE, REP, _iface, _link, mesh_json
 
 
@@ -58,13 +59,17 @@ def test_mesh_link_metrics_and_node_metadata():
     assert result["nodes"][REP]["model"] == "FRITZ!Repeater 6000"
     link = result["links"][REP]
     assert link["uid"] == "nl-1"
-    assert link["cur_rx_kbps"] == 866000
-    assert link["cur_tx_kbps"] == 733000
+    assert link["cur_rx_kbps"] == 733000
+    assert link["cur_tx_kbps"] == 866000
     assert link["max_rx_kbps"] == 1200000
     assert link["max_tx_kbps"] == 1200000
-    assert link["rx_dbm"] == -52
-    assert link["tx_dbm"] == -61
+    assert link["rx_dbm"] == -61
+    assert link["tx_dbm"] == -52
+    assert link["port"] == "UPLINK:5G:0"
+    assert link["peer_port"] == "AP:5G:0"
     assert [uplink["uid"] for uplink in link["uplinks"]] == ["nl-1", "nl-2"]
+    assert link["uplinks"][0]["cur_rx_kbps"] == 733000
+    assert link["uplinks"][0]["rx_dbm"] == -61
 
 
 def test_mesh_uplinks_rank_active_lan_then_speed():
@@ -101,8 +106,8 @@ def test_mesh_frequency_and_phymodes_derive_band_and_standard():
     assert link["band"] == "5 GHz"
     assert link["wifi_standard"] == "Wi-Fi 6"
     assert link["phymodes"] == ["ac", "ax"]
-    assert "rx_dbm" not in link
-    assert link["tx_dbm"] == -47
+    assert link["rx_dbm"] == -47
+    assert "tx_dbm" not in link
     assert result["parents"][PHONE]["band"] == "5 GHz"
 
 
@@ -127,6 +132,105 @@ def test_mesh_uplinks_are_capped():
         _interface(data, "ni-rep-up5")["node_links"].append(duplicate)
 
     assert len(tr064.parse_mesh(data)["links"][REP]["uplinks"]) == 32
+
+
+def _mirror_mesh_links(data):
+    seen = set()
+    for node in data["nodes"]:
+        for iface in node.get("node_interfaces", []):
+            for link in iface.get("node_links", []):
+                uid = link.get("uid")
+                if uid in seen:
+                    continue
+                seen.add(uid)
+                for left, right in (
+                    ("node_1_uid", "node_2_uid"),
+                    ("node_interface_1_uid", "node_interface_2_uid"),
+                    ("cur_data_rate_rx", "cur_data_rate_tx"),
+                    ("max_data_rate_rx", "max_data_rate_tx"),
+                    ("rx_rcpi", "tx_rcpi"),
+                ):
+                    if left in link or right in link:
+                        link[left], link[right] = link.get(right), link.get(left)
+
+
+def test_mesh_direction_is_independent_of_node_order():
+    original = tr064.parse_mesh(mesh_json())
+    mirrored_data = mesh_json()
+    _mirror_mesh_links(mirrored_data)
+    mirrored = tr064.parse_mesh(mirrored_data)
+
+    assert original == mirrored
+    link = original["links"][REP]
+    assert (link["cur_rx_kbps"], link["cur_tx_kbps"]) == (733000, 866000)
+    assert (link["rx_dbm"], link["tx_dbm"]) == (-61, -52)
+    assert (link["port"], link["peer_port"]) == ("UPLINK:5G:0", "AP:5G:0")
+
+
+def test_mesh_values_refresh_only_after_successful_fetch(tmp_path):
+    conn = db.connect(str(tmp_path / "mesh.db"))
+    db.init_db(conn)
+    info = tr064.parse_mesh(mesh_json())
+    initial = {"mac": PHONE}
+    pipeline._attach_mesh(initial, {"mesh_info": info}, pipeline.mesh_node_map(info))
+    db.upsert_device(conn, initial, db.utcnow())
+    initial_mesh = initial["mesh"]
+    assert json.loads(initial_mesh)["link"]["state"] == "CONNECTED"
+
+    failed = {"mac": PHONE, "connection": "lan"}
+    pipeline._attach_mesh(failed, {"mesh_info": None}, {})
+    assert "mesh" not in failed
+    db.upsert_device(conn, failed, db.utcnow())
+    assert db.get_device(conn, PHONE)["mesh"] == initial_mesh
+
+    disconnected_data = mesh_json()
+    _mesh_link(disconnected_data, "nl-6")["state"] = "DISCONNECTED"
+    disconnected_info = tr064.parse_mesh(disconnected_data)
+    disconnected = {"mac": PHONE, "connection": "lan"}
+    pipeline._attach_mesh(disconnected, {"mesh_info": disconnected_info}, pipeline.mesh_node_map(disconnected_info))
+    assert disconnected["mesh"] == "{}"
+    db.upsert_device(conn, disconnected, db.utcnow())
+    assert db.get_device(conn, PHONE)["mesh"] == "{}"
+    conn.close()
+
+
+def test_mesh_parser_ignores_invalid_counterparty_uid():
+    data = mesh_json()
+    _mesh_link(data, "nl-6")["node_interface_2_uid"] = ["x"]
+
+    result = tr064.parse_mesh(data)
+
+    assert PHONE not in result["parents"]
+    assert PHONE not in result["links"]
+
+
+def test_mesh_parser_ignores_invalid_interface_uid():
+    data = mesh_json()
+    data["nodes"][0]["node_interfaces"][0]["uid"] = ["x"]
+
+    assert tr064.parse_mesh(data)["master"] == BOX
+
+
+def test_fetch_mesh_info_contains_parser_errors(monkeypatch):
+    settings = Settings(fritz_mesh=True, fritz_user="u", fritz_pass="p")
+    monkeypatch.setattr(tr064, "fetch_mesh_with_fallback", lambda *args, **kwargs: {})
+    real_parse = tr064.parse_mesh
+    attempts = 0
+
+    def flaky_parser(data):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise TypeError("ungueltige UID")
+        return real_parse(mesh_json())
+
+    monkeypatch.setattr(tr064, "parse_mesh", flaky_parser)
+
+    info = pipeline.fetch_mesh_info(settings, ["http://192.0.2.1:49000", "http://192.0.2.2:49000"])
+
+    assert info is not None
+    assert info["master"] == BOX
+    assert attempts == 2
 
 
 def test_mesh_detail_api_roundtrip_and_list_stays_compact(auth_client, app):

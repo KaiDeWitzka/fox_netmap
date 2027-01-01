@@ -153,7 +153,7 @@ A click on a device – on the map or in the table – opens the **details**:
   network – if the router provides these values.
 - **Mesh details:** when provided by the FRITZ!Box, the panel shows current and maximum RX/TX rates, signal
   values in dBm, Wi-Fi band and supported standard, plus model, manufacturer and firmware of mesh nodes. For
-  repeaters, all known uplinks are listed by active state, LAN and maximum rate. The standard derived from
+  repeaters, connections to the current parent node are listed by active state, LAN and maximum rate. The standard derived from
   `phymodes` describes supported capability, not necessarily the negotiated connection.
 - **Device:** name, vendor, site, room, source (where fox_netmap knows the device from) and note.
 - **Time:** when the device was seen first and last.

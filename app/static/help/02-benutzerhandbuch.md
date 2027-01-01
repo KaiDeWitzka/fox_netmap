@@ -156,7 +156,7 @@ Ein Klick auf ein Gerät – auf der Karte oder in der Tabelle – öffnet die *
   Gast-WLAN ist – sofern der Router diese Werte liefert.
 - **Mesh-Details:** Soweit die FRITZ!Box sie liefert, zeigt das Panel aktuelle und maximale RX/TX-Raten,
   Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten.
-  Bei Repeatern listet es alle bekannten Uplinks nach aktiv, LAN und maximaler Rate. Der Standard aus `phymodes`
+  Bei Repeatern listet es die Verbindungen zum aktuellen Elternknoten nach aktiv, LAN und maximaler Rate. Der Standard aus `phymodes`
   bezeichnet die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung.
 - **Gerät:** Name, Hersteller, Standort, Raum, Quelle (woher fox_netmap das Gerät kennt) und Notiz.
 - **Zeit:** wann das Gerät zum ersten und zum letzten Mal gesehen wurde.
