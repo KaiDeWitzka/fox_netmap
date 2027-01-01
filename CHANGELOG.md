@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.10.0] – 2027-01-01
+
 ### Added
 
 - **Mesh-Linkdetails (W46):** Das FRITZ!Box-Mesh-JSON liefert jetzt aktuelle und maximale RX/TX-Raten, RX/TX-Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten. Repeater-Details listen Verbindungen zum aktuellen Elternknoten nach aktiv, LAN und maximaler Rate. Die Werte werden als `mesh`-JSON in SQLite gespeichert und nur in der Gerätedetail-API und im Detail-Panel angezeigt; `phymodes` werden als unterstützte Fähigkeit gekennzeichnet.
