@@ -743,7 +743,7 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
 
 # review.md — Review-Runde 26 (W46, Mesh-Linkdetails)
 
-- **Status:** `offen` (Review Claude ausstehend)
+- **Status:** `Nacharbeit` (Review Claude 2027-01-01, `751d0b6`, Draft-PR #280)
 - **Autor (Vibe):** Branch `vibe/mesh-details-d2a6c3` (Basis `main` `74eaf2c`), Diff `main..vibe/mesh-details-d2a6c3`
 - **Umfang:** Eigener Mesh-Parser ohne neue Dependency: aktuelle/maximale RX/TX-kbit/s, RX/TX-dBm,
   `current_channel_info.primary_freq`, gemeinsame bekannte `phymodes`, Modell/Hersteller/Firmware und bis zu 32
@@ -755,6 +755,48 @@ stecken im W40-Code (#269/#270), der noch kein Review hatte und hier mitgelesen 
   Danach `bash scripts/gate.sh` vollständig grün: 726 pytest, Coverage 91,42 %, `mypy` und `mypy --strict app`,
   UI-DOM inklusive `mesh_detail.mjs`, eslint 0 Errors, prettier und pip-audit.
 - **Offene Fragen:** Praxisvalidierung an echter FRITZ!Box durch Kai nach Merge; keine echten Netzscans durch den Agenten.
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit (vor dem Merge).** Geprüft auf `751d0b6` (Basis `main` 74eaf2c, Draft-PR #280); Diff kalt gelesen, Befunde mit
+`mesh_json()` in einer Kopie nachgestellt. Feldbedeutung gegen das AVM-Schema geprüft
+(`https://fritz.support/resources/Mesh-Topology_Schema_v8.7.json`).
+
+- **Bestätigt:** Migration, Detail-API als Objekt, `/api/devices` und Exporte ohne `mesh`, Escaping im Panel, Cap 32, `primary_freq`
+  in kHz und RCPI in dBm mit 255 = unbekannt passen zum Schema. Keine neue Abhängigkeit, kein neuer Netzaufruf.
+- **Gate:** ruff, `mypy --strict app` und 726 pytest (91,42 %) lokal grün. UI-DOM, eslint, prettier und pip-audit nicht lokal
+  ausgeführt (kein Node in der Prüfumgebung); die CI auf `751d0b6` ist grün.
+
+1. **Muss (mittel) – Download und Upload sind vertauscht, sobald der Elternknoten `node_1` ist.** Laut Schema gilt `*_rx` immer für
+   node_2 → node_1 und `*_tx` für node_1 → node_2; `rx_rcpi` ist an node_1 gemessen, `tx_rcpi` an node_2.
+   `_link_info` (`app/scanner/tr064.py:795-798` und die dBm-Schleife darunter) übernimmt die Werte ungedreht, das Panel zeigt `rx` als
+   ↓ (`app/static/app.js:1177`). _Nachweis:_ Dieselbe Verbindung zum Telefon, einmal mit der Box und einmal mit dem Telefon als
+   `node_1` beschrieben (Werte entsprechend gespiegelt), ergibt 100000/866000 bzw. 866000/100000. In den Fixtures ist die Box
+   `node_1`; `test_mesh_link_metrics_and_node_metadata` schreibt die falsche Richtung also fest. _Fix:_ beim Parsen auf die Sicht des
+   Kindgeräts drehen (Kind = `node_1_uid`: unverändert, sonst rx/tx bei Raten und RCPI tauschen), für `selected` und
+   `uplinks` gleich. _Test:_ beide Schreibweisen liefern dasselbe Ergebnis, Raten und dBm.
+2. **Soll (mittel) – veraltete Mesh-Werte bleiben als aktuell stehen.** `app/db.py:448` behält `mesh`, wenn der Scan nichts
+   liefert. _Nachweis:_ Telefon mit WLAN-Link gespeichert, danach Link `DISCONNECTED` und `connection` = `lan`: gespeichert
+   bleibt `state: CONNECTED, conn: wlan`, das Panel zeigt weiter „Mesh-Rate aktuell“ und Signal. _Fix:_ War der Mesh-Abruf
+   erfolgreich, den alten Wert ersetzen, auch durch leer; nur bei fehlgeschlagenem oder abgeschaltetem Abruf behalten. Tests für
+   beide Fälle. (`wlan` hat dasselbe Muster schon auf `main`; nicht Teil dieser Runde.)
+3. **Soll (niedrig) – „alle bekannten Uplinks“ stimmt nicht.** `app/scanner/tr064.py:921` nimmt nur Links zum gewählten Elternknoten
+   (`candidate[0] == cur`). _Nachweis:_ Ein getrennter Link des Repeaters zu einem zweiten Repeater fehlt in `uplinks`. _Fix:_
+   entweder Links zu anderen Mesh-Knoten aufnehmen (mit deren MAC als `parent`, ohne nachgelagerte Repeater als Uplink
+   auszugeben) oder README de/en und die 6 Handbücher samt Help-Spiegel auf „Verbindungen zum aktuellen Elternknoten“ ändern.
+4. **Soll (niedrig) – `STAND.md` verliert Inhalte, die nirgends archiviert sind.** Zeile 41 verweist für ältere Wellen auf `ARCHIV.md`; dort
+   kommen W35 und W37 bis W45 nicht vor. Auch die offenen Punkte aus dem Backlog #112 und der Hinweis „Node ≥ 22“ für den
+   UI-Check sind aus `STAND.md` entfernt. `UEBERGABE.md` 9.8 verlangt je Welle eine Zeile in `STAND.md`. _Fix:_ Wellenzeilen und
+   noch offene Punkte zurückholen, Details nach `ARCHIV.md`.
+
+- Nit: Ein nicht hashbarer Wert in der Schnittstellen-UID der Gegenstelle (`["x"]`) wirft jetzt `TypeError` und bricht den Scan ab, auf `main`
+  noch nicht. Andere Typfehler (`type` als Zahl, `node_links` als Zahl) taten das schon vorher. `parse_mesh`-Fehler in `fetch_mesh_info`
+  abfangen; dann stimmt auch die Zusage in `03-sicherheit.md` („der Scan läuft weiter“).
+- Nit: Der Zustand in der Uplink-Liste erscheint in allen Sprachen als `CONNECTED`/`DISCONNECTED`; aktuelle und maximale Rate stehen dort
+  ohne Beschriftung nebeneinander (`app/static/app.js:1192-1193`).
+
+**Empfehlung:** #280 erst nach den Punkten 1 und 2 mergen. Die Praxisprüfung an der FRITZ!Box sollte ↓/↑ mit der Mesh-Ansicht der Box
+vergleichen.
 
 ## Ergebnis (Vibe)
 
