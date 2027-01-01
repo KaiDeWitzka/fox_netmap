@@ -1,9 +1,9 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2027-01-01, `main` `75e7adb` (v2.9.0 + minimatch-Bump #281). W46 läuft auf `vibe/mesh-details-d2a6c3` in Draft-PR #280; der Main-Stand ist per Merge-Commit `7b4f596` integriert.
+- **Stand:** 2027-01-01, `main` `4c3b9d4` (#280 gemerged). W46 ist abgeschlossen; Release **v2.10.0** wird auf `vibe/release-2.10.0-d2a6c3` vorbereitet.
 - **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: aktuelle/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
-- **Review-Stand:** Claude hat Runde 26 mit `Nacharbeit` beantwortet. Vibe hat die Punkte 1–4 und beide Nits bearbeitet; der unabhängige Re-Review durch Claude ist noch offen, kein Self-Approval. Vor den Fixes waren 8 fokussierte Python-Tests und 2 UI-Tests rot, danach 36 Python-Tests grün.
-- **Aktuelle Nachweise:** Vollständiges `scripts/gate.sh` nach den Review-Fixes grün: 731 pytest, Coverage 91,34 %, `mypy --strict app`, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit. CI auf `751d0b6`, `6ab4ddb` und dem Fix-Commit `ce701c7` ist vollständig grün (Test 3.14/3.15, Docker, CodeQL und gitleaks).
+- **Review-Stand:** Claude hat Runde 26 im Re-Review **APPROVED** (`53f6c49`, Dokumentations-Commit `06f8708`); Kai hat #280 als `4c3b9d4` gemerged. Nicht blockierender Nit: Nicht mehr gefundene Offline-Geräte behalten ihre letzten Mesh-Werte.
+- **Aktuelle Nachweise:** Gate nach den Review-Fixes grün: 731 pytest, Coverage 91,34 %, mypy strict, UI-DOM, eslint 0 Errors, prettier und pip-audit. Main-CI und `main-scan` auf `4c3b9d4` grün (Run `53147594148`); SBOM und Trivy-Bericht geprüft. Rückweg: v2.9.0-Digest `sha256:7355cea3…` abrufbar, v2.9.0-TestClient mit migrierter Test-DB erfolgreich (Health/Devices HTTP 200).
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 ## Offene Fragen
@@ -21,12 +21,12 @@
 - E-3 = C (TR-064 HTTPS→HTTP-Rückfall bleibt, Restrisiko in `03-sicherheit.md` §4); E-1, E-2, E-4 bis E-7 nach Empfehlung. OUI-Online bleibt opt-in (Kai, 2026-11-29). Details in `docs/entscheidungen.md` und `ARCHIV.md`.
 - **W34, Neufund NF-1:** Neue Funde heißen `NF-<n>`, weil `N-1` bis `N-6` bereits Befund-IDs sind. NF-1 waren Konfliktmarker auf `main` nach #242, die der Gate nicht erkannte.
 - **W34, review.md:** Doppelte Ziffern in den Überschriften der Runden 1–9 wurden korrigiert; die Namen 10b/11b bleiben wegen Commits und PR-Titeln erhalten.
-- Kein Home-Assistant-Code, keine `fritzconnection`-Abhängigkeit, keine Versionerhöhung, kein Merge/Release durch den Agenten.
+- Kein Home-Assistant-Code und keine `fritzconnection`-Abhängigkeit. Release v2.10.0 ausschließlich auf ausdrückliche Anweisung von Kai; keine neue Welle ohne Go.
 
 ## Fortsetzungsschritte
 
-1. Claude-Re-Review von Runde 26 abwarten; keine Selbstfreigabe und kein Merge durch den Agenten.
-2. Vor dem Merge insbesondere Richtung und Freshness an echten Box-Daten prüfen. Kai merged und entscheidet über Release/foxhole; keine neue Welle ohne explizites Go.
+1. Release v2.10.0: Bump-PR und CI prüfen, nach Freigabe mergen und annotierten Tag pushen; Release-Workflow, SBOM/Trivy-Assets und GHCR-Digest verifizieren.
+2. Danach foxhole mit Image-Digest und `tipi_version` nachziehen. Praxisvalidierung der Mesh-Richtung an der echten FRITZ!Box bleibt Kai vorbehalten; keine neue Welle ohne explizites Go.
 3. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste.
 
 ## Wellen (je eine Zeile; Details in `ARCHIV.md`)
@@ -71,4 +71,4 @@
 | W43     | Keine Neugeraet-Alarme fuer Pods (Runde 21 Punkt 4, Vorgabe Kai)                                                                        | `7d5dad9` (#276)                   |
 | W44     | K8s-Robustheit (Runde 21 P.1+2+4+5): CA-Datei sicher, kubeconfig-Fehler ohne Scan-Abbruch, beendete Pods aus, kein AAAA fuer Pods       | `2d2a6f9` (#277)                   |
 | W45     | K8s-Doku (Runde 21 P.6) + Nits: Technikerhandbuch §18 de/en, 6 Handbuecher + Help, Sicherheit/Datenschutz, Token-Warnung, PyYAML direkt | `d0d6782` (#278)                   |
-| W46     | Mesh-Linkmetriken, Knoten-Metadaten und Uplink-Details; Review-Nacharbeit Runde 26                                                      | `vibe/mesh-details-d2a6c3` (#280)  |
+| W46     | Mesh-Linkmetriken, Knoten-Metadaten und Uplink-Details; Runde 26 approved und gemerged                                                  | `4c3b9d4` (#280)                   |
