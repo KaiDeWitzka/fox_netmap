@@ -47,7 +47,7 @@ def test_v10_db_upgrade_keeps_rows_and_tokens(tmp_path):
     assert row["note"] == "wichtig"
     assert row["status"] == "online"
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(devices)")}
-    assert {"connection", "ip6", "link_port", "category_reason", "vpn", "room", "mesh"} <= cols
+    assert {"connection", "ip6", "link_port", "category_reason", "vpn", "room", "mesh", "mesh_updated_at"} <= cols
     tok = conn.execute("SELECT token, hint, expires FROM embed_tokens").fetchone()
     assert tok["token"] == db.token_key("geheimertoken123")
     assert tok["token"].startswith("sha256:")
@@ -57,6 +57,28 @@ def test_v10_db_upgrade_keeps_rows_and_tokens(tmp_path):
     assert {"last_error", "last_error_at", "consecutive_failures", "scan_started_at"} <= ss_cols
     assert db.get_setting(conn, "theme") == "dark"
     assert db.get_scan_state(conn)["id"] == 1
+    conn.close()
+
+
+def test_mesh_timestamp_backfill_uses_last_seen(tmp_path):
+    path = str(tmp_path / "mesh-v2100.db")
+    conn = sqlite3.connect(path)
+    conn.executescript(OLD_SCHEMA)
+    conn.execute("ALTER TABLE devices ADD COLUMN mesh TEXT NOT NULL DEFAULT ''")
+    conn.execute(
+        "INSERT INTO devices (mac, status, mesh, first_seen, last_seen) VALUES "
+        "('aa:bb:cc:dd:ee:ff', 'offline', '{\"link\":{}}', '2026-01-01T00:00:00+00:00', '2026-12-31T23:00:00+00:00'),"
+        "('aa:bb:cc:dd:ee:00', 'offline', '', '2026-01-01T00:00:00+00:00', '2026-12-30T23:00:00+00:00')"
+    )
+    conn.commit()
+    conn.close()
+
+    conn = db.connect(path)
+    db.init_db(conn)
+    row = conn.execute("SELECT mesh_updated_at FROM devices WHERE mac = 'aa:bb:cc:dd:ee:ff'").fetchone()
+    empty = conn.execute("SELECT mesh_updated_at FROM devices WHERE mac = 'aa:bb:cc:dd:ee:00'").fetchone()
+    assert row["mesh_updated_at"] == "2026-12-31T23:00:00+00:00"
+    assert empty["mesh_updated_at"] == ""
     conn.close()
 
 

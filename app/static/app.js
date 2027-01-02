@@ -1174,6 +1174,7 @@ async function showDetail(mac) {
   const mesh = typeof d.mesh === "string" ? (() => { try { return JSON.parse(d.mesh || "{}"); } catch { return {}; } })() : d.mesh || {};
   const meshNode = mesh.node || {};
   const meshLink = mesh.link || {};
+  const hasMeshData = Object.keys(meshNode).length > 0 || Object.keys(meshLink).length > 0;
   const meshRatePair = (rx, tx) => Number(rx) || Number(tx) ? fmtRate((Number(rx) || 0) * 1000) + " ↓ / " + fmtRate((Number(tx) || 0) * 1000) + " ↑" : "";
   const meshRows = [];
   if (meshLink.port || meshLink.peer_port || meshLink.conn) {
@@ -1199,6 +1200,7 @@ async function showDetail(mac) {
     });
     meshRows.push([t("d.meshUplinks"), `<div>${items.map((item) => `<div>${esc(item)}</div>`).join("")}</div>`]);
   }
+  if (hasMeshData && d.mesh_updated_at) meshRows.push([t("d.meshDataTimestamp"), esc(fmtTs(d.mesh_updated_at))]);
   const meshNodeRows = [["model", "router.model"], ["manufacturer", "router.manufacturer"], ["firmware", "router.sw"]]
     .filter(([key]) => meshNode[key]).map(([key, label]) => [t(label), esc(meshNode[key])]);
   const sections = [

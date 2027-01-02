@@ -235,10 +235,16 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
 
 def _migrate_mesh(conn: sqlite3.Connection, cols: set[str]) -> None:
-    if "mesh" in cols:
-        return
-    conn.execute("ALTER TABLE devices ADD COLUMN mesh TEXT NOT NULL DEFAULT ''")
-    log.info("Migration: Spalte devices.mesh ergaenzt")
+    if "mesh" not in cols:
+        conn.execute("ALTER TABLE devices ADD COLUMN mesh TEXT NOT NULL DEFAULT ''")
+        log.info("Migration: Spalte devices.mesh ergaenzt")
+    if "mesh_updated_at" not in cols:
+        conn.execute("ALTER TABLE devices ADD COLUMN mesh_updated_at TEXT NOT NULL DEFAULT ''")
+        conn.execute(
+            "UPDATE devices SET mesh_updated_at = COALESCE(NULLIF(last_seen, ''), first_seen) "
+            "WHERE mesh <> '' AND COALESCE(NULLIF(last_seen, ''), first_seen) <> ''"
+        )
+        log.info("Migration: Spalte devices.mesh_updated_at ergaenzt und Bestandswerte datiert")
 
 
 def _migrate_inner(conn: sqlite3.Connection) -> None:
@@ -406,8 +412,8 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
     row = conn.execute("SELECT first_seen, category_override FROM devices WHERE mac = ?", (dev["mac"],)).fetchone()
     if row is None:
         conn.execute(
-            "INSERT INTO devices (mac, ip, ip6, ip6_addrs, ip6_temp, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, mesh, ip_hint, note, first_seen, last_seen)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO devices (mac, ip, ip6, ip6_addrs, ip6_temp, vpn, hostname, vendor, category, status, subnet, source, connection, link_port, category_reason, wlan, mesh, mesh_updated_at, ip_hint, note, first_seen, last_seen)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 dev["mac"],
                 dev.get("ip", ""),
@@ -426,6 +432,7 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("category_reason", ""),
                 dev.get("wlan", ""),
                 dev.get("mesh", ""),
+                dev.get("mesh_updated_at", ""),
                 dev.get("ip_hint", ""),
                 "",
                 now,
@@ -445,7 +452,8 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
             "ip6_addrs=CASE WHEN ? THEN ? ELSE ip6_addrs END, ip6_temp=CASE WHEN ? THEN ? ELSE ip6_temp END, vpn=?, "
             "hostname=COALESCE(NULLIF(?, ''), hostname), vendor=COALESCE(NULLIF(?, ''), vendor), category=?, status=?, "
             "subnet=?, source=?, connection=?, link_port=?, category_reason=?, "
-            "wlan=COALESCE(NULLIF(?, ''), wlan), mesh=CASE WHEN ? THEN ? ELSE mesh END, ip_hint=?, "
+            "wlan=COALESCE(NULLIF(?, ''), wlan), mesh=CASE WHEN ? THEN ? ELSE mesh END, "
+            "mesh_updated_at=CASE WHEN ? THEN ? ELSE mesh_updated_at END, ip_hint=?, "
             # C-5: last_seen nur bei online aktualisieren, sonst Aufbewahrungsfrist nie erreicht
             "last_seen=CASE WHEN ? = 'online' THEN ? ELSE last_seen END WHERE mac=?",
             (
@@ -470,6 +478,8 @@ def upsert_device(conn: sqlite3.Connection, dev: dict[str, Any], now: str) -> No
                 dev.get("wlan", ""),
                 "mesh" in dev,
                 dev.get("mesh", ""),
+                "mesh_updated_at" in dev,
+                dev.get("mesh_updated_at", ""),
                 dev.get("ip_hint", ""),
                 dev.get("status", "online"),
                 now,

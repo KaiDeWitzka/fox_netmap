@@ -172,25 +172,39 @@ def test_mesh_values_refresh_only_after_successful_fetch(tmp_path):
     db.init_db(conn)
     info = tr064.parse_mesh(mesh_json())
     initial = {"mac": PHONE}
-    pipeline._attach_mesh(initial, {"mesh_info": info}, pipeline.mesh_node_map(info))
+    pipeline._attach_mesh(
+        initial,
+        {"mesh_info": info, "mesh_fetched_at": "2027-01-01T10:00:00+00:00"},
+        pipeline.mesh_node_map(info),
+    )
     db.upsert_device(conn, initial, db.utcnow())
     initial_mesh = initial["mesh"]
+    initial_timestamp = initial["mesh_updated_at"]
+    assert initial_timestamp == "2027-01-01T10:00:00+00:00"
     assert json.loads(initial_mesh)["link"]["state"] == "CONNECTED"
 
     failed = {"mac": PHONE, "connection": "lan"}
-    pipeline._attach_mesh(failed, {"mesh_info": None}, {})
+    pipeline._attach_mesh(failed, {"mesh_info": None, "mesh_fetched_at": "2027-01-01T11:00:00+00:00"}, {})
     assert "mesh" not in failed
+    assert "mesh_updated_at" not in failed
     db.upsert_device(conn, failed, db.utcnow())
     assert db.get_device(conn, PHONE)["mesh"] == initial_mesh
+    assert db.get_device(conn, PHONE)["mesh_updated_at"] == initial_timestamp
 
     disconnected_data = mesh_json()
     _mesh_link(disconnected_data, "nl-6")["state"] = "DISCONNECTED"
     disconnected_info = tr064.parse_mesh(disconnected_data)
     disconnected = {"mac": PHONE, "connection": "lan"}
-    pipeline._attach_mesh(disconnected, {"mesh_info": disconnected_info}, pipeline.mesh_node_map(disconnected_info))
+    pipeline._attach_mesh(
+        disconnected,
+        {"mesh_info": disconnected_info, "mesh_fetched_at": "2027-01-01T12:00:00+00:00"},
+        pipeline.mesh_node_map(disconnected_info),
+    )
     assert disconnected["mesh"] == "{}"
+    assert disconnected["mesh_updated_at"] == "2027-01-01T12:00:00+00:00"
     db.upsert_device(conn, disconnected, db.utcnow())
     assert db.get_device(conn, PHONE)["mesh"] == "{}"
+    assert db.get_device(conn, PHONE)["mesh_updated_at"] == "2027-01-01T12:00:00+00:00"
     conn.close()
 
 
@@ -240,11 +254,18 @@ def test_mesh_detail_api_roundtrip_and_list_stays_compact(auth_client, app):
         "link": {"uid": "nl-1", "cur_rx_kbps": 866000, "uplinks": [{"uid": "nl-1"}, {"uid": "nl-2"}]},
     }
     conn = db.connect(app.state.db_path)
-    db.upsert_device(conn, {"mac": mac, "ip": "192.0.2.42", "mesh": json.dumps(mesh)}, db.utcnow())
+    db.upsert_device(
+        conn,
+        {"mac": mac, "ip": "192.0.2.42", "mesh": json.dumps(mesh), "mesh_updated_at": "2027-01-01T10:00:00+00:00"},
+        db.utcnow(),
+    )
     conn.commit()
     conn.close()
 
     detail = auth_client.get(f"/api/device/{mac}")
     assert detail.status_code == 200
     assert detail.json()["mesh"] == mesh
-    assert "mesh" not in auth_client.get("/api/devices").json()[0]
+    assert detail.json()["mesh_updated_at"] == "2027-01-01T10:00:00+00:00"
+    listed = auth_client.get("/api/devices").json()[0]
+    assert "mesh" not in listed
+    assert "mesh_updated_at" not in listed

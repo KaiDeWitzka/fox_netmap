@@ -155,10 +155,11 @@ Um clique num dispositivo – no mapa ou na tabela – abre os **detalhes**:
   temporários**; são apenas contados («+2 endereço(s) temporário(s)») e não são guardados.
 - **Wi-Fi:** em dispositivos Wi-Fi também banda, qualidade do sinal em percentagem, velocidade e se está na rede
   de convidados – se o router fornecer estes valores.
-- **Detalhes mesh:** quando fornecidos pela FRITZ!Box, o painel mostra as taxas RX/TX atuais e máximas, os sinais
+- **Detalhes mesh:** quando fornecidos pela FRITZ!Box, o painel mostra a última taxa RX/TX e a taxa máxima, os sinais
   em dBm, a banda e o padrão Wi-Fi suportado, além do modelo, fabricante e firmware dos nós mesh. Nos repetidores,
   as ligações ao nó pai atual são ordenadas por estado ativo, LAN e taxa máxima. O padrão derivado de `phymodes`
-  indica capacidades suportadas, não necessariamente a ligação negociada.
+  indica capacidades suportadas, não necessariamente a ligação negociada. Independentemente do estado do dispositivo, a taxa RX/TX é identificada como «Última taxa mesh» (também na lista de uplinks);
+  a taxa máxima e a data e hora dos dados mesh continuam visíveis.
 - **Dispositivo:** nome, fabricante, local, divisão, origem (de onde o fox_netmap conhece o dispositivo) e nota.
 - **Tempo:** quando o dispositivo foi visto pela primeira e pela última vez.
 - **Portas abertas (locais):** serviços que o dispositivo oferece na rede doméstica, por exemplo `22 ssh`. Se um
@@ -278,7 +279,8 @@ foi a última varredura e quando será a próxima.
 
 O menu **Exportar** no cabeçalho oferece:
 
-- **JSON** – todos os dispositivos com todos os dados, para processamento posterior.
+- **JSON** – todos os dispositivos com todos os dados, para processamento posterior. A transferência é denominada
+  `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC).
 - **CSV** – tabela para Excel ou LibreOffice (separada por ponto e vírgula).
 - **PDF** – imagem do mapa e tabela de dispositivos num ficheiro PDF; ao lado escolhe **retrato** ou
   **paisagem**.

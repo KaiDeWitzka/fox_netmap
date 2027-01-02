@@ -2601,7 +2601,7 @@ for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA27[lan
 const I18N_EXTRA28 = {
   "de": {
     "d.meshLink": "Mesh-Link (Port/Gegenstelle)",
-    "d.meshRateCurrent": "Mesh-Rate aktuell (↓/↑)",
+    "d.meshRateCurrent": "Letzte Mesh-Rate (↓/↑)",
     "d.meshRateMax": "Mesh-Rate maximal (↓/↑)",
     "d.meshSignal": "Mesh-Signal (RX/TX)",
     "d.meshWifi": "Mesh-WLAN (max. unterstützt)",
@@ -2612,7 +2612,7 @@ const I18N_EXTRA28 = {
   },
   "en": {
     "d.meshLink": "Mesh link (port/peer)",
-    "d.meshRateCurrent": "Current mesh rate (↓/↑)",
+    "d.meshRateCurrent": "Last mesh rate (↓/↑)",
     "d.meshRateMax": "Maximum mesh rate (↓/↑)",
     "d.meshSignal": "Mesh signal (RX/TX)",
     "d.meshWifi": "Mesh Wi-Fi (maximum supported)",
@@ -2623,7 +2623,7 @@ const I18N_EXTRA28 = {
   },
   "fr": {
     "d.meshLink": "Liaison mesh (port/pair)",
-    "d.meshRateCurrent": "Débit mesh actuel (↓/↑)",
+    "d.meshRateCurrent": "Dernier débit mesh (↓/↑)",
     "d.meshRateMax": "Débit mesh maximal (↓/↑)",
     "d.meshSignal": "Signal mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (max. pris en charge)",
@@ -2634,7 +2634,7 @@ const I18N_EXTRA28 = {
   },
   "es": {
     "d.meshLink": "Enlace mesh (puerto/par)",
-    "d.meshRateCurrent": "Tasa mesh actual (↓/↑)",
+    "d.meshRateCurrent": "Última tasa mesh (↓/↑)",
     "d.meshRateMax": "Tasa mesh máxima (↓/↑)",
     "d.meshSignal": "Señal mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (máx. compatible)",
@@ -2645,7 +2645,7 @@ const I18N_EXTRA28 = {
   },
   "it": {
     "d.meshLink": "Collegamento mesh (porta/pari)",
-    "d.meshRateCurrent": "Velocità mesh attuale (↓/↑)",
+    "d.meshRateCurrent": "Ultima velocità mesh (↓/↑)",
     "d.meshRateMax": "Velocità mesh massima (↓/↑)",
     "d.meshSignal": "Segnale mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (max. supportato)",
@@ -2656,7 +2656,7 @@ const I18N_EXTRA28 = {
   },
   "pt": {
     "d.meshLink": "Ligação mesh (porta/par)",
-    "d.meshRateCurrent": "Taxa mesh atual (↓/↑)",
+    "d.meshRateCurrent": "Última taxa mesh (↓/↑)",
     "d.meshRateMax": "Taxa mesh máxima (↓/↑)",
     "d.meshSignal": "Sinal mesh (RX/TX)",
     "d.meshWifi": "Wi-Fi mesh (máx. suportado)",
@@ -2667,3 +2667,25 @@ const I18N_EXTRA28 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA28[lang] || {});
+
+const I18N_EXTRA29 = {
+  "de": {
+    "d.meshDataTimestamp": "Mesh-Datenstand"
+  },
+  "en": {
+    "d.meshDataTimestamp": "Mesh data timestamp"
+  },
+  "fr": {
+    "d.meshDataTimestamp": "Horodatage des données mesh"
+  },
+  "es": {
+    "d.meshDataTimestamp": "Marca temporal de datos mesh"
+  },
+  "it": {
+    "d.meshDataTimestamp": "Timestamp dei dati mesh"
+  },
+  "pt": {
+    "d.meshDataTimestamp": "Data e hora dos dados mesh"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA29[lang] || {});

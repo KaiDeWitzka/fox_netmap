@@ -235,14 +235,18 @@ die Karte flach (alle Geräte am Gateway).
   gespeichertes Passwort wird nie an einen geänderten Host geschickt. Ein in der Oberfläche eingegebenes
   Passwort hat Vorrang vor `NETZ_FRITZ_PASS`; ändern Sie es in der FRITZ!Box, ändern Sie es auch hier.
 - **Mesh** (`NETZ_FRITZ_MESH`, Standard an): Die Box liefert, welches Gerät an welchem Repeater oder LAN-Port
-  hängt. Log: `Mesh: X Knoten, Y Repeater, Z Zuordnungen`. Das Detail-Panel zeigt zusätzlich aktuelle/maximale
+  hängt. Log: `Mesh: X Knoten, Y Repeater, Z Zuordnungen`. Das Detail-Panel zeigt zusätzlich letzte/maximale
   RX/TX-Raten (im JSON als kbit/s), RX/TX-dBm, Band und unterstützten WLAN-Standard sowie Modell, Hersteller und
   Firmware der Mesh-Knoten. RX/TX und RCPI werden aus Sicht des Kindgeräts normalisiert, unabhängig von der
   Knotenreihenfolge. Ein erfolgreicher Abruf ersetzt alte Mesh-Werte auch durch `{}`; bei Fehler oder deaktiviertem
   Abruf bleibt der letzte Stand erhalten. `current_channel_info.primary_freq` (kHz) hat Vorrang vor dem Interface-Namen;
   `phymodes` bezeichnen unterstützte Fähigkeiten, nicht zwingend die ausgehandelte Verbindung. Uplink-Kandidaten
   zum aktuellen Elternknoten werden nach aktiv, LAN und der kleineren maximalen RX/TX-Rate sortiert und auf 32 begrenzt. `GET /api/device/{mac}`
-  liefert sie als Objekt `mesh`; die Liste `/api/devices` lässt das Feld aus, um große Antworten zu vermeiden.
+  liefert sie als Objekt `mesh` sowie den Abrufzeitpunkt als `mesh_updated_at`; die Liste `/api/devices` lässt beide
+  Felder aus, um große Antworten zu vermeiden. Nur ein erfolgreicher Abruf aktualisiert `mesh_updated_at`; bei Fehler
+  oder deaktiviertem Abruf bleiben Wert und Zeitstempel erhalten. Beim Upgrade werden Bestandswerte einmalig aus
+  `last_seen` (Fallback `first_seen`) datiert. Unabhängig vom Gerätestatus heißt das RX/TX-Feld „Letzte Mesh-Rate“
+  (auch in der Uplink-Liste); „Mesh-Rate maximal“ und „Mesh-Datenstand“ bleiben.
 - **Platzhalternamen:** Die Box nennt namenlose Geräte `PC-<IP>` bzw. `PC-<MAC>`. fox_netmap bevorzugt dann den
   DNS- oder mDNS-Namen; ein Platzhalter ersetzt nie einen anderen. Dauerhaft hilft ein Name in der Box
   (Heimnetz → Netzwerk). Regeln: [Betrieb §8](05-betrieb.md#8-status--und-namensregeln-beim-scan-w19).
@@ -527,6 +531,9 @@ gibt es bewusst nicht.
 | `GET /api/logs?lines=200&level=WARNING` · `GET /api/logs/download`                    | Log                                                          |
 | `GET /api/meta` · `GET /api/sites` · `GET /api/rooms`                                 | Version, Gateway, WAN, Router-Details / Standorte / Räume    |
 | `GET /api/categories` · `POST /api/layout/reset`                                      | Kategorien / gespeicherte Kartenpositionen löschen           |
+
+Der manuelle JSON-Download setzt `Content-Disposition` auf `attachment; filename="YYYY-MM-DD_HH-MM-SS_netmap.json"`
+mit dem aktuellen UTC-Zeitstempel. Das JSON-Payload bleibt unverändert.
 
 ---
 

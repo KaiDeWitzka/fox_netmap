@@ -33,6 +33,7 @@ def filtered_devices(
     settings = request.app.state.settings
     for r in rows:
         r.pop("mesh", None)
+        r.pop("mesh_updated_at", None)
         r["site"] = site_of(r.get("subnet", ""), settings)
     if site:
         rows = [r for r in rows if r["site"] == site]
