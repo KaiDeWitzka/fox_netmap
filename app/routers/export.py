@@ -6,7 +6,7 @@ import sqlite3
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from PIL import UnidentifiedImageError
 from pydantic import BaseModel
 
@@ -49,9 +49,11 @@ def export_json(
     room: str = "",
     token: str = "",
     conn: sqlite3.Connection = Depends(get_conn),
-) -> dict[str, Any]:
+) -> JSONResponse:
     rows = _rows(request, conn, q, category, status, subnet, site, room, token)
-    return exporters.devices_payload(request.app.state.settings, rows, conn)
+    payload = exporters.devices_payload(request.app.state.settings, rows, conn)
+    filename = exporters.json_export_filename()
+    return JSONResponse(payload, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 @router.post("/api/export/pdf")

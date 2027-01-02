@@ -160,6 +160,8 @@ Un clic sur un appareil – sur la carte ou dans le tableau – ouvre les **dét
   signaux en dBm, la bande et la norme Wi-Fi prise en charge, ainsi que le modèle, le fabricant et le firmware des
   nœuds mesh. Pour les répéteurs, les connexions vers le nœud parent actuel sont classées par état actif, LAN et débit maximal. La
   norme déduite de `phymodes` indique les capacités prises en charge, pas nécessairement la connexion négociée.
+  Pour les appareils hors ligne, le débit actuel est indiqué comme « dernière valeur connue » et l’horodatage des
+  données mesh est affiché.
 - **Appareil :** nom, fabricant, site, pièce, source (d'où fox_netmap connaît l'appareil) et note.
 - **Dates :** quand l'appareil a été vu pour la première et la dernière fois.
 - **Ports ouverts (local) :** services proposés par l'appareil sur le réseau domestique, par exemple `22 ssh`.
@@ -283,7 +285,8 @@ dernier scan et quand aura lieu le prochain.
 
 Le menu **Exporter** de l'en-tête propose :
 
-- **JSON** – tous les appareils avec toutes les informations, pour un traitement ultérieur.
+- **JSON** – tous les appareils avec toutes les informations, pour un traitement ultérieur. Le téléchargement est
+  nommé `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC).
 - **CSV** – tableau pour Excel ou LibreOffice (séparateur point-virgule).
 - **PDF** – image de la carte et tableau des appareils dans un fichier PDF ; à côté, choisissez **portrait** ou
   **paysage**.

@@ -38,6 +38,7 @@ fox_netmap darf frei genutzt, verändert und weitergegeben werden (auch kommerzi
 docker compose up -d --build
 # Web-UI: http://localhost:8399  (Login: NETZ_AUTH_USER / NETZ_AUTH_PASS, Default-Benutzer "admin")
 # Exporte im Header: JSON, CSV, PDF (serverseitig via POST /api/export/pdf: Karten-Snapshot + Geraetetabelle, hoch/quer wählbar), Druckansicht
+# JSON-Download: YYYY-MM-DD_HH-MM-SS_netmap.json (UTC)
 ```
 
 **Änderungen an `docker-compose.yml` / `.env` anwenden:** Laufende Container übernehmen Compose-Änderungen nie automatisch. Nach dem Editieren `docker compose up -d` ausführen — Compose erstellt geänderte Services neu (Recreate). `docker compose restart` allein reicht nicht: Env-Variablen, Ports und Command bleiben dabei alt. Nach Code-Änderungen am Image: `docker compose up -d --build`. Die Daten liegen im Volume `./data` (SQLite, Log, Exporte) und überleben jedes Recreate; `docker compose down -v` löscht sie dagegen. Effektive Config prüfen: `docker compose config`.
@@ -55,7 +56,7 @@ Bei `HTTP 401` von TR-064 trotz korrektem Passwort: Die FRITZ!Box sperrt den Ben
 
 **Topologie („Verbunden mit“), Priorität:** manuelles Mapping in der Karte (Detail-Panel → „Verbunden mit“) > SNMP CAM-Tabelle + LLDP-MIB verwalteter Switche > TR-064-Endpunkt (z. B. Repeater, an dem der Client hängt) > TR-064 WLAN/LAN (WLAN-Geräte hängen an einem virtuellen WLAN-Knoten) > Gateway. Unmanaged Switche (z. B. TL-SG108E ohne SNMP) sind nicht automatisch sichtbar — dort manuell zuordnen.
 
-Die Gerätedetails zeigen zusätzlich die vom Mesh gelieferten aktuellen und maximalen RX/TX-Raten, Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten. Bei Repeatern werden die Verbindungen zum aktuellen Elternknoten nach aktiv, LAN und maximaler Rate sortiert. Der aus `phymodes` abgeleitete Standard beschreibt die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung.
+Die Gerätedetails zeigen zusätzlich die vom Mesh gelieferten aktuellen und maximalen RX/TX-Raten, Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten. Bei Repeatern werden die Verbindungen zum aktuellen Elternknoten nach aktiv, LAN und maximaler Rate sortiert. Der aus `phymodes` abgeleitete Standard beschreibt die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung. Bei Offline-Geräten heißt die aktuelle Rate „zuletzt bekannt“; der Mesh-Datenstand wird mit Zeitstempel angezeigt.
 
 OUI-Datenbank aktualisieren: `python scripts/update_oui.py ./data` (lädt die IEEE-OUI-Datei nach `data/oui.txt`).
 

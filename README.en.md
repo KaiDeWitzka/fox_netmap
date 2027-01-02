@@ -38,6 +38,7 @@ fox_netmap may be used, modified and redistributed freely (commercial use includ
 docker compose up -d --build
 # Web UI: http://localhost:8399  (login: NETZ_AUTH_USER / NETZ_AUTH_PASS, default user "admin")
 # Exports in the header: JSON, CSV, PDF (server-side via POST /api/export/pdf: map snapshot + device table, portrait/landscape selectable), print view
+# JSON download: YYYY-MM-DD_HH-MM-SS_netmap.json (UTC)
 ```
 
 **Applying changes to `docker-compose.yml` / `.env`:** running containers never pick up compose changes automatically. After editing, run `docker compose up -d` — compose recreates changed services. `docker compose restart` alone is not enough: env vars, ports and command stay old. After image code changes: `docker compose up -d --build`. Data lives in the `./data` volume (SQLite, logs, exports) and survives every recreate; `docker compose down -v` deletes it. Check effective config: `docker compose config`.
@@ -55,7 +56,7 @@ On TR-064 `HTTP 401` despite the correct password: the FRITZ!Box briefly locks t
 
 **Topology ("Connected to"), priority:** manual mapping in the map (detail panel → "Connected to") > SNMP CAM table + LLDP MIB of managed switches > TR-064 endpoint (e.g. repeater the client is attached to) > TR-064 WLAN/LAN (WLAN devices hang on a virtual WLAN node) > gateway. Unmanaged switches (e.g. TL-SG108E without SNMP) are not visible automatically — assign them manually.
 
-Device details also show the mesh-provided current and maximum RX/TX rates, signal values in dBm, Wi-Fi band and supported standard, plus model, manufacturer and firmware of mesh nodes. For repeaters, connections to the current parent node are sorted by active state, LAN and maximum rate. The standard derived from `phymodes` describes supported capability, not necessarily the negotiated connection.
+Device details also show the mesh-provided current and maximum RX/TX rates, signal values in dBm, Wi-Fi band and supported standard, plus model, manufacturer and firmware of mesh nodes. For repeaters, connections to the current parent node are sorted by active state, LAN and maximum rate. The standard derived from `phymodes` describes supported capability, not necessarily the negotiated connection. For offline devices, the current rate is labeled “last known” and the mesh data timestamp is shown.
 
 Update the OUI database: `python scripts/update_oui.py ./data` (downloads the IEEE OUI file to `data/oui.txt`).
 

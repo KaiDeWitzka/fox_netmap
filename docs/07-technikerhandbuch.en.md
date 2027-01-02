@@ -235,8 +235,11 @@ the map stays flat (all devices on the gateway).
   successful fetch replaces old mesh values even with `{}`; a failed or disabled fetch retains the last values.
   `current_channel_info.primary_freq` (kHz) takes precedence over the interface name; `phymodes` describe
   supported capabilities, not necessarily the negotiated connection. Uplink candidates to the current parent node are ranked by active state,
-  LAN and the lower maximum RX/TX rate, capped at 32. `GET /api/device/{mac}` returns them as the object `mesh`;
-  the `/api/devices` list omits the field to keep responses small.
+  LAN and the lower maximum RX/TX rate, capped at 32. `GET /api/device/{mac}` returns them as the object `mesh`
+  plus the fetch time as `mesh_updated_at`; the `/api/devices` list omits both fields to keep responses small. Only a
+  successful fetch updates `mesh_updated_at`; a failed or disabled fetch retains values and timestamp. During upgrade,
+  existing values are dated once from `last_seen` (fallback `first_seen`). Offline, the panel says “last known” instead
+  of “current”.
 - **Placeholder names:** the box calls nameless devices `PC-<IP>` or `PC-<MAC>`. fox_netmap then prefers the DNS
   or mDNS name; a placeholder never replaces another one. A name set in the box (Home Network → Network) is the
   lasting fix. Rules: [Operations §8](05-betrieb.md#8-status--und-namensregeln-beim-scan-w19).
@@ -516,6 +519,9 @@ OpenAPI interface.
 | `GET /api/logs?lines=200&level=WARNING` · `GET /api/logs/download`                    | log                                                         |
 | `GET /api/meta` · `GET /api/sites` · `GET /api/rooms`                                 | version, gateway, WAN, router details / sites / rooms       |
 | `GET /api/categories` · `POST /api/layout/reset`                                      | categories / clear stored map positions                     |
+
+The manual JSON download sets `Content-Disposition` to `attachment; filename="YYYY-MM-DD_HH-MM-SS_netmap.json"`
+with the current UTC timestamp. The JSON payload is unchanged.
 
 ---
 

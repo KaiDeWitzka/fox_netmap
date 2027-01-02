@@ -157,7 +157,8 @@ Ein Klick auf ein Gerät – auf der Karte oder in der Tabelle – öffnet die *
 - **Mesh-Details:** Soweit die FRITZ!Box sie liefert, zeigt das Panel aktuelle und maximale RX/TX-Raten,
   Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten.
   Bei Repeatern listet es die Verbindungen zum aktuellen Elternknoten nach aktiv, LAN und maximaler Rate. Der Standard aus `phymodes`
-  bezeichnet die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung.
+  bezeichnet die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung. Bei Offline-Geräten heißt
+  die aktuelle Rate „zuletzt bekannt“; der gespeicherte Mesh-Datenstand wird mit Zeitstempel angezeigt.
 - **Gerät:** Name, Hersteller, Standort, Raum, Quelle (woher fox_netmap das Gerät kennt) und Notiz.
 - **Zeit:** wann das Gerät zum ersten und zum letzten Mal gesehen wurde.
 - **Offene Ports (lokal):** Dienste, die das Gerät im Heimnetz anbietet, zum Beispiel `22 ssh`. Bietet ein Gerät
@@ -273,7 +274,8 @@ nächste kommt, steht in der Kopfzeile.
 
 Das Menü **Export** in der Kopfzeile bietet:
 
-- **JSON** – alle Geräte mit allen Angaben, zum Weiterverarbeiten.
+- **JSON** – alle Geräte mit allen Angaben, zum Weiterverarbeiten. Der Download heißt
+  `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC).
 - **CSV** – Tabelle für Excel oder LibreOffice (Trennzeichen Semikolon).
 - **PDF** – Kartenbild plus Gerätetabelle als PDF-Datei; daneben wählen Sie **hoch** oder **quer**.
 - **Drucken** – druckoptimierte Ansicht über den Druckdialog des Browsers (dort auch „Als PDF speichern“).

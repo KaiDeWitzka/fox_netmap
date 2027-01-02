@@ -34,6 +34,10 @@ CSV_FIELDS = [
 ]
 
 
+def json_export_filename(now: datetime | None = None) -> str:
+    return (now or datetime.now(UTC)).strftime("%Y-%m-%d_%H-%M-%S_netmap.json")
+
+
 def devices_payload(settings: Settings, rows: list[dict[str, Any]], conn: sqlite3.Connection) -> dict[str, Any]:
     devices = []
     for r in rows:

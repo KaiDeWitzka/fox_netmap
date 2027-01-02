@@ -1174,6 +1174,8 @@ async function showDetail(mac) {
   const mesh = typeof d.mesh === "string" ? (() => { try { return JSON.parse(d.mesh || "{}"); } catch { return {}; } })() : d.mesh || {};
   const meshNode = mesh.node || {};
   const meshLink = mesh.link || {};
+  const hasMeshData = Object.keys(meshNode).length > 0 || Object.keys(meshLink).length > 0;
+  const meshCurrentLabel = d.status === "online" ? t("d.meshRateCurrent") : t("d.meshRateLastKnown");
   const meshRatePair = (rx, tx) => Number(rx) || Number(tx) ? fmtRate((Number(rx) || 0) * 1000) + " ↓ / " + fmtRate((Number(tx) || 0) * 1000) + " ↑" : "";
   const meshRows = [];
   if (meshLink.port || meshLink.peer_port || meshLink.conn) {
@@ -1181,7 +1183,7 @@ async function showDetail(mac) {
   }
   const meshCurrent = meshRatePair(meshLink.cur_rx_kbps, meshLink.cur_tx_kbps);
   const meshMaximum = meshRatePair(meshLink.max_rx_kbps, meshLink.max_tx_kbps);
-  if (meshCurrent) meshRows.push([t("d.meshRateCurrent"), esc(meshCurrent)]);
+  if (meshCurrent) meshRows.push([meshCurrentLabel, esc(meshCurrent)]);
   if (meshMaximum) meshRows.push([t("d.meshRateMax"), esc(meshMaximum)]);
   const meshSignals = [["RX", meshLink.rx_dbm], ["TX", meshLink.tx_dbm]].filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => k + " " + v + " dBm");
   if (meshSignals.length) meshRows.push([t("d.meshSignal"), esc(meshSignals.join(" · "))]);
@@ -1192,13 +1194,14 @@ async function showDetail(mac) {
       const state = String(u.state || "").toUpperCase();
       const stateText = state === "CONNECTED" ? t("d.meshConnected") : state === "DISCONNECTED" ? t("d.meshDisconnected") : t("d.meshStateUnknown");
       const rates = [
-        [t("d.meshRateCurrent"), meshRatePair(u.cur_rx_kbps, u.cur_tx_kbps)],
+        [meshCurrentLabel, meshRatePair(u.cur_rx_kbps, u.cur_tx_kbps)],
         [t("d.meshRateMax"), meshRatePair(u.max_rx_kbps, u.max_tx_kbps)],
       ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join(" | ");
       return [stateText, String(u.conn || "").toUpperCase(), u.port, u.band, rates].filter(Boolean).join(" · ");
     });
     meshRows.push([t("d.meshUplinks"), `<div>${items.map((item) => `<div>${esc(item)}</div>`).join("")}</div>`]);
   }
+  if (hasMeshData && d.mesh_updated_at) meshRows.push([t("d.meshDataTimestamp"), esc(fmtTs(d.mesh_updated_at))]);
   const meshNodeRows = [["model", "router.model"], ["manufacturer", "router.manufacturer"], ["firmware", "router.sw"]]
     .filter(([key]) => meshNode[key]).map(([key, label]) => [t(label), esc(meshNode[key])]);
   const sections = [

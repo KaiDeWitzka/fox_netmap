@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Mesh-Datenstand (W47):** Neue Spalte `devices.mesh_updated_at` speichert den Zeitpunkt des letzten erfolgreichen Mesh-Abrufes. Fehlgeschlagene oder deaktivierte Abrufe erhalten Wert und Zeitstempel; Bestandswerte werden beim Upgrade aus `last_seen` (Fallback `first_seen`) datiert. Offline-Geräte zeigen „Mesh-Rate zuletzt bekannt“ statt „aktuell“ und den Mesh-Datenstand mit Zeitstempel.
+- **JSON-Download (W47):** Der manuelle JSON-Export heißt jetzt `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC) statt `json.json`; das Payload bleibt unverändert.
+
 ## [2.10.0] – 2027-01-01
 
 ### Added

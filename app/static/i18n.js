@@ -2667,3 +2667,31 @@ const I18N_EXTRA28 = {
   }
 };
 for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA28[lang] || {});
+
+const I18N_EXTRA29 = {
+  "de": {
+    "d.meshRateLastKnown": "Mesh-Rate zuletzt bekannt (↓/↑)",
+    "d.meshDataTimestamp": "Mesh-Datenstand"
+  },
+  "en": {
+    "d.meshRateLastKnown": "Last known mesh rate (↓/↑)",
+    "d.meshDataTimestamp": "Mesh data timestamp"
+  },
+  "fr": {
+    "d.meshRateLastKnown": "Dernier débit mesh connu (↓/↑)",
+    "d.meshDataTimestamp": "Horodatage des données mesh"
+  },
+  "es": {
+    "d.meshRateLastKnown": "Última tasa mesh conocida (↓/↑)",
+    "d.meshDataTimestamp": "Marca temporal de datos mesh"
+  },
+  "it": {
+    "d.meshRateLastKnown": "Ultima velocità mesh nota (↓/↑)",
+    "d.meshDataTimestamp": "Timestamp dei dati mesh"
+  },
+  "pt": {
+    "d.meshRateLastKnown": "Última taxa mesh conhecida (↓/↑)",
+    "d.meshDataTimestamp": "Data e hora dos dados mesh"
+  }
+};
+for (const lang of Object.keys(I18N)) Object.assign(I18N[lang], I18N_EXTRA29[lang] || {});

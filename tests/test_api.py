@@ -1,3 +1,5 @@
+import re
+
 from fastapi.testclient import TestClient
 
 from app import db
@@ -170,6 +172,11 @@ def test_export_json_csv(auth_client, app):
     assert payload["device_count"] == 1
     assert payload["devices"][0]["ports"] == [443]
     assert payload["devices"][0]["mac"] == "aa:bb:cc:dd:ee:ff"
+    disposition = r.headers.get("content-disposition", "")
+    assert re.fullmatch(
+        r'attachment; filename="\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_netmap\.json"',
+        disposition,
+    ), disposition
     r = auth_client.get("/api/export/csv?sep=semicolon")
     assert r.status_code == 200
     lines = r.text.splitlines()

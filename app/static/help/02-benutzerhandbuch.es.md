@@ -157,7 +157,9 @@ Un clic en un dispositivo – en el mapa o en la tabla – abre los **detalles**
 - **Detalles mesh:** si la FRITZ!Box los proporciona, el panel muestra las tasas RX/TX actuales y máximas, las
   señales en dBm, la banda y el estándar Wi-Fi compatible, además del modelo, fabricante y firmware de los nodos
   mesh. En los repetidores, las conexiones con el nodo padre actual se ordenan por estado activo, LAN y tasa máxima. El
-  estándar derivado de `phymodes` indica capacidades compatibles, no necesariamente la conexión negociada.
+  estándar derivado de `phymodes` indica capacidades compatibles, no necesariamente la conexión negociada. En
+  dispositivos sin conexión, la tasa actual se etiqueta como «última conocida» y se muestra la marca temporal de los
+  datos mesh.
 - **Dispositivo:** nombre, fabricante, sede, habitación, origen (de dónde conoce fox_netmap el dispositivo) y
   nota.
 - **Tiempo:** cuándo se vio el dispositivo por primera y por última vez.
@@ -283,7 +285,8 @@ escaneo y cuándo será el siguiente.
 
 El menú **Exportar** de la cabecera ofrece:
 
-- **JSON** – todos los dispositivos con todos los datos, para procesarlos después.
+- **JSON** – todos los dispositivos con todos los datos, para procesarlos después. La descarga se llama
+  `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC).
 - **CSV** – tabla para Excel o LibreOffice (separada por punto y coma).
 - **PDF** – imagen del mapa y tabla de dispositivos en un archivo PDF; al lado elige **vertical** u
   **horizontal**.

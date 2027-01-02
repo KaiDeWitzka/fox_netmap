@@ -326,6 +326,7 @@ class Ctx(TypedDict):
     gateway6: str
     vpn_pool_eff: str
     mesh_info: dict[str, Any] | None
+    mesh_fetched_at: NotRequired[str]
     tr064_parent: dict[str, str]
     hostnames: dict[str, str]
     mdns_map: dict[str, Any]
@@ -606,6 +607,7 @@ def _attach_mesh(d: dict[str, Any], ctx: Ctx, mesh_nodes: dict[str, dict[str, An
     if link:
         payload["link"] = link
     d["mesh"] = json.dumps(payload, ensure_ascii=False)
+    d["mesh_updated_at"] = ctx.get("mesh_fetched_at") or db.utcnow()
 
 
 def _reachable_now(d: dict[str, Any]) -> bool:
@@ -828,6 +830,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
             "VPN-Pool: NETZ_VPN_POOL=off, aber TR-064 konfiguriert -> 'auto' (FRITZ!-Konvention: letzte Oktett >= 201 im Gateway-/24)"
         )
     mesh_info = fetch_mesh_info(settings, endpoints)
+    mesh_fetched_at = db.utcnow() if mesh_info is not None else ""
     tr064_hosts = {h["mac"]: h for h in all_tr064 if h.get("mac")}
     tr064_parent: dict[str, str] = {}
     for h in all_tr064:
@@ -899,6 +902,7 @@ def collect_devices(settings: Settings, conn: sqlite3.Connection) -> list[dict[s
         "gateway6": gateway6,
         "vpn_pool_eff": vpn_pool_eff,
         "mesh_info": mesh_info,
+        "mesh_fetched_at": mesh_fetched_at,
         "tr064_parent": tr064_parent,
         "hostnames": hostnames,
         "mdns_map": mdns_map,

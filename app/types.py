@@ -24,6 +24,7 @@ class Device(TypedDict, total=False):
     connection: str
     link_port: str
     mesh: str
+    mesh_updated_at: str
     note: str
     vpn: bool
     tr064_type: str
@@ -94,6 +95,7 @@ class DeviceRow(TypedDict, total=False):
     vpn: int
     room: str
     wlan: str  # JSON mit WLAN-Details vom TR-064 (W13), leer = keine
+    mesh_updated_at: str
     port_count: int
     ports_str: str | None  # GROUP_CONCAT liefert NULL, wenn ein Geraet keine Ports hat
     ip6_addrs: Any  # W29: JSON-Text in der Liste, im Detail die aufgeloeste Liste

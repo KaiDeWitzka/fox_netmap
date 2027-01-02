@@ -28,8 +28,9 @@ Scanner (zyklisch/manuell)
 (Hosts/WAN/Mesh) → Ports scannen → mDNS/DNS-Namen → SNMP → Docker/PVE (read-only) → Merge/Dedupe → Kategorisierung →
 Finalisieren → transaktional in die DB (`apply_scan`) → Verlauf/Ereignisse/Alarme
 (Webhook/Gotify/Ntfy) → Auto-Export. Scanfehler landen in `scan_state` und im Healthcheck (SF-2).
-Mesh-Linkmetriken und Knoten-Metadaten werden als JSON in `devices.mesh` gespeichert; `GET /api/device/{mac}`
-liefert sie als Objekt, die Geräteliste lässt das Feld weg.
+Mesh-Linkmetriken und Knoten-Metadaten werden als JSON in `devices.mesh` gespeichert; `devices.mesh_updated_at`
+hält den Zeitpunkt des letzten erfolgreichen Abrufes. `GET /api/device/{mac}` liefert beide Angaben, die Geräteliste
+lässt sie weg.
 
 ## 3. Modulstruktur (seit W7)
 

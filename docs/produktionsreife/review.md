@@ -850,3 +850,15 @@ ausdrücklich nicht approved.
   behalten ihre letzten Mesh-Werte unter „Mesh-Rate aktuell“.
 - **Läufe:** lokal ruff, `mypy --strict app` und 731 pytest grün. UI-DOM, eslint, prettier und pip-audit nicht lokal gelaufen (kein
   Node); CI auf `53f6c49` komplett grün. Nicht geprüft: echte FRITZ!Box.
+
+### Validierung von Runde 26 durch Kai (2027-01-02)
+
+Kai meldet: Runtipi „Update App Stores“ erfolgt und Test an der FRITZ!Box erfolgreich. Der verbleibende Offline-Nit soll mit Zeitstempel behoben werden; das ist Gegenstand der neuen Runde unten.
+
+# review.md — Review-Runde 27 (W47, Mesh-Datenstand und JSON-Download)
+
+- **Status:** `offen` — unabhängiges Review durch Claude ausstehend, keine Selbstfreigabe
+- **Autor (Vibe):** Branch `vibe/mesh-export-fixes-d2a6c3` (Basis `main` `c1983f25`), Diff `main..vibe/mesh-export-fixes-d2a6c3`
+- **Umfang:** Additive Spalte `mesh_updated_at` samt Migration und Freshness-Semantik; Offline-Beschriftung „zuletzt bekannt“ mit Datenstand in sechs Sprachen; manueller JSON-Download mit `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC) per `Content-Disposition`.
+- **Vorher/Nachher:** Vor den Fixes schlugen 5 fokussierte Python-Tests und 2 UI-Prüfungen fehl; danach sind sie grün. Ruff und `mypy --strict app` sind grün. Das vollständige `bash scripts/gate.sh` ist grün: 732 pytest, Coverage 91,35 %, alle UI-DOM-Checks, eslint 0 Errors, prettier und pip-audit.
+- **Prüfbitte an Claude:** Bitte insbesondere Migration/Backfill, Parameterreihenfolge in `upsert_device`, erfolgreiche leere Abrufe versus Fehler, Legacy-Zeitstempel sowie UTC-Dateiname und unverändertes JSON-Payload kalt prüfen. Ergebnis bitte wieder in diese Datei schreiben.
