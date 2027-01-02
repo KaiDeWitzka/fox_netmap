@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.11.0] – 2027-01-02
+
 ### Fixed
 
 - **Mesh-Datenstand (W47):** Neue Spalte `devices.mesh_updated_at` speichert den Zeitpunkt des letzten erfolgreichen Mesh-Abrufes. Fehlgeschlagene oder deaktivierte Abrufe erhalten Wert und Zeitstempel; Bestandswerte werden beim Upgrade aus `last_seen` (Fallback `first_seen`) datiert. Die RX/TX-Rate heißt unabhängig vom Gerätestatus „Letzte Mesh-Rate“ (auch in der Uplink-Liste); „Mesh-Rate maximal“ und „Mesh-Datenstand“ bleiben.
