@@ -1,14 +1,13 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2027-01-02, `main` `c1983f25` (Release **v2.10.0** veröffentlicht). Kai hat das Runtipi-Update und den Test an der FRITZ!Box erfolgreich bestätigt. **W47** auf `vibe/mesh-export-fixes-d2a6c3`: Mesh-Datenstand mit Zeitstempel und datumsbasierter JSON-Download.
+- **Stand:** 2027-01-02, `main` `8e53bd8` (#283 gemerged). W47 ist abgeschlossen; Release **v2.11.0** wird auf `vibe/release-2.11.0-d2a6c3` vorbereitet.
 - **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: letzte/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
-- **Review-Stand:** Runde 26 ist validiert; Runde 27 war auf `5d9953c` **APPROVED**. Kai entscheidet bei Nit 1: immer „Letzte Mesh-Rate“ unabhängig vom Gerätestatus, auch in der Uplink-Liste. Die Anpassung ist umgesetzt; das kurze Re-Review ist offen.
-- **Aktuelle Nachweise:** Release-Workflow, Main-CI/Main-Scan, SBOM/Trivy-Assets, Image-Attestierungen und foxhole-Main-CI sind grün. Für Kais Nit-1-Entscheidung waren 3 UI-Prüfungen vorher rot und danach grün. Das finale Gate ist grün: 732 pytest, Coverage 91,35 %, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit.
+- **Review-Stand:** Runde 26 ist validiert; Runde 27 einschließlich Nit 1 ist von Claude **APPROVED** (`f55c3cc`, `acc31b8`). Kai hat #283 als `8e53bd8` gemerged.
+- **Aktuelle Nachweise:** Main-CI, Main-Scan, CodeQL und Gitleaks auf `8e53bd8` grün. Gate: 732 pytest, Coverage 91,35 %, UI-DOM, eslint 0 Errors, prettier und pip-audit. SBOM/Trivy-Artefakte sind valide; keine fixbaren HIGH/CRITICAL-Befunde, der Rohbericht enthält ungefixte HIGH und den dokumentierten mittleren Pillow-Befund. Rückweg: v2.10.0-Digest `sha256:10acfe39…` abrufbar; v2.10.0-TestClient mit v2.11.0-migrierter Test-DB erfolgreich (Health/Devices HTTP 200).
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 ## Offene Fragen
 
-- **W47 / Review-Runde 27, Nit 1:** Kurzes Re-Review durch Claude nach Kais Entscheidung zur einheitlichen Mesh-Rate ausstehend; keine Selbstfreigabe.
 - Backlog #112: #14 IPv6-Reste (Alarme bei geänderten IPv6-Ports, IPv6 aus PVE/Docker, Namen per IPv6, MyFRITZ-IPv6-Freigaben ohne Beispieldaten), #15 Kubernetes. Die Tabelle im Issue ist seit W29/W30 nicht nachgezogen.
 - Lokal: Der UI-DOM-Check braucht **Node ≥ 22** (jsdom 31/undici); mit Node 20 scheitert `undici` beim Laden.
 
@@ -22,12 +21,13 @@
 - E-3 = C (TR-064 HTTPS→HTTP-Rückfall bleibt, Restrisiko in `03-sicherheit.md` §4); E-1, E-2, E-4 bis E-7 nach Empfehlung. OUI-Online bleibt opt-in (Kai, 2026-11-29). Details in `docs/entscheidungen.md` und `ARCHIV.md`.
 - **W34, Neufund NF-1:** Neue Funde heißen `NF-<n>`, weil `N-1` bis `N-6` bereits Befund-IDs sind. NF-1 waren Konfliktmarker auf `main` nach #242, die der Gate nicht erkannte.
 - **W34, review.md:** Doppelte Ziffern in den Überschriften der Runden 1–9 wurden korrigiert; die Namen 10b/11b bleiben wegen Commits und PR-Titeln erhalten.
-- Kein Home-Assistant-Code und keine `fritzconnection`-Abhängigkeit. Release v2.10.0 ausschließlich auf ausdrückliche Anweisung von Kai; keine neue Welle ohne Go.
+- Kein Home-Assistant-Code und keine `fritzconnection`-Abhängigkeit. Release v2.11.0 ausschließlich auf ausdrückliche Anweisung von Kai; keine neue Welle ohne Go.
 
 ## Fortsetzungsschritte
 
-1. W47: finaler Gate-Lauf, Push ohne Force auf denselben Branch und kurzes Re-Review zu Nit 1 in `review.md`. Merge, Version und Release bleiben Kais Entscheidung.
-2. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste. Keine neue Welle ohne explizites Go.
+1. Release v2.11.0: Bump-PR und CI prüfen; Kai merged im UI. Danach annotierten Tag pushen sowie Release-Workflow, SBOM/Trivy-Assets und GHCR-Digest verifizieren.
+2. Danach foxhole mit Image-Digest und `tipi_version` nachziehen. Keine neue Welle ohne explizites Go.
+3. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste.
 
 ## Wellen (je eine Zeile; Details in `ARCHIV.md`)
 
@@ -72,4 +72,4 @@
 | W44     | K8s-Robustheit (Runde 21 P.1+2+4+5): CA-Datei sicher, kubeconfig-Fehler ohne Scan-Abbruch, beendete Pods aus, kein AAAA fuer Pods       | `2d2a6f9` (#277)                   |
 | W45     | K8s-Doku (Runde 21 P.6) + Nits: Technikerhandbuch §18 de/en, 6 Handbuecher + Help, Sicherheit/Datenschutz, Token-Warnung, PyYAML direkt | `d0d6782` (#278)                   |
 | W46     | Mesh-Linkmetriken, Knoten-Metadaten und Uplink-Details; Runde 26 approved und gemerged                                                  | `4c3b9d4` (#280)                   |
-| W47     | Mesh-Datenstand mit Zeitstempel und datumsbasierter JSON-Download                                                                       | `vibe/mesh-export-fixes-d2a6c3`    |
+| W47     | Mesh-Datenstand, einheitliche letzte Mesh-Rate und datumsbasierter JSON-Download; Runde 27 approved und gemerged                        | `8e53bd8` (#283)                   |
