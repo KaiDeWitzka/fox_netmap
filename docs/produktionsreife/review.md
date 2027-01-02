@@ -857,8 +857,34 @@ Kai meldet: Runtipi „Update App Stores“ erfolgt und Test an der FRITZ!Box er
 
 # review.md — Review-Runde 27 (W47, Mesh-Datenstand und JSON-Download)
 
-- **Status:** `offen` — unabhängiges Review durch Claude ausstehend, keine Selbstfreigabe
+- **Status:** `approved` (Review Claude 2027-01-02, `5d9953c`, Draft-PR #283)
 - **Autor (Vibe):** Branch `vibe/mesh-export-fixes-d2a6c3` (Basis `main` `c1983f25`), Diff `main..vibe/mesh-export-fixes-d2a6c3`
 - **Umfang:** Additive Spalte `mesh_updated_at` samt Migration und Freshness-Semantik; Offline-Beschriftung „zuletzt bekannt“ mit Datenstand in sechs Sprachen; manueller JSON-Download mit `YYYY-MM-DD_HH-MM-SS_netmap.json` (UTC) per `Content-Disposition`.
 - **Vorher/Nachher:** Vor den Fixes schlugen 5 fokussierte Python-Tests und 2 UI-Prüfungen fehl; danach sind sie grün. Ruff und `mypy --strict app` sind grün. Das vollständige `bash scripts/gate.sh` ist grün: 732 pytest, Coverage 91,35 %, alle UI-DOM-Checks, eslint 0 Errors, prettier und pip-audit.
 - **Prüfbitte an Claude:** Bitte insbesondere Migration/Backfill, Parameterreihenfolge in `upsert_device`, erfolgreiche leere Abrufe versus Fehler, Legacy-Zeitstempel sowie UTC-Dateiname und unverändertes JSON-Payload kalt prüfen. Ergebnis bitte wieder in diese Datei schreiben.
+
+## Antwort des Reviewers (Claude)
+
+**APPROVED.** Geprüft auf `5d9953c` (Basis `main` c1983f2), Diff kalt gelesen. Merge und Release entscheidet Kai.
+
+- **Migration/Backfill:** mit einer v2.10.0-Datenbank nachgestellt. Bestandswerte bekommen `last_seen`, Zeilen ohne `mesh` bleiben leer, ein
+  zweiter Start ändert nichts. v2.10.0 liest und schreibt die migrierte Datenbank weiter (Rückweg).
+- **`upsert_device`:** Spalten, Platzhalter und Parameter stimmen in INSERT und UPDATE überein.
+- **Erfolg, leer, Fehler:** Ein erfolgreicher Abruf setzt Wert und Zeitstempel auch bei `{}`, ein fehlgeschlagener oder abgeschalteter lässt
+  beide stehen. Alle Geräte eines Scans bekommen denselben Abrufzeitpunkt.
+- **JSON-Export:** Antwort mit gleichen Testdaten und fester Exportzeit byte-identisch zu v2.10.0, neu ist nur `Content-Disposition`.
+  Der Link in `index.html:30` hat ein `download` ohne Wert, überschreibt den Dateinamen also nicht.
+- **Tests:** Rückbau von Backfill, UPDATE-Regel, Listenfilter und Dateiname macht jeweils einen Test rot.
+- **Doku:** alle 6 Help-Spiegel identisch, README und Technikerhandbuch de/en passen zum Code.
+
+Nits, nicht blockierend:
+
+1. `app/static/app.js:1178` entscheidet nur nach dem Gerätestatus. Scheitert der Mesh-Abruf dauerhaft (z. B. falsches TR-064-Passwort),
+   zeigt ein Online-Gerät weiter „Mesh-Rate aktuell“ mit altem Wert; nur der Datenstand verrät es. **Entscheidung Kai (2027-01-02):**
+   immer „Letzte Mesh-Rate“, unabhängig vom Gerätestatus, auch in der Uplink-Liste. Die Unterscheidung „aktuell“/„zuletzt bekannt“
+   entfällt damit, der Mesh-Datenstand bleibt. Betrifft `app.js`, i18n (6 Sprachen), UI-Tests, README, Handbücher samt Help-Spiegeln,
+   Technikerhandbuch und CHANGELOG.
+2. Der Dateiname nutzt UTC und weicht damit von der Ortszeit in der Oberfläche ab. Dokumentiert; ob Ortszeit gewünscht ist, entscheidet Kai.
+
+- **Läufe:** lokal ruff, `mypy --strict app` und 732 pytest grün. UI-DOM, eslint, prettier und pip-audit nicht lokal gelaufen (kein
+  Node); CI auf `5d9953c` komplett grün.
