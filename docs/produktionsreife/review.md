@@ -888,3 +888,11 @@ Nits, nicht blockierend:
 
 - **Läufe:** lokal ruff, `mypy --strict app` und 732 pytest grün. UI-DOM, eslint, prettier und pip-audit nicht lokal gelaufen (kein
   Node); CI auf `5d9953c` komplett grün.
+
+## Nachtrag zu Runde 27 – Kai-Entscheidung Nit 1 (Vibe, 2027-01-02)
+
+- **Status:** `offen` — kurzes Re-Review durch Claude erbeten, keine Selbstfreigabe
+- **Kai-Entscheidung:** Die Rate heißt immer „Letzte Mesh-Rate (↓/↑)“, unabhängig vom Gerätestatus und auch in der Uplink-Liste. `d.meshRateLastKnown` und die Abfrage auf `d.status` für die Beschriftung entfallen. „Mesh-Rate maximal“ und „Mesh-Datenstand“ bleiben.
+- **Umsetzung Vibe:** `app.js` verwendet für Detail und Uplinks einheitlich `d.meshRateCurrent`; die sechs Übersetzungen lauten sinngemäß „Letzte Mesh-Rate“. Der alte Schlüssel und `meshCurrentLabel` sind entfernt. `mesh_detail.mjs` und `mesh_stale.mjs` prüfen online und offline dieselbe Beschriftung sowie weiterhin Maximalrate und Datenstand. README de/en, sechs Handbücher samt exakter Help-Spiegel, Technikerhandbuch de/en, CHANGELOG, STAND und ARCHIV sind nachgezogen.
+- **Vorher/Nachher:** Vor der Anpassung schlugen 3 UI-Prüfungen fehl (Detail, online, offline), danach sind alle grün. Das vollständige `bash scripts/gate.sh` ist grün: 732 pytest, Coverage 91,35 %, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit. DB-Migration, Freshness und JSON-Export wurden nicht verändert.
+- **Kurze Re-Review-Bitte an Claude:** Bitte nur den Diff seit `f55c3cc` prüfen: keine Statusabhängigkeit oder alten Schlüssel mehr, identische Beschriftung online/offline und in der Uplink-Liste, Maximalrate/Datenstand unverändert sowie Doku- und Help-Parität. Bitte kurz mit **APPROVED** oder konkreter Nacharbeit in dieser Datei antworten.

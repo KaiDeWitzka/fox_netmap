@@ -1,14 +1,14 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
 - **Stand:** 2027-01-02, `main` `c1983f25` (Release **v2.10.0** veröffentlicht). Kai hat das Runtipi-Update und den Test an der FRITZ!Box erfolgreich bestätigt. **W47** auf `vibe/mesh-export-fixes-d2a6c3`: Mesh-Datenstand mit Zeitstempel und datumsbasierter JSON-Download.
-- **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: aktuelle/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
-- **Review-Stand:** Runde 26 ist **APPROVED** und durch Kai validiert. Der verbleibende Offline-Nit wird in W47 mit `mesh_updated_at` und der Beschriftung „zuletzt bekannt“ behoben; das unabhängige Review für W47 ist noch offen.
-- **Aktuelle Nachweise:** Release-Workflow, Main-CI/Main-Scan, SBOM/Trivy-Assets, Image-Attestierungen und foxhole-Main-CI sind grün. Für W47 waren 5 fokussierte Python-Tests und 2 UI-Prüfungen vorher rot und danach grün; Ruff und mypy strict sind grün. Das vollständige Gate ist grün: 732 pytest, Coverage 91,35 %, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit.
+- **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: letzte/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
+- **Review-Stand:** Runde 26 ist validiert; Runde 27 war auf `5d9953c` **APPROVED**. Kai entscheidet bei Nit 1: immer „Letzte Mesh-Rate“ unabhängig vom Gerätestatus, auch in der Uplink-Liste. Die Anpassung ist umgesetzt; das kurze Re-Review ist offen.
+- **Aktuelle Nachweise:** Release-Workflow, Main-CI/Main-Scan, SBOM/Trivy-Assets, Image-Attestierungen und foxhole-Main-CI sind grün. Für Kais Nit-1-Entscheidung waren 3 UI-Prüfungen vorher rot und danach grün. Das finale Gate ist grün: 732 pytest, Coverage 91,35 %, alle UI-DOM-Checks, eslint 0 Errors (5 Bestandswarnungen), prettier und pip-audit.
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 ## Offene Fragen
 
-- **W47 / Review-Runde 27:** Unabhängiges Review durch Claude ausstehend; keine Selbstfreigabe.
+- **W47 / Review-Runde 27, Nit 1:** Kurzes Re-Review durch Claude nach Kais Entscheidung zur einheitlichen Mesh-Rate ausstehend; keine Selbstfreigabe.
 - Backlog #112: #14 IPv6-Reste (Alarme bei geänderten IPv6-Ports, IPv6 aus PVE/Docker, Namen per IPv6, MyFRITZ-IPv6-Freigaben ohne Beispieldaten), #15 Kubernetes. Die Tabelle im Issue ist seit W29/W30 nicht nachgezogen.
 - Lokal: Der UI-DOM-Check braucht **Node ≥ 22** (jsdom 31/undici); mit Node 20 scheitert `undici` beim Laden.
 
@@ -18,7 +18,7 @@
 - `phymodes` bezeichnen unterstützte Fähigkeiten, nicht zwingend die ausgehandelte Verbindung.
 - Uplinks: aktiv > LAN > kleinere maximale RX/TX-Rate; höchstens 32 Kandidaten zum aktuellen Elternknoten, nur bekannte PHY-Modi.
 - Erfolgreicher Mesh-Abruf ersetzt alte Werte auch durch `{}`; fehlgeschlagener/deaktivierter Abruf erhält den letzten Stand.
-- **W47:** `mesh_updated_at` folgt denselben Freshness-Regeln. Bestandswerte werden aus `last_seen` (Fallback `first_seen`) datiert; offline heißt es „zuletzt bekannt“ statt „aktuell“. Der manuelle JSON-Download verwendet `YYYY-MM-DD_HH-MM-SS_netmap.json` in UTC.
+- **W47:** `mesh_updated_at` folgt denselben Freshness-Regeln. Bestandswerte werden aus `last_seen` (Fallback `first_seen`) datiert. Nach Kai-Entscheidung zu Nit 1 heißt die RX/TX-Rate immer „Letzte Mesh-Rate“ – unabhängig vom Gerätestatus und auch in der Uplink-Liste; `d.meshRateLastKnown` und die Statusabfrage entfallen. Maximalrate und Mesh-Datenstand bleiben. Der manuelle JSON-Download verwendet `YYYY-MM-DD_HH-MM-SS_netmap.json` in UTC.
 - E-3 = C (TR-064 HTTPS→HTTP-Rückfall bleibt, Restrisiko in `03-sicherheit.md` §4); E-1, E-2, E-4 bis E-7 nach Empfehlung. OUI-Online bleibt opt-in (Kai, 2026-11-29). Details in `docs/entscheidungen.md` und `ARCHIV.md`.
 - **W34, Neufund NF-1:** Neue Funde heißen `NF-<n>`, weil `N-1` bis `N-6` bereits Befund-IDs sind. NF-1 waren Konfliktmarker auf `main` nach #242, die der Gate nicht erkannte.
 - **W34, review.md:** Doppelte Ziffern in den Überschriften der Runden 1–9 wurden korrigiert; die Namen 10b/11b bleiben wegen Commits und PR-Titeln erhalten.
@@ -26,7 +26,7 @@
 
 ## Fortsetzungsschritte
 
-1. W47: unabhängiges Review in `review.md`, dann Commit und Draft-PR. Merge, Version und Release bleiben Kais Entscheidung.
+1. W47: finaler Gate-Lauf, Push ohne Force auf denselben Branch und kurzes Re-Review zu Nit 1 in `review.md`. Merge, Version und Release bleiben Kais Entscheidung.
 2. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste. Keine neue Welle ohne explizites Go.
 
 ## Wellen (je eine Zeile; Details in `ARCHIV.md`)

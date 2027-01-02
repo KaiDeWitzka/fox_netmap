@@ -154,11 +154,11 @@ Un clic su un dispositivo – sulla mappa o nella tabella – apre i **dettagli*
   temporanei**; vengono solo contati («+2 indirizzo/i temporaneo/i») e non salvati.
 - **Wi-Fi:** per i dispositivi Wi-Fi anche banda, qualità del segnale in percentuale, velocità e se si trova
   nella rete ospiti – se il router fornisce questi valori.
-- **Dettagli mesh:** se forniti dalla FRITZ!Box, il pannello mostra le velocità RX/TX attuali e massime, i segnali
+- **Dettagli mesh:** se forniti dalla FRITZ!Box, il pannello mostra l'ultima velocità RX/TX e la velocità massima, i segnali
   in dBm, la banda e lo standard Wi-Fi supportato, oltre a modello, produttore e firmware dei nodi mesh. Per i
   ripetitori, le connessioni al nodo padre attuale sono ordinate per stato attivo, LAN e velocità massima. Lo standard derivato
-  da `phymodes` indica le capacità supportate, non necessariamente la connessione negoziata. Per i dispositivi
-  offline, la velocità attuale è etichettata come «ultima nota» e viene mostrato il timestamp dei dati mesh.
+  da `phymodes` indica le capacità supportate, non necessariamente la connessione negoziata. Indipendentemente dallo stato del dispositivo, la velocità RX/TX è etichettata come «Ultima velocità mesh» (anche nell'elenco degli uplink);
+  la velocità massima e il timestamp dei dati mesh restano visibili.
 - **Dispositivo:** nome, produttore, sede, stanza, origine (da dove fox_netmap conosce il dispositivo) e nota.
 - **Tempo:** quando il dispositivo è stato visto la prima e l'ultima volta.
 - **Porte aperte (locali):** servizi che il dispositivo offre nella rete domestica, per esempio `22 ssh`. Se un

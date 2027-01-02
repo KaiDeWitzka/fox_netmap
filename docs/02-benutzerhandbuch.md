@@ -154,11 +154,11 @@ Ein Klick auf ein Gerät – auf der Karte oder in der Tabelle – öffnet die *
   werden nur gezählt („+2 temporäre Adresse(n)“) und nicht gespeichert.
 - **WLAN:** Bei Geräten im WLAN zusätzlich Band, Signalqualität in Prozent, Geschwindigkeit und ob es im
   Gast-WLAN ist – sofern der Router diese Werte liefert.
-- **Mesh-Details:** Soweit die FRITZ!Box sie liefert, zeigt das Panel aktuelle und maximale RX/TX-Raten,
+- **Mesh-Details:** Soweit die FRITZ!Box sie liefert, zeigt das Panel letzte und maximale RX/TX-Raten,
   Signalwerte in dBm, WLAN-Band und unterstützten Standard sowie Modell, Hersteller und Firmware der Mesh-Knoten.
   Bei Repeatern listet es die Verbindungen zum aktuellen Elternknoten nach aktiv, LAN und maximaler Rate. Der Standard aus `phymodes`
-  bezeichnet die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung. Bei Offline-Geräten heißt
-  die aktuelle Rate „zuletzt bekannt“; der gespeicherte Mesh-Datenstand wird mit Zeitstempel angezeigt.
+  bezeichnet die unterstützte Fähigkeit, nicht zwingend die ausgehandelte Verbindung. Unabhängig vom Gerätestatus heißt die RX/TX-Rate „Letzte Mesh-Rate“ (auch in der Uplink-Liste);
+  „Mesh-Rate maximal“ und der gespeicherte Mesh-Datenstand mit Zeitstempel bleiben sichtbar.
 - **Gerät:** Name, Hersteller, Standort, Raum, Quelle (woher fox_netmap das Gerät kennt) und Notiz.
 - **Zeit:** wann das Gerät zum ersten und zum letzten Mal gesehen wurde.
 - **Offene Ports (lokal):** Dienste, die das Gerät im Heimnetz anbietet, zum Beispiel `22 ssh`. Bietet ein Gerät

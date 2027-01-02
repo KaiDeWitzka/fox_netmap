@@ -23,17 +23,18 @@ export async function run() {
       ],
     },
   };
-  const dev = { ...DEVS.find((d) => d.mac === "aa:bb:cc:00:11:22"), mesh: JSON.stringify(mesh) };
+  const dev = { ...DEVS.find((d) => d.mac === "aa:bb:cc:00:11:22"), mesh: JSON.stringify(mesh), mesh_updated_at: "2027-01-01T10:00:00+00:00" };
   const h = makeHarness({ devices: [dev] });
   await sleep(200);
   await h.w.eval("showDetail('aa:bb:cc:00:11:22')");
   await sleep(60);
   const html = h.doc.getElementById("detail-content").innerHTML;
   h.check("mesh_detail: Modell, Hersteller und Firmware", ["FRITZ!Repeater 6000", "AVM", "8.00"].every((v) => html.includes(v)));
-  h.check("mesh_detail: aktuelle und maximale Raten", html.includes("866.0 Mbit/s") && html.includes("733.0 Mbit/s") && html.includes("1200.0 Mbit/s"));
+  h.check("mesh_detail: letzte und maximale Raten", html.includes("866.0 Mbit/s") && html.includes("733.0 Mbit/s") && html.includes("1200.0 Mbit/s"));
   h.check("mesh_detail: dBm-Werte", html.includes("-52 dBm") && html.includes("-61 dBm"));
   h.check("mesh_detail: Band und unterstützter Standard", html.includes("5 GHz") && html.includes("Wi-Fi 6"));
   h.check("mesh_detail: mehrere Uplinks mit lokalisiertem Zustand", html.includes("UPLINK:5G:0") && html.includes("UPLINK:2G:0") && html.includes("Getrennt") && !html.includes("DISCONNECTED"));
-  h.check("mesh_detail: Uplink-Raten mit Beschriftung", (html.match(/Mesh-Rate aktuell/g) || []).length >= 2 && (html.match(/Mesh-Rate maximal/g) || []).length >= 2);
+  h.check("mesh_detail: Uplink-Raten mit einheitlicher Beschriftung", (html.match(/Letzte Mesh-Rate/g) || []).length >= 2 && (html.match(/Mesh-Rate maximal/g) || []).length >= 2 && !html.includes("Mesh-Rate aktuell") && !html.includes("Mesh-Rate zuletzt bekannt"));
+  h.check("mesh_detail: Mesh-Datenstand bleibt sichtbar", html.includes("Mesh-Datenstand") && html.includes("2027"));
   return h.failures;
 }
