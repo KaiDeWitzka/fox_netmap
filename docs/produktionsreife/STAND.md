@@ -1,13 +1,14 @@
 # Kampagnenstand – Produktionsreife fox_netmap
 
-- **Stand:** 2027-01-02, `main` `8e53bd8` (#283 gemerged). W47 ist abgeschlossen; Release **v2.11.0** wird auf `vibe/release-2.11.0-d2a6c3` vorbereitet.
+- **Stand:** 2027-01-02, `main` `3073caa` (Release **v2.11.0** veröffentlicht). W47 und Release sind abgeschlossen; foxhole#144 ist als `47fe186` gemerged (`2.11.0`, `tipi_version` 35).
 - **W46 / Review-Runde 26:** Mesh-Zusatzfelder aus dem vorhandenen FRITZ!Mesh-JSON: letzte/maximale RX/TX-Raten, RX/TX-dBm, `primary_freq`-Band, `phymodes`-Standard, Modell/Hersteller/Firmware und bewertete Verbindungen zum aktuellen Elternknoten. Eigener Parser ohne neue Dependency; `devices.mesh` → Detail-API → escaped Panel in sechs Sprachen; `/api/devices` bleibt kompakt.
-- **Review-Stand:** Runde 26 ist validiert; Runde 27 einschließlich Nit 1 ist von Claude **APPROVED** (`f55c3cc`, `acc31b8`). Kai hat #283 als `8e53bd8` gemerged.
-- **Aktuelle Nachweise:** Main-CI, Main-Scan, CodeQL und Gitleaks auf `8e53bd8` grün. Gate: 732 pytest, Coverage 91,35 %, UI-DOM, eslint 0 Errors, prettier und pip-audit. SBOM/Trivy-Artefakte sind valide; keine fixbaren HIGH/CRITICAL-Befunde, der Rohbericht enthält ungefixte HIGH und den dokumentierten mittleren Pillow-Befund. Rückweg: v2.10.0-Digest `sha256:10acfe39…` abrufbar; v2.10.0-TestClient mit v2.11.0-migrierter Test-DB erfolgreich (Health/Devices HTTP 200).
+- **Review-Stand:** Runde 26 ist validiert; Runde 27 einschließlich Nit 1 ist von Claude **APPROVED** (`f55c3cc`, `acc31b8`). Kai hat #283 als `8e53bd8` und Release-#284 als `3073caa` gemerged.
+- **Aktuelle Nachweise:** Release-Workflow `53293107660` sowie Main-CI, Main-Scan, CodeQL und Gitleaks auf `3073caa` grün. GHCR-Digest `sha256:fd33db1b…` mit amd64/arm64 und zwei Attestierungen; SBOM-/Trivy-Assets und Hashes verifiziert, keine fixbaren HIGH/CRITICAL-Befunde. Gate: 732 pytest, Coverage 91,35 %, UI-DOM, eslint 0 Errors, prettier und pip-audit. Rückweg mit v2.10.0 und migrierter Test-DB erfolgreich. Foxhole-Main-CI auf `47fe186` grün.
 - **Grundlage:** `docs/produktionsreife/UEBERGABE.md` Abschnitte 9, 10 und 13 (= Abschnitte 9–11 der Vorlage `coding_vorlage`); Präzedenz: Chat-Anweisung von Kai > UEBERGABE > AGENT-UEBERGABE.
 
 ## Offene Fragen
 
+- **Runtipi:** Nach foxhole#144 sind „Update App Stores“ und eine kurze Praxisbestätigung durch Kai noch offen.
 - Backlog #112: #14 IPv6-Reste (Alarme bei geänderten IPv6-Ports, IPv6 aus PVE/Docker, Namen per IPv6, MyFRITZ-IPv6-Freigaben ohne Beispieldaten), #15 Kubernetes. Die Tabelle im Issue ist seit W29/W30 nicht nachgezogen.
 - Lokal: Der UI-DOM-Check braucht **Node ≥ 22** (jsdom 31/undici); mit Node 20 scheitert `undici` beim Laden.
 
@@ -25,9 +26,8 @@
 
 ## Fortsetzungsschritte
 
-1. Release v2.11.0: Bump-PR und CI prüfen; Kai merged im UI. Danach annotierten Tag pushen sowie Release-Workflow, SBOM/Trivy-Assets und GHCR-Digest verifizieren.
-2. Danach foxhole mit Image-Digest und `tipi_version` nachziehen. Keine neue Welle ohne explizites Go.
-3. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste.
+1. Runtipi-Update und Praxisbestätigung durch Kai abwarten; keine neue Welle ohne explizites Go.
+2. Je Welle: Gate (`bash scripts/gate.sh`) → Advisor bzw. `review.md` → ein Commit → STAND/ARCHIV/Checkliste.
 
 ## Wellen (je eine Zeile; Details in `ARCHIV.md`)
 
@@ -72,4 +72,4 @@
 | W44     | K8s-Robustheit (Runde 21 P.1+2+4+5): CA-Datei sicher, kubeconfig-Fehler ohne Scan-Abbruch, beendete Pods aus, kein AAAA fuer Pods       | `2d2a6f9` (#277)                   |
 | W45     | K8s-Doku (Runde 21 P.6) + Nits: Technikerhandbuch §18 de/en, 6 Handbuecher + Help, Sicherheit/Datenschutz, Token-Warnung, PyYAML direkt | `d0d6782` (#278)                   |
 | W46     | Mesh-Linkmetriken, Knoten-Metadaten und Uplink-Details; Runde 26 approved und gemerged                                                  | `4c3b9d4` (#280)                   |
-| W47     | Mesh-Datenstand, einheitliche letzte Mesh-Rate und datumsbasierter JSON-Download; Runde 27 approved und gemerged                        | `8e53bd8` (#283)                   |
+| W47     | Mesh-Datenstand, letzte Mesh-Rate und JSON-Download; Release v2.11.0/foxhole#144 gemerged                                               | `3073caa` (#284)                   |

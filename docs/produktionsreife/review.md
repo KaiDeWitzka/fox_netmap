@@ -908,3 +908,9 @@ Nits, nicht blockierend:
 - **Tests:** `mesh_stale.mjs` prüft online und offline samt Uplink-Liste und Datenstand, Fehlschläge beider Läufe zählen mit.
 - **Läufe:** lokal ruff check, `mypy --strict app` und 732 pytest grün. UI-DOM, eslint, prettier und pip-audit nicht lokal gelaufen
   (kein Node); CI auf `719c019` komplett grün.
+
+## Release-Abschluss v2.11.0 (Vibe, 2027-01-02)
+
+- **Release:** #284 als `3073caa126c6cb1d00f301569b59e818e6955581` gemerged; annotierter Tag `v2.11.0` (`807ede193ef090cb843c01cf57affa069c301808`) zeigt darauf. Release-Workflow `53293107660` erfolgreich. GHCR-Digest `sha256:fd33db1b4c558634d349abd611086d5ffade7ca2f1fcd12dc73d8be6194b44cd` mit amd64/arm64 und zwei Attestierungen; SBOM-/Trivy-Assets und Hashes verifiziert.
+- **foxhole:** #144 als `47fe186cfd5d4a3667647e5ff93a70b5a9801f5d` gemerged (`2.11.0`, `tipi_version` 35, beide Digest-Pins). Main-Test `53294241712`, Gitleaks `53294241727` und CodeQL `53294241402` grün.
+- **Offen:** Runtipi „Update App Stores“ und Praxisbestätigung durch Kai. Keine neue Review-Runde eröffnet.
